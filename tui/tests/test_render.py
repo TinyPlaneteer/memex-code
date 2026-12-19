@@ -141,3 +141,15 @@ def test_a_finished_reply_reads_as_text_and_tables_keep_their_styles() -> None:
     cell = reply.rich_text(table.rows[0][0])
     assert cell.plain == "bold" and any("bold" in str(span.style) for span in cell.spans)
     assert reply.rich_text(table.rows[0][1]).spans  # inline code keeps its colour
+
+def test_welcome_logo_uses_candidate_b_pixels() -> None:
+    pixels = render.BLUEBERRY_PIXELS
+    assert len(pixels) == 18
+    assert all(len(row) == 18 for row in pixels)
+    assert all(ch == "." or ch in render.BLUEBERRY_PALETTE for row in pixels for ch in row)
+    logo = render.welcome_logo()
+    lines = logo.plain.splitlines()
+    assert len(lines) == 10
+    assert lines[-1] == "  BlueberryPie"
+    assert any(ch in "▀▄█" for ch in "".join(lines[:-1]))
+

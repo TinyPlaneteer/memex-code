@@ -757,25 +757,33 @@ def logo() -> Text:
 # ------------------------------------------------------------- the welcome mark
 
 #: The blueberry mark's colours, one letter per pixel in ``BLUEBERRY_PIXELS``.
-BLUEBERRY_PALETTE = {"K": "#122a47", "B": "#3b5991", "b": "#5a6ea2",
-                     "G": "#6d8b45", "g": "#90aa60"}
+# (candidate B: 18x18 with leaf, stem, highlight and shaded berry)
+BLUEBERRY_PALETTE = {
+    "K": "#0f2038", "k": "#1b3558", "D": "#2f6b4f", "G": "#46a06b",
+    "g": "#75c68f", "S": "#6a4a2f", "N": "#243f77", "B": "#3b61a8",
+    "M": "#557fd0", "L": "#7fa6ea", "H": "#c7ddff", "W": "#ffffff",
+}
 
-#: The blueberry mark's pixels: 16 columns by 14 rows.
+#: The blueberry mark's pixels: 18 columns by 18 rows (candidate B).
 BLUEBERRY_PIXELS = (
-    "....KKKK........",
-    "...KGGGGK.......",
-    "..KGgGGGGK..KK..",
-    "..KGGGGGGK.KGGK.",
-    "...KKGGKK.KGgGGK",
-    "..KKKKKK..KGGGGK",
-    ".KBBBBBBK..KGGK.",
-    "KBBbbBBBBK.KKK..",
-    "KBBBBBBBBK.KKK..",
-    "KBBBBBBBBKKBBBBK",
-    ".KBBBBBBKKBBbbBK",
-    "..KKKKKKKBBBBBBK",
-    ".........KBBBBK.",
-    "..........KKKK..",
+    "..................",
+    "....KK............",
+    "...KGGK....KK.....",
+    "..KGGGGKK.KGGK....",
+    "..KGGDDGGKKDDK....",
+    "..KKDGGSGNNKKK....",
+    "...KKKSNNNNNKK....",
+    "..KNNNNLLLLLNNNK..",
+    ".KNNNLLLHHLLLLNNK.",
+    ".KNNLLLHHHLLLLNNK.",
+    "KNNNLLLHHLLLLLLNNK",
+    "KNNLLLLLLLLMMMLLNK",
+    "KNNLLLLLLLMMMMMLNK",
+    "KNNNLLLLLMMMMMNNNK",
+    ".KNNNLLLMMMMMNNNK.",
+    "..KNNNNNMMMMNNNK..",
+    "...KKNNNNNNNKKK...",
+    ".....KKKKKKKK.....",
 )
 
 
