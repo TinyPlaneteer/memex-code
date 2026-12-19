@@ -1,8 +1,8 @@
-# The noeta command
+# The Memex Code command
 
-Every `noeta` subcommand and flag, read from `noeta/cli/main.py`, `noeta/cli/headless.py`,
-`noeta/cli/service_command.py`, `noeta/cli/update_command.py`, `noeta/cli/plugin_command.py` and
-`noeta/cli/mcp_command.py`, and the slash commands of the
+Every `memex` subcommand and flag, read from `memex_code/cli/main.py`, `memex_code/cli/headless.py`,
+`memex_code/cli/service_command.py`, `memex_code/cli/update_command.py`, `memex_code/cli/plugin_command.py` and
+`memex_code/cli/mcp_command.py`, and the slash commands of the
 terminal UI. For a guided tour see [The terminal UI and -p](../guides/terminal.md).
 
 <Diagram name="ref-ways-in" caption="Front ends run on a LocalApp in their own process (only their own tasks) or a RemoteApp against a server; serve and worker run every task in the store." />
@@ -10,17 +10,17 @@ terminal UI. For a guided tour see [The terminal UI and -p](../guides/terminal.m
 ## Overview
 
 ```text
-noeta [flags] [prompt]          the terminal UI; headless with -p, --output-format or --input-format stream-json
-noeta acp [--server URL]        Agent Client Protocol on stdio, for editors
-noeta serve [flags]             the HTTP / WebSocket API, with workers unless --no-worker
-noeta service install|status|logs|start|stop|restart|uninstall
-                                noeta serve as this user's service (systemd, launchd)
-noeta update                    upgrade noeta to the latest release, keeping its extras
-noeta worker [flags]            run tasks from the store until stopped
-noeta trust                     trust the current folder
-noeta plugins                   list every plugin and where it comes from
-noeta plugin add|configure|list|remove|marketplace
-noeta mcp add|add-json|list|get|remove|login|logout
+memex [flags] [prompt]          the terminal UI; headless with -p, --output-format or --input-format stream-json
+memex acp [--server URL]        Agent Client Protocol on stdio, for editors
+memex serve [flags]             the HTTP / WebSocket API, with workers unless --no-worker
+memex service install|status|logs|start|stop|restart|uninstall
+                                memex serve as this user's service (systemd, launchd)
+memex update                    upgrade memex to the latest release, keeping its extras
+memex worker [flags]            run tasks from the store until stopped
+memex trust                     trust the current folder
+memex plugins                   list every plugin and where it comes from
+memex plugin add|configure|list|remove|marketplace
+memex mcp add|add-json|list|get|remove|login|logout
 ```
 
 A word is taken as a subcommand when it is the first word that is not an option. Before it,
@@ -34,20 +34,20 @@ Taken by the terminal UI, `-p`, `acp`, `serve`, `web` and `worker`.
 
 | Flag | Meaning |
 |---|---|
-| `--model MODEL` | the model id or an alias (`opus`, `sonnet`, `haiku`, `fable`); else `NOETA_MODEL`, a settings file's `model` (`/model` saves one), `config.toml` |
-| `--effort {low,medium,high,xhigh,max}` | how hard the model thinks; else `NOETA_EFFORT`, the effort saved for the model, `config.toml` `effort` ([effort](../guides/models.md#effort-and-thinking)) |
+| `--model MODEL` | the model id or an alias (`opus`, `sonnet`, `haiku`, `fable`); else `MEMEX_MODEL`, a settings file's `model` (`/model` saves one), `config.toml` |
+| `--effort {low,medium,high,xhigh,max}` | how hard the model thinks; else `MEMEX_EFFORT`, the effort saved for the model, `config.toml` `effort` ([effort](../guides/models.md#effort-and-thinking)) |
 | `--permission-mode MODE` | the starting permission mode: `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`, or `manual` (an alias of `default`). Default: `bypassPermissions` (`auto` where bypass mode is switched off), or the settings files' `permissions.defaultMode` |
-| `--provider {anthropic,openai_compat,openai_responses}` | the default provider's family; else `NOETA_PROVIDER`, `config.toml` `provider` (which may also name a `[providers.<name>]` table) |
-| `--base-url URL` | the default provider's base URL; else `NOETA_BASE_URL` |
-| `--store URL` | `sqlite:///path` or `postgres://…`; else `NOETA_STORE`, `config.toml` `store`, then `~/.noeta/tasks.db` |
+| `--provider {anthropic,openai_compat,openai_responses}` | the default provider's family; else `MEMEX_PROVIDER`, `config.toml` `provider` (which may also name a `[providers.<name>]` table) |
+| `--base-url URL` | the default provider's base URL; else `MEMEX_BASE_URL` |
+| `--store URL` | `sqlite:///path` or `postgres://…`; else `MEMEX_STORE`, `config.toml` `store`, then `~/.memex/tasks.db` |
 | `--cwd PATH` | the working directory (default: the current one). With `--server`, a directory on the server (default: the server's own) |
 | `--system-prompt TEXT` | replace the main agent's system prompt (the prompt `system/main`) |
 | `--append-system-prompt TEXT` | add text after the main agent's system prompt (`system/main.append`) |
 
-No model from any of these is an error (`noeta: no model configured`), except for a front end
+No model from any of these is an error (`memex: no model configured`), except for a front end
 attached with `--server`, which uses the server's.
 
-`--permission-mode` and `--effort` (with `NOETA_EFFORT` and `config.toml` `effort`) become the
+`--permission-mode` and `--effort` (with `MEMEX_EFFORT` and `config.toml` `effort`) become the
 starting config of the tasks each process creates; a task keeps the config it was created with,
 whichever process later runs it:
 
@@ -59,14 +59,14 @@ whichever process later runs it:
 - `worker`: only the tasks its channels start (it runs tasks others created, which keep their
   own); it says so on stderr when `--effort` or `--permission-mode` is given.
 
-`serve` and `worker` exit with `noeta: --permission-mode bypassPermissions contradicts
+`serve` and `worker` exit with `Memex Code: --permission-mode bypassPermissions contradicts
 --disable-bypass-permissions` when given both.
 
-## The terminal UI: `noeta`
+## The terminal UI: `memex`
 
-`noeta` with no headless flag opens the terminal UI (the `noeta-tui` package, found through the
-`noeta.frontends` entry point; noeta prints the install line when it is missing). A prompt given
-without `-p` (`noeta "fix the tests"`) is sent as the first message, as if typed, once the first
+`memex` with no headless flag opens the terminal UI (the `memex-tui` package, found through the
+`memex_code.frontends` entry point; Memex Code prints the install line when it is missing). A prompt given
+without `-p` (`memex "fix the tests"`) is sent as the first message, as if typed, once the first
 task opens: a new one, `-c`'s or `--resume ID`'s. With `--resume` and no id it is left in the
 input box while you pick, so it goes to the task you choose. In a folder not yet trusted it first
 asks whether to trust it; "No, exit" quits.
@@ -75,7 +75,7 @@ asks whether to trust it; "No, exit" quits.
 |---|---|
 | `-c`, `--continue` | open the newest conversation started in this folder |
 | `-r`, `--resume [ID]` | open task `ID`; without an id, pick from a list |
-| `--server URL` | drive the tasks of a `noeta serve` server instead of running them here (token: `NOETA_SERVER_TOKEN`, else the server's `~/.noeta/server-token` on the same machine). New tasks run on the server's model and directory unless `--model` / `--cwd` name others. The flags that shape the tasks this process runs (`--plugin-dir`, the permission, settings, MCP, `--agents` and system prompt file flags) are refused with it |
+| `--server URL` | drive the tasks of a `memex serve` server instead of running them here (token: `MEMEX_SERVER_TOKEN`, else the server's `~/.memex/server-token` on the same machine). New tasks run on the server's model and directory unless `--model` / `--cwd` name others. The flags that shape the tasks this process runs (`--plugin-dir`, the permission, settings, MCP, `--agents` and system prompt file flags) are refused with it |
 | `--agent NAME` | the agent new tasks start with (default: the settings files' `agent`, else `main`) |
 | `--plugin-dir PATH` | load a plugin file, plugin folder or folder of them for this run only (repeatable) |
 | `-v`, `--version` | print the version and exit |
@@ -85,9 +85,9 @@ file flags apply in the UI as with `-p`. The ones only headless mode uses (`--ma
 `--json-schema`, `--permission-prompt-tool`, …) are accepted and named as ignored in
 the UI's notices.
 
-## Headless: `noeta -p`
+## Headless: `memex -p`
 
-Claude Code's print mode and its stream-json protocol (`noeta/host/stream_json.py`). Headless
+Claude Code's print mode and its stream-json protocol (`memex_code/host/stream_json.py`). Headless
 mode is on with `-p`, with `--input-format stream-json`, or with any `--output-format`.
 
 | Flag | Meaning |
@@ -113,12 +113,12 @@ mode is on with `-p`, with `--input-format stream-json`, or with any `--output-f
 | `-c`, `--continue` | continue the newest task started in this folder with this agent |
 | `-r`, `--resume ID` | continue task `ID` |
 | `--fork-session` | with `--resume` / `--continue`: go on in a new task started from that conversation |
-| `--session-id ID` | the id the new task gets (Claude Code's flag name; in noeta it is a task id) |
+| `--session-id ID` | the id the new task gets (Claude Code's flag name; in Memex Code it is a task id) |
 | `--agent NAME` | the agent to run (default: the settings files' `agent`, else `main`) |
 | `--system-prompt-file PATH` | replace the main agent's system prompt with the file's text |
 | `--append-system-prompt-file PATH` | append the file's text to it |
 | `--settings FILE_OR_JSON` | one more settings layer, above the project's files and below the managed one |
-| `--setting-sources user,project,local` | which settings files are read; the managed one always is. Leaving out `user` also skips `~/.noeta/agents`; leaving out `project` skips the project's agents and its `.noeta/mcp.json` |
+| `--setting-sources user,project,local` | which settings files are read; the managed one always is. Leaving out `user` also skips `~/.memex/agents`; leaving out `project` skips the project's agents and its `.memex/mcp.json` |
 | `--mcp-config FILE_OR_JSON…` | MCP servers: JSON files or strings holding `mcpServers`; a later one wins a name |
 | `--strict-mcp-config` | use only the `--mcp-config` servers, no settings files or project servers |
 | `--agents JSON` | sub-agents as a JSON object: name → `{description, prompt, …}` (agent-file fields); they come last and win a name |
@@ -134,7 +134,7 @@ on stderr: `--fallback-model`, `--betas`, `--max-thinking-tokens`, `--thinking`,
 `--allow-dangerously-skip-permissions`, `--exclude-dynamic-system-prompt-sections`,
 `--forward-subagent-text`, `--disable-slash-commands`.
 
-**Exit code:** 0 when the result is a success, 1 on an error result, a flag value noeta cannot
+**Exit code:** 0 when the result is a success, 1 on an error result, a flag value Memex Code cannot
 use, no model, an empty prompt, or no task to continue; 2 on an unknown flag or a malformed
 command line (argparse). With `--input-format stream-json` the code follows the last result
 when stdin ends (0 when no prompt ran).
@@ -149,7 +149,7 @@ fields: `type: "result"`, `subtype` (`success`, `error_during_execution`,
 `set_permission_mode`, `set_model`, `set_max_thinking_tokens`, `rewind_files`,
 `get_context_usage`, `get_session_cost`, `list_models`, `mcp_status`.
 
-## `noeta acp`
+## `memex acp`
 
 Serves the Agent Client Protocol on stdin/stdout, for Zed and other ACP editors (the `acp`
 extra). Locally it runs a `LocalApp` with the editor's MCP servers added; each editor session
@@ -157,13 +157,13 @@ is a task.
 
 | Flag | Meaning |
 |---|---|
-| `--server URL` | drive a `noeta serve` server's tasks instead (token: `NOETA_SERVER_TOKEN`, else the server's `~/.noeta/server-token` on the same machine); the model is the server's unless `--model` names one, and the editor's local directory is not sent |
+| `--server URL` | drive a `memex serve` server's tasks instead (token: `MEMEX_SERVER_TOKEN`, else the server's `~/.memex/server-token` on the same machine); the model is the server's unless `--model` names one, and the editor's local directory is not sent |
 | `--cwd PATH` | as the shared flag (taken after `acp` too; the later wins) |
 | `--model MODEL` | as the shared flag (taken after `acp` too) |
 
 Editor setup is in [Web, desktop and editors](../guides/front-ends.md).
 
-## `noeta serve`
+## `memex serve`
 
 The client API over HTTP and WebSocket (the `server` extra), plus the channels `config.toml`
 enables and, unless `--no-worker`, workers, all in the same process. Endpoints are in [HTTP / WebSocket API](./http-api.md).
@@ -172,7 +172,7 @@ enables and, unless `--no-worker`, workers, all in the same process. Endpoints a
 |---|---|---|
 | `--host HOST` | `127.0.0.1` | the address to bind |
 | `--port PORT` | `8642` | the port |
-| `--no-worker` | off | API only; workers run elsewhere (`noeta worker`) |
+| `--no-worker` | off | API only; workers run elsewhere (`memex worker`) |
 | `--no-token` | off | serve without a bearer token; refused unless `--host` is a loopback address |
 | `--allow-host NAME` | none | a `Host` header name the server answers (repeatable) besides its own: on a loopback bind the loopback names, on another bind also this machine's hostname, fully qualified name and addresses. Any other `Host` is refused |
 | `--allow-origin ORIGIN` | none | a web origin (`https://host:port`) whose pages may call the API (repeatable) |
@@ -180,58 +180,58 @@ enables and, unless `--no-worker`, workers, all in the same process. Endpoints a
 | `--allow-plugin-install` | off (on for a loopback `--host` without `--allow-host` / `--allow-origin`) | let requests install and remove plugins (`POST /plugins/install`, `DELETE /plugins/{name}`) |
 | `--web DIR` | the bundled web app, if any | serve this directory's files (the built web app, `web/dist`) at the other paths. Without it, the web app built into the installed package is served (a wheel from PyPI has one; a checkout has one after `make web-bundle`) |
 
-The token is `NOETA_SERVER_TOKEN`, else the one in `~/.noeta/server-token` (owner only), made
+The token is `MEMEX_SERVER_TOKEN`, else the one in `~/.memex/server-token` (owner only), made
 on the first start; delete that file and restart for a new one. Every start prints, on stderr,
 the address to open with the token after `#` (one per name and address on a bind that is not
 loopback; without a token under `--no-token`):
 
 ```text
-$ noeta serve
-noeta: web app at http://127.0.0.1:8642/#token=…
+$ memex serve
+memex: web app at http://127.0.0.1:8642/#token=…
 ```
 
 The page reads the token and takes it off the address bar; it never reaches the server's
 logs. A task a request creates without a `cwd` runs in its own directory,
-`~/.noeta/scratch/<YYYY-MM-DD>/<first 8 characters of its id>/`. With
+`~/.memex/scratch/<YYYY-MM-DD>/<first 8 characters of its id>/`. With
 `--disable-bypass-permissions` the permissions plugin itself refuses `bypassPermissions`,
 however it is asked for.
 
-## `noeta service`
+## `memex service`
 
-Runs `noeta serve` as your user's service, started at login and again after a crash: a
-systemd user unit on Linux (`~/.config/systemd/user/noeta.service`), a launchd LaunchAgent on
-macOS (`~/Library/LaunchAgents/dev.noeta.serve.plist`, output in `~/.noeta/logs/serve.log`).
+Runs `memex serve` as your user's service, started at login and again after a crash: a
+systemd user unit on Linux (`~/.config/systemd/user/memex_code.service`), a launchd LaunchAgent on
+macOS (`~/Library/LaunchAgents/dev.memex.serve.plist`, output in `~/.memex/logs/serve.log`).
 
 | Command | Meaning |
 |---|---|
-| `noeta service install [serve flags]` | write the service running `noeta serve` with these flags (the shared flags go before `service`), then start it; run again to replace it. On Linux without lingering it says the service stops at logout and prints `loginctl enable-linger` |
-| `noeta service status` | the service's state and the addresses to open (from its flags and the token) |
-| `noeta service logs` | its last 200 lines, then what follows (`--no-follow`: stop after them) |
-| `noeta service start` / `stop` / `restart` | start, stop or restart it |
-| `noeta service uninstall` | stop it and remove it |
+| `memex service install [serve flags]` | write the service running `memex serve` with these flags (the shared flags go before `service`), then start it; run again to replace it. On Linux without lingering it says the service stops at logout and prints `loginctl enable-linger` |
+| `memex service status` | the service's state and the addresses to open (from its flags and the token) |
+| `memex service logs` | its last 200 lines, then what follows (`--no-follow`: stop after them) |
+| `memex service start` / `stop` / `restart` | start, stop or restart it |
+| `memex service uninstall` | stop it and remove it |
 
-The service runs in your home directory with the `NOETA_*`, `ANTHROPIC_*`, `OPENAI_*`,
+The service runs in your home directory with the `MEMEX_*`, `ANTHROPIC_*`, `OPENAI_*`,
 `DEEPSEEK_*`, proxy (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`, either case), `PATH`
-and `HOME` variables of the shell that ran `install`, kept in an owner-only file (`noeta.env`
+and `HOME` variables of the shell that ran `install`, kept in an owner-only file (`memex_code.env`
 beside the unit; the plist on macOS): after changing one, run `install` again. Without a
-systemd user instance or launchd it says so and suggests `noeta serve` in `tmux`. The guide is
-[Run it as a server](../guides/server.md#keep-it-running-noeta-service).
+systemd user instance or launchd it says so and suggests `memex serve` in `tmux`. The guide is
+[Run it as a server](../guides/server.md#keep-it-running-memex-service).
 
-## `noeta update`
+## `memex update`
 
-Upgrades noeta to the latest release on PyPI, keeping what it was installed with:
+Upgrades Memex Code to the latest release on PyPI, keeping what it was installed with:
 
 | Installed with | Runs |
 |---|---|
-| `uv tool install` | `uv tool install --reinstall 'noeta[<extras>]'` with every `--with`, the Python and the index its `uv-receipt.toml` records, the version pin dropped |
-| pip | `pip install -U 'noeta[<extras installed>]'` (`uv pip install` in an environment without pip) |
+| `uv tool install` | `uv tool install --reinstall 'memex-code[<extras>]'` with every `--with`, the Python and the index its `uv-receipt.toml` records, the version pin dropped |
+| pip | `pip install -U 'memex-code[<extras installed>]'` (`uv pip install` in an environment without pip) |
 | a checkout or an editable install | nothing; it prints the commands to run |
 
-It says `noeta is up to date` when PyPI has nothing newer, and changes nothing when PyPI cannot
+It says `memex is up to date` when PyPI has nothing newer, and changes nothing when PyPI cannot
 be reached (proxies come from `HTTPS_PROXY` / `ALL_PROXY`). After an upgrade an installed
-`noeta service` is restarted.
+`memex service` is restarted.
 
-## `noeta worker`
+## `memex worker`
 
 Claims and runs tasks from the store until SIGINT or SIGTERM, with the channels
 `config.toml` enables. Use it with a Postgres store to run tasks on many machines.
@@ -249,83 +249,83 @@ A worker also runs the daily sweep of old saved tool outputs on its machine
 ([Cleaning up](../guides/server.md#cleaning-up)). On the way out, running tasks are handed back at once; tasks keeping a claim for a background
 job are released and told the job is lost at their next turn.
 
-## `noeta trust`
+## `memex trust`
 
-Adds the current folder (or `--cwd`) to `~/.noeta/trusted.json`. From then on its
-`.noeta/settings*.json`, `.noeta/mcp.json` (with consent), agents, skills, commands, prompt
+Adds the current folder (or `--cwd`) to `~/.memex/trusted.json`. From then on its
+`.memex/settings*.json`, `.memex/mcp.json` (with consent), agents, skills, commands, prompt
 overrides and plugins load
 ([Configuration](../start/configuration.md#trust)).
 
-## `noeta plugins`
+## `memex plugins`
 
 Lists every plugin with where it comes from (a package, a plugin file), the channels
 (marked `(channel)`), and the Claude Code plugin folders found (with their version). Plugin
 files that failed to load go to stderr with the reason, and, for a missing module, the
 install line that adds it.
 
-## `noeta plugin`
+## `memex plugin`
 
-Installs plugins into `~/.noeta/plugins/`, pinned, running nothing from them.
+Installs plugins into `~/.memex/plugins/`, pinned, running nothing from them.
 
 | Command | Meaning |
 |---|---|
-| `noeta plugin add SOURCE` | install from `<git-url>@<commit>` (https or ssh, a full commit: 40 hex digits, or 64 in a SHA-256 repository), or copy a path |
-| `noeta plugin add NAME` | install the plugin a configured marketplace lists as `NAME` (several listing it: name one with `--marketplace`) |
-| `noeta plugin add --marketplace MARKETPLACE NAME` | install `NAME` from a configured marketplace (by its name) or a Claude Code `marketplace.json` (a path, `<git-url>@<commit>`, or a git URL read at its default branch); the marketplace is only read |
+| `memex plugin add SOURCE` | install from `<git-url>@<commit>` (https or ssh, a full commit: 40 hex digits, or 64 in a SHA-256 repository), or copy a path |
+| `memex plugin add NAME` | install the plugin a configured marketplace lists as `NAME` (several listing it: name one with `--marketplace`) |
+| `memex plugin add --marketplace MARKETPLACE NAME` | install `NAME` from a configured marketplace (by its name) or a Claude Code `marketplace.json` (a path, `<git-url>@<commit>`, or a git URL read at its default branch); the marketplace is only read |
 | `  --commit SHA` | the commit to install when the marketplace entry pins none (an entry's `ref`, a branch or tag, is not followed); one other than the entry's pin is refused |
 | `  --config KEY=VALUE` | a Claude Code plugin's `userConfig` value (repeatable); the others are asked for on a terminal |
-| `noeta plugin configure NAME [--config KEY=VALUE]` | set a Claude Code plugin's `userConfig` values again |
-| `noeta plugin list` | the plugins installed with `noeta plugin add` |
-| `noeta plugin remove NAME` | remove one |
-| `noeta plugin marketplace add SOURCE` | add a marketplace: a path, `<git-url>@<commit>`, or a git URL read at its default branch; known by its `marketplace.json` `name` (one already configured under it is replaced) |
-| `noeta plugin marketplace list` | each marketplace with the plugins it lists (version, pinned commit, whether installed); one that cannot be read is named on stderr |
-| `noeta plugin marketplace remove NAME` | remove one (the plugins installed from it stay) |
+| `memex plugin configure NAME [--config KEY=VALUE]` | set a Claude Code plugin's `userConfig` values again |
+| `memex plugin list` | the plugins installed with `memex plugin add` |
+| `memex plugin remove NAME` | remove one |
+| `memex plugin marketplace add SOURCE` | add a marketplace: a path, `<git-url>@<commit>`, or a git URL read at its default branch; known by its `marketplace.json` `name` (one already configured under it is replaced) |
+| `memex plugin marketplace list` | each marketplace with the plugins it lists (version, pinned commit, whether installed); one that cannot be read is named on stderr |
+| `memex plugin marketplace remove NAME` | remove one (the plugins installed from it stay) |
 
-`userConfig` values are kept in `~/.noeta/settings.json` `pluginConfigs`, sensitive ones in the
-OS keyring. The marketplaces are kept in `~/.noeta/marketplaces.json`; until it exists the
-official one, `noeta-plugins` (`https://github.com/initxy/noeta-plugins`), is the only one. See
+`userConfig` values are kept in `~/.memex/settings.json` `pluginConfigs`, sensitive ones in the
+OS keyring. The marketplaces are kept in `~/.memex/marketplaces.json`; until it exists the
+official one, `memex-code-plugins` (`https://github.com/TinyPlaneteer/memex-code-plugins`), is the only one. See
 [Write a plugin](../guides/plugins.md).
 
-## `noeta mcp`
+## `memex mcp`
 
-Manages MCP servers as `claude mcp` does, in noeta's places.
+Manages MCP servers as `claude mcp` does, in Memex Code's places.
 
 | Command | Meaning |
 |---|---|
-| `noeta mcp add NAME COMMAND_OR_URL [ARGS…]` | add a server |
-| `  -s`, `--scope {local,project,user}` | `local` (default): `.noeta/settings.local.json`; `project`: `.noeta/mcp.json`, shared through the repository; `user`: `~/.noeta/settings.json` |
+| `memex mcp add NAME COMMAND_OR_URL [ARGS…]` | add a server |
+| `  -s`, `--scope {local,project,user}` | `local` (default): `.memex/settings.local.json`; `project`: `.memex/mcp.json`, shared through the repository; `user`: `~/.memex/settings.json` |
 | `  -t`, `--transport {stdio,sse,http,ws}` | default `stdio` |
 | `  -e`, `--env KEY=value…` | environment variables for a stdio server |
 | `  -H`, `--header "Name: value"…` | headers for a remote server |
 | `  --client-id ID` | OAuth client id for an HTTP / SSE server |
-| `  --client-secret` | ask for the OAuth client secret (or set `NOETA_MCP_CLIENT_SECRET`) |
+| `  --client-secret` | ask for the OAuth client secret (or set `MEMEX_MCP_CLIENT_SECRET`) |
 | `  --callback-port N` | a fixed port for the OAuth redirect |
-| `noeta mcp add-json [-s SCOPE] [--client-secret] NAME JSON` | add a server from its JSON entry |
-| `noeta mcp list` | list the configured servers and check each; in an untrusted project its `local` and `project` servers are not started, shown as ``project not trusted (not started; run `noeta trust` here)`` |
-| `noeta mcp get NAME` | show one (the one the runtime would start when several files name it: managed > `--settings` > local > project > user) |
-| `noeta mcp remove [-s SCOPE] NAME` | remove one |
-| `noeta mcp login [--no-browser] NAME` | sign in (OAuth); `--no-browser` prints the address instead of opening it |
-| `noeta mcp logout NAME` | forget the sign-in |
+| `memex mcp add-json [-s SCOPE] [--client-secret] NAME JSON` | add a server from its JSON entry |
+| `memex mcp list` | list the configured servers and check each; in an untrusted project its `local` and `project` servers are not started, shown as ``project not trusted (not started; run `memex trust` here)`` |
+| `memex mcp get NAME` | show one (the one the runtime would start when several files name it: managed > `--settings` > local > project > user) |
+| `memex mcp remove [-s SCOPE] NAME` | remove one |
+| `memex mcp login [--no-browser] NAME` | sign in (OAuth); `--no-browser` prints the address instead of opening it |
+| `memex mcp logout NAME` | forget the sign-in |
 
-Client secrets and sign-in tokens are kept under `~/.noeta/mcp-auth/`, never in a settings
+Client secrets and sign-in tokens are kept under `~/.memex/mcp-auth/`, never in a settings
 file. See [MCP servers](../guides/mcp.md).
 
 ## Errors
 
-An error noeta did not expect prints one line and where its report went:
+An error Memex Code did not expect prints one line and where its report went:
 
 ```text
-noeta: unexpected error: RuntimeError: …
-noeta: the full report is in ~/.noeta/logs/crash-20261109-101500-4242.txt (--verbose or NOETA_DEBUG=1 prints it here)
+memex: unexpected error: RuntimeError: …
+memex: the full report is in ~/.memex/logs/crash-20261109-101500-4242.txt (--verbose or MEMEX_DEBUG=1 prints it here)
 ```
 
 The report holds the traceback, the version and the command line. `--verbose` (anywhere on the
-command line) or `NOETA_DEBUG=1` prints the traceback on the terminal too. Ctrl+C exits with
+command line) or `MEMEX_DEBUG=1` prints the traceback on the terminal too. Ctrl+C exits with
 code 130.
 
 ## Slash commands
 
-The terminal UI's own commands (`tui/src/noeta_tui/slash.py`):
+The terminal UI's own commands (`tui/src/memex_tui/slash.py`):
 
 | Command | Does |
 |---|---|
@@ -348,21 +348,21 @@ The terminal UI's own commands (`tui/src/noeta_tui/slash.py`):
 | `/reload-plugins` | load the plugin, agent and settings files again, from the next turn on; a changed `env`, `model`, `agent` or `sandbox` takes a restart (said in the UI) |
 | `/exit`, `/quit` | quit |
 
-Commands the agent's plugins offer (`noeta/core/commands.py` lists and expands them; every
+Commands the agent's plugins offer (`memex_code/core/commands.py` lists and expands them; every
 front end shows them, and `POST /tasks/{id}/messages` runs them):
 
 | Command | Plugin | Does |
 |---|---|---|
 | `/compact [focus]` | `compaction` | summarize the conversation now, optionally focused |
 | `/plan [request]` | `plan_mode` | switch to plan mode; with a request, plan it |
-| `/init` | `markdown_commands` | write or improve the project's `NOETA.md` |
+| `/init` | `markdown_commands` | write or improve the project's `MEMEX.md` |
 | `/review [PR \| branch \| paths]` | `markdown_commands` | review changes for bugs |
 | `/loop [interval] [prompt]` | `schedule` | run a prompt or command on a recurring interval |
 | `/hooks` | `hooks` | the hooks configured |
 | `/mcp` | `mcp` | MCP server status |
 | `/mcp__<server>__<prompt>` | `mcp` | an MCP server's prompt |
 | `/<skill>`, `/<plugin>:<skill>` | `skills` | run a skill by name |
-| `/<command>` | `markdown_commands` | a `commands/*.md` file from `~/.noeta/commands`, `.noeta/commands` or a Claude Code plugin |
+| `/<command>` | `markdown_commands` | a `commands/*.md` file from `~/.memex/commands`, `.memex/commands` or a Claude Code plugin |
 
 Keys in the terminal UI: Esc stops the turn; Esc Esc clears the input, or on an empty one
 opens `/rewind`; Shift+Tab cycles the permission mode; Ctrl+C clears the input (twice on an

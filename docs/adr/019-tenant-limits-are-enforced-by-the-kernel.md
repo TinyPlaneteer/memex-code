@@ -12,8 +12,8 @@
 ## Context
 
 ADR-007 gives each tenant a running limit, a monthly token and cost budget and its own
-provider, and the code (`noeta/core/tenants.py`, `Runtime.budget_refusal`, `Runtime.charge`,
-`Runtime.provider` in `noeta/core/runner/runtime.py`) keeps all three in the kernel, with the
+provider, and the code (`memex_code/core/tenants.py`, `Runtime.budget_refusal`, `Runtime.charge`,
+`Runtime.provider` in `memex_code/core/runner/runtime.py`) keeps all three in the kernel, with the
 usage counted in a store table (`tenant_usage`) that is in no task's log. The kernel is meant
 to own only the task log, scheduling and recovery, with every capability a plugin, and task
 state only a fold of the log. So either these are scheduling or they belong behind a plugin

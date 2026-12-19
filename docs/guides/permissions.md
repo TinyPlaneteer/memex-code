@@ -2,8 +2,8 @@
 
 What the model may do without asking, how to change that with modes, rules and hooks, how plan
 mode keeps a task read-only until you approve a plan, and how to put files back with rewind. The
-formats are Claude Code's; the files are noeta's own (`~/.noeta/settings.json`,
-`.noeta/settings.json`, `.noeta/settings.local.json`).
+formats are Claude Code's; the files are Memex Code's own (`~/.memex/settings.json`,
+`.memex/settings.json`, `.memex/settings.local.json`).
 
 ## Permission modes
 
@@ -27,7 +27,7 @@ the SDK's `set_permission_mode`, a card's "Yes, and switch to …" choice, or th
 signal over the client API. A sub-agent starts in its caller's mode.
 
 `bypassPermissions` can be switched off: `"disableBypassPermissionsMode": "disable"` in a
-settings file's `permissions`, or `noeta serve` / `noeta worker` started with
+settings file's `permissions`, or `memex serve` / `memex worker` started with
 `--disable-bypass-permissions`, which refuse it whatever the request says.
 
 ## Rules
@@ -46,14 +46,14 @@ Rules are Claude Code's `Tool` or `Tool(content)` strings in three lists, in any
 }
 ```
 
-The files, lowest precedence first: `~/.noeta/settings.json`; a trusted project's
-`.noeta/settings.json` and `.noeta/settings.local.json`; the machine's managed
-`managed-settings.json` (`/etc/noeta`, `/Library/Application Support/Noeta` on macOS). Rule lists
+The files, lowest precedence first: `~/.memex/settings.json`; a trusted project's
+`.memex/settings.json` and `.memex/settings.local.json`; the machine's managed
+`managed-settings.json` (`/etc/memex`, `/Library/Application Support/Memex Code` on macOS). Rule lists
 and `additionalDirectories` add up across files; `defaultMode` is the last file's. Headless runs
 add `--allowedTools` and `--disallowedTools` to the lists ([the -p flags](./terminal.md#p-one-prompt-no-ui)).
 Claude Code's own `~/.claude/settings.json` is never read.
 
-The syntax (`noeta/toolkit/permission_rules.py`):
+The syntax (`memex_code/toolkit/permission_rules.py`):
 
 | Rule | Matches |
 |---|---|
@@ -79,12 +79,12 @@ directory holding one, is refused in every mode.
 
 When you answer a card with "Yes, and don't ask again for …", the rule the card named is
 remembered for the task and the sub-agents it starts, and, in a trusted project, added to
-`.noeta/settings.local.json` (which is kept out of git through `.git/info/exclude`).
+`.memex/settings.local.json` (which is kept out of git through `.git/info/exclude`).
 
 ## How a call is decided
 
 Before any tool call runs, every plugin of the agent is asked about it (`before_tool`), and the
-kernel combines the answers (`noeta/core/runner/calls.py`). The permissions plugin is one of those
+kernel combines the answers (`memex_code/core/runner/calls.py`). The permissions plugin is one of those
 plugins; hooks, skills' `allowed-tools` and plan mode are others.
 
 <Diagram name="guide-gates" caption="Every plugin's verdict on one call, combined: a deny wins, a rewrite is gated again, an ask parks unless something answers it first" />
@@ -103,7 +103,7 @@ plugins; hooks, skills' `allowed-tools` and plan mode are others.
 A reply's calls are gated in order and gating stops at the first ask: the calls after it wait,
 ungated, until it is answered.
 
-Inside the permissions plugin (`noeta/plugins/permissions/rule_check.py`), Claude Code's order:
+Inside the permissions plugin (`memex_code/plugins/permissions/rule_check.py`), Claude Code's order:
 
 <Diagram name="guide-permission-decision" caption="What the permissions plugin checks, in order, and what the mode makes of an ask" />
 
@@ -121,8 +121,8 @@ Inside the permissions plugin (`noeta/plugins/permissions/rule_check.py`), Claud
 - Then the mode: `dontAsk` turns the ask into a deny, `bypassPermissions` into an allow (not a
   firm ask, not a protected path), `auto` hands it to the classifier, `plan` keeps it.
 
-Protected paths (`noeta/toolkit/protected_paths.py`) are the directories `.git`, `.vscode`,
-`.idea`, `.claude`, `.husky`, `.cargo`, `.devcontainer`, `.yarn`, `.mvn`, `.noeta` (except its
+Protected paths (`memex_code/toolkit/protected_paths.py`) are the directories `.git`, `.vscode`,
+`.idea`, `.claude`, `.husky`, `.cargo`, `.devcontainer`, `.yarn`, `.mvn`, `.memex` (except its
 `skills`, `commands` and `worktrees`) and `.config/git`, and files that configure a shell, git, a
 package manager or a hook runner (`.bashrc`, `.zshrc`, `.gitconfig`, `.npmrc`, `.envrc`,
 `.mcp.json`, `.pre-commit-config.yaml`, …).
@@ -156,8 +156,8 @@ happen, or answer a permission prompt for you. They go in the same settings file
 {
   "hooks": {
     "PreToolUse": [
-      {"matcher": "Bash", "hooks": [{"type": "command", "command": "~/.noeta/hooks/check-bash.sh", "timeout": 30}]},
-      {"matcher": "Edit|Write", "hooks": [{"type": "command", "command": "ruff format --quiet \"$NOETA_PROJECT_DIR\"", "if": "Edit(**/*.py)"}]}
+      {"matcher": "Bash", "hooks": [{"type": "command", "command": "~/.memex/hooks/check-bash.sh", "timeout": 30}]},
+      {"matcher": "Edit|Write", "hooks": [{"type": "command", "command": "ruff format --quiet \"$MEMEX_PROJECT_DIR\"", "if": "Edit(**/*.py)"}]}
     ],
     "SessionStart": [
       {"matcher": "startup", "hooks": [{"type": "command", "command": "git log --oneline -5"}]}
@@ -187,7 +187,7 @@ happen, or answer a permission prompt for you. They go in the same settings file
 | `SessionEnd`, `StopFailure`, `CwdChanged`, `InstructionsLoaded` | reason, error, —, load reason | side effects only |
 
 Claude Code's other events (`Setup`, `PreModelSwitch`, `FileChanged`, `Elicitation`, …) are
-skipped with a warning; each belongs to a Claude Code feature noeta does not have.
+skipped with a warning; each belongs to a Claude Code feature Memex Code does not have.
 
 ### Matchers and `if`
 
@@ -195,7 +195,7 @@ A matcher is tested against the event's subject (the table's middle column). A p
 (`Edit|Write`, `Edit, Write`) is compared name by name; anything else is a regular expression
 searched in the subject; empty or `*` matches everything. A hook's `if` is a permission rule
 (`Bash(git *)`, `Edit(**/*.py)`) the tool call must also match; on an event without a tool call
-such a hook never runs. Identical hooks run once per event (`noeta/plugins/hooks/config.py`).
+such a hook never runs. Identical hooks run once per event (`memex_code/plugins/hooks/config.py`).
 
 ### Hook types
 
@@ -207,7 +207,7 @@ such a hook never runs. Identical hooks run once per event (`noeta/plugins/hooks
 | `agent` | like `prompt`, but may first look with read-only tools (up to 50 calls) | `prompt`, `model`, default timeout 60 s |
 | `mcp_tool` | calls a tool of an MCP server the task has | `server`, `tool`, `input` (`${tool_input.file_path}` filled from the event) |
 
-A command hook's environment is noeta's (minus its own credentials) plus `NOETA_PROJECT_DIR`
+A command hook's environment is Memex Code's (minus its own credentials) plus `MEMEX_PROJECT_DIR`
 (and `CLAUDE_PROJECT_DIR`, for scripts written for Claude Code). An `async` hook runs in the
 background and what it adds reaches the model with its next call; an `asyncRewake` hook's exit 2
 wakes the model with its output. Both come back through the task's inbox, so they work on any
@@ -224,7 +224,7 @@ worker.
 
 Text over 10,000 characters is saved to the task's spill directory and a preview sent. Every
 event's input carries Claude Code's fields (`session_id`, the root task's id; `cwd`;
-`permission_mode`; `hook_event_name`; `transcript_path`, empty) plus noeta's `task_id`, and
+`permission_mode`; `hook_event_name`; `transcript_path`, empty) plus Memex Code's `task_id`, and
 `agent_id` / `agent_type` inside a sub-agent.
 
 ### Deny wins
@@ -238,12 +238,12 @@ deny or ask rule still wins over it. A worker that cannot reach the client that 
 ## Plan mode
 
 In plan mode the model explores, writes a plan to a file, and changes nothing else until you
-approve the plan (`noeta/plugins/plan_mode/`).
+approve the plan (`memex_code/plugins/plan_mode/`).
 
 - Enter it with `/plan [request]`, by switching to `plan` with `Shift+Tab`, or when the model calls
   `EnterPlanMode` (which asks you first, except in `auto` mode).
 - While planning, only reads, read-only commands and writes to the plan file run without asking
-  (plan files live in `~/.noeta/plans/`). A plan begun in `auto` mode keeps the classifier for
+  (plan files live in `~/.memex/plans/`). A plan begun in `auto` mode keeps the classifier for
   shell commands (Claude Code's `useAutoModeDuringPlan`, on by default; `false` in a settings
   file turns it off); edits always come to you.
 - The model calls `ExitPlanMode` when the plan is written. You see the plan and choose: "Yes,
@@ -258,7 +258,7 @@ any call of a tool that is not read-only.
 ## Checkpoints and rewind
 
 Right before `Edit`, `Write` or `NotebookEdit` changes a file, the `checkpoints` plugin records
-the file's content, once per file and prompt (`noeta/plugins/checkpoints.py`). Contents are stored
+the file's content, once per file and prompt (`memex_code/plugins/checkpoints.py`). Contents are stored
 once per task, by hash. Changes a `Bash` command makes are not tracked, as in Claude Code.
 
 `/rewind` (or `Esc` `Esc` on an empty prompt) lists your prompts, each with the files changed
@@ -273,6 +273,6 @@ since, and puts back what you choose:
 The conversation is never cut in place: the old task stays in the store and the new one starts
 from its history (`history_from`), so a rewind cannot lose anything. Files are written back
 through the task's own environment, wherever it runs, and only content the log recorded for that
-path is written; anything else is reported as not restored (`noeta/host/rewind.py`). The same
+path is written; anything else is reported as not restored (`memex_code/host/rewind.py`). The same
 helpers serve every front end: `/rewind` in the terminal UI and over ACP, the rewind dialog in the
 web app, `rewind_files` in the headless protocol, and `GET` / `POST /tasks/{id}/rewind` over HTTP.

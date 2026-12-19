@@ -1,7 +1,7 @@
 # Claude Code parity tooling
 
-`make parity` measures how what noeta sends to the model differs from what
-Claude Code sent in the same scenario. It is offline: noeta talks to a local
+`make parity` measures how what Memex Code sends to the model differs from what
+Claude Code sent in the same scenario. It is offline: Memex Code talks to a local
 fake Messages endpoint that answers with the model turns recorded from Claude
 Code. Claude Code is closed source, so its prose stays out of this
 repository: the contract under `parity/<version>/` holds interface facts
@@ -11,22 +11,22 @@ each scenario. What exactly is committed is listed under
 [Committed derived data](#committed-derived-data).
 
 The recordings themselves live outside the repository, in
-`$NOETA_PARITY_RECORDINGS` (default `~/cc-recordings`), one directory per
+`$MEMEX_PARITY_RECORDINGS` (default `~/cc-recordings`), one directory per
 recording: `<version>/` and re-recordings `<version>-r<n>/`, each holding
 `<session>/*.json`.
 
 | file | what it does |
 |---|---|
 | `scenarios.json` | the sessions and the steps typed into each (the single list record, distill and replay use) |
-| `project.py` | writes the scenario project (a tiny git repo with a `CLAUDE.md`, a skill, an MCP server, `data.txt`); noeta's copy has the same files in its own places (`NOETA.md`, `.noeta/`) |
+| `project.py` | writes the scenario project (a tiny git repo with a `CLAUDE.md`, a skill, an MCP server, `data.txt`); Memex Code's copy has the same files in its own places (`MEMEX.md`, `.memex/`) |
 | `record.py` | recording proxy between Claude Code and an upstream Messages API |
 | `drive.py` | types a session's steps into Claude Code in tmux, answers prompts with the first choice |
 | `distill.py` | recording → `parity/<version>/` (contract + `script/`) |
-| `replay.py` | fake endpoint + noeta run per session, then the comparison (`make parity`) |
-| `compare.py` | contract vs noeta's capture → `parity/report.md` |
+| `replay.py` | fake endpoint + Memex Code run per session, then the comparison (`make parity`) |
+| `compare.py` | contract vs Memex Code's capture → `parity/report.md` |
 | `facts.py`, `wire.py` | what a request is reduced to; SSE and request kinds |
-| `names.json` | our names for text kinds (Claude Code's by hash, noeta's by pattern) |
-| `own_words.py` | an advisory report of where noeta's texts repeat a run of 45+ characters of Claude Code's recorded texts (`make parity`; always exits 0, ADR-020); it hashes the recordings in memory and skips with a notice when there are none (CI); `parity/own-words-allowed.txt` lists the protocol literals it skips |
+| `names.json` | our names for text kinds (Claude Code's by hash, Memex Code's by pattern) |
+| `own_words.py` | an advisory report of where Memex Code's texts repeat a run of 45+ characters of Claude Code's recorded texts (`make parity`; always exits 0, ADR-020); it hashes the recordings in memory and skips with a notice when there are none (CI); `parity/own-words-allowed.txt` lists the protocol literals it skips |
 
 ## Run
 
@@ -34,7 +34,7 @@ recording: `<version>/` and re-recordings `<version>-r<n>/`, each holding
     uv run python -m scripts.parity.replay --session m2 --keep    # one session, keep scratch dir
     uv run python -m scripts.parity.compare                       # re-compare the last capture
 
-`parity/out/` keeps noeta's raw requests of the last run. A mismatch accepted
+`parity/out/` keeps Memex Code's raw requests of the last run. A mismatch accepted
 as a deviation goes into `parity/deviations.md` with its id (the backticked
 hash in the report) and the reason.
 

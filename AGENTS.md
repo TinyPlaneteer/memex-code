@@ -45,16 +45,16 @@
 - build: `make build` (wheel and sdist into `dist/`)
 - e2e: `make e2e` — `-m live` tests against a real model (providers, ACP); needs credentials, never part of `check`
 - eval: `make eval` — prompt-regression scenarios against a real model, compared to `evals/baseline.json`; `make eval-baseline` re-records it; needs credentials, never part of `check`
-- parity: `make parity` — noeta replayed offline through Claude Code's recorded scenarios, every request difference in `parity/report.md` (`scripts/parity/README.md`); never part of `check`
-- cluster: `make cluster` — worker processes on one Postgres (a throwaway `postgres:16` container, or `NOETA_TEST_POSTGRES_DSN`) under random SIGKILL / SIGSTOP with a scripted provider (`tests/cluster`); a known gap is an `xfail(strict=True)` there; `NOETA_CLUSTER_SEED` replays a run; never part of `check`
+- parity: `make parity` — Memex Code replayed offline through Claude Code's recorded scenarios, every request difference in `parity/report.md` (`scripts/parity/README.md`); never part of `check`
+- cluster: `make cluster` — worker processes on one Postgres (a throwaway `postgres:16` container, or `MEMEX_TEST_POSTGRES_DSN`) under random SIGKILL / SIGSTOP with a scripted provider (`tests/cluster`); a known gap is an `xfail(strict=True)` there; `MEMEX_CLUSTER_SEED` replays a run; never part of `check`
 - check: `make check` — ruff, mypy --strict, `scripts/lint-naming.py`, `scripts/lint-layout.py` (placement), `lint-imports` (layering), pytest with coverage ≥ 85, `make example` (the example plugins), `scripts/check-docs.sh`
 - docs: `make docs` — the docs site (VitePress in `docs/`, diagrams in `docs/diagrams/`, `npm run diagrams` restyles them); needs node, never part of `check`; `make docs-dev` previews it
-- frontends: `make frontends` — each front end's own checks (`web/`: npm typecheck, vitest, Playwright against a real `noeta serve` on a scripted provider); needs node and a browser, never part of `check`
+- frontends: `make frontends` — each front end's own checks (`web/`: npm typecheck, vitest, Playwright against a real `memex serve` on a scripted provider); needs node and a browser, never part of `check`
 - release: tag push per `docs/releasing.md` — approval gate
 
 ## Gates
 
-- Automated gates (required for done): `make check`. CI's test job runs the same target; CI-only on top: the Postgres parameters of the store contract tests (`NOETA_TEST_POSTGRES_DSN`), the Python 3.11 / 3.12 / 3.13 matrix, the `cluster` job (`make cluster` against a Postgres service container), and the `macos` job (the test suite on macOS, Python 3.12).
+- Automated gates (required for done): `make check`. CI's test job runs the same target; CI-only on top: the Postgres parameters of the store contract tests (`MEMEX_TEST_POSTGRES_DSN`), the Python 3.11 / 3.12 / 3.13 matrix, the `cluster` job (`make cluster` against a Postgres service container), and the `macos` job (the test suite on macOS, Python 3.12).
 - `make check` can't judge model-facing prompt text or provider wire behavior. A change there also runs `make eval` (no scenario may regress; re-record the baseline when a scenario changes) and the relevant `make e2e` tests.
 - Approval gates (the maintainer signs off before running): release, data migration or deletion on a host's store.
 
@@ -64,13 +64,13 @@
 - Prefer existing patterns in the repo, keep changes focused, and avoid unrelated refactors.
 - Architecturally, prefer deep modules: a small interface hiding a substantial implementation.
 - The interface is the test surface; don't introduce a seam without a real need to substitute the implementation.
-- Put new code where `CONTEXT.md`: Where code goes says, and respect the layering (`CONTEXT.md`: Layers): the kernel carries no capability; a plugin imports only `noeta.core` and `noeta.toolkit`. `lint-imports` and `scripts/lint-layout.py` enforce it.
+- Put new code where `CONTEXT.md`: Where code goes says, and respect the layering (`CONTEXT.md`: Layers): the kernel carries no capability; a plugin imports only `memex_code.core` and `memex_code.toolkit`. `lint-imports` and `scripts/lint-layout.py` enforce it.
 - Name things for what they do, never a metaphor — in code, doc terms, and file slugs alike.
 - Run verification matched to the risk; if you can't verify, say why.
 
 ## Release
 
-- A merged behavior change to `noeta/` should be followed by a release; the published package must not lag `main`.
+- A merged behavior change to `memex_code/` should be followed by a release; the published package must not lag `main`.
 - Bumps are patch by default — minor/major is the maintainer's explicit call.
 - Follow `docs/releasing.md`. Human sign-off = pushing the `vX.Y.Z` tag.
 

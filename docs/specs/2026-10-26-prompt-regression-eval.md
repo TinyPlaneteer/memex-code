@@ -16,7 +16,7 @@ on `make check` alone.
 ## Non-goals
 
 - Replacing the public benchmark runs (`bench/README.md`: Terminal-Bench /
-  SWE-bench through `noeta-agent`'s harbor adapter); those stay the headline numbers.
+  SWE-bench through `memex-agent`'s harbor adapter); those stay the headline numbers.
 - Putting a live-LLM step into `make check` or CI.
 
 ## Context
@@ -32,16 +32,16 @@ still owed. Today the only honest gate for such a change is the note `AGENTS.md`
 
 - Home: top-level `evals/` (run as `python -m evals`), outside the wheel and outside `tests/` so
   pytest never collects it. ruff lints it and mypy --strict checks it (`make check`).
-- Credentials come from `evals/live_env.py` (`NOETA_LIVE_*`, repo-root `.env`); `--provider`
-  picks anthropic (default) / openai_compat / responses, `--model` overrides `NOETA_LIVE_MODEL`.
+- Credentials come from `evals/live_env.py` (`MEMEX_LIVE_*`, repo-root `.env`); `--provider`
+  picks anthropic (default) / openai_compat / responses, `--model` overrides `MEMEX_LIVE_MODEL`.
 - The eval model is DeepSeek V4.1 Flash (anthropic adapter): the
   baseline is recorded on it.
 - A trial is set up the way a host sets up a task, through public interfaces only: the default
-  agents (`noeta.agents.default_agents`) with plugin settings by name (rules, hooks, MCP
+  agents (`memex_code.agents.default_agents`) with plugin settings by name (rules, hooks, MCP
   servers), one-shot unless the scenario has follow-up turns, the scenario's
   `permission_mode` (default `bypassPermissions`) or a mode switch through the permissions
   plugin's mode signal before the goal, approvals and questions answered by a scripted person
-  through `Client.answer` (found with `noeta.host.pending.pending_tree`), follow-up turns sent
+  through `Client.answer` (found with `memex_code.host.pending.pending_tree`), follow-up turns sent
   with `Client.send` (optionally after changing the workspace). An approval reply must say
   allow or deny.
 - Isolation: each trial has its own root (workspace, memory directory under a home layout,
@@ -49,8 +49,8 @@ still owed. Today the only honest gate for such a change is the note `AGENTS.md`
   commands run with `HOME` / `XDG_*` set to the trial's home and find a throwaway virtualenv
   (with pytest) first on `PATH`, the repo's `.venv` taken off it, so nothing they run leads back
   to the repo, where the answers are; every record lists calls naming the repo
-  (`repo_access`). `NOETA_HOME` points at a temp directory once per process (`run_trial` makes
-  sure of it): noeta reads it from the environment, so it cannot differ between concurrent
+  (`repo_access`). `MEMEX_HOME` points at a temp directory once per process (`run_trial` makes
+  sure of it): Memex Code reads it from the environment, so it cannot differ between concurrent
   trials.
 - Scoring: each scenario 0..1 from tool calls (grouped per model response), tool results,
   recorded events, files on disk and a hash of the whole workspace before and after. A yes/no
@@ -76,7 +76,7 @@ still owed. Today the only honest gate for such a change is the note `AGENTS.md`
   started in), permissions (denied call, deny
   rule), a PreToolUse hook, MCP tool use.
 - No todo scenario: Claude Code 2.1.312's default tool set has no todo tool
-  (`parity/2.1.312/tools.json`), and noeta's default agents expose none since the todo plugin
+  (`parity/2.1.312/tools.json`), and Memex Code's default agents expose none since the todo plugin
   was removed; multi-step tracking is covered by `compaction_resume_edits` without one.
 - The delegation fixture (`platform_large`) is 24 modules, ~4,900 lines (~46K tokens, ~1,600
   lines per subsystem): past what the Agent tool's description calls "a few tool calls". The
@@ -97,7 +97,7 @@ still owed. Today the only honest gate for such a change is the note `AGENTS.md`
 - Tolerance: −0.34 per scenario (two of three trials flipping), −0.05 overall; a scenario
   whose 9-trial baseline is bimodal gets its own wider tolerance in `per_scenario`, since no
   3-trial result can tell a regression from noise there (`hook_block_adapts`: 0.4). A
-  scenario held down by a noeta defect is listed in the baseline's `known_gaps`: shown, never
+  scenario held down by a Memex Code defect is listed in the baseline's `known_gaps`: shown, never
   a regression, kept out of the overall comparison; re-record its row once the fix lands.
   `delegate_parallel_review` at 2/9 can only show a full flip.
 - The degraded-prompt check uses `--system-prompt-file` (replace main's prompt for one run).
@@ -118,17 +118,17 @@ still owed. Today the only honest gate for such a change is the note `AGENTS.md`
 - [x] Cover every feature area with a structural scorer: skills, memory, reminders,
       compaction, background sub-agents, plan mode, permissions, hooks, MCP (`eval-coverage`).
 - [x] Re-record the baseline on DeepSeek V4.1, 9 trials, with per-scenario tolerances.
-- [ ] Follow-up (noeta, not the eval): the memory directory is outside the write fence. The
+- [ ] Follow-up (Memex Code, not the eval): the memory directory is outside the write fence. The
       memory prompt says to write it with Write / Edit, but the permissions plugin refuses any
       write outside the working directories (`rule_check._edit`), in the CLI too
       (`cli/config.py` adds no write root for it). `memory_save` scores low until it is fixed
       (being fixed on `ctx-compact-plan`).
-- [ ] Follow-up (noeta): a task created with `permission_mode: "plan"` (the TUI's and
-      `noeta -p --permission-mode plan`'s way) records the mode but no plan, so the plan-mode
+- [ ] Follow-up (Memex Code): a task created with `permission_mode: "plan"` (the TUI's and
+      `memex -p --permission-mode plan`'s way) records the mode but no plan, so the plan-mode
       note (`modes.mode_reminders`, which needs `st.plan`) is never sent and the model edits
       away. Also, a mode switch taken in one batch with the goal skips the note on the first
       request (`same_turn`). The eval switches modes before sending the goal.
-- [ ] Follow-up (noeta): `FileTools` allows writing only to `noeta_home()/plans`, not to
+- [ ] Follow-up (Memex Code): `FileTools` allows writing only to `memex_home()/plans`, not to
       `Permissions(plans_dir=...)`; a host that moves the plan directory has to add it to
       `fs.write_roots` itself.
 

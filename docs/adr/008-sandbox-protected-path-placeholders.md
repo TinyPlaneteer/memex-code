@@ -7,14 +7,14 @@
 
 With the sandbox on, `Bash` may write anywhere in the working directory without asking. Some
 paths there are run or read as configuration later, outside the sandbox and without a person's
-confirmation: noeta's own `.noeta/` (settings, hooks, plugins), git's hooks and config, and the
+confirmation: Memex Code's own `.memex/` (settings, hooks, plugins), git's hooks and config, and the
 settings package managers and build tools execute code from. A sandboxed command that writes
 one of them escapes the sandbox on the next ordinary command. Making existing ones read-only is
 not enough: a command can create a missing git pre-commit hook or `.npmrc`.
 
 ## Decision
 
-- The protected paths (`noeta/toolkit/protected_paths.py`; also git's hooks and config,
+- The protected paths (`memex_code/toolkit/protected_paths.py`; also git's hooks and config,
   submodules' configs and hooks, and `core.hooksPath`) are read-only inside the sandbox.
 - Those that would be executed on the next ordinary command without a confirmation step are
   covered, when missing, by an empty read-only placeholder for the command's lifetime, so they
@@ -23,7 +23,7 @@ not enough: a command can create a missing git pre-commit hook or `.npmrc`.
   placeholder.
 - No directory above a protected path can be renamed away.
 - The sandbox itself is Claude Code's `sandbox` settings, implemented with bubblewrap on Linux
-  and Seatbelt on macOS (`noeta/toolkit/sandbox.py`).
+  and Seatbelt on macOS (`memex_code/toolkit/sandbox.py`).
 
 ## Rationale
 
@@ -40,7 +40,7 @@ working directory read-only (defeats the sandbox's purpose); asking before every
 ## Consequences
 
 - Inside the sandbox, `git init` fails in a directory that is not a repository, and nothing
-  under `.noeta/` can be written by a command (the permission rules still let `Edit` / `Write`
-  change `.noeta/skills` and `.noeta/commands`).
+  under `.memex/` can be written by a command (the permission rules still let `Edit` / `Write`
+  change `.memex/skills` and `.memex/commands`).
 - Placeholders are hidden from git when the working directory is a repository's top.
 - A newly found code-running path is added to the protected set.

@@ -1,12 +1,12 @@
 # Web, desktop and editors
 
-Besides the [terminal UI](./terminal.md), noeta has a web app (`web/`), a desktop app
-(`desktop/`) and an Agent Client Protocol agent for editors (`noeta acp`). This page says how to
+Besides the [terminal UI](./terminal.md), Memex Code has a web app (`web/`), a desktop app
+(`desktop/`) and an Agent Client Protocol agent for editors (`memex acp`). This page says how to
 run each and how to attach any of them to a server.
 
 ## One API underneath
 
-Every front end is a translation of the same client API (`noeta/core/client.py`: create, send,
+Every front end is a translation of the same client API (`memex_code/core/client.py`: create, send,
 answer, cancel, read, watch). None of them holds task state: what they show is read from the
 task's log, so the same task can be opened in the terminal, then in the browser, then in an
 editor, and each sees the whole conversation.
@@ -15,24 +15,24 @@ editor, and each sees the whole conversation.
 
 | Front end | Talks to | Code |
 |---|---|---|
-| Terminal UI | `AppAPI`: `LocalApp` in process, `RemoteApp` with `--server` | `tui/`, `noeta/host/app.py`, `noeta/host/remote.py` |
-| `noeta -p`, Agent SDK | Claude Code's stream-json protocol, in process | `noeta/cli/headless.py`, `noeta/host/stream_json.py` |
-| Web app | `noeta serve`'s HTTP API | `web/src/api/client.ts`, `noeta/host/http.py` |
-| Desktop app | the web app, over a `noeta serve` it starts | `desktop/src/server.ts` |
-| Editors (Zed, JetBrains, Neovim, …) | ACP on stdio, in process or `--server` | `noeta/host/acp.py` |
-| Your program | `noeta.Client` / `noeta.LocalApp`, or `noeta.RemoteClient` | [Python API](../reference/python-api.md) |
+| Terminal UI | `AppAPI`: `LocalApp` in process, `RemoteApp` with `--server` | `tui/`, `memex_code/host/app.py`, `memex_code/host/remote.py` |
+| `memex -p`, Agent SDK | Claude Code's stream-json protocol, in process | `memex_code/cli/headless.py`, `memex_code/host/stream_json.py` |
+| Web app | `memex serve`'s HTTP API | `web/src/api/client.ts`, `memex_code/host/http.py` |
+| Desktop app | the web app, over a `memex serve` it starts | `desktop/src/server.ts` |
+| Editors (Zed, JetBrains, Neovim, …) | ACP on stdio, in process or `--server` | `memex_code/host/acp.py` |
+| Your program | `memex_code.Client` / `memex_code.LocalApp`, or `memex_code.RemoteClient` | [Python API](../reference/python-api.md) |
 
-A new outside protocol is another translation in `noeta/host`, never a second API.
+A new outside protocol is another translation in `memex_code/host`, never a second API.
 
 ## The web app
 
-The web app ships inside the `noeta` package: there is nothing to build. With the `server`
-extra installed (`uv tool install 'noeta[tui,server]'`), start a server and open the address it
+The web app ships inside the `memex` package: there is nothing to build. With the `server`
+extra installed (`uv tool install 'memex-code[tui,server]'`), start a server and open the address it
 prints:
 
 ```bash
-noeta serve
-# noeta serve: http://127.0.0.1:8642/#token=…
+memex serve
+# memex serve: http://127.0.0.1:8642/#token=…
 ```
 
 Every start prints that line on stderr, token included, so the address opens the page signed
@@ -43,23 +43,23 @@ page asks for it once.
 
 ### Keep it running
 
-`noeta serve` runs in the foreground. To have it start at login and come back after a crash,
+`memex serve` runs in the foreground. To have it start at login and come back after a crash,
 install it as a user service of the operating system (systemd on Linux, launchd on macOS):
 
 ```bash
-noeta service install            # takes the same flags as noeta serve
-noeta service status             # is it running, and its addresses
-noeta service logs
+memex service install            # takes the same flags as memex serve
+memex service status             # is it running, and its addresses
+memex service logs
 ```
 
-`restart`, `stop`, `start` and `uninstall` do what they say, and `noeta update` restarts an
-installed service after upgrading. What it writes and where: [the noeta command](../reference/cli.md#noeta-service).
+`restart`, `stop`, `start` and `uninstall` do what they say, and `memex update` restarts an
+installed service after upgrading. What it writes and where: [the Memex Code command](../reference/cli.md#memex-service).
 
 ### From another machine
 
-`noeta serve` answers on `127.0.0.1` only by default. Two ways to reach it from elsewhere:
+`memex serve` answers on `127.0.0.1` only by default. Two ways to reach it from elsewhere:
 
-- **Bind every address**: `noeta serve --host 0.0.0.0` (or `noeta service install --host
+- **Bind every address**: `memex serve --host 0.0.0.0` (or `Memex Code service install --host
   0.0.0.0`). It prints one address per name and IP of this machine, each with the token, and
   answers those names without `--allow-host`; add `--allow-host` for any other name it is
   reached by (a DNS alias, a proxy). Traffic is plain HTTP, so keep it to a network you trust.
@@ -78,7 +78,7 @@ search box narrows every project's sessions at once; **Archived** at the bottom 
 archived ones. The page remembers the project you last opened.
 
 With no project picked, a new session gets a scratch folder of its own,
-`~/.noeta/scratch/<date>/<id>/` (under `NOETA_HOME`): somewhere to try a thing without choosing
+`~/.memex/scratch/<date>/<id>/` (under `MEMEX_HOME`): somewhere to try a thing without choosing
 a folder first. Those sessions are listed after the projects under **Scratch**, grouped by day,
 newest first. Picking **Scratch**, or **Use a scratch folder instead** under a picked project,
 makes the next session a scratch one again. Scratch cannot be removed and has no **+**.
@@ -95,42 +95,42 @@ dark themes and a phone-sized layout (`web/screenshots/README.md` lists each wit
 
 The page's files are served without a token (they hold none) with a content security policy
 that lets the page talk only to its own server. A page served from somewhere else may call the
-API only from an origin you name: `noeta serve --allow-origin https://ui.example.com`.
+API only from an origin you name: `memex serve --allow-origin https://ui.example.com`.
 
-What it does not have: cloud environments, repository and branch pickers (noeta runs in folders
+What it does not have: cloud environments, repository and branch pickers (Memex Code runs in folders
 on the server's machine), a terminal pane and a file tree. A session cannot be deleted, since
 the store keeps every task's log; archive hides it.
 
 ### Developing the page
 
 The page's source is `web/` (React and Vite). `npm run dev` there runs Vite and proxies the API
-to a running `noeta serve` (`NOETA_SERVER`, default `http://127.0.0.1:8642`); `npm run build`
-writes `web/dist`, which `noeta serve --web web/dist` serves instead of the bundled copy.
+to a running `memex serve` (`MEMEX_SERVER`, default `http://127.0.0.1:8642`); `npm run build`
+writes `web/dist`, which `memex serve --web web/dist` serves instead of the bundled copy.
 `make frontends` runs every front end's tests.
 
 ## The desktop app
 
-The desktop app is the web app in its own window, over a local `noeta serve` it starts and
+The desktop app is the web app in its own window, over a local `memex serve` it starts and
 stops. Installers for macOS (`.dmg`) and Linux (`.AppImage`, `.deb`) are attached to each
-[GitHub Release](https://github.com/initxy/noeta/releases). They are not signed: on macOS,
+[GitHub Release](https://github.com/TinyPlaneteer/memex-code/releases). They are not signed: on macOS,
 right-click the app and choose **Open** the first time (double-clicking says it cannot be
-checked); an AppImage needs `chmod +x` first. The app does not carry noeta itself: install it on
-the same machine with the server extra (`uv tool install 'noeta[tui,server]'`); when it is
+checked); an AppImage needs `chmod +x` first. The app does not carry Memex Code itself: install it on
+the same machine with the server extra (`uv tool install 'memex-code[tui,server]'`); when it is
 missing the window shows that line.
 
-Nothing to connect or paste: on launch it finds `noeta`, picks a free loopback port, makes a
+Nothing to connect or paste: on launch it finds `memex`, picks a free loopback port, makes a
 fresh token for that run, and starts
 
 ```text
-noeta serve --host 127.0.0.1 --port <free port> --web <the app's web files>
+memex serve --host 127.0.0.1 --port <free port> --web <the app's web files>
 ```
 
-in your home directory, with the token in the server's environment (`NOETA_SERVER_TOKEN`),
+in your home directory, with the token in the server's environment (`MEMEX_SERVER_TOKEN`),
 never on its command line (`desktop/src/server.ts`). Quitting stops the server.
 
-It looks for `noeta` on `PATH` and in `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`
+It looks for `memex` on `PATH` and in `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`
 (an app started from the Dock does not get the login shell's `PATH`); set
-`NOETA_DESKTOP_NOETA` or `noetaPath` in the app's `settings.json` (Settings, `⌘,`) to name
+`MEMEX_DESKTOP_MEMEX` or `memexPath` in the app's `settings.json` (Settings, `⌘,`) to name
 another.
 
 **Add project** (the column's **+**, File > Add Project…, `⌘O`) opens the system's folder
@@ -183,14 +183,14 @@ the Settings tab's memory, MCP and hooks sections. Switch one off for a session 
 goes with it; a tool no plugin gives a view of gets a plain card (its input, its output).
 Approvals and questions, rewind, the conversation and the model picker are the page's own.
 
-## Editors: `noeta acp`
+## Editors: `memex acp`
 
-`noeta acp` serves the [Agent Client Protocol](https://agentclientprotocol.com) on stdin and
-stdout, so Zed, JetBrains IDEs, Neovim and other ACP clients can run noeta as their agent. It
+`memex acp` serves the [Agent Client Protocol](https://agentclientprotocol.com) on stdin and
+stdout, so Zed, JetBrains IDEs, Neovim and other ACP clients can run Memex Code as their agent. It
 needs the `acp` extra:
 
 ```bash
-uv tool install --reinstall 'noeta[tui,acp]'
+uv tool install --reinstall 'memex-code[tui,acp]'
 ```
 
 In Zed, add it to `settings.json`:
@@ -198,19 +198,19 @@ In Zed, add it to `settings.json`:
 ```json
 {
   "agent_servers": {
-    "noeta": { "command": "noeta", "args": ["acp"] }
+    "memex": { "command": "memex", "args": ["acp"] }
   }
 }
 ```
 
-Model and provider come from noeta's own settings, as for the terminal UI (the editor's
-environment is passed to the process, so `NOETA_MODEL` and `NOETA_API_KEY` set there work too).
-`--effort` (or `NOETA_EFFORT`, `config.toml` `effort`) and `--permission-mode` in `args`
+Model and provider come from Memex Code's own settings, as for the terminal UI (the editor's
+environment is passed to the process, so `MEMEX_MODEL` and `MEMEX_API_KEY` set there work too).
+`--effort` (or `MEMEX_EFFORT`, `config.toml` `effort`) and `--permission-mode` in `args`
 (`["--permission-mode", "acceptEdits", "acp"]`) set every new session's starting effort and mode.
 
-How it maps (`noeta/host/acp.py`):
+How it maps (`memex_code/host/acp.py`):
 
-- **One ACP session is one noeta task.** `session/new` creates a task in the editor's directory;
+- **One ACP session is one Memex Code task.** `session/new` creates a task in the editor's directory;
   `session/load` opens an existing one and replays its history. What the task records is
   translated into ACP session updates as it lands: text, thoughts, tool calls with their kind and
   diff, the plan (todos).
@@ -230,24 +230,24 @@ How it maps (`noeta/host/acp.py`):
 
 ## Attach to a server
 
-The terminal UI and `noeta acp` can drive a server's tasks instead of running them here; the web
+The terminal UI and `memex acp` can drive a server's tasks instead of running them here; the web
 and desktop apps always do.
 
 ```bash
 # on the server
-noeta serve --host 0.0.0.0           # prints its addresses, each with #token=…
+memex serve --host 0.0.0.0           # prints its addresses, each with #token=…
 
 # on your machine
-export NOETA_SERVER_TOKEN=...                   # the token from that address
-noeta --server http://api.internal:8642         # the terminal UI
-noeta acp --server http://api.internal:8642     # an editor (put this in agent_servers)
+export MEMEX_SERVER_TOKEN=...                   # the token from that address
+memex --server http://api.internal:8642         # the terminal UI
+memex acp --server http://api.internal:8642     # an editor (put this in agent_servers)
 ```
 
-`noeta serve` always requires a bearer token (`--no-token` only on a loopback address). On the
-server's own machine a client finds the token by itself, so `NOETA_SERVER_TOKEN` is needed only
+`memex serve` always requires a bearer token (`--no-token` only on a loopback address). On the
+server's own machine a client finds the token by itself, so `MEMEX_SERVER_TOKEN` is needed only
 from elsewhere ([Run it as a server › The token](./server.md#the-token)). Before it starts, a
 client checks the server answers `GET /agents` with the token and says what is wrong when it
-does not (`noeta/cli/server_token.py`).
+does not (`memex_code/cli/server_token.py`).
 
 A front end attached to a server needs no model of its own. A new task runs on the server's
 model, and in a scratch folder of its own unless `--cwd PATH` names a directory on the server
@@ -256,7 +256,7 @@ server's: `--plugin-dir` and the other flags that shape the tasks run here (`--s
 `--mcp-config`, `--allowedTools`, …) are refused, and `/reload-plugins` asks you to restart the
 workers. A request may set only the task config a client may (model, effort, permission mode,
 …); `bypassPermissions` is refused when the server was started with
-`--disable-bypass-permissions`. `noeta -p` always runs here and refuses `--server`; a program that
+`--disable-bypass-permissions`. `memex -p` always runs here and refuses `--server`; a program that
 wants the headless protocol against a server uses its `/stream-json` WebSocket.
 
 Deployment, workers, workspaces and the token in depth: [Run it as a server](./server.md); every

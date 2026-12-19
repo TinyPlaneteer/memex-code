@@ -1,19 +1,19 @@
 # Built-in plugins
 
-Every plugin noeta ships, with what it does, which agents run it, the tools and commands it
+Every plugin Memex Code ships, with what it does, which agents run it, the tools and commands it
 adds, the `Extension` hooks it implements, and its settings. The built-ins register in
-`pyproject.toml` under `[project.entry-points."noeta.plugins"]` exactly as a third-party plugin
+`pyproject.toml` under `[project.entry-points."memex_code.plugins"]` exactly as a third-party plugin
 would. To write your own, see [Write a plugin](../guides/plugins.md).
 
-A plugin's settings are its constructor's keywords. Set them in `~/.noeta/config.toml` under
+A plugin's settings are its constructor's keywords. Set them in `~/.memex/config.toml` under
 `[plugins.<name>]`, or in an agent file's `plugins` list as `- <name>: {key: value}`; every
 plugin also takes `enabled = false`, which switches it off for every agent. Settings marked
 **SDK** take a Python object (a callable, a transport, a client) and can only be given from
-host code (`noeta.default_agents(plugins=…)`, `build_agents`).
+host code (`memex_code.default_agents(plugins=…)`, `build_agents`).
 
 ## Which agents run which plugin
 
-The built-in agents are the files in `noeta/agents/files/`. A plugin file's `add_to` or
+The built-in agents are the files in `memex_code/agents/files/`. A plugin file's `add_to` or
 `[agents.<name>] add_plugins` adds more.
 
 | Plugin | `main` | `general-purpose` | `Explore`, `Plan` | Notes |
@@ -28,9 +28,9 @@ The built-in agents are the files in `noeta/agents/files/`. A plugin file's `add
 | `fs` | ✓ | ✓ | ✓ (`tools: [Read]`) | |
 | `hooks` | ✓ | ✓ | ✓ | |
 | `instructions` | ✓ | ✓ | ✓ | |
-| `markdown_commands` | ✓ | ✓ | ✓ | added to every agent by the `noeta` command |
-| `mcp` | ✓ | ✓ | ✓ | off until set; the `noeta` command sets it |
-| `memory` | ✓ | | | off until set; the `noeta` command sets it |
+| `markdown_commands` | ✓ | ✓ | ✓ | added to every agent by the `memex` command |
+| `mcp` | ✓ | ✓ | ✓ | off until set; the `memex` command sets it |
+| `memory` | ✓ | | | off until set; the `memex` command sets it |
 | `permissions` | ✓ | ✓ | ✓ | |
 | `plan_mode` | ✓ | ✓ | ✓ | |
 | `project_status` | ✓ | | | |
@@ -46,16 +46,16 @@ The built-in agents are the files in `noeta/agents/files/`. A plugin file's `add
 | `web` | ✓ | ✓ | ✓ | `WebSearch` only with a search key |
 | `workflow` | ✓ | | | |
 
-"Off until set" (`noeta/agents/__init__.py` `OFF_UNLESS_SET`): `memory` writes under a
+"Off until set" (`memex_code/agents/__init__.py` `OFF_UNLESS_SET`): `memory` writes under a
 directory and `mcp` starts the servers it is given, so `default_agents` keeps them off until
-the host passes a setting for them. The `noeta` command passes one for both
-(`noeta/cli/config.py`), so in the terminal, `-p`, `noeta worker` and `noeta serve` both are
+the host passes a setting for them. The `memex` command passes one for both
+(`memex_code/cli/config.py`), so in the terminal, `-p`, `memex worker` and `memex serve` both are
 on. An agent file
 that names no `plugins` (a plain Claude Code agent file) gets `general-purpose`'s set
 (`DEFAULT_PLUGINS`). `tool_search` and `structured_output` are added to every agent built from
 agent files that does not name them (`ALWAYS_PLUGINS`).
 
-The `noeta` command also fills some settings from noeta's places and the settings files:
+The `memex` command also fills some settings from Memex Code's places and the settings files:
 `memory.home`, `hooks.settings_files`, `mcp.settings_files` and `mcp.project`, the `skills`
 directories and listing budget, `instructions.user_dir` and `managed_dir`, the `permissions`
 rules and mode, `plan_mode`'s settings, `fs.write_roots` (the additional directories), and
@@ -68,11 +68,11 @@ those, key by key.
 |---|---|---|
 | every agent, for good | `[plugins.<name>] enabled = false` | when the agents are made again (`/reload-plugins`, a restart) |
 | one task | the task config's `plugins_off`: `/plugins` in the terminal UI, the plugins dialog in the web and desktop apps, or the `config` signal | from the task's next turn on, on every worker; its sub-agents inherit it |
-| new tasks on this machine | `~/.noeta/plugin-switches.json` (`{"off": [...]}`), written by the same menus and `PUT /plugins/{name}` | for tasks created afterwards |
+| new tasks on this machine | `~/.memex/plugin-switches.json` (`{"off": [...]}`), written by the same menus and `PUT /plugins/{name}` | for tasks created afterwards |
 
 A plugin switched off for a task keeps folding its records, so switching it back on loses
 nothing. Every installed plugin can be switched per task, and of the built-ins only those a
-task runs well without (`noeta/host/plugins.py` `SWITCHABLE_BUILTINS`): `ask_user`,
+task runs well without (`memex_code/host/plugins.py` `SWITCHABLE_BUILTINS`): `ask_user`,
 `checkpoints`, `findings`, `mcp`, `memory`, `project_status`, `quiet_nudge`, `schedule`,
 `skills`, `title`, `todos`, `web`, `workflow`. The others (the permission gate, the file and shell tools, …) a
 task is built on; only `enabled = false` removes them. A Claude Code plugin's parts belong to
@@ -109,7 +109,7 @@ work through prompt text, reminders, gates and records.
 
 ### `ask_user`
 
-`noeta/plugins/ask_user` — offers `AskUserQuestion` where a question can be answered: in a task
+`memex_code/plugins/ask_user` — offers `AskUserQuestion` where a question can be answered: in a task
 a person follows (`interactive` is not `false`), or one whose client answers prompts
 (`permission_prompt_tool`). A question already asked stays answerable if that changes. Child
 tasks inherit the task's say on asking (`inherit`). No settings.
@@ -118,7 +118,7 @@ Hooks: `tools`, `inherit`.
 
 ### `budget`
 
-`noeta/plugins/budget.py` — lifetime caps on a task: model calls, tool calls, cost, sub-agents
+`memex_code/plugins/budget.py` — lifetime caps on a task: model calls, tool calls, cost, sub-agents
 spawned and sub-agent depth (Claude Code's SDK has `maxTurns` and `maxBudgetUsd`). A call past
 a cap is refused. The counts are folded from the task's log, so every worker enforces the same
 caps.
@@ -137,10 +137,10 @@ Hooks: `before_model`, `before_tool`, `after_tool`, `on_event`, `reduce`.
 
 ### `checkpoints`
 
-`noeta/plugins/checkpoints.py` — file checkpoints for rewind. Right before `Edit`, `Write` or
+`memex_code/plugins/checkpoints.py` — file checkpoints for rewind. Right before `Edit`, `Write` or
 `NotebookEdit` runs, the file's content is recorded, once per file and prompt, content-addressed
 (a blob is recorded once per task). Front ends read the `snapshot` records
-(`noeta/host/rewind.py`) and send a `restore_files` signal, which writes files back through
+(`memex_code/host/rewind.py`) and send a `restore_files` signal, which writes files back through
 the task's exec env, wherever it runs. It only restores what this task's log (and the
 conversations it continues, and their sub-agents) snapshotted. Changes made through `Bash` are
 not tracked, as in Claude Code. No settings.
@@ -149,7 +149,7 @@ Hooks: `on_event`, `reduce`.
 
 ### `compaction`
 
-`noeta/plugins/compaction` — keeps a long task inside its model's context window: summarizes
+`memex_code/plugins/compaction` — keeps a long task inside its model's context window: summarizes
 the conversation when it nears the threshold, on `/compact`, or when the provider reports an
 overflow, then puts back recently read files. A resumed task must get the same settings, since
 they shape the request bytes. How it works: [Context, caching and compaction](../how-it-works/context.md).
@@ -159,14 +159,14 @@ Hooks: `commands`, `run_command`, `reminders`, `on_start`, `before_model`, `on_e
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `auto_compact_window` | `$NOETA_AUTO_COMPACT_WINDOW`, else the model's window | cap, in tokens, on the window the threshold derives from |
-| `auto_compact_percent` | `$NOETA_AUTOCOMPACT_PCT_OVERRIDE` | fire at this percentage of the effective window when that is lower than the default threshold |
+| `auto_compact_window` | `$MEMEX_AUTO_COMPACT_WINDOW`, else the model's window | cap, in tokens, on the window the threshold derives from |
+| `auto_compact_percent` | `$MEMEX_AUTOCOMPACT_PCT_OVERRIDE` | fire at this percentage of the effective window when that is lower than the default threshold |
 | `auto` | `true` | compact automatically (`/compact` works either way) |
 | `compaction_model` | the task's model | another model for the summarize call only |
 | `restore_files` | `true` | re-read recently used files after the summary |
 | `read_tool` | the task's `Read` | **SDK**: the tool that re-reads them |
 | `transcripts` | `true` | write the whole conversation to `<home>/projects/<workspace>/<task id>.jsonl` at each compaction (local workspaces only) and point the summary at it |
-| `home` | noeta's home | where those transcripts go |
+| `home` | Memex Code's home | where those transcripts go |
 | `auto_compact_precompute` | `true` | write the summary in the background from about 80% of the effective window, to swap in at the threshold |
 | `auto_compact_clear_results` | `false` | once more than `auto_compact_clear_idle_seconds` passed since the last model call (the cache is cold), clear older results of clearable tools |
 | `auto_compact_clear_idle_seconds` | `3900` | the idle time for the above |
@@ -176,7 +176,7 @@ Hooks: `commands`, `run_command`, `reminders`, `on_start`, `before_model`, `on_e
 
 ### `empty_reply`
 
-`noeta/plugins/empty_reply.py` — Claude Code's empty-reply nudge. A reply with no text and no
+`memex_code/plugins/empty_reply.py` — Claude Code's empty-reply nudge. A reply with no text and no
 tool call (reasoning alone counts as nothing) is not kept, and the model is asked to go on, once
 per step; asked already with nothing new since, the turn ends without an answer. Without this
 plugin the first empty reply ends the turn. No settings.
@@ -185,7 +185,7 @@ Hooks: `on_empty_reply`.
 
 ### `environment`
 
-`noeta/plugins/environment` — what Claude Code tells the model about where it runs: a git
+`memex_code/plugins/environment` — what Claude Code tells the model about where it runs: a git
 snapshot and the commit-attribution note in the first user turn, the environment (model line,
 deferred tools, token budget, today's date) as a system turn after it, and a `<total_tokens>`
 budget note after every prompt and tool result. Everything is captured through the task's exec
@@ -212,7 +212,7 @@ Hooks: `reminders`, `on_start`, `before_model`, `on_event`, `reduce`, `inherit`,
 
 ### `findings`
 
-`noeta/plugins/findings.py` — `ReportFindings`: a code review's findings handed to the front end
+`memex_code/plugins/findings.py` — `ReportFindings`: a code review's findings handed to the front end
 as typed data. They reach the person as a `core` / `notice` record of kind `findings`; the
 model is told only how many were recorded. No settings.
 
@@ -220,7 +220,7 @@ Hooks: `tools`.
 
 ### `fs`
 
-`noeta/plugins/fs` — the file tools `Read`, `Write`, `Edit` and `NotebookEdit`, run through the
+`memex_code/plugins/fs` — the file tools `Read`, `Write`, `Edit` and `NotebookEdit`, run through the
 task's exec env; `@path` mentions in the person's message attach those files. Where a write may
 land is the permission layer's question, as in Claude Code.
 
@@ -237,13 +237,13 @@ Hooks: `tools`, `reminders`, `before_model`, `before_tool`, `after_tool`, `on_ev
 
 ### `hooks`
 
-`noeta/plugins/hooks` — Claude Code's hooks: `command`, `http`, `prompt`, `agent`, `mcp_tool`
-and client callbacks run at fixed points of a task. The events noeta fires: `PreToolUse`,
+`memex_code/plugins/hooks` — Claude Code's hooks: `command`, `http`, `prompt`, `agent`, `mcp_tool`
+and client callbacks run at fixed points of a task. The events Memex Code fires: `PreToolUse`,
 `PostToolUse`, `PostToolUseFailure`, `PostToolBatch`, `UserPromptSubmit`, `Stop`,
 `StopFailure`, `SubagentStart`, `SubagentStop`, `SessionStart`, `SessionEnd`, `PreCompact`,
 `PostCompact`, `PostModelSwitch`, `PermissionRequest`, `PermissionDenied`, `Notification`,
 `CwdChanged`, `InstructionsLoaded`. Claude Code's other events are skipped with a warning
-(`noeta/plugins/hooks/config.py`). Writing hooks: [Permissions and hooks](../guides/permissions.md).
+(`memex_code/plugins/hooks/config.py`). Writing hooks: [Permissions and hooks](../guides/permissions.md).
 
 Hooks: `commands`, `run_command`, `reminders`, `on_start`, `before_tool`, `resolve_ask`,
 `after_tool`, `on_event`, `reduce`, `continue_state`, `inherit`, `before_compact`.
@@ -251,15 +251,15 @@ Hooks: `commands`, `run_command`, `reminders`, `on_start`, `before_tool`, `resol
 | Setting | Default | Meaning |
 |---|---|---|
 | `hooks` | | Claude Code's `hooks` object |
-| `settings_files` | `[]` | settings files whose `hooks` are added (the `noeta` command passes its settings files) |
+| `settings_files` | `[]` | settings files whose `hooks` are added (the `memex` command passes its settings files) |
 | `permission_prompt_tool` | | an MCP tool (`mcp__<server>__<tool>`) that answers every permission request, as `--permission-prompt-tool` |
 | `callbacks` | | **SDK**: hooks a connected client registers and answers |
 | `runner`, `http_transport` | | **SDK**: tests |
 
 ### `instructions`
 
-`noeta/plugins/instructions` — instruction files in Claude Code's layers and noeta's places:
-`NOETA.md` (managed, user, project, local) with `@path` imports and `.noeta/rules`, the
+`memex_code/plugins/instructions` — instruction files in Claude Code's layers and Memex Code's places:
+`MEMEX.md` (managed, user, project, local) with `@path` imports and `.memex/rules`, the
 cross-tool `AGENTS.md`, and the auto memory index. See
 [Instructions and memory](../guides/memory-and-instructions.md).
 
@@ -270,10 +270,10 @@ Hooks: `on_start`, `on_event`, `reduce`, `inherit`, `lead_resident`.
 | `root` | `true` | record the files when a conversation starts |
 | `file` | | read this path instead of walking the repository's directories |
 | `discovery` | `true` | show the files that apply to a file a tool touches |
-| `filenames` | `["AGENTS.md"]` | read (the first non-blank) in a directory with no `NOETA.md` / `.noeta/NOETA.md` |
-| `user_dir` | none | the user's directory (`~/.noeta`): its `NOETA.md` and `rules/` |
+| `filenames` | `["AGENTS.md"]` | read (the first non-blank) in a directory with no `MEMEX.md` / `.memex/MEMEX.md` |
+| `user_dir` | none | the user's directory (`~/.memex`): its `MEMEX.md` and `rules/` |
 | `managed_dir` | none | the machine's managed directory |
-| `local` | `true` | read `NOETA.local.md` files |
+| `local` | `true` | read `MEMEX.local.md` files |
 | `walk` | `true` | read the working directory's ancestors too |
 | `rehang` | `true` | put the files ahead of a compaction's summary |
 | `origin` | `"system"` | origin of the recorded messages |
@@ -281,10 +281,10 @@ Hooks: `on_start`, `on_event`, `reduce`, `inherit`, `lead_resident`.
 
 ### `markdown_commands`
 
-`noeta/plugins/markdown_commands.py` — slash commands written as markdown (Claude Code's
+`memex_code/plugins/markdown_commands.py` — slash commands written as markdown (Claude Code's
 `commands/*.md`). Typing `/<name> <args>` adds the body with the arguments filled in, runs its
 `` !`command` `` lines through the permission checks and pre-approves the tools its
-`allowed-tools` names. Comes with `/init` (write `NOETA.md`) and `/review` (review changes).
+`allowed-tools` names. Comes with `/init` (write `MEMEX.md`) and `/review` (review changes).
 
 Hooks: `commands`, `before_tool`, `on_event`, `reduce`.
 
@@ -295,7 +295,7 @@ Hooks: `commands`, `before_tool`, `on_event`, `reduce`.
 
 ### `mcp`
 
-`noeta/plugins/mcp` — tools, resources and prompts from MCP servers over stdio, Streamable
+`memex_code/plugins/mcp` — tools, resources and prompts from MCP servers over stdio, Streamable
 HTTP, SSE or WebSocket. The tool list is fetched when a turn opens, recorded, and fixed for the
 turn; a resumed task keeps its tools; credentials never reach the log. Using it:
 [MCP servers](../guides/mcp.md).
@@ -306,15 +306,15 @@ Hooks: `tools`, `commands`, `run_command`, `reminders`, `on_start`, `on_event`, 
 | Setting | Default | Meaning |
 |---|---|---|
 | `servers` | `[]` | servers in Claude Code's `mcpServers` shape; from host code also a function of the task |
-| `settings_files` | `[]` | settings files whose `mcpServers` are added, lowest precedence first (a later file wins a name; a project's `.noeta/mcp.json` ranks just below that project's own settings files) |
-| `project` | `false` | also the task's `<cwd>/.noeta/mcp.json` servers its settings consent to; from host code a function of the directory |
+| `settings_files` | `[]` | settings files whose `mcpServers` are added, lowest precedence first (a later file wins a name; a project's `.memex/mcp.json` ranks just below that project's own settings files) |
+| `project` | `false` | also the task's `<cwd>/.memex/mcp.json` servers its settings consent to; from host code a function of the directory |
 | `agent_servers` | | an agent file's own `mcpServers`, for that agent's tasks only |
 | `scope` | one shared partition | **SDK** (or a string): partitions shared connections, so a stateful server never carries one user's state into another's task |
 | `pool` | one per worker process | **SDK**: the connection pool (idle connections closed after 30 minutes) |
 
 ### `memory`
 
-`noeta/plugins/memory` — Claude Code's auto memory: a directory of markdown files the model
+`memex_code/plugins/memory` — Claude Code's auto memory: a directory of markdown files the model
 writes with `Write` / `Edit`, indexed by `MEMORY.md`, under
 `<home>/projects/<workspace>/memory/`. `MEMORY.md` is read when the task starts (first 200 lines
 and 25,000 characters) and again after a compaction. See
@@ -325,7 +325,7 @@ Hooks: `context`, `reminders`, `on_start`, `after_tool`, `reduce`, `continue_sta
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `home` | `$NOETA_HOME` or `~/.noeta` | noeta's home |
+| `home` | `$MEMEX_HOME` or `~/.memex` | Memex Code's home |
 | `directory` | | use this directory instead |
 | `recall_model` | off | a model asked, on each user message, which memory files to attach (up to five) |
 | `rehang` | `true` | read `MEMORY.md` again after a compaction |
@@ -333,7 +333,7 @@ Hooks: `context`, `reminders`, `on_start`, `after_tool`, `reduce`, `continue_sta
 
 ### `permissions`
 
-`noeta/plugins/permissions` — Claude Code's permission system over every tool call: the modes,
+`memex_code/plugins/permissions` — Claude Code's permission system over every tool call: the modes,
 `allow` / `deny` / `ask` rules, working directories and protected paths, the auto-mode
 classifier, plus declarative PreToolUse rules and `can_use_tool`. A deny rule wins over
 everything, then an ask rule, then an allow rule. Using it:
@@ -351,18 +351,18 @@ Hooks: `reminders`, `on_start`, `before_model`, `before_tool`, `resolve_ask`, `o
 | `disable_bypass_mode` | `false` | refuse `bypassPermissions` |
 | `classifier_model` | `claude-sonnet-5` for a Claude task, else the task's model | the auto-mode classifier's model |
 | `plans_dir` | `<home>/plans` | plan files, written and read without asking |
-| `trusted_workspace` | `false` | "always" answers also written to the project's `.noeta/settings.local.json`; instruction files count as intent to the classifier (a callable from host code) |
+| `trusted_workspace` | `false` | "always" answers also written to the project's `.memex/settings.local.json`; instruction files count as intent to the classifier (a callable from host code) |
 | `remember_to_project` | `true` | the above writing, when trusted |
 | `shell_allowlist` | `[]` | `{rule = "git push *"}` entries: shorthands for `Bash(...)` allow rules |
 | `webfetch_allowed_hosts` | `[]` | `example.com` / `*.example.com`: shorthands for `WebFetch(domain:...)` allow rules |
 | `risk`, `default_risk`, `max_risk` | `{}`, `"high"`, none | which tools need permission at all (`low` does not), and a ceiling that denies tools above it |
 | `allowed_tools`, `disallowed_tools` | | filter the offered tools by name (removed from the request, denied if called anyway); disallowing `Bash` also removes `Monitor` and `TaskStop` |
-| `pre_tool_use` | `[]` | declarative PreToolUse rules (`noeta/plugins/permissions/guards.py`) |
+| `pre_tool_use` | `[]` | declarative PreToolUse rules (`memex_code/plugins/permissions/guards.py`) |
 | `can_use_tool` | | **SDK**: `(tool, input) -> bool` that answers asks instead of a person |
 
 ### `plan_mode`
 
-`noeta/plugins/plan_mode` — Claude Code's plan mode: `/plan`, `EnterPlanMode`, `ExitPlanMode`
+`memex_code/plugins/plan_mode` — Claude Code's plan mode: `/plan`, `EnterPlanMode`, `ExitPlanMode`
 (the approval question), the plan file and the plan-mode notes. The mode itself is the
 permissions plugin's `mode` record; without that plugin, this one keeps planning read-only by
 itself.
@@ -377,7 +377,7 @@ Hooks: `tools`, `commands`, `run_command`, `reminders`, `on_start`, `before_tool
 
 ### `project_status`
 
-`noeta/plugins/project_status.py` — the project and git branch of the task's directory as
+`memex_code/plugins/project_status.py` — the project and git branch of the task's directory as
 status items, which every front end shows (the terminal UI on the line under its footer), as
 Claude Code's status-line plugins show them: the project is the git checkout's top folder (a
 linked worktree's own), else the directory's name; in a checkout the branch follows (the short
@@ -395,7 +395,7 @@ Hooks: `ui`.
 
 ### `quiet_nudge`
 
-`noeta/plugins/quiet_nudge.py` — Claude Code's quiet-stretch nudge: after several steps in a
+`memex_code/plugins/quiet_nudge.py` — Claude Code's quiet-stretch nudge: after several steps in a
 row that only called tools, with no text for the person, the model is told to keep them posted.
 Only `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-fable-5-1` and `claude-mythos-5-1` get it,
 as in Claude Code.
@@ -409,7 +409,7 @@ Hooks: `reminders`.
 
 ### `schedule`
 
-`noeta/plugins/schedule` — scheduled prompts as Claude Code has them: `ScheduleWakeup` paces a
+`memex_code/plugins/schedule` — scheduled prompts as Claude Code has them: `ScheduleWakeup` paces a
 self-paced `/loop`; `CronCreate` / `CronList` / `CronDelete` run a prompt on a cron schedule or
 once; `/loop` sets either up. Every wake-up and job is a kernel timer in the task's log, so it
 survives restarts and fires on whichever worker holds the task. See
@@ -419,9 +419,9 @@ Hooks: `tools`, `commands`, `on_start`, `on_event`, `reduce`, `continue_state`.
 
 ### `shell`
 
-`noeta/plugins/shell` — `Bash` (whose working directory carries over between commands), and
+`memex_code/plugins/shell` — `Bash` (whose working directory carries over between commands), and
 background jobs: `run_in_background`, `Monitor` and `TaskStop`; `EnterWorktree` /
-`ExitWorktree` move the shell into a git worktree under `.noeta/worktrees/` and back. Jobs
+`ExitWorktree` move the shell into a git worktree under `.memex/worktrees/` and back. Jobs
 belong to the worker process: while one runs, the task keeps its claim on that worker. See
 [Sub-agents and background work](../guides/subagents.md) and
 [Where commands run](../guides/sandbox.md).
@@ -439,7 +439,7 @@ Hooks: `tools`, `reminders`, `on_start`, `on_event`, `reduce`, `continue_state`,
 
 ### `skills`
 
-`noeta/plugins/skills` — skills from `SKILL.md` directories: the listing the model sees, the
+`memex_code/plugins/skills` — skills from `SKILL.md` directories: the listing the model sees, the
 `Skill` tool, `/<name>` for each skill, `run_skill_script` (when `scripts` is on) and
 `allowed-tools` enforcement. Using them: [Skills, agents and commands](../guides/skills-and-agents.md).
 
@@ -450,18 +450,18 @@ Hooks: `tools`, `commands`, `reminders`, `on_start`, `before_model`, `before_too
 |---|---|---|
 | `dirs` | `[]` | the lowest tier: built-in and borrowed skill directories |
 | `plugin_dirs` | | directory → plugin name: a Claude Code plugin's skills, named `<plugin>:<skill>` |
-| `global_agents_dir`, `global_dir` | none | the user's `~/.agents/skills` / `~/.noeta/skills` (the `noeta` command passes both; `~/.noeta/skills` ranks first) |
-| `global_commands_dir` | none | the user's `~/.noeta/commands`: each `*.md` is a skill |
+| `global_agents_dir`, `global_dir` | none | the user's `~/.agents/skills` / `~/.memex/skills` (the `memex` command passes both; `~/.memex/skills` ranks first) |
+| `global_commands_dir` | none | the user's `~/.memex/commands`: each `*.md` is a skill |
 | `managed_dir` | none | the machine's managed directory; its skills go first |
-| `workspace` | `true` | the working directory's (and its parents' up to the repository root) `.noeta/skills`, `.agents/skills`, `.noeta/commands` |
+| `workspace` | `true` | the working directory's (and its parents' up to the repository root) `.memex/skills`, `.agents/skills`, `.memex/commands` |
 | `additional_dirs` | `[]` | the task's other directories, after the workspace's |
 | `skills_dir` | | one directory replacing the workspace tiers, not trust-gated |
 | `plugin_vars`, `plugin_commands` | | a Claude Code plugin's variables and commands |
 | `trusted` | open | **SDK**: `trusted(path) -> bool` for the repository tiers |
-| `budget_chars` | | listing budget in characters (`NOETA_SLASH_COMMAND_TOOL_CHAR_BUDGET` in the `noeta` command) |
+| `budget_chars` | | listing budget in characters (`MEMEX_SLASH_COMMAND_TOOL_CHAR_BUDGET` in the `memex` command) |
 | `budget_fraction` | `0.01` | else this share of the model's window (`skillListingBudgetFraction`) |
 | `max_desc_chars` | `1536` | each listed description's cap (`skillListingMaxDescChars`) |
-| `rank`, `usage_from` | | **SDK**: rank the listing; the `noeta` command ranks by use across its store's tasks |
+| `rank`, `usage_from` | | **SDK**: rank the listing; the `memex` command ranks by use across its store's tasks |
 | `preload` | `[]` | skills active from the task's start |
 | `scripts` | `false` | offer `run_skill_script` |
 | `tool_enforcement` | `"off"` | `allowed-tools` of active skills: `off`, `approval` or `deny` |
@@ -471,7 +471,7 @@ Hooks: `tools`, `commands`, `reminders`, `on_start`, `before_model`, `before_too
 
 ### `structured_output`
 
-`noeta/plugins/structured_output.py` — a task whose config sets `output_schema` (`noeta -p
+`memex_code/plugins/structured_output.py` — a task whose config sets `output_schema` (`memex -p
 --json-schema`, an HTTP request's config, a workflow's `agent({schema})`) is offered a
 `StructuredOutput` tool whose input schema is that schema. A call that fits ends the turn with
 the value as its answer; one that does not gets an error naming what is wrong. Does nothing for
@@ -486,7 +486,7 @@ Hooks: `tools`, `on_start`, `before_model`, `on_event`, `reduce`.
 
 ### `subtasks`
 
-`noeta/plugins/subtasks` — sub-agents: `Agent` starts a child task (in the background or the
+`memex_code/plugins/subtasks` — sub-agents: `Agent` starts a child task (in the background or the
 foreground), `SendMessage` reaches a running one, `ListAgents` lists them, and a child started by
 `Agent` gets `SubagentHandback`. See [Sub-agents and background work](../guides/subagents.md).
 
@@ -506,7 +506,7 @@ Hooks: `tools`, `reminders`, `on_start`, `before_model`, `before_tool`, `on_even
 
 ### `title`
 
-`noeta/plugins/title.py` — names the task once, as Claude Code names a session: from the first
+`memex_code/plugins/title.py` — names the task once, as Claude Code names a session: from the first
 prompt of at least 10 characters, in a side request. A task nobody follows live
 (`interactive: false`) is not named. Front ends read the `title` record; a person renames with
 the `rename` signal.
@@ -519,7 +519,7 @@ Hooks: `on_event`, `reduce`.
 
 ### `todos`
 
-`noeta/plugins/todos` — Claude Code's task list: `TaskCreate`, `TaskGet`, `TaskUpdate`,
+`memex_code/plugins/todos` — Claude Code's task list: `TaskCreate`, `TaskGet`, `TaskUpdate`,
 `TaskList`, and a reminder after ten model turns without them. As in Claude Code 2.1.312, only
 the Claude models older than its lean prompt (and Bedrock application inference profiles) get
 them by default; the Claude 5 family and every
@@ -533,7 +533,7 @@ Hooks: `tools`, `context`, `reminders`, `reduce`, `continue_state`.
 
 ### `tool_search`
 
-`noeta/plugins/tool_search` — deferred tool loading. While a task offers any deferred tool it
+`memex_code/plugins/tool_search` — deferred tool loading. While a task offers any deferred tool it
 adds `ToolSearch` and withholds the deferred tools not loaded yet; a tool is loaded once a tool
 result names it, recorded so a compaction does not unload it. No settings.
 
@@ -541,7 +541,7 @@ Hooks: `tool_changes`, `after_tool`, `reduce`.
 
 ### `web`
 
-`noeta/plugins/web` — `WebFetch` (fetches a page and answers the call's `prompt` with a digest
+`memex_code/plugins/web` — `WebFetch` (fetches a page and answers the call's `prompt` with a digest
 from the task's model, or a cheaper one) and `WebSearch` (through the Tavily Search API, only
 with a key).
 
@@ -550,13 +550,13 @@ Hooks: `tools`, `on_event`.
 | Setting | Default | Meaning |
 |---|---|---|
 | `webfetch_model` | the task's model | the model that digests fetched pages |
-| `search_api_key` | `$NOETA_WEB_SEARCH_API_KEY` | the Tavily key; with neither, no `WebSearch` |
+| `search_api_key` | `$MEMEX_WEB_SEARCH_API_KEY` | the Tavily key; with neither, no `WebSearch` |
 | `digest_timeout` | `60` | seconds before a digest is given up (the raw page is returned) |
 | `digest`, `fetch_transport`, `search_transport` | | **SDK**: replace the digest call or the HTTP transports (tests, a proxy, a sandbox egress) |
 
 ### `workflow`
 
-`noeta/plugins/workflow` — `Workflow`: the model writes a JavaScript script against the workflow
+`memex_code/plugins/workflow` — `Workflow`: the model writes a JavaScript script against the workflow
 API (`agent()`, `parallel()`, `pipeline()`, `phase()`, `log()`, `args`); each `agent()` is a
 child task, the run goes on in the background, and only the results live in the log, so a run
 survives restarts and moves between workers. Also Claude Code's `ultracode` switch. See
@@ -568,18 +568,18 @@ Hooks: `tools`, `reminders`, `on_start`, `on_event`, `reduce`, `continue_state`.
 |---|---|---|
 | `default_agent` | `"general-purpose"` | the agent type `agent()` runs, else the task's own |
 | `max_running` | CPUs − 2, between 2 and 16 | agents running at once per run |
-| `home` | `~/.noeta` | noeta's directory, holding the user's saved workflows |
+| `home` | `~/.memex` | Memex Code's directory, holding the user's saved workflows |
 | `engine` | | **SDK**: tests |
 
 ## The other entry-point groups
 
-Plugins are one of six groups noeta finds by name (`noeta/core/registry.py`). What it ships in
+Plugins are one of six groups Memex Code finds by name (`memex_code/core/registry.py`). What it ships in
 the others:
 
 | Group | Name | What |
 |---|---|---|
-| `noeta.providers` | `anthropic`, `openai_compat`, `openai_responses` | model APIs ([Models and providers](../guides/models.md)) |
-| `noeta.execenvs` | `local`, `container` | where commands run ([Where commands run](../guides/sandbox.md)) |
-| `noeta.stores` | `sqlite`, `postgres` (also `postgresql`) | where tasks are stored ([Run it as a server](../guides/server.md)) |
-| `noeta.frontends` | `tui` (from the `noeta-tui` package) | the terminal UI |
-| `noeta.channels` | none built in | outside conversations; `chat-bridge` in the [official marketplace](https://github.com/initxy/noeta-plugins) is one |
+| `memex_code.providers` | `anthropic`, `openai_compat`, `openai_responses` | model APIs ([Models and providers](../guides/models.md)) |
+| `memex_code.execenvs` | `local`, `container` | where commands run ([Where commands run](../guides/sandbox.md)) |
+| `memex_code.stores` | `sqlite`, `postgres` (also `postgresql`) | where tasks are stored ([Run it as a server](../guides/server.md)) |
+| `memex_code.frontends` | `tui` (from the `memex-tui` package) | the terminal UI |
+| `memex_code.channels` | none built in | outside conversations; `chat-bridge` in the [official marketplace](https://github.com/TinyPlaneteer/memex-code-plugins) is one |

@@ -20,11 +20,11 @@ whole history.
   message's seq), and each plugin's own state.
 - A plugin that needs a fact from past a compaction keeps it in its own state as it happens
   (`tool_search`'s `loaded`, memory's `read`, written in the same append as the tool result),
-  or reads the log where the need is rare (`noeta/plugins/compaction/transcript.py` refolds it
+  or reads the log where the need is rare (`memex_code/plugins/compaction/transcript.py` refolds it
   for the saved transcript, following `history_from` into a source task's log).
 - A continued task carries its source's compacted conversation and plugin states
   (`continue_state`), nothing older.
-- No compatibility: the snapshot format changed (`noeta/core/snapshots.py` `FORMAT`); an older
+- No compatibility: the snapshot format changed (`memex_code/core/snapshots.py` `FORMAT`); an older
   snapshot is refolded from the log (ADR-006: a snapshot may be missing, never wrong).
 
 ## Consequences

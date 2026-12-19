@@ -12,7 +12,7 @@ workers, so the fold cost grows with the task's age.
 
 ## Decision
 
-- The runner keeps one fold snapshot per task (`noeta/core/snapshots.py`, a `snapshots` table
+- The runner keeps one fold snapshot per task (`memex_code/core/snapshots.py`, a `snapshots` table
   in each store), written every `Runtime.snapshot_every` events (default 100), always folded
   from stored events, never from live state, and kept only if it reads back equal.
 - A claim folds the newest snapshot plus the events after it.

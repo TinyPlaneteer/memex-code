@@ -31,13 +31,13 @@ Deferred tools are named to the model and loaded through `ToolSearch` when it ne
 
 The built-in `main` agent carries `subtasks` with `agents: ["*"]`: every agent the worker knows
 that has a `description`, except `main` itself, is a type the model may start. The built-ins
-are `general-purpose`, `Explore` and `Plan` (`noeta/agents/files/`); your own agent files in
-`~/.noeta/agents/*.md` or a trusted project's `.noeta/agents/*.md` join the list the same way
+are `general-purpose`, `Explore` and `Plan` (`memex_code/agents/files/`); your own agent files in
+`~/.memex/agents/*.md` or a trusted project's `.memex/agents/*.md` join the list the same way
 (the format is described in [Skills, agents and commands](./skills-and-agents.md)).
 
 The model sees the list once, in the first request, one line per type with its tools. When an
 agent file is added or removed (or plugins are reloaded) it gets a short note naming the types
-that joined or left (`noeta/plugins/subtasks/roster.py`). A type name the model gets slightly
+that joined or left (`memex_code/plugins/subtasks/roster.py`). A type name the model gets slightly
 wrong (`general_purpose`, `explore`) is matched when it means exactly one type.
 
 `Explore` and `Plan` carry `subtasks` with no types, so they get no `Agent` tool: they cannot
@@ -52,7 +52,7 @@ runs the caller's own agent, and always on the caller's model. A fork cannot sta
 The model calls `Agent` with a short `description` and a `prompt`; `subagent_type`, `model`
 (`sonnet`, `opus`, `haiku`, `fable`), `effort` (`low` … `max`) and `isolation` (`worktree`) are
 optional. Before anything runs, the plugin checks the reply as a whole
-(`noeta/plugins/subtasks/tool.py`):
+(`memex_code/plugins/subtasks/tool.py`):
 
 - a bad call (empty prompt, unknown type, an `effort` that is not one of the five) is refused
   by itself; the reply's other calls still run;
@@ -70,7 +70,7 @@ run before any agent starts.
 ### What the child inherits
 
 The child's config is built in this order, later steps winning
-(`Subtasks.child_config`, `noeta/core/extension.py` `child_task`):
+(`Subtasks.child_config`, `memex_code/core/extension.py` `child_task`):
 
 1. From the parent's config, the keys in `inherit_config`. The default is `cwd`, `model`,
    `effort`; the built-in `main` agent also passes `permission_mode`.
@@ -84,14 +84,14 @@ The child's config is built in this order, later steps winning
 
 `model: inherit` means "the caller's model". The built-in `Explore` is capped at the Opus family:
 under a Fable caller it runs on Opus, as in Claude Code (`BUILTIN_INHERIT_CAP`,
-`noeta/agents/agent_files.py`). The cap applies only to first-party Claude model ids; another
+`memex_code/agents/agent_files.py`). The cap applies only to first-party Claude model ids; another
 provider's id is inherited as it is.
 
 ### Isolation in a worktree
 
 With `isolation: "worktree"` (or `isolation: worktree` in the agent file) the child gets a fresh
-git worktree under `<repository>/.noeta/worktrees/agent-<hash>` on a new branch, and works
-there (`noeta/plugins/subtasks/worktree.py`). When the agent ends with nothing changed, the
+git worktree under `<repository>/.memex/worktrees/agent-<hash>` on a new branch, and works
+there (`memex_code/plugins/subtasks/worktree.py`). When the agent ends with nothing changed, the
 worktree is removed. When it holds work, it is kept, and the end notice names its path and
 branch. If the parent ends while the agent is still running, its worktree is closed the same way.
 
@@ -111,7 +111,7 @@ Two things come back, both through the parent's inbox:
    wakes the parent, and ends the child's run. A report over 100,000 characters is saved whole to a
    file in the sub-agent's spill directory and the parent gets a preview naming it.
 2. **The end.** Every task that ends posts `ChildEnded` (status, answer, token usage, tool-call
-   count) to its parent (`noeta/core/runner/closing.py`). The `subtasks` plugin turns it into
+   count) to its parent (`memex_code/core/runner/closing.py`). The `subtasks` plugin turns it into
    Claude Code's `<task-notification>`: status `completed`, `failed` or `killed`, a summary, a
    `<usage>` block and, when the agent kept a worktree, `<worktree>`.
 
@@ -139,7 +139,7 @@ another worker took the task over.
 ### Approvals and questions inside a sub-agent
 
 A child that needs an approval or asks a question parks like any task: it logs `Waiting` and
-holds no worker. Front ends look across the whole tree (`noeta/host/pending.py`
+holds no worker. Front ends look across the whole tree (`memex_code/host/pending.py`
 `pending_tree`), so the person sees and answers a sub-agent's approval from the main
 conversation. A task whose config has `unattended: true` (a host sets it for tasks nobody
 follows) does not wait: it fails with `needs_human` (a sub-agent ends; a top-level task's turn
@@ -159,7 +159,7 @@ ends and the task waits for its next message).
 
 From the main conversation, `notify_when_idle: true` subscribes to another top-level task and
 wakes this one when that task goes idle or ends (at most 32 subscriptions, each expiring after
-12 hours; `noeta/plugins/subtasks/idle.py`).
+12 hours; `memex_code/plugins/subtasks/idle.py`).
 
 ## Workflow: many agents from a script
 
@@ -168,10 +168,10 @@ starts with `export const meta = { name, description, phases }` and then calls `
 `parallel()`, `pipeline()`, `phase()` and `log()`; `args` is passed through. The call returns a
 run id (`wf_…`) at once and the run goes on in the background.
 
-How it survives restarts (`noeta/plugins/workflow/__init__.py`, `engine.py`):
+How it survives restarts (`memex_code/plugins/workflow/__init__.py`, `engine.py`):
 
 - The script runs in an embedded V8 (the `mini-racer` package, installed by the `workflow`
-  extra: `uv tool install --reinstall 'noeta[tui,workflow]'`), in a fresh context with no
+  extra: `uv tool install --reinstall 'memex-code[tui,workflow]'`), in a fresh context with no
   module loader, process, network, file API, clock or randomness, a 30 s time limit and a
   256 MB heap limit per replay.
 - A replay is a pure function of the script, its `args` and the results recorded so far. An
@@ -186,12 +186,12 @@ How it survives restarts (`noeta/plugins/workflow/__init__.py`, `engine.py`):
 
 Workflow agents copy the parent's `cwd`, `model`, `effort` and `permission_mode`; an
 `agent()`'s options may set `model`, `effort`, `agentType` and a `schema` (the agent then
-answers through `StructuredOutput`). Saved workflows live in `.noeta/workflows/<name>.js` or
-`~/.noeta/workflows/<name>.js` and are run with `name`.
+answers through `StructuredOutput`). Saved workflows live in `.memex/workflows/<name>.js` or
+`~/.memex/workflows/<name>.js` and are run with `name`.
 
 The model is told to use `Workflow` only when the person opts in: the word `ultracode` in a
 prompt (for that turn), or the task's `ultracode` config switch, which keeps it on and reminds
-the model every 10 prompts (`noeta/plugins/workflow/opt_in.py`).
+the model every 10 prompts (`memex_code/plugins/workflow/opt_in.py`).
 
 ## Background shell commands
 
@@ -203,7 +203,7 @@ a job ends, the model gets a `<task-notification>` with its exit code and output
 opens a turn if the task is idle.
 
 A job is different from a sub-agent: it is a process on **one machine**. So
-(`noeta/plugins/shell/jobs.py`, [ADR-029](https://github.com/initxy/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)):
+(`memex_code/plugins/shell/jobs.py`, [ADR-029](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)):
 
 - While a job runs, its task **keeps its claim** (`ToolContext.keep`). The task row says
   `waiting`, but the worker goes on renewing the lease and watching the inbox, so no other
@@ -221,13 +221,13 @@ A job is different from a sub-agent: it is a process on **one machine**. So
 
 The `schedule` plugin's wake-ups and cron jobs are kernel timers recorded in the task's log
 (`view.set_timer`), so they survive restarts and fire on whichever worker holds the task
-(`noeta/plugins/schedule/__init__.py`):
+(`memex_code/plugins/schedule/__init__.py`):
 
 - `/loop <prompt>` repeats a prompt. Self-paced, the model calls `ScheduleWakeup` each
   iteration with a delay clamped to 60–3600 s; if it forgets, one fallback wake-up comes after
   20 minutes.
 - `CronCreate` takes a five-field cron expression in local time: the task's `timezone` (which
-  noeta's front ends send), else the zone of the machine that runs it. A recurring job fires until
+  Memex Code's front ends send), else the zone of the machine that runs it. A recurring job fires until
   deleted or for 7 days; `recurring: false` fires once. Each job gets a small offset so jobs
   for the same minute do not all fire at once. At most 50 jobs per task.
 
@@ -247,7 +247,7 @@ The prompt arrives as the next message when the timer fires while the task is id
 
 ## Settings
 
-Everything here is a plugin argument, set in `~/.noeta/config.toml` for every agent (an agent
+Everything here is a plugin argument, set in `~/.memex/config.toml` for every agent (an agent
 file's own arguments win over these):
 
 ```toml
@@ -265,7 +265,7 @@ max_jobs = 4                       # background jobs per task; default 8
 background_ends_with_turn = true   # stop jobs when the turn ends
 ```
 
-A child created on another queue is run only by workers serving it (`noeta worker --queue gpu`);
+A child created on another queue is run only by workers serving it (`memex worker --queue gpu`);
 see [Run it as a server](./server.md).
 
 ## When things go wrong

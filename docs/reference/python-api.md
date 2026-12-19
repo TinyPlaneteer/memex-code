@@ -1,26 +1,26 @@
 # Python API
 
-The names importable from `noeta` (`noeta/__init__.py`), with their signatures, grouped by what
-they are for. They load on first use, so `import noeta` stays cheap. Everything else is
-imported from its module (`noeta.core.*`, `noeta.toolkit.*`, `noeta.plugins.*`,
-`noeta.backends.*`, `noeta.host.*`, `noeta.agents`); `noeta.cli` is the `noeta` command, not
+The names importable from `memex` (`memex_code/__init__.py`), with their signatures, grouped by what
+they are for. They load on first use, so `import memex_code` stays cheap. Everything else is
+imported from its module (`memex_code.core.*`, `memex_code.toolkit.*`, `memex_code.plugins.*`,
+`memex_code.backends.*`, `memex_code.host.*`, `memex_code.agents`); `memex_code.cli` is the `memex` command, not
 part of the SDK. A walk-through is on [Embed it in Python](../start/embedding.md); the plugin
 side is in [Extension interface](./extension.md).
 
 ## What is stable
 
-noeta follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The public API, which
+Memex Code follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The public API, which
 no minor or patch release breaks, is:
 
-- every name importable from `noeta` (`noeta.__all__`, this page);
-- the modules and names in [Useful modules outside `noeta`](#useful-modules-outside-noeta);
+- every name importable from `memex` (`memex_code.__all__`, this page);
+- the modules and names in [Useful modules outside `memex`](#useful-modules-outside-Memex Code);
 - the plugin interface in [Extension interface](./extension.md) and the event types in
   [Events](./events.md);
-- the entry-point groups: `noeta.plugins`, `noeta.providers`, `noeta.execenvs`, `noeta.stores`,
-  `noeta.channels`, `noeta.frontends`.
+- the entry-point groups: `memex_code.plugins`, `memex_code.providers`, `memex_code.execenvs`, `memex_code.stores`,
+  `memex_code.channels`, `memex_code.frontends`.
 
-Everything else under `noeta` (the rest of `noeta.core`, `noeta.toolkit`, `noeta.plugins`,
-`noeta.host`, `noeta.agents`, `noeta.backends`, and `noeta.cli`) is internal: importable, but it
+Everything else under `memex` (the rest of `memex_code.core`, `memex_code.toolkit`, `memex_code.plugins`,
+`memex_code.host`, `memex_code.agents`, `memex_code.backends`, and `memex_code.cli`) is internal: importable, but it
 may change in any release, and so may any name that starts with `_`. The protocols a backend
 implements (`Store`, `Provider`, `ExecEnv`) are not frozen yet: a minor release may add a
 required member, and the changelog names it.
@@ -31,15 +31,15 @@ release; only a major release removes it.
 
 ## Making the parts
 
-### `noeta.store(url) -> Store`
+### `memex_code.store(url) -> Store`
 
-The store for `url`, chosen by its scheme through the `noeta.stores` entry points:
+The store for `url`, chosen by its scheme through the `memex_code.stores` entry points:
 `sqlite:///path` (`~` expanded, parent directories made), `postgres://…` or
 `postgresql://…` (the `postgres` extra). An unknown scheme raises `ValueError`.
 
-### `noeta.provider(family, **kw) -> Provider`
+### `memex_code.provider(family, **kw) -> Provider`
 
-The provider adapter for `family` (the `noeta.providers` entry points: `anthropic`,
+The provider adapter for `family` (the `memex_code.providers` entry points: `anthropic`,
 `openai_compat`, `openai_responses`, or a third party's). Keywords go to its factory; the
 built-ins take `api_key=`, `base_url=` and `extra_headers=`. `openai_compat` needs
 `base_url` (the API root that `/chat/completions` is appended to, e.g. `…/v1`); `openai_responses` needs both `base_url` (the whole
@@ -47,10 +47,10 @@ built-ins take `api_key=`, `base_url=` and `extra_headers=`. `openai_compat` nee
 `ANTHROPIC_API_KEY` and `openai_compat` reads `OPENAI_API_KEY`; `anthropic` also takes
 `prompt_cache_ttl="1h"`.
 
-### `noeta.default_agents(model, *, plugins=None, add=None, extensions=(), extra_files=(), made=None, **main_kw) -> list[Agent]`
+### `memex_code.default_agents(model, *, plugins=None, add=None, extensions=(), extra_files=(), made=None, **main_kw) -> list[Agent]`
 
 `main` and the sub-agents `Explore`, `Plan` and `general-purpose`, built from the agent files
-in `noeta/agents/files/`, plus the agents of `extra_files` (a file named like a built-in
+in `memex_code/agents/files/`, plus the agents of `extra_files` (a file named like a built-in
 replaces it).
 
 | Argument | Meaning |
@@ -63,17 +63,17 @@ replaces it).
 | `made` | a dict that keeps the plugins made, so a second build reuses the unchanged ones |
 | `**main_kw` | fields of `main` to replace, e.g. `one_shot=True`, `system_prompt=…`, `name=…` |
 
-### `noeta.parse_agent_file(text, *, source="", default_name="") -> AgentFile`
+### `memex_code.parse_agent_file(text, *, source="", default_name="") -> AgentFile`
 
 Reads one agent file: YAML frontmatter in Claude Code's fields (plus `plugins`, `one_shot` and `identity`)
 and the system prompt as the body. Raises `AgentFileError` on a malformed file.
 
-### `noeta.read_agent_dir(path) -> list[AgentFile]`
+### `memex_code.read_agent_dir(path) -> list[AgentFile]`
 
 Every `*.md` agent file in `path` (not recursive). A file that cannot be read is logged and
 skipped.
 
-### `noeta.Agent`
+### `memex_code.Agent`
 
 A dataclass; what a `Runtime` runs.
 
@@ -100,7 +100,7 @@ ahead of them; it raises `ValueError` when two plugins share a name or one has n
 
 ## Running tasks
 
-### `noeta.Runtime`
+### `memex_code.Runtime`
 
 A worker: claims tasks from the store and runs them, many at once. A dataclass:
 
@@ -119,7 +119,7 @@ A worker: claims tasks from the store and runs them, many at once. A dataclass:
 | `concurrency` | `8` | tasks run at once |
 | `spill_root` | `None` | where tool outputs too long to return inline are saved; `None` cuts them |
 | `prompt_dirs` | `()` | host directories of prompt override files |
-| `workspace_trusted` | `None` | `cwd -> bool`: may a task's `.noeta/prompts` override prompts (`None`: every workspace) |
+| `workspace_trusted` | `None` | `cwd -> bool`: may a task's `.memex/prompts` override prompts (`None`: every workspace) |
 | `on_delta` | `None` | `(task_id, Delta) -> None` for live output |
 | `output_ceiling` | the catalog's | `model -> max_tokens` when the agent sets none |
 | `snapshot_every` | `100` | events between fold snapshots; `0` never |
@@ -142,10 +142,10 @@ Methods:
 | `provider_of(state, model) -> Provider` | the provider a task's call goes to: `task_provider` when set, else `provider_for` |
 | `await run_claim(claim)` | run one claim the caller already holds until the task waits or ends |
 
-### `noeta.LocalApp(store, agents, provider, *, own_tasks_only=False, task_config=None, channels=(), **runtime_kw)`
+### `memex_code.LocalApp(store, agents, provider, *, own_tasks_only=False, task_config=None, channels=(), **runtime_kw)`
 
 A store, a `Runtime` serving in the background and a client, in one process: what the terminal
-UI, `noeta acp`, `noeta -p` and `noeta worker` run on (`noeta/host/local.py`).
+UI, `memex acp`, `memex -p` and `memex worker` run on (`memex_code/host/local.py`).
 
 | Argument | Meaning |
 |---|---|
@@ -154,14 +154,14 @@ UI, `noeta acp`, `noeta -p` and `noeta worker` run on (`noeta/host/local.py`).
 | `own_tasks_only` | serve only the task trees this app created or adopted; new tasks go on the `front-end` queue |
 | `task_config` | laid under every new task's config (`prompts` merged key by key) |
 | `channels` | `Channel`s to run while started |
-| `**runtime_kw` | passed to `Runtime` (`spill_root` defaults to `noeta-<uid>/tool-results` in the system temp directory; `poll_interval` defaults to 0.2 and the client polls at the same interval; a caller's own value wins) |
+| `**runtime_kw` | passed to `Runtime` (`spill_root` defaults to `memex-<uid>/tool-results` in the system temp directory; `poll_interval` defaults to 0.2 and the client polls at the same interval; a caller's own value wins) |
 
 | Member | Is |
 |---|---|
 | `client` | a `LocalClient` (a `Client` subclass) whose new tasks this app's worker serves; it lays `task_config` under each new task and puts an agent file's `initialPrompt` ahead of a new conversation's first message |
 | `runtime`, `store` | the parts |
 | `await start(worker=True)` / `await stop()`, or `async with` | run the worker, the channels and the daily sweep of old saved tool outputs in the background; stopping also closes the store |
-| `await run_until(stop)` | `start()`, run until the `asyncio.Event` `stop` is set (or the worker fails, which is raised), then `stop()`: a process that only runs tasks, as `noeta worker` does |
+| `await run_until(stop)` | `start()`, run until the `asyncio.Event` `stop` is set (or the worker fails, which is raised), then `stop()`: a process that only runs tasks, as `memex worker` does |
 | `deltas(sink) -> unsubscribe` | live output: `sink(task_id, Delta)` per fragment, also from other machines on Postgres |
 | `await adopt(task_id)` | serve an existing task's tree (resuming it); raises `UnknownAgent` for an agent this app lacks |
 | `replace_agents(agents)` | run these agents from the next pickup on |
@@ -169,14 +169,14 @@ UI, `noeta acp`, `noeta -p` and `noeta worker` run on (`noeta/host/local.py`).
 | `await commands(agent, ctx)`, `await run_command(agent, ctx, text)` | an agent's slash commands |
 | `await context(task_id)` | what fills the task's next request, by category |
 | `await summaries(limit=50, archived=None)`, `await archive(task_id, archived=True)` | the root tasks for a resume list |
-| `await rewind(task_id, point, *, conversation=True, files=True) -> Rewound` | go back to before one of the person's prompts (a `RewindPoint` from `noeta.host.rewind.rewind_points`): the conversation, the files or both. `RemoteApp` has it too and runs it on the server (`POST /tasks/{id}/rewind`), so the TUI and the ACP adapter rewind the same way on `--server` |
+| `await rewind(task_id, point, *, conversation=True, files=True) -> Rewound` | go back to before one of the person's prompts (a `RewindPoint` from `memex_code.host.rewind.rewind_points`): the conversation, the files or both. `RemoteApp` has it too and runs it on the server (`POST /tasks/{id}/rewind`), so the TUI and the ACP adapter rewind the same way on `--server` |
 | `notices`, `main_agent` | what a front end should show; the agent to start with (`"main"`) |
 | `channels` | the channels it runs |
-| `reload_plugins`, `list_models`, `prepare_model` | hooks a host sets (the `noeta` command does): find the plugins again, list every provider's models, settle a model before a switch; `None` otherwise |
+| `reload_plugins`, `list_models`, `prepare_model` | hooks a host sets (the `memex` command does): find the plugins again, list every provider's models, settle a model before a switch; `None` otherwise |
 
-### `noeta.Client(store, *, poll_interval=0.5)`
+### `memex_code.Client(store, *, poll_interval=0.5)`
 
-The client API on a store, in this process (`noeta/core/client.py`). It writes to the store; a
+The client API on a store, in this process (`memex_code/core/client.py`). It writes to the store; a
 `Runtime` somewhere runs the work.
 
 | Method | Does |
@@ -192,19 +192,19 @@ The client API on a store, in this process (`noeta/core/client.py`). It writes t
 | `watch(task_id, after=0) -> AsyncIterator[Recorded]` | the log from `after` on, live, until the task ends |
 | `await wait(task_id, *, timeout=None) -> TaskRow` | until the task is waiting or ended |
 
-`input` is a string or a `noeta.core.types.Message` (a user turn of `Text` and `Image` blocks);
+`input` is a string or a `memex_code.core.types.Message` (a user turn of `Text` and `Image` blocks);
 an image is shrunk to fit before it is stored. A `history_from` that is no task raises
 `UnknownTask`.
 
-### `noeta.RemoteClient(url, *, token=None, transport=None)`
+### `memex_code.RemoteClient(url, *, token=None, transport=None)`
 
-The same methods as `Client`, over a `noeta serve` server's HTTP API
-(`noeta/host/remote.py`); `watch` reconnects by itself. It also has `await context(task_id)` (what fills the task's next
+The same methods as `Client`, over a `memex serve` server's HTTP API
+(`memex_code/host/remote.py`); `watch` reconnects by itself. It also has `await context(task_id)` (what fills the task's next
 request), `await rewind(task_id, point, *, conversation=True, files=True)` (the server's
 `POST /tasks/{id}/rewind`: the new task gets only the config a request may set) and `await close()`, which closes its HTTP client.
 `transport` is an `httpx` transport (tests).
 
-### `noeta.connect(url, *, token=None, **kw) -> Client | RemoteClient`
+### `memex_code.connect(url, *, token=None, **kw) -> Client | RemoteClient`
 
 `sqlite:///…` or `postgres://…` gives a `Client` on that store; `http://…` / `https://…` a
 `RemoteClient` for that server with `token`. Extra keywords go to the client's constructor.
@@ -213,9 +213,9 @@ request), `await rewind(task_id, point, *, conversation=True, files=True)` (the 
 
 | Name | Is |
 |---|---|
-| `noeta.Recorded` | an event as stored: `seq`, `at` (a Unix time), `event` (one of the ten event types in `noeta.core.events`; see [Events](./events.md)) |
-| `noeta.TaskState` | a task's state folded from its log: config, messages, calls, waits, children, timers, usage, and each plugin's state in `ext` (read only for plugins) |
-| `noeta.ToolUse` | a tool call the model made: `id`, `name`, `input` |
+| `memex_code.Recorded` | an event as stored: `seq`, `at` (a Unix time), `event` (one of the ten event types in `memex_code.core.events`; see [Events](./events.md)) |
+| `memex_code.TaskState` | a task's state folded from its log: config, messages, calls, waits, children, timers, usage, and each plugin's state in `ext` (read only for plugins) |
+| `memex_code.ToolUse` | a tool call the model made: `id`, `name`, `input` |
 
 ## Writing plugins and tools
 
@@ -224,31 +224,31 @@ These are the plugin author's names; each is described fully in
 
 | Name | Signature | Is |
 |---|---|---|
-| `noeta.Extension` | subclass it; set `name` | the one plugin interface: tools, context, reminders, commands, gates on tool calls, state folded from the log; every method optional |
-| `noeta.TaskView` | passed to the hooks | what a plugin sees of a task: its folded state, a way to record entries, its exec env |
-| `noeta.ToolChanges` | `(add=(), withhold={}, entries=())` | what `Extension.tool_changes` changes in a task's tool list |
-| `noeta.ContextPart` | `(text, order=100, before="")` | system prompt text a plugin adds |
-| `noeta.Reminder` | `(text, kind="reminder", data=None, origin="system", role="user", order=100)` | text for the model that is not the user speaking |
-| `noeta.Command`, `noeta.CommandContext` | `(name, description, template="", argument_hint="", local=False)`; `(cwd, task_id=None)` | a slash command front ends offer, and where it is listed or run |
-| `noeta.Allow`, `noeta.Ask`, `noeta.Deny`, `noeta.Rewrite` | `Allow(approve=False, outright=False)`, `Ask(prompt="", detail={}, firm=False)`, `Deny(reason="")`, `Rewrite(input, name=None)` | what `before_tool` returns: deny wins over rewrite, ask and allow |
-| `noeta.Tool` | a protocol: `name`, `description`, `input_schema`, `read_only`, `clearable`, `async run(input, ctx)` | a tool the model can call; optional `flags`, `resume`, `recover`, `rule_inputs` |
-| `noeta.ToolContext` | passed to `run` | the call's task, exec env, plugin states, `record`, `spawn`, `post`, `keep`, `progress`, … |
-| `noeta.ToolOutput` | `(content=[], is_error=False, meta={}, display=None, park=None, end_turn=None, block_list=False)` | a tool's result |
-| `noeta.text_output` | `(text, *, is_error=False, **meta) -> ToolOutput` | a text result |
-| `noeta.function_tool` | `@function_tool` or `@function_tool(name=None, description=None, read_only=False, clearable=False, deferred=False)` | a typed function as a tool: name, docstring, schema from the annotations |
-| `noeta.ask` | `ask(*questions) -> Park` | park a tool call on questions to the person (`{"question", "header"?, "options"?, "multiSelect"?}`) |
-| `noeta.read_answer` | `read_answer(outcome, asked) -> dict \| None` | the checked answers a parked question got, or `None` when it was withdrawn |
+| `memex_code.Extension` | subclass it; set `name` | the one plugin interface: tools, context, reminders, commands, gates on tool calls, state folded from the log; every method optional |
+| `memex_code.TaskView` | passed to the hooks | what a plugin sees of a task: its folded state, a way to record entries, its exec env |
+| `memex_code.ToolChanges` | `(add=(), withhold={}, entries=())` | what `Extension.tool_changes` changes in a task's tool list |
+| `memex_code.ContextPart` | `(text, order=100, before="")` | system prompt text a plugin adds |
+| `memex_code.Reminder` | `(text, kind="reminder", data=None, origin="system", role="user", order=100)` | text for the model that is not the user speaking |
+| `memex_code.Command`, `memex_code.CommandContext` | `(name, description, template="", argument_hint="", local=False)`; `(cwd, task_id=None)` | a slash command front ends offer, and where it is listed or run |
+| `memex_code.Allow`, `memex_code.Ask`, `memex_code.Deny`, `memex_code.Rewrite` | `Allow(approve=False, outright=False)`, `Ask(prompt="", detail={}, firm=False)`, `Deny(reason="")`, `Rewrite(input, name=None)` | what `before_tool` returns: deny wins over rewrite, ask and allow |
+| `memex_code.Tool` | a protocol: `name`, `description`, `input_schema`, `read_only`, `clearable`, `async run(input, ctx)` | a tool the model can call; optional `flags`, `resume`, `recover`, `rule_inputs` |
+| `memex_code.ToolContext` | passed to `run` | the call's task, exec env, plugin states, `record`, `spawn`, `post`, `keep`, `progress`, … |
+| `memex_code.ToolOutput` | `(content=[], is_error=False, meta={}, display=None, park=None, end_turn=None, block_list=False)` | a tool's result |
+| `memex_code.text_output` | `(text, *, is_error=False, **meta) -> ToolOutput` | a text result |
+| `memex_code.function_tool` | `@function_tool` or `@function_tool(name=None, description=None, read_only=False, clearable=False, deferred=False)` | a typed function as a tool: name, docstring, schema from the annotations |
+| `memex_code.ask` | `ask(*questions) -> Park` | park a tool call on questions to the person (`{"question", "header"?, "options"?, "multiSelect"?}`) |
+| `memex_code.read_answer` | `read_answer(outcome, asked) -> dict \| None` | the checked answers a parked question got, or `None` when it was withdrawn |
 
-## Useful modules outside `noeta`
+## Useful modules outside `memex`
 
 | Module | For |
 |---|---|
-| `noeta.core.events` | the event types (`TaskCreated`, `ModelReplied`, `ToolStarted`, `Waiting`, `TaskEnded`, …) and inbox items |
-| `noeta.core.types` | `Message`, `Text`, `Image`, `ToolUse`, `Delta`, `Usage` |
-| `noeta.core.models` | the model catalog: `find_spec`, `register_models`, `ModelSpec`, `ALIASES` |
-| `noeta.host.pending` | `pending_tree`, `choices`, `answer_choice`: what a task tree waits on a person for |
-| `noeta.host.questions` | `answer_question`: answer a question after checking it |
-| `noeta.host.http` | `create_app`: the HTTP API as a Starlette app in your own server |
-| `noeta.testing` | `ScriptedProvider`, `reply`: a scripted model for tests; `noeta.testing.store_contract`: the tests every store passes |
-| `noeta.core.registry` | `load_plugin_files`, `load`, `available` and the group names (`PLUGINS`, …): the entry points and plugin files |
-| `noeta.backends.stores.sqlite`, `noeta.backends.execenvs.local`, `noeta.backends.execenvs.container` | `SqliteStore`, `LocalExecEnv`, `ContainerExecEnv` and `start_container`: the built-in store and exec envs by class |
+| `memex_code.core.events` | the event types (`TaskCreated`, `ModelReplied`, `ToolStarted`, `Waiting`, `TaskEnded`, …) and inbox items |
+| `memex_code.core.types` | `Message`, `Text`, `Image`, `ToolUse`, `Delta`, `Usage` |
+| `memex_code.core.models` | the model catalog: `find_spec`, `register_models`, `ModelSpec`, `ALIASES` |
+| `memex_code.host.pending` | `pending_tree`, `choices`, `answer_choice`: what a task tree waits on a person for |
+| `memex_code.host.questions` | `answer_question`: answer a question after checking it |
+| `memex_code.host.http` | `create_app`: the HTTP API as a Starlette app in your own server |
+| `memex_code.testing` | `ScriptedProvider`, `reply`: a scripted model for tests; `memex_code.testing.store_contract`: the tests every store passes |
+| `memex_code.core.registry` | `load_plugin_files`, `load`, `available` and the group names (`PLUGINS`, …): the entry points and plugin files |
+| `memex_code.backends.stores.sqlite`, `memex_code.backends.execenvs.local`, `memex_code.backends.execenvs.container` | `SqliteStore`, `LocalExecEnv`, `ContainerExecEnv` and `start_container`: the built-in store and exec envs by class |

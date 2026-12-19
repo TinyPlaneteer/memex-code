@@ -22,7 +22,7 @@ and a child created onto such a queue while the tree is held would wait forever.
   (announced `released`), so the stalled worker's next `renew` or `append` fails on the epoch.
   On Postgres the hold locks those rows `NOWAIT` and, if a claim or renewal in flight has one,
   rolls back and tries again, so it never waits on a row while holding the tree's lock that a
-  claim then waits for (`noeta/backends/stores/postgres.py`).
+  claim then waits for (`memex_code/backends/stores/postgres.py`).
 - `Store.hold(queues=)`: taking a hold is refused while an unended task of the tree is on a
   queue the holder does not serve; renewal does not check.
 - A child goes to its parent's queue unless one is named (`Claim.queue`, filled by every
@@ -32,7 +32,7 @@ and a child created onto such a queue while the tree is held would wait forever.
 - A tenant's running limit counts only running tasks with a live lease (`lease_until >= now`),
   on every store; a lapsed claim is not running.
 
-The store contract tests (`noeta/testing/store_contract.py`) check each store rule.
+The store contract tests (`memex_code/testing/store_contract.py`) check each store rule.
 
 ## Rationale
 

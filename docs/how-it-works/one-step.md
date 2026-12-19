@@ -2,9 +2,9 @@
 
 This page follows a worker through one claim of a task: how it picks the task up, what it does at
 each step, how a model call and a batch of tool calls run, and how the step ends. The code is
-`noeta/core/runner/` (`Runtime` claims and serves, `TaskRun` runs one claim; `model.py`,
+`memex_code/core/runner/` (`Runtime` claims and serves, `TaskRun` runs one claim; `model.py`,
 `calls.py` and `closing.py` hold the model step, the tool step and the ways a turn closes) and
-`noeta/core/loop/decide.py` (what to do next).
+`memex_code/core/loop/decide.py` (what to do next).
 
 <Diagram name="core-step" />
 
@@ -20,13 +20,13 @@ each step, how a model call and a batch of tool calls run, and how the step ends
 
 ## Picking a task up
 
-A worker process runs one `Runtime` (`noeta/core/runner/runtime.py`). `Runtime.serve` claims
-ready tasks while it has free slots (`concurrency`, default 8; `noeta worker --concurrency`) and
+A worker process runs one `Runtime` (`memex_code/core/runner/runtime.py`). `Runtime.serve` claims
+ready tasks while it has free slots (`concurrency`, default 8; `memex worker --concurrency`) and
 runs each claim as a `TaskRun`. It looks for work whenever the store reports a change that can
 make a task claimable (a task created, a post, a claim given back), and otherwise every
 `poll_interval` (0.5 s).
 
-`TaskRun.run` (`noeta/core/runner/task.py`) then:
+`TaskRun.run` (`memex_code/core/runner/task.py`) then:
 
 1. Starts the **lease keeper**, which renews the claim every third of the lease.
 2. **Loads** the task: reads its snapshot of this worker's fold version, if any, and folds the
@@ -74,7 +74,7 @@ new call starts, and an open approval keeps the calls after it waiting.
 
 ## The model step
 
-`call_model` (`noeta/core/runner/model.py`):
+`call_model` (`memex_code/core/runner/model.py`):
 
 1. **Guard against a crash loop.** If three `ModelCalled` in a row have no reply (a worker died
    during the call each time), the turn fails with `llm_error` instead of trying forever.
@@ -88,7 +88,7 @@ new call starts, and an open approval keeps the calls after it waiting.
    a model call (`TurnDone`, e.g. `/compact`), make the runner build the request again from the
    new state (`RequestStale`, after a compaction), or fail the turn (`TurnFailed`).
 5. **Append `ModelCalled`**, with the request's hash, before anything is sent.
-6. **Call the provider** through `complete_with_retries` (`noeta/core/retry.py`). The reply
+6. **Call the provider** through `complete_with_retries` (`memex_code/core/retry.py`). The reply
    streams: each text delta goes to front ends watching live (`Runtime.on_delta`; across
    machines through Postgres notifications), never into the log.
 7. **Append `ModelReplied`.** Tool-call ids the provider left empty or reused are replaced with
@@ -126,7 +126,7 @@ to is on [Providers and model routing](./models.md).
 
 ## The tool step
 
-`run_calls` (`noeta/core/runner/calls.py`) handles the reply's tool calls in order.
+`run_calls` (`memex_code/core/runner/calls.py`) handles the reply's tool calls in order.
 
 **Checks before any gate.** A call to a tool withheld from the request (a deferred tool not
 loaded yet) is refused. A call
@@ -163,7 +163,7 @@ claim, and an `idempotency_key` (`<task id>:<call id>`).
 
 **Results.** A tool that raises gets an error result with the exception, not a dead task. The
 kernel then applies its result limits (an oversized result is saved to a file and previewed,
-`noeta/core/large_output.py`), runs each plugin's `after_tool`, and appends `ToolFinished`
+`memex_code/core/large_output.py`), runs each plugin's `after_tool`, and appends `ToolFinished`
 together with the records the tool made and any children it staged, in one append (a call that
 parks writes its children with its park record the same way). So a child task exists only if its
 parent's call finished or parked, and a retried call never makes a second child.

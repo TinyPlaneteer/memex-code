@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report something that behaves incorrectly in noeta
+about: Report something that behaves incorrectly in Memex Code
 title: "[bug] "
 labels: bug
 assignees: ''
@@ -17,7 +17,7 @@ A clear, concise description of the incorrect behavior.
 3. …
 
 Include the smallest command, program or config that triggers it. If it concerns what the
-model was sent or did, the output of `noeta -p --output-format stream-json --verbose` helps.
+model was sent or did, the output of `memex -p --output-format stream-json --verbose` helps.
 
 ## Expected behavior
 
@@ -28,7 +28,7 @@ the model sees is a bug.
 
 - OS:
 - Python version:
-- noeta version / commit: <!-- `noeta --version`, or the commit if built from source -->
+- Memex Code version / commit: <!-- `memex --version`, or the commit if built from source -->
 - Install: <!-- uv tool install from the repository / a checkout / pip -->
 - Provider and model: <!-- anthropic | openai_compat | openai_responses, model id -->
 - Store: <!-- sqlite (default) | postgres -->

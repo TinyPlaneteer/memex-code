@@ -21,9 +21,9 @@
 
 ## 能派哪些子代理
 
-内置的 `main` 代理带着 `subtasks`，参数是 `agents: ["*"]`：工人认识的、写了 `description` 的代理（`main` 自己除外）都是模型可以派的类型。内置的有 `general-purpose`、`Explore`、`Plan`（`noeta/agents/files/`）；你自己放在 `~/.noeta/agents/*.md` 或已信任项目 `.noeta/agents/*.md` 里的代理文件也同样加入（文件格式见[技能、代理与命令](./skills-and-agents.md)）。
+内置的 `main` 代理带着 `subtasks`，参数是 `agents: ["*"]`：工人认识的、写了 `description` 的代理（`main` 自己除外）都是模型可以派的类型。内置的有 `general-purpose`、`Explore`、`Plan`（`memex_code/agents/files/`）；你自己放在 `~/.memex/agents/*.md` 或已信任项目 `.memex/agents/*.md` 里的代理文件也同样加入（文件格式见[技能、代理与命令](./skills-and-agents.md)）。
 
-这份清单只在第一次请求里发给模型一次，每种类型一行，带上它能用的工具。之后增删了代理文件（或重新加载了插件），模型会收到一条简短说明，列出新增和去掉的类型（`noeta/plugins/subtasks/roster.py`）。模型把类型名写得稍有出入（`general_purpose`、`explore`），只要能唯一对上一个类型，就按那个类型算。
+这份清单只在第一次请求里发给模型一次，每种类型一行，带上它能用的工具。之后增删了代理文件（或重新加载了插件），模型会收到一条简短说明，列出新增和去掉的类型（`memex_code/plugins/subtasks/roster.py`）。模型把类型名写得稍有出入（`general_purpose`、`explore`），只要能唯一对上一个类型，就按那个类型算。
 
 `Explore` 和 `Plan` 带的 `subtasks` 没有给任何类型，所以它们拿不到 `Agent` 工具，不能再往下派；`general-purpose` 可以。
 
@@ -31,7 +31,7 @@
 
 ## 派一个子代理
 
-模型调用 `Agent` 时给一个简短的 `description` 和 `prompt`；`subagent_type`、`model`（`sonnet`、`opus`、`haiku`、`fable`）、`effort`（`low` … `max`）和 `isolation`（`worktree`）都可以不给。真正开跑之前，插件会把这一次回复当成一个整体检查一遍（`noeta/plugins/subtasks/tool.py`）：
+模型调用 `Agent` 时给一个简短的 `description` 和 `prompt`；`subagent_type`、`model`（`sonnet`、`opus`、`haiku`、`fable`）、`effort`（`low` … `max`）和 `isolation`（`worktree`）都可以不给。真正开跑之前，插件会把这一次回复当成一个整体检查一遍（`memex_code/plugins/subtasks/tool.py`）：
 
 - 单个调用有问题（提示为空、类型不存在、`effort` 不在那五个值里）就单独拒掉，同一回复里别的调用照常执行；
 - 深度到了 `max_depth`（默认 3，主任务是第 0 层）的任务不能再派；
@@ -44,18 +44,18 @@
 
 ### 子代理继承什么
 
-子任务的配置按下面的顺序拼出来，后面的覆盖前面的（`Subtasks.child_config`、`noeta/core/extension.py` 里的 `child_task`）：
+子任务的配置按下面的顺序拼出来，后面的覆盖前面的（`Subtasks.child_config`、`memex_code/core/extension.py` 里的 `child_task`）：
 
 1. 从父任务配置里抄 `inherit_config` 列出的键。默认是 `cwd`、`model`、`effort`；内置 `main` 代理还多传一个 `permission_mode`。
 2. 代理定义里自己要求的：它自己的 `model`（除非写的是 `model: inherit`）、`effort`、`permissionMode`、`isolation: worktree`。
 3. 这次调用自己给的 `model` 和 `effort`。
 4. 父任务每个插件通过 `Extension.inherit` 往下传的东西：权限插件传它记住的规则，以及——如果这个任务中途切换过模式——当前模式；记忆、hooks、项目说明、环境信息、计划模式和 `ask_user` 各传各的。
 
-`model: inherit` 的意思是"用调用方的模型"。内置 `Explore` 有个上限：最高到 Opus 这一档，调用方用 Fable 时它跑在 Opus 上，和 Claude Code 一样（`noeta/agents/agent_files.py` 里的 `BUILTIN_INHERIT_CAP`）。这个上限只管 Claude 官方的模型 id；别的 provider 的模型 id 原样继承。
+`model: inherit` 的意思是"用调用方的模型"。内置 `Explore` 有个上限：最高到 Opus 这一档，调用方用 Fable 时它跑在 Opus 上，和 Claude Code 一样（`memex_code/agents/agent_files.py` 里的 `BUILTIN_INHERIT_CAP`）。这个上限只管 Claude 官方的模型 id；别的 provider 的模型 id 原样继承。
 
 ### 在独立的 worktree 里干活
 
-设了 `isolation: "worktree"`（或代理文件里写 `isolation: worktree`），子代理会拿到一个新的 git worktree，位置是 `<仓库>/.noeta/worktrees/agent-<哈希>`，在一个新分支上，它就在那里干活（`noeta/plugins/subtasks/worktree.py`）。子代理结束时如果什么都没改，worktree 就删掉；如果有改动，就留着，结束通知里写明路径和分支。父任务在子代理还没跑完时就结束了，也按同样的规则收拾它的 worktree。
+设了 `isolation: "worktree"`（或代理文件里写 `isolation: worktree`），子代理会拿到一个新的 git worktree，位置是 `<仓库>/.memex/worktrees/agent-<哈希>`，在一个新分支上，它就在那里干活（`memex_code/plugins/subtasks/worktree.py`）。子代理结束时如果什么都没改，worktree 就删掉；如果有改动，就留着，结束通知里写明路径和分支。父任务在子代理还没跑完时就结束了，也按同样的规则收拾它的 worktree。
 
 ## 父任务怎么等、怎么被叫醒
 
@@ -66,7 +66,7 @@
 回来的有两样东西，都走父任务的收件箱：
 
 1. **报告。** 在 auto 模式下（看子代理继承到的权限模式；没装权限插件也当 auto），有这个工具的子代理会拿到 `SubagentHandback`。调用它就把报告当作一条带框的、来源为 `agent` 的消息（`Say`，`when="now"`）投给父任务，把父任务叫醒，同时结束子代理这次运行。报告超过 10 万字符时，全文存进子代理的长输出目录，父任务拿到的是一段预览和文件路径。
-2. **结束。** 每个任务结束时都会给父任务投一条 `ChildEnded`（状态、答案、token 用量、工具调用次数）（`noeta/core/runner/closing.py`）。`subtasks` 插件把它变成 Claude Code 的 `<task-notification>`：状态是 `completed`、`failed` 或 `killed`，带一句摘要、一个 `<usage>` 块；子代理留下了 worktree 的话，还有 `<worktree>`。
+2. **结束。** 每个任务结束时都会给父任务投一条 `ChildEnded`（状态、答案、token 用量、工具调用次数）（`memex_code/core/runner/closing.py`）。`subtasks` 插件把它变成 Claude Code 的 `<task-notification>`：状态是 `completed`、`failed` 或 `killed`，带一句摘要、一个 `<usage>` 块；子代理留下了 worktree 的话，还有 `<worktree>`。
 
 交回过报告的，结束通知不会再叫醒父任务一次：它先压着，等模型回应完报告，再跟着下一次请求一起发出去。没有交回报告的（不在 auto 模式，或者代理的工具列表里去掉了它），子代理最后一条回复就是通知里的 `<result>`，通知自己叫醒父任务。给了 `SubagentHandback` 却没用就结束的子代理，不带回任何结果；通知会这么说，并且（`Explore` 和 `Plan` 除外）建议用 `SendMessage` 去问它要报告。
 
@@ -78,7 +78,7 @@
 
 ### 子代理里的审批和提问
 
-子任务需要审批或者要问人时，和任何任务一样先停下：记一条 `Waiting`，不占工人。前端会把整棵任务树都翻一遍（`noeta/host/pending.py` 的 `pending_tree`），所以人在主对话里就能看到并回答子代理的审批。配置里有 `unattended: true` 的任务（宿主给没人盯着的任务设的）遇到这种情况不等，直接以 `needs_human` 失败：子代理就此结束；顶层任务则是这一轮失败，任务接着等下一条消息。
+子任务需要审批或者要问人时，和任何任务一样先停下：记一条 `Waiting`，不占工人。前端会把整棵任务树都翻一遍（`memex_code/host/pending.py` 的 `pending_tree`），所以人在主对话里就能看到并回答子代理的审批。配置里有 `unattended: true` 的任务（宿主给没人盯着的任务设的）遇到这种情况不等，直接以 `needs_human` 失败：子代理就此结束；顶层任务则是这一轮失败，任务接着等下一条消息。
 
 ## 给子代理发消息
 
@@ -92,28 +92,28 @@
 | 另一个顶层任务的 id | 那个任务下一轮会收到 |
 | `*` | 拒绝：没有群发 |
 
-在主对话里，`notify_when_idle: true` 可以订阅另一个顶层任务：那个任务空闲下来或结束时，叫醒本任务（最多订 32 个，每个 12 小时后失效；`noeta/plugins/subtasks/idle.py`）。
+在主对话里，`notify_when_idle: true` 可以订阅另一个顶层任务：那个任务空闲下来或结束时，叫醒本任务（最多订 32 个，每个 12 小时后失效；`memex_code/plugins/subtasks/idle.py`）。
 
 ## Workflow：用脚本派一批子代理
 
 `Workflow` 跑一段按 Claude Code 工作流接口写的 JavaScript。脚本开头是 `export const meta = { name, description, phases }`，后面调用 `agent()`、`parallel()`、`pipeline()`、`phase()`、`log()`，`args` 原样传进去。调用立刻返回一个运行 id（`wf_…`），运行在后台继续。
 
-它为什么扛得住重启（`noeta/plugins/workflow/__init__.py`、`engine.py`）：
+它为什么扛得住重启（`memex_code/plugins/workflow/__init__.py`、`engine.py`）：
 
-- 脚本跑在内嵌的 V8 里（`mini-racer` 包，随 `workflow` 这个 extra 装：`uv tool install --reinstall 'noeta[tui,workflow]'`），每次都是全新的上下文：没有模块加载、进程、网络、文件接口，也没有时钟和随机数；每次重放限时 30 秒、堆内存限 256 MB。
+- 脚本跑在内嵌的 V8 里（`mini-racer` 包，随 `workflow` 这个 extra 装：`uv tool install --reinstall 'memex-code[tui,workflow]'`），每次都是全新的上下文：没有模块加载、进程、网络、文件接口，也没有时钟和随机数；每次重放限时 30 秒、堆内存限 256 MB。
 - 一次重放只取决于脚本、`args` 和目前记下的结果。已有结果的 `agent()` 直接返回结果，没有的就卡住。卡住时插件把等着的子代理作为子任务启动（同时最多 `max_running` 个，默认是 CPU 数减 2，限在 2 到 16 之间）；每个子任务结束，结果记进日志，再重放一次。
 - 日志里只存结果，所以一次运行和普通任务一样能换工人继续。每次运行最多 1000 个子代理。
 - 结束时回一条 `<task-notification>`，带脚本的返回值、失败的子代理和用量。每次运行都会把脚本存下来；`scriptPath` 跑改过的脚本，`resumeFromRunId` 让提示和选项没变的 `agent()` 直接复用上次的结果。
 
-Workflow 派出的子代理抄父任务的 `cwd`、`model`、`effort`、`permission_mode`；`agent()` 的选项里可以设 `model`、`effort`、`agentType` 和 `schema`（设了 `schema`，子代理通过 `StructuredOutput` 回答）。存好的工作流放在 `.noeta/workflows/<name>.js` 或 `~/.noeta/workflows/<name>.js`，用 `name` 调用。
+Workflow 派出的子代理抄父任务的 `cwd`、`model`、`effort`、`permission_mode`；`agent()` 的选项里可以设 `model`、`effort`、`agentType` 和 `schema`（设了 `schema`，子代理通过 `StructuredOutput` 回答）。存好的工作流放在 `.memex/workflows/<name>.js` 或 `~/.memex/workflows/<name>.js`，用 `name` 调用。
 
-模型只在人明确要的时候才用 `Workflow`：提示里出现 `ultracode` 这个词（只管这一轮），或者打开任务配置里的 `ultracode` 开关（一直开着，每 10 条提示提醒一次；`noeta/plugins/workflow/opt_in.py`）。
+模型只在人明确要的时候才用 `Workflow`：提示里出现 `ultracode` 这个词（只管这一轮），或者打开任务配置里的 `ultracode` 开关（一直开着，每 10 条提示提醒一次；`memex_code/plugins/workflow/opt_in.py`）。
 
 ## 后台 shell 命令
 
 `Bash` 设 `run_in_background: true`，命令就作为后台任务启动，立刻返回 id 和输出文件。前台命令超时（默认 120 秒，最多 600 秒）不会被杀，而是转到后台。`Monitor` 跑一个脚本（或连一个 WebSocket），把 stdout 的每一行当一个事件送回来，直到脚本退出或超时。后台任务结束时，模型收到一条 `<task-notification>`，带退出码和输出文件；任务空闲的话，这条通知会开启新的一轮。
 
-后台命令和子代理不一样：它是**某一台机器上**的一个进程。所以（`noeta/plugins/shell/jobs.py`、[ADR-029](https://github.com/initxy/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)）：
+后台命令和子代理不一样：它是**某一台机器上**的一个进程。所以（`memex_code/plugins/shell/jobs.py`、[ADR-029](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)）：
 
 - 后台命令在跑，它的任务就**一直由这个工人占着**（`ToolContext.keep`，保留认领）。任务那一行写的是 `waiting`，但工人继续续租、继续盯着收件箱，别的工人跑不了这个任务，下一轮也还能停掉这条命令。
 - 那个工人挂了，租约到期，另一个工人领到任务，发现手上没有这条命令，就告诉模型它丢了（`JOBS_LOST`）。命令旁边有个看门的小脚本，工人一没动静就杀掉命令，所以卡死的工人留下的命令，不会在别的工人宣布它丢了之后还接着跑。
@@ -122,10 +122,10 @@ Workflow 派出的子代理抄父任务的 `cwd`、`model`、`effort`、`permiss
 
 ## 定时提示
 
-`schedule` 插件的唤醒和 cron 任务都是记在任务日志里的内核定时器（`view.set_timer`），所以重启后还在，到点时由当时持有任务的那个工人触发（`noeta/plugins/schedule/__init__.py`）：
+`schedule` 插件的唤醒和 cron 任务都是记在任务日志里的内核定时器（`view.set_timer`），所以重启后还在，到点时由当时持有任务的那个工人触发（`memex_code/plugins/schedule/__init__.py`）：
 
 - `/loop <提示>` 反复执行一个提示。自己掌握节奏时，模型每轮调用 `ScheduleWakeup`，延迟限在 60 到 3600 秒；它忘了调用的话，20 分钟后有一次兜底唤醒。
-- `CronCreate` 接收本地时间的五段式 cron 表达式：按任务的 `timezone`（noeta 的前端会带上），没有就按跑任务那台机器的时区。周期任务一直触发到被删或满 7 天；`recurring: false` 只触发一次。每个任务会错开一点时间，免得同一分钟的任务一起触发。每个任务最多 50 个。
+- `CronCreate` 接收本地时间的五段式 cron 表达式：按任务的 `timezone`（Memex Code 的前端会带上），没有就按跑任务那台机器的时区。周期任务一直触发到被删或满 7 天；`recurring: false` 只触发一次。每个任务会错开一点时间，免得同一分钟的任务一起触发。每个任务最多 50 个。
 
 定时器到点时如果任务空闲，提示就作为下一条消息送进去。
 
@@ -143,7 +143,7 @@ Workflow 派出的子代理抄父任务的 `cwd`、`model`、`effort`、`permiss
 
 ## 设置
 
-上面这些都是插件参数，写在 `~/.noeta/config.toml` 里，对所有代理生效（代理文件自己给的参数优先）：
+上面这些都是插件参数，写在 `~/.memex/config.toml` 里，对所有代理生效（代理文件自己给的参数优先）：
 
 ```toml
 [plugins.subtasks]
@@ -160,7 +160,7 @@ max_jobs = 4                       # 每个任务的后台命令数；默认 8
 background_ends_with_turn = true   # 每轮结束时停掉后台命令
 ```
 
-建在别的队列上的子任务，只有服务那个队列的工人才会跑（`noeta worker --queue gpu`），见[作为服务端运行](./server.md)。
+建在别的队列上的子任务，只有服务那个队列的工人才会跑（`memex worker --queue gpu`），见[作为服务端运行](./server.md)。
 
 ## 出问题时
 

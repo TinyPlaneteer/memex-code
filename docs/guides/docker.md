@@ -1,8 +1,8 @@
 # Deploy with Docker
 
-This page runs noeta as a small cluster on one Docker host: Postgres, one `noeta serve` for the
-HTTP API, and several `noeta worker` containers that share the tasks. The files are in
-[`deploy/`](https://github.com/initxy/noeta/tree/main/deploy). What each command and flag does,
+This page runs Memex Code as a small cluster on one Docker host: Postgres, one `memex serve` for the
+HTTP API, and several `memex worker` containers that share the tasks. The files are in
+[`deploy/`](https://github.com/TinyPlaneteer/memex-code/tree/main/deploy). What each command and flag does,
 and how to spread the same setup over several machines, is on
 [Run it as a server](./server.md).
 
@@ -10,7 +10,7 @@ and how to spread the same setup over several machines, is on
 
 | File | What it is |
 |---|---|
-| `Dockerfile` | the image: noeta built from the checkout with the `postgres` and `server` extras, on `python:3.12-slim-bookworm` |
+| `Dockerfile` | the image: Memex Code built from the checkout with the `postgres` and `server` extras, on `python:3.12-slim-bookworm` |
 | `compose.yaml` | Postgres 16, `serve` (API only, `--no-worker`) and `worker` (3 replicas by default) |
 | `.env.example` | the settings `compose.yaml` reads: model, key, token, Postgres password, worker count, port |
 
@@ -19,33 +19,33 @@ No image is published; you build it from the source you checked out.
 ## The image
 
 ```sh
-docker build -f deploy/Dockerfile -t noeta .      # from the repository root
-docker run --rm noeta --version
+docker build -f deploy/Dockerfile -t memex .      # from the repository root
+docker run --rm memex --version
 ```
 
-- **What it runs.** The entry point is `noeta`; the default command is `worker`. Pass `serve …`
+- **What it runs.** The entry point is `memex`; the default command is `worker`. Pass `serve …`
   or any other subcommand instead.
 - **What it installs.** The dependencies at the versions in `uv.lock`, then the wheel of the
   checkout. `git`, `ripgrep` (the model's `Bash` searches reach for `rg`), `bubblewrap` (the
   sandbox, [off by default here](#commands-and-the-sandbox)), `openssh-client`, and `tini`,
   which reaps the processes commands leave behind. No terminal UI, web app or ACP.
 - **Other extras.** `docker build --build-arg EXTRAS="postgres server acp" …` installs more.
-- **Who it runs as.** The user `noeta` (uid 1000; change it with `--build-arg UID=… GID=…` to
-  match the owner of a mounted workspace). noeta's home is `/home/noeta/.noeta`
-  (`NOETA_HOME`); the working directory is `/workspace`.
+- **Who it runs as.** The user `memex` (uid 1000; change it with `--build-arg UID=… GID=…` to
+  match the owner of a mounted workspace). Memex Code's home is `/home/memex_code/.memex`
+  (`MEMEX_HOME`); the working directory is `/workspace`.
 
 ## Run the cluster
 
 ```sh
 cp deploy/.env.example deploy/.env
-# fill in NOETA_MODEL, NOETA_API_KEY (and NOETA_PROVIDER / NOETA_BASE_URL for a non-Anthropic
-# model), NOETA_SERVER_TOKEN and POSTGRES_PASSWORD
+# fill in MEMEX_MODEL, MEMEX_API_KEY (and MEMEX_PROVIDER / MEMEX_BASE_URL for a non-Anthropic
+# model), MEMEX_SERVER_TOKEN and POSTGRES_PASSWORD
 docker compose -f deploy/compose.yaml up -d --build --wait
 ```
 
 Compose reads `deploy/.env` because it sits next to `compose.yaml`. `--wait` returns once
 Postgres and `serve` report healthy (the `serve` check calls `GET /agents` with the token).
-The API listens on `127.0.0.1:8642` of the Docker host; set `NOETA_PORT=0.0.0.0:8642` to reach
+The API listens on `127.0.0.1:8642` of the Docker host; set `MEMEX_PORT=0.0.0.0:8642` to reach
 it from other machines, and add the name they use as another `--allow-host` in
 `compose.yaml` (`serve` answers only the `Host` names it is given:
 `localhost`, `127.0.0.1` and `serve`).
@@ -53,15 +53,15 @@ it from other machines, and add the name they use as another `--allow-host` in
 Start a task and follow it:
 
 ```sh
-export NOETA_SERVER_TOKEN=…            # the value in deploy/.env
-H="Authorization: Bearer $NOETA_SERVER_TOKEN"
+export MEMEX_SERVER_TOKEN=…            # the value in deploy/.env
+H="Authorization: Bearer $MEMEX_SERVER_TOKEN"
 curl -s -X POST http://127.0.0.1:8642/tasks -H "$H" -H 'content-type: application/json' \
   -d '{"agent":"main","input":"list the files here"}'
 curl -sN http://127.0.0.1:8642/tasks/<task id>/watch -H "$H"
 ```
 
-Or attach the terminal UI from any machine that has noeta installed:
-`noeta --server http://127.0.0.1:8642`. Every endpoint is in
+Or attach the terminal UI from any machine that has Memex Code installed:
+`memex --server http://127.0.0.1:8642`. Every endpoint is in
 [HTTP / WebSocket API](../reference/http-api.md).
 
 A task created over HTTP starts in the `bypassPermissions` permission mode unless the request
@@ -71,13 +71,13 @@ answered. Start both `serve` and the workers with `--disable-bypass-permissions`
 
 ## What the containers share
 
-Every noeta container mounts the same two volumes at the same paths, because a task may
+Every Memex Code container mounts the same two volumes at the same paths, because a task may
 continue on any worker after any step:
 
 - **`workspace` at `/workspace`**: the tasks' working directory. Put the repositories the
   agent works on here (`docker compose cp`, a `git clone` from a task, or replace the named
   volume with a bind mount of a host directory).
-- **`noeta-home` at `/home/noeta/.noeta`**: agents, plugins, `config.toml`, settings files and
+- **`memex-home` at `/home/memex_code/.memex`**: agents, plugins, `config.toml`, settings files and
   MCP servers, so every worker runs with the same ones; also saved long tool outputs, plan
   files and auto memory, which follow a task to whichever worker runs it next.
 
@@ -86,12 +86,12 @@ the worker that started them ([Known limitations](../operations/limitations.md#s
 
 These are named volumes on one Docker host. To run workers on several hosts, give them a
 shared filesystem mounted at the same paths on every host (an NFS volume, for example), point
-`NOETA_STORE` at a Postgres they all reach, and run the same image there.
+`MEMEX_STORE` at a Postgres they all reach, and run the same image there.
 
 ## Scale, stop and restart
 
 ```sh
-docker compose -f deploy/compose.yaml up -d --scale worker=5   # or NOETA_WORKERS in .env
+docker compose -f deploy/compose.yaml up -d --scale worker=5   # or MEMEX_WORKERS in .env
 docker compose -f deploy/compose.yaml stop worker              # SIGTERM: tasks go back to the store
 docker compose -f deploy/compose.yaml logs -f worker
 ```
@@ -108,10 +108,10 @@ docker compose -f deploy/compose.yaml logs -f worker
 
 ## Commands and the sandbox
 
-Inside these containers, commands the model runs execute as the `noeta` user with no sandbox:
-the container is the boundary. A command sees the workspace, noeta's home, and the network the
-container has; it never gets noeta's own credentials (`NOETA_API_KEY`, `NOETA_STORE`,
-`NOETA_SERVER_TOKEN` are withheld from every command). The permission rules and modes still
+Inside these containers, commands the model runs execute as the `memex` user with no sandbox:
+the container is the boundary. A command sees the workspace, Memex Code's home, and the network the
+container has; it never gets Memex Code's own credentials (`MEMEX_API_KEY`, `MEMEX_STORE`,
+`MEMEX_SERVER_TOKEN` are withheld from every command). The permission rules and modes still
 apply ([Permissions and hooks](./permissions.md)).
 
 The Linux sandbox (bubblewrap) needs user namespaces and a fresh `/proc`, which Docker's

@@ -5,8 +5,8 @@ machine, or a container exec env), records each result in the task log, and remi
 once when files changed since the last run. The reminder state is folded from the log, so a task
 resumed on another worker knows whether it already nudged.
 
-Install: `cp run_tests.py ~/.noeta/plugins/` — it joins the `main` agent by itself (`add_to`).
-Set the command in `~/.noeta/config.toml`:
+Install: `cp run_tests.py ~/.memex/plugins/` — it joins the `main` agent by itself (`add_to`).
+Set the command in `~/.memex/config.toml`:
 
 ```toml
 [plugins.run_tests]

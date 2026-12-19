@@ -1,11 +1,11 @@
 # Known limitations
 
-What noeta does not do, or does less well than you might expect, as of the current code. Each
+What Memex Code does not do, or does less well than you might expect, as of the current code. Each
 item says where it comes from: a decision (won't change without a new one), or an open follow-up
 recorded in
-[`docs/specs/2026-10-29-open-source-follow-ups.md`](https://github.com/initxy/noeta/blob/main/docs/specs/2026-10-29-open-source-follow-ups.md)
+[`docs/specs/2026-10-29-open-source-follow-ups.md`](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/specs/2026-10-29-open-source-follow-ups.md)
 (may change). Every model-visible difference from Claude Code is listed, with its reason, in
-[`parity/deviations.md`](https://github.com/initxy/noeta/blob/main/parity/deviations.md); this
+[`parity/deviations.md`](https://github.com/TinyPlaneteer/memex-code/blob/main/parity/deviations.md); this
 page picks the ones you are most likely to notice.
 
 ## Status and platforms
@@ -21,7 +21,7 @@ page picks the ones you are most likely to notice.
 
 A store and a server serve one party. Whoever holds the server token drives every task, and
 tools run as the worker's OS user. There are no tenants, users or per-user quotas
-([ADR-028](https://github.com/initxy/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)). To
+([ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-noeta.md)). To
 keep parties apart, give each its own server and store schema, or build the separation in host
 code ([run it as a server](../guides/server.md)).
 
@@ -30,7 +30,7 @@ code ([run it as a server](../guides/server.md)).
 Most of a task lives in its log and moves freely between workers. These parts do not:
 
 - **The workspace.** Commands and file tools run on the task's `cwd`, which must look the same
-  from every worker: a shared filesystem at the same path, or a remote exec env. noeta does not
+  from every worker: a shared filesystem at the same path, or a remote exec env. Memex Code does not
   copy files between machines ([where commands run](../guides/sandbox.md)).
 - **Background `Bash` jobs** live in one worker process. The task keeps its claim on that
   worker while the job runs; if the worker dies, the model is told the job was lost. A job
@@ -50,7 +50,7 @@ Most of a task lives in its log and moves freely between workers. These parts do
   `plugin_missing` ([troubleshooting](./troubleshooting.md#a-worker-without-a-plugin-the-task-needs)).
 - **A task whose run keeps killing its worker gets three restarts.** After three restarts in a
   row from claims that were never given back, with no step finished in between, the next crash
-  ends the task `failed` with `restart_limit` (`noeta worker --restart-limit`). A machine lost
+  ends the task `failed` with `restart_limit` (`memex worker --restart-limit`). A machine lost
   four times during one long step counts the same way; a crash before a worker writes anything (folding a
   log too large for its memory) is not counted at all
   ([how it works](../how-it-works/recovery.md#a-task-that-keeps-killing-its-worker)).
@@ -80,16 +80,16 @@ Most of a task lives in its log and moves freely between workers. These parts do
 
 ## Differences from Claude Code you may notice
 
-- **Config places.** noeta never reads `~/.claude`, `.claude/`, `CLAUDE.md`, `.mcp.json` or
-  `CLAUDE_*` variables. The formats are Claude Code's; the places are noeta's own
-  (`~/.noeta`, `.noeta/`, `NOETA.md`, `AGENTS.md`).
+- **Config places.** Memex Code never reads `~/.claude`, `.claude/`, `CLAUDE.md`, `.mcp.json` or
+  `CLAUDE_*` variables. The formats are Claude Code's; the places are Memex Code's own
+  (`~/.memex`, `.memex/`, `MEMEX.md`, `AGENTS.md`).
 - **Only the terminal UI's tasks get the `! <command>` rule** (the model suggests you run an
   interactive command with `!`), as only Claude Code's interactive terminal does; not with
   `--server`, where the terminal UI refuses `!` commands, nor `-p`, ACP, HTTP or the web app.
 - **No `LSP` tool**, and a Claude Code plugin's LSP servers, monitors, `bin/`, themes and output
   styles are not loaded ([comparison](./comparison.md)).
 - **No agent teams**, and `Agent` has no `name` parameter.
-- **`WebSearch` needs a Tavily key** (`NOETA_WEB_SEARCH_API_KEY`); it returns each hit's
+- **`WebSearch` needs a Tavily key** (`MEMEX_WEB_SEARCH_API_KEY`); it returns each hit's
   snippet rather than a search model's summary.
 - **No bundled skills.**
 - **A `context: fork` skill always runs its agent in the background**, also under `-p`.
@@ -97,7 +97,7 @@ Most of a task lives in its log and moves freely between workers. These parts do
 - **Hooks:** a hook's input has an empty `transcript_path` (the transcript is the task log, read
   through a client). A `Stop` / `SubagentStop` hook that blocks the end of the turn 8 times in a
   row is let through. `TaskCreated` and `TaskCompleted` hooks, and Claude Code's other events
-  noeta lacks (`Setup`, `ConfigChange`, `FileChanged`, …), are skipped with a warning.
+  Memex Code lacks (`Setup`, `ConfigChange`, `FileChanged`, …), are skipped with a warning.
 - **MCP:** an MCP prompt's or an @-mentioned resource's text is cut at 64 KiB. Tool schemas go to
   the provider as the server gives them (Claude Code drops ones the API would reject). A tool
   whose name passes 128 characters is not offered. ACP over `--server` cannot pass the editor's
@@ -116,15 +116,15 @@ Most of a task lives in its log and moves freely between workers. These parts do
 
 Recorded follow-ups that a careful operator may run into:
 
-- **Subprocess start at shutdown.** MCP stdio servers (`noeta/plugins/mcp/stdio.py`,
-  `pool.py`) and the hooks runner (`noeta/plugins/hooks/runners.py`) start processes with
+- **Subprocess start at shutdown.** MCP stdio servers (`memex_code/plugins/mcp/stdio.py`,
+  `pool.py`) and the hooks runner (`memex_code/plugins/hooks/runners.py`) start processes with
   asyncio subprocesses; before CPython 3.14 a loop shut down in the middle of a start can wait
   forever.
 - **Channels.** A chat message redelivered after its task ended is handled again in the
   continuation task (a one-shot agent answers twice). Continuation ids use a `.N` suffix, which
   can collide with a thread id that itself ends in `.<digits>`.
 - **Background job logs.** Empty job logs are never pruned by the byte cap, and a log writer that
-  outlives its wait can recreate a log after cleanup (`noeta/plugins/shell/jobs.py`).
+  outlives its wait can recreate a log after cleanup (`memex_code/plugins/shell/jobs.py`).
 - **Memory recall.** The recall selector fails on gateways that refuse `thinking: disabled` or
   ignore an output schema (retried, then warned); recall stays off by default as in Claude Code.
   With memory listed before hooks, the selector still sees a prompt a hook blocked (the main
@@ -140,7 +140,7 @@ Recorded follow-ups that a careful operator may run into:
 Left out on purpose, with the reason; changing any of these takes a new decision.
 
 - **No telemetry, no log upload, no update check**
-  ([ADR-010](https://github.com/initxy/noeta/blob/main/docs/adr/010-nothing-uploaded-by-default.md)).
+  ([ADR-010](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/010-nothing-uploaded-by-default.md)).
   Only the model provider you configure is contacted.
 - **No sandbox for plugin code.** A plugin is Python in the worker's process; CPython cannot
   confine it. Isolation is offered where it is real: the exec env, MCP servers, command hooks.

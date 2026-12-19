@@ -1,15 +1,15 @@
 # 用 Docker 部署
 
-这一页在一台 Docker 主机上把 noeta 跑成一个小集群：一个 Postgres，一个提供 HTTP 接口的
-`noeta serve`，再加几个分着跑任务的 `noeta worker` 容器。用到的文件都在
-[`deploy/`](https://github.com/initxy/noeta/tree/main/deploy) 里。每条命令、每个参数是干什么的，
+这一页在一台 Docker 主机上把 Memex Code 跑成一个小集群：一个 Postgres，一个提供 HTTP 接口的
+`memex serve`，再加几个分着跑任务的 `memex worker` 容器。用到的文件都在
+[`deploy/`](https://github.com/TinyPlaneteer/memex-code/tree/main/deploy) 里。每条命令、每个参数是干什么的，
 以及怎样把同一套部署铺到多台机器上，见[作为服务端运行](./server.md)。
 
 ## `deploy/` 里有什么
 
 | 文件 | 是什么 |
 |---|---|
-| `Dockerfile` | 镜像：基于 `python:3.12-slim-bookworm`，用当前检出的源码构建 noeta，带 `postgres` 和 `server` 两个 extra |
+| `Dockerfile` | 镜像：基于 `python:3.12-slim-bookworm`，用当前检出的源码构建 Memex Code，带 `postgres` 和 `server` 两个 extra |
 | `compose.yaml` | Postgres 16、`serve`（只提供接口，`--no-worker`）和 `worker`（默认 3 个副本） |
 | `.env.example` | `compose.yaml` 要读的配置：模型、密钥、访问令牌、Postgres 密码、工人数量、端口 |
 
@@ -18,45 +18,45 @@
 ## 镜像
 
 ```sh
-docker build -f deploy/Dockerfile -t noeta .      # 在仓库根目录执行
-docker run --rm noeta --version
+docker build -f deploy/Dockerfile -t memex .      # 在仓库根目录执行
+docker run --rm memex --version
 ```
 
-- **跑什么。** 入口是 `noeta`，默认命令是 `worker`。想跑别的就把 `serve …` 或其他子命令接在后面。
+- **跑什么。** 入口是 `memex`，默认命令是 `worker`。想跑别的就把 `serve …` 或其他子命令接在后面。
 - **装了什么。** 先按 `uv.lock` 里锁定的版本装依赖，再装当前源码打出来的 wheel。另外有 `git`、
   `ripgrep`（模型在 `Bash` 里搜代码常用 `rg`）、`bubblewrap`（沙箱，这里[默认不开](#命令和沙箱)）、
   `openssh-client`，以及负责回收命令遗留子进程的 `tini`。不带终端界面、网页版和 ACP。
 - **要别的 extra。** `docker build --build-arg EXTRAS="postgres server acp" …`。
-- **以谁的身份跑。** 用户 `noeta`（uid 1000；挂进来的工作目录属于别的用户时，用
-  `--build-arg UID=… GID=…` 改成一致）。noeta 的主目录是 `/home/noeta/.noeta`（`NOETA_HOME`），
+- **以谁的身份跑。** 用户 `memex`（uid 1000；挂进来的工作目录属于别的用户时，用
+  `--build-arg UID=… GID=…` 改成一致）。Memex Code 的主目录是 `/home/memex_code/.memex`（`MEMEX_HOME`），
   工作目录是 `/workspace`。
 
 ## 把集群跑起来
 
 ```sh
 cp deploy/.env.example deploy/.env
-# 填上 NOETA_MODEL、NOETA_API_KEY（不是 Anthropic 的模型还要填 NOETA_PROVIDER / NOETA_BASE_URL）、
-# NOETA_SERVER_TOKEN 和 POSTGRES_PASSWORD
+# 填上 MEMEX_MODEL、MEMEX_API_KEY（不是 Anthropic 的模型还要填 MEMEX_PROVIDER / MEMEX_BASE_URL）、
+# MEMEX_SERVER_TOKEN 和 POSTGRES_PASSWORD
 docker compose -f deploy/compose.yaml up -d --build --wait
 ```
 
 `deploy/.env` 和 `compose.yaml` 在同一个目录，compose 会自动读它。`--wait` 会等 Postgres 和
 `serve` 都通过健康检查才返回（`serve` 的检查是带着令牌请求一次 `GET /agents`）。接口监听在
-Docker 主机的 `127.0.0.1:8642`；想让别的机器访问，把 `NOETA_PORT` 设成 `0.0.0.0:8642`，并在
+Docker 主机的 `127.0.0.1:8642`；想让别的机器访问，把 `MEMEX_PORT` 设成 `0.0.0.0:8642`，并在
 `compose.yaml` 里把别人访问用的主机名再加一个 `--allow-host`（`serve` 只认给定的 `Host` 名字，
 现在是 `localhost`、`127.0.0.1` 和 `serve`）。
 
 建一个任务，然后跟着看它的输出：
 
 ```sh
-export NOETA_SERVER_TOKEN=…            # deploy/.env 里填的那个
-H="Authorization: Bearer $NOETA_SERVER_TOKEN"
+export MEMEX_SERVER_TOKEN=…            # deploy/.env 里填的那个
+H="Authorization: Bearer $MEMEX_SERVER_TOKEN"
 curl -s -X POST http://127.0.0.1:8642/tasks -H "$H" -H 'content-type: application/json' \
   -d '{"agent":"main","input":"列一下这里有哪些文件"}'
 curl -sN http://127.0.0.1:8642/tasks/<任务 id>/watch -H "$H"
 ```
 
-也可以在任何装了 noeta 的机器上用终端界面连过来：`noeta --server http://127.0.0.1:8642`。
+也可以在任何装了 Memex Code 的机器上用终端界面连过来：`memex --server http://127.0.0.1:8642`。
 所有接口见 [HTTP / WebSocket 接口](../reference/http-api.md)。
 
 通过 HTTP 建的任务，请求里没写 `permission_mode` 时按 `bypassPermissions` 模式开始；需要人拍板的事会挂在
@@ -65,11 +65,11 @@ curl -sN http://127.0.0.1:8642/tasks/<任务 id>/watch -H "$H"
 
 ## 容器之间共享什么
 
-所有 noeta 容器都把同样两个卷挂在同样的路径上，因为任务每走一步都可能换一个工人接着跑：
+所有 Memex Code 容器都把同样两个卷挂在同样的路径上，因为任务每走一步都可能换一个工人接着跑：
 
 - **`workspace` 挂在 `/workspace`**：任务的工作目录。要让 agent 干活的仓库就放这里（用
   `docker compose cp` 拷进去、让任务自己 `git clone`，或者把这个命名卷换成主机目录的绑定挂载）。
-- **`noeta-home` 挂在 `/home/noeta/.noeta`**：agent、插件、`config.toml`、settings 文件和 MCP
+- **`memex-home` 挂在 `/home/memex_code/.memex`**：agent、插件、`config.toml`、settings 文件和 MCP
   服务器都在这里，所以每个工人用的是同一套；另外还有存下来的长工具输出、计划文件和自动记忆，
   任务换到哪个工人，这些东西都跟着过去。
 
@@ -77,13 +77,13 @@ curl -sN http://127.0.0.1:8642/tasks/<任务 id>/watch -H "$H"
 （见[已知限制](../operations/limitations.md#多台机器)）。
 
 这几个都是同一台 Docker 主机上的命名卷。要把工人分到几台主机上，得给它们一个在每台主机上都挂在
-同样路径的共享文件系统（比如 NFS 卷），把 `NOETA_STORE` 指向大家都连得上的 Postgres，再在那边
+同样路径的共享文件系统（比如 NFS 卷），把 `MEMEX_STORE` 指向大家都连得上的 Postgres，再在那边
 跑同一个镜像。
 
 ## 扩容、停止和重启
 
 ```sh
-docker compose -f deploy/compose.yaml up -d --scale worker=5   # 或者改 .env 里的 NOETA_WORKERS
+docker compose -f deploy/compose.yaml up -d --scale worker=5   # 或者改 .env 里的 MEMEX_WORKERS
 docker compose -f deploy/compose.yaml stop worker              # 发 SIGTERM：手上的任务交回存储
 docker compose -f deploy/compose.yaml logs -f worker
 ```
@@ -99,9 +99,9 @@ docker compose -f deploy/compose.yaml logs -f worker
 
 ## 命令和沙箱
 
-在这些容器里，模型跑的命令以 `noeta` 用户身份执行，不套沙箱：容器本身就是边界。命令能看到工作目录、
-noeta 的主目录和容器能连的网络；但永远拿不到 noeta 自己的凭据（`NOETA_API_KEY`、`NOETA_STORE`、
-`NOETA_SERVER_TOKEN` 不会传给任何命令）。权限规则和权限模式照常生效（见[权限与 hooks](./permissions.md)）。
+在这些容器里，模型跑的命令以 `memex` 用户身份执行，不套沙箱：容器本身就是边界。命令能看到工作目录、
+Memex Code 的主目录和容器能连的网络；但永远拿不到 Memex Code 自己的凭据（`MEMEX_API_KEY`、`MEMEX_STORE`、
+`MEMEX_SERVER_TOKEN` 不会传给任何命令）。权限规则和权限模式照常生效（见[权限与 hooks](./permissions.md)）。
 
 Linux 沙箱（bubblewrap）需要用户命名空间和一个新挂载的 `/proc`，Docker 的默认安全配置都不让。
 要在容器里用它，工人得同时加上下面三个选项，而每一个都会放松容器本身的隔离：

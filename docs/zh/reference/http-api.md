@@ -1,13 +1,13 @@
 # HTTP / WebSocket 接口
 
-`noeta serve` 提供的每个接口、怎么认证，以及两种流式格式：`/tasks/{id}/watch` 的事件流，和
-`/stream-json` 上 Claude Code 的无界面协议。代码在 `noeta/host/http.py`、`_http_routes.py`、
+`memex serve` 提供的每个接口、怎么认证，以及两种流式格式：`/tasks/{id}/watch` 的事件流，和
+`/stream-json` 上 Claude Code 的无界面协议。代码在 `memex_code/host/http.py`、`_http_routes.py`、
 `_http_plugins.py`、`_http_stream.py`、`_http_guard.py`；`GET /openapi.json` 以 OpenAPI 3.1 文档的形式返回同一套接口。
 怎么把服务端跑起来，见[作为服务端运行](../guides/server.md)。
 
 这套接口就是客户端接口搬到网络上：创建、发消息、回答、发信号、取消、读取、跟踪。
-`noeta.RemoteClient`（以及 `noeta.connect("https://…")`）用和 `noeta.Client` 相同的方法调用它；
-终端界面（`noeta --server URL`）、`noeta acp --server URL`、网页和桌面端用的都是它。
+`memex_code.RemoteClient`（以及 `memex_code.connect("https://…")`）用和 `memex_code.Client` 相同的方法调用它；
+终端界面（`memex --server URL`）、`memex acp --server URL`、网页和桌面端用的都是它。
 
 ## 认证，以及每个请求都要过的检查
 
@@ -20,7 +20,7 @@
    `403 {"error": "cross-site request refused"}`。
 2. **Bearer token。** 每个请求都要带 `Authorization: Bearer <token>`。WebSocket 可以改用
    `?token=`，因为浏览器在那里设不了请求头；别的路由都不认这个查询参数，服务端也会把 `?token=`
-   的值从日志里抹掉。没带或不对时返回 `401 {"error": "unauthorized"}`。`noeta serve --no-token`
+   的值从日志里抹掉。没带或不对时返回 `401 {"error": "unauthorized"}`。`memex serve --no-token`
    （只限回环地址）可以关掉这一步。
 3. **请求能要求什么**（`GuardedClient`）。创建任务时，请求只能设这些配置项：`model`、`effort`、
    `max_turns`、`cwd`、`permission_mode`、`output_schema`、`timezone`、`interactive`、
@@ -33,15 +33,15 @@
    `--disable-bypass-permissions`、或者它的设置文件写了 `disableBypassPermissionsMode` 时，不能让任务以
    `bypassPermissions` 启动或切过去（`403`，带 `"code": "bypass_permissions_disabled"`）。`cwd`
    可以是任何目录（相对路径按服务端的目录解析，并以绝对路径存下）；不存在或不是目录返回 `400`。没给
-   `cwd` 的任务在自己的临时目录里跑：`~/.noeta/scratch/<YYYY-MM-DD>/<任务 id 前 8 位>/`，建任务时建好。其余被拒的情况返回 `403` 和原因。
+   `cwd` 的任务在自己的临时目录里跑：`~/.memex/scratch/<YYYY-MM-DD>/<任务 id 前 8 位>/`，建任务时建好。其余被拒的情况返回 `403` 和原因。
 
 其他错误：任务不存在返回 `404 {"error": "unknown task …"}`；请求体或查询参数有误返回 `400` 和原因。
 所有错误的响应体都是 JSON `{"error": …}`；不在本页列出的路径返回普通的 `404`（除非服务端还托管着
 网页文件，见下文）。
 
-token 取自 `NOETA_SERVER_TOKEN`；没有的话用服务端 `~/.noeta/server-token`（只有属主能读）里的那个，
-第一次启动时生成（[ADR-034](https://github.com/initxy/noeta/blob/main/docs/adr/034-the-server-token-file-holds-the-token-and-a-request-may-name-any-directory.md)）；每次启动都会打印带 `#token=…` 的地址。
-在自己的代码里构建这个应用时，调用 `noeta.host.http.create_app(client, token=…)` 或
+token 取自 `MEMEX_SERVER_TOKEN`；没有的话用服务端 `~/.memex/server-token`（只有属主能读）里的那个，
+第一次启动时生成（[ADR-034](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/034-the-server-token-file-holds-the-token-and-a-request-may-name-any-directory.md)）；每次启动都会打印带 `#token=…` 的地址。
+在自己的代码里构建这个应用时，调用 `memex_code.host.http.create_app(client, token=…)` 或
 `token_sha256=…`；不要 token 只能显式传 `auth=False`。
 
 ## 任务
@@ -99,7 +99,7 @@ token 取自 `NOETA_SERVER_TOKEN`；没有的话用服务端 `~/.noeta/server-to
 
 **取消。** 结束任务；带 `turn_only: true` 时只停下当前这一轮。
 
-**终端界面等前端开的对话。** 终端界面、`noeta -p` 或编辑器开的对话在 `front-end` 队列上，服务端的
+**终端界面等前端开的对话。** 终端界面、`memex -p` 或编辑器开的对话在 `front-end` 队列上，服务端的
 worker 不会自己去取。只要通过这里给它发消息、回答、取消、发一个会唤醒它的 signal，或者回退，
 服务端就把这整棵任务树接过来：挪到服务端自己的队列上，从此在这里跑（之后前端再打开它也照样能跑）。
 如果某个前端正在跑它（或者在等待期间还占着认领），就什么都不挪：发来的东西交给那个前端去处理。
@@ -140,7 +140,7 @@ worker 不会自己去取。只要通过这里给它发消息、回答、取消�
 | `DELETE /projects` | `{path}` | `{ok: true}`：不再保存它；里面的任务都还在 |
 | `GET /dirs` | `?path=`（默认是服务端的目录） | `{path, parent, dirs: [{name, path}]}`：任何目录下按名字排好的子目录，隐藏目录（以 `.` 开头）不列；只有到了 `/` 时 `parent` 才是 `null`。不是能读的目录返回 `400` |
 
-保存的列表存在 sqlite 数据库文件旁边的 `projects.json` 里；不用 sqlite 时存在 `~/.noeta/` 下。
+保存的列表存在 sqlite 数据库文件旁边的 `projects.json` 里；不用 sqlite 时存在 `~/.memex/` 下。
 
 ## 插件
 
@@ -162,7 +162,7 @@ worker 不会自己去取。只要通过这里给它发消息、回答、取消�
   `hooks`、`mcp`；`web` 是 `{"entry": "/plugins/<name>/web/<file>?v=<hash>"}` 或 `null`。列表先列
   智能体自己的插件，再列装了但它没用上的、加载失败的插件文件，最后是 Claude Code 插件。
 - 单个任务的开关是带 `plugins_off` 的 `config` 信号；`PUT /plugins/{name}` 只改这台机器上新任务
-  的默认值（存在 `~/.noeta/plugin-switches.json`，每个新任务创建时并进它的 `plugins_off`）。任务
+  的默认值（存在 `~/.memex/plugin-switches.json`，每个新任务创建时并进它的 `plugins_off`）。任务
   离不开的插件返回 `400`；`--no-worker` 时开关由跑任务的那边管，返回 `501`。
 - `UiEntry` 是 `{plugin, type, key, …}`：`type` 为 `status` 时带 `text` 和 `tone`，为 `widget` 时
   带 `markdown` 和 `placement`，为 `notice` 时带 `text` 和 `level`。前端在跟踪的日志往前走时再取一次。
@@ -172,7 +172,7 @@ worker 不会自己去取。只要通过这里给它发消息、回答、取消�
   `text/javascript`）。Host 和来源检查照样做。
 - `MarketEntry` 是 `{marketplace, name, description, version, source, commit, parts, ui_api,
   installed}`。
-- 安装和删除做的就是 `noeta plugin add` 和 `noeta plugin remove` 做的事，做完像 `/reload-plugins`
+- 安装和删除做的就是 `memex plugin add` 和 `memex plugin remove` 做的事，做完像 `/reload-plugins`
   一样重新加载插件。只有服务端监听在回环地址上（桌面端就是这样）且没带 `--allow-host`、`--allow-origin`（带了说明前面有代理），
   或启动时带了 `--allow-plugin-install` 才允许，否则返回 `403`。需要填选项（`userConfig`）的插件不能通过 HTTP
   装（`400`），请在终端里装。
@@ -210,8 +210,8 @@ data: {}
 
 ## Claude Code 的无界面协议：`/stream-json`
 
-和 `noeta -p --input-format stream-json --output-format stream-json` 是同一个协议
-（`noeta/host/stream_json.py`），所以给 Claude Code Agent SDK 写的程序可以驱动远端的 noeta。
+和 `memex -p --input-format stream-json --output-format stream-json` 是同一个协议
+（`memex_code/host/stream_json.py`），所以给 Claude Code Agent SDK 写的程序可以驱动远端的 Memex Code。
 
 **WebSocket** `GET /stream-json`（升级连接）：每帧一条 JSON 消息，双向。客户端发 `user` 消息和
 `control_request`；服务端发 `system` / `init`、`assistant` 和 `user` 消息、开启部分消息时的
@@ -230,14 +230,14 @@ data: {}
 ```bash
 printf '%s\n' '{"type":"user","message":{"role":"user","content":"这个目录里有什么？"}}' |
   curl -sN -X POST "http://127.0.0.1:8642/stream-json?permission_mode=default" \
-       -H "Authorization: Bearer $NOETA_SERVER_TOKEN" --data-binary @-
+       -H "Authorization: Bearer $MEMEX_SERVER_TOKEN" --data-binary @-
 ```
 
-控制请求和消息类型与 `noeta -p` 处理的一样（[noeta 命令](./cli.md#headless-noeta-p)）。
+控制请求和消息类型与 `memex -p` 处理的一样（[Memex Code 命令](./cli.md#headless-memex-p)）。
 
 ## 网页文件
 
-用 `noeta serve --web DIR`（构建好的网页，`web/dist`）时，或者不给 `--web` 但装的包里自带网页时（从 PyPI
+用 `memex serve --web DIR`（构建好的网页，`web/dist`）时，或者不给 `--web` 但装的包里自带网页时（从 PyPI
 装的都带），上面没列出的路径都返回这个目录里的文件，
 不需要 token：这些文件里本来就没有 token。它们带着内容安全策略（页面的脚本、样式和请求只能来自
 本服务端；图片还允许 `data:` 和 `blob:`）、`X-Frame-Options: DENY` 和
@@ -247,8 +247,8 @@ printf '%s\n' '{"type":"user","message":{"role":"user","content":"这个目录�
 ## 示例
 
 ```bash
-export NOETA_SERVER_TOKEN=$(cat ~/.noeta/server-token)   # 在服务端那台机器上
-H="Authorization: Bearer $NOETA_SERVER_TOKEN"
+export MEMEX_SERVER_TOKEN=$(cat ~/.memex/server-token)   # 在服务端那台机器上
+H="Authorization: Bearer $MEMEX_SERVER_TOKEN"
 S=http://127.0.0.1:8642
 
 # 创建任务
@@ -275,8 +275,8 @@ curl -s -X POST $S/tasks/40efba61…/cancel -H "$H" -H 'content-type: applicatio
 
 ```python
 import os
-import noeta
-client = noeta.connect("http://127.0.0.1:8642", token=os.environ["NOETA_SERVER_TOKEN"])
+import memex_code
+client = memex_code.connect("http://127.0.0.1:8642", token=os.environ["MEMEX_SERVER_TOKEN"])
 task = await client.create("main", "列出所有 TODO", config={"permission_mode": "default"})
 async for rec in client.watch(task):
     print(rec.seq, type(rec.event).__name__)

@@ -1,6 +1,6 @@
 # 权限与 hooks
 
-模型不问你就能做什么，怎样用模式、规则和 hook 改变它，规划模式怎样让任务在你批准计划之前保持只读，以及怎样用回退把文件改回去。格式都是 Claude Code 的，文件是 noeta 自己的（`~/.noeta/settings.json`、`.noeta/settings.json`、`.noeta/settings.local.json`）。
+模型不问你就能做什么，怎样用模式、规则和 hook 改变它，规划模式怎样让任务在你批准计划之前保持只读，以及怎样用回退把文件改回去。格式都是 Claude Code 的，文件是 Memex Code 自己的（`~/.memex/settings.json`、`.memex/settings.json`、`.memex/settings.local.json`）。
 
 ## 权限模式
 
@@ -17,7 +17,7 @@
 
 起始模式可以用 `--permission-mode MODE`（`manual` 视同 `default`）、设置文件里的 `permissions.defaultMode`、代理文件的 `permissionMode`，或任务配置来设。任务运行中切换：终端界面里按 `Shift+Tab`，网页版或编辑器里用模式选择器，SDK 的 `set_permission_mode`，审批卡片上"Yes, and switch to …"那个选项，或者通过客户端接口发 `permission_mode` 信号。子代理一开始和调用者处在同一模式。
 
-`bypassPermissions` 可以整个关掉：在设置文件的 `permissions` 里写 `"disableBypassPermissionsMode": "disable"`，或者启动 `noeta serve` / `noeta worker` 时加 `--disable-bypass-permissions`，这样不管请求怎么说都拒绝这个模式。
+`bypassPermissions` 可以整个关掉：在设置文件的 `permissions` 里写 `"disableBypassPermissionsMode": "disable"`，或者启动 `memex serve` / `memex worker` 时加 `--disable-bypass-permissions`，这样不管请求怎么说都拒绝这个模式。
 
 ## 规则
 
@@ -35,9 +35,9 @@
 }
 ```
 
-设置文件按优先级从低到高：`~/.noeta/settings.json`；已信任项目的 `.noeta/settings.json` 和 `.noeta/settings.local.json`；机器统一管理的 `managed-settings.json`（`/etc/noeta`，macOS 上是 `/Library/Application Support/Noeta`）。规则列表和 `additionalDirectories` 在各文件之间累加；`defaultMode` 以最后一个文件为准。无界面运行时 `--allowedTools` 和 `--disallowedTools` 也加进列表（见 [-p 的参数](./terminal.md#p-只问一句-不开界面)）。Claude Code 自己的 `~/.claude/settings.json` 从来不读。
+设置文件按优先级从低到高：`~/.memex/settings.json`；已信任项目的 `.memex/settings.json` 和 `.memex/settings.local.json`；机器统一管理的 `managed-settings.json`（`/etc/memex`，macOS 上是 `/Library/Application Support/Memex Code`）。规则列表和 `additionalDirectories` 在各文件之间累加；`defaultMode` 以最后一个文件为准。无界面运行时 `--allowedTools` 和 `--disallowedTools` 也加进列表（见 [-p 的参数](./terminal.md#p-只问一句-不开界面)）。Claude Code 自己的 `~/.claude/settings.json` 从来不读。
 
-语法（`noeta/toolkit/permission_rules.py`）：
+语法（`memex_code/toolkit/permission_rules.py`）：
 
 | 规则 | 匹配 |
 |---|---|
@@ -54,11 +54,11 @@
 
 拒绝规则压过一切，其次是询问规则（任何模式都跳不过，`bypassPermissions` 也一样），再次是放行规则。针对路径的拒绝规则也管 shell：一条 `Bash` 命令要是写了 `Edit` 拒绝规则覆盖的路径、读了 `Read` 拒绝规则覆盖的路径，或删掉了包含这种路径的目录，在任何模式下都拒绝。
 
-你在卡片上选"Yes, and don't ask again for …"时，卡片上那条规则会记在这个任务里，它启动的子代理也继承；在已信任的项目里还会追加到 `.noeta/settings.local.json`（这个文件会通过 `.git/info/exclude` 排除在 git 之外）。
+你在卡片上选"Yes, and don't ask again for …"时，卡片上那条规则会记在这个任务里，它启动的子代理也继承；在已信任的项目里还会追加到 `.memex/settings.local.json`（这个文件会通过 `.git/info/exclude` 排除在 git 之外）。
 
 ## 一次调用怎样判定
 
-任何工具调用执行之前，代理的每个插件都会被问一遍（`before_tool`），然后由内核把答案合起来（`noeta/core/runner/calls.py`）。权限插件只是其中之一；hook、技能的 `allowed-tools`、规划模式也都是。
+任何工具调用执行之前，代理的每个插件都会被问一遍（`before_tool`），然后由内核把答案合起来（`memex_code/core/runner/calls.py`）。权限插件只是其中之一；hook、技能的 `allowed-tools`、规划模式也都是。
 
 <Diagram name="guide-gates" caption="所有插件对一次调用的判断合在一起：有拒绝就拒绝，改写过的重新判断，要问的就挂起，除非有人先回答" />
 
@@ -70,7 +70,7 @@
 
 一次回复里的多个调用按顺序判断，遇到第一个要问的就停：后面的调用先不判断，等它被回答。
 
-权限插件内部按 Claude Code 的顺序判断（`noeta/plugins/permissions/rule_check.py`）：
+权限插件内部按 Claude Code 的顺序判断（`memex_code/plugins/permissions/rule_check.py`）：
 
 <Diagram name="guide-permission-decision" caption="权限插件按顺序检查什么，以及模式怎样处理一个要问的调用" />
 
@@ -79,7 +79,7 @@
 - 再看这次调用碰了什么：读工作目录内的文件（以及计划文件、记忆目录、保存下来的工具输出）放行；在 `default` 下改工作目录内的文件要问；改工作目录外的文件，除了 `bypassPermissions` 以外的模式都要问；写受保护路径在 `acceptEdits` 和 `bypassPermissions` 下也要问（`auto` 下交给分类器判断）。shell 命令如果每一段都是只读的（`ls`、`git log`、`grep` 等）、并且只读工作目录内的东西，放行；其他的要问，除非放行规则覆盖了每一段。`WebFetch` 按主机问。只读或只跟你说话的工具（`AskUserQuestion`、`Skill`、`ToolSearch`、任务清单工具等）放行，定时任务工具和 `EnterWorktree` / `ExitWorktree` 也放行（见[工具](../reference/tools.md#一览)）。
 - 最后看模式：`dontAsk` 把要问变成拒绝，`bypassPermissions` 变成放行（强制的问和受保护路径除外），`auto` 交给分类器，`plan` 照问不误。
 
-受保护的路径（`noeta/toolkit/protected_paths.py`）包括这些目录：`.git`、`.vscode`、`.idea`、`.claude`、`.husky`、`.cargo`、`.devcontainer`、`.yarn`、`.mvn`、`.noeta`（但不含其中的 `skills`、`commands`、`worktrees`）和 `.config/git`；以及配置 shell、git、包管理器或 hook 工具的文件（`.bashrc`、`.zshrc`、`.gitconfig`、`.npmrc`、`.envrc`、`.mcp.json`、`.pre-commit-config.yaml` 等）。
+受保护的路径（`memex_code/toolkit/protected_paths.py`）包括这些目录：`.git`、`.vscode`、`.idea`、`.claude`、`.husky`、`.cargo`、`.devcontainer`、`.yarn`、`.mvn`、`.memex`（但不含其中的 `skills`、`commands`、`worktrees`）和 `.config/git`；以及配置 shell、git、包管理器或 hook 工具的文件（`.bashrc`、`.zshrc`、`.gitconfig`、`.npmrc`、`.envrc`、`.mcp.json`、`.pre-commit-config.yaml` 等）。
 
 ### auto 模式
 
@@ -101,8 +101,8 @@ hook 就是 Claude Code 的 hook：你配置的命令、HTTP 地址、模型检�
 {
   "hooks": {
     "PreToolUse": [
-      {"matcher": "Bash", "hooks": [{"type": "command", "command": "~/.noeta/hooks/check-bash.sh", "timeout": 30}]},
-      {"matcher": "Edit|Write", "hooks": [{"type": "command", "command": "ruff format --quiet \"$NOETA_PROJECT_DIR\"", "if": "Edit(**/*.py)"}]}
+      {"matcher": "Bash", "hooks": [{"type": "command", "command": "~/.memex/hooks/check-bash.sh", "timeout": 30}]},
+      {"matcher": "Edit|Write", "hooks": [{"type": "command", "command": "ruff format --quiet \"$MEMEX_PROJECT_DIR\"", "if": "Edit(**/*.py)"}]}
     ],
     "SessionStart": [
       {"matcher": "startup", "hooks": [{"type": "command", "command": "git log --oneline -5"}]}
@@ -131,11 +131,11 @@ hook 就是 Claude Code 的 hook：你配置的命令、HTTP 地址、模型检�
 | `Notification` | 通知类型 | 只做附带动作（等审批或等回答时） |
 | `SessionEnd`、`StopFailure`、`CwdChanged`、`InstructionsLoaded` | 原因、错误、—、加载原因 | 只做附带动作 |
 
-Claude Code 的其他事件（`Setup`、`PreModelSwitch`、`FileChanged`、`Elicitation` 等）会跳过并给出警告；它们各自属于 noeta 没有的某个 Claude Code 功能。
+Claude Code 的其他事件（`Setup`、`PreModelSwitch`、`FileChanged`、`Elicitation` 等）会跳过并给出警告；它们各自属于 Memex Code 没有的某个 Claude Code 功能。
 
 ### matcher 和 `if`
 
-matcher 拿事件的匹配对象（上表中间一列）来比。单纯的名字列表（`Edit|Write`、`Edit, Write`）逐个名字比较；其他写法都当正则表达式，在匹配对象里搜索；空或 `*` 匹配一切。hook 的 `if` 是一条权限规则（`Bash(git *)`、`Edit(**/*.py)`），工具调用也必须匹配它；没有工具调用的事件上，带 `if` 的 hook 永远不跑。一模一样的 hook 每个事件只跑一次（`noeta/plugins/hooks/config.py`）。
+matcher 拿事件的匹配对象（上表中间一列）来比。单纯的名字列表（`Edit|Write`、`Edit, Write`）逐个名字比较；其他写法都当正则表达式，在匹配对象里搜索；空或 `*` 匹配一切。hook 的 `if` 是一条权限规则（`Bash(git *)`、`Edit(**/*.py)`），工具调用也必须匹配它；没有工具调用的事件上，带 `if` 的 hook 永远不跑。一模一样的 hook 每个事件只跑一次（`memex_code/plugins/hooks/config.py`）。
 
 ### hook 类型
 
@@ -147,7 +147,7 @@ matcher 拿事件的匹配对象（上表中间一列）来比。单纯的名字
 | `agent` | 同 `prompt`，但可以先用只读工具查一查（最多 50 次调用） | `prompt`、`model`，默认超时 60 秒 |
 | `mcp_tool` | 调用任务已连接的某个 MCP 服务器的工具 | `server`、`tool`、`input`（`${tool_input.file_path}` 这类从事件里填） |
 
-command hook 的环境变量是 noeta 的（去掉它自己的凭据），再加 `NOETA_PROJECT_DIR`（以及给 Claude Code 写的脚本用的 `CLAUDE_PROJECT_DIR`）。`async` 的 hook 在后台跑，它补充的内容随模型的下一次调用送到；`asyncRewake` 的 hook 以退出码 2 结束时，会带着它的输出唤醒模型。两者都经由任务的收件箱回来，所以在哪个工人上都能用。
+command hook 的环境变量是 Memex Code 的（去掉它自己的凭据），再加 `MEMEX_PROJECT_DIR`（以及给 Claude Code 写的脚本用的 `CLAUDE_PROJECT_DIR`）。`async` 的 hook 在后台跑，它补充的内容随模型的下一次调用送到；`asyncRewake` 的 hook 以退出码 2 结束时，会带着它的输出唤醒模型。两者都经由任务的收件箱回来，所以在哪个工人上都能用。
 
 ### hook 能返回什么
 
@@ -155,7 +155,7 @@ command hook 的环境变量是 noeta 的（去掉它自己的凭据），再加
 - **退出码 2**：拦下，stderr 作为理由。
 - **其他**：报告一下然后忽略，除非写了 `"onFailure": "block"`。
 
-超过 10,000 字符的文字会另存成文件（放在任务保存长输出的目录里），只发一段预览。每个事件的输入都带 Claude Code 的字段（`session_id`，即根任务 id；`cwd`；`permission_mode`；`hook_event_name`；`transcript_path`，为空），外加 noeta 的 `task_id`，在子代理里还有 `agent_id` / `agent_type`。
+超过 10,000 字符的文字会另存成文件（放在任务保存长输出的目录里），只发一段预览。每个事件的输入都带 Claude Code 的字段（`session_id`，即根任务 id；`cwd`；`permission_mode`；`hook_event_name`；`transcript_path`，为空），外加 Memex Code 的 `task_id`，在子代理里还有 `agent_id` / `agent_type`。
 
 ### 拒绝优先
 
@@ -163,10 +163,10 @@ command hook 的环境变量是 noeta 的（去掉它自己的凭据），再加
 
 ## 规划模式
 
-在规划模式下，模型只做调查，把计划写进一个文件，其他什么都不改，直到你批准这份计划（`noeta/plugins/plan_mode/`）。
+在规划模式下，模型只做调查，把计划写进一个文件，其他什么都不改，直到你批准这份计划（`memex_code/plugins/plan_mode/`）。
 
 - 进入方式：`/plan [需求]`，用 `Shift+Tab` 切到 `plan`，或者模型调用 `EnterPlanMode`（会先问你，`auto` 模式下不问）。
-- 规划期间，只有读文件、只读命令和写计划文件不用问（计划文件在 `~/.noeta/plans/`）。在 `auto` 模式下开始的规划，shell 命令仍交给分类器判断（Claude Code 的 `useAutoModeDuringPlan`，默认开；在设置文件里写 `false` 关掉）；改文件总是问你。
+- 规划期间，只有读文件、只读命令和写计划文件不用问（计划文件在 `~/.memex/plans/`）。在 `auto` 模式下开始的规划，shell 命令仍交给分类器判断（Claude Code 的 `useAutoModeDuringPlan`，默认开；在设置文件里写 `false` 关掉）；改文件总是问你。
 - 计划写好后模型调用 `ExitPlanMode`。你看到计划，然后选择："Yes, and use auto mode"（或 "Yes, auto-accept edits"）、"Yes, manually approve edits"，或者 "No, keep planning" 并说明要改什么。
 - 正在规划的任务启动的子代理也处于规划状态；它们没有 `ExitPlanMode`，在最后一条消息里给出结论。
 
@@ -174,7 +174,7 @@ command hook 的环境变量是 noeta 的（去掉它自己的凭据），再加
 
 ## 改动快照和回退
 
-`Edit`、`Write` 或 `NotebookEdit` 改文件之前，`checkpoints` 插件会把文件当前内容记下来，每句提问里每个文件记一次（`noeta/plugins/checkpoints.py`）。内容按哈希存，同一个任务里相同内容只存一份。`Bash` 命令做的改动不跟踪，和 Claude Code 一样。
+`Edit`、`Write` 或 `NotebookEdit` 改文件之前，`checkpoints` 插件会把文件当前内容记下来，每句提问里每个文件记一次（`memex_code/plugins/checkpoints.py`）。内容按哈希存，同一个任务里相同内容只存一份。`Bash` 命令做的改动不跟踪，和 Claude Code 一样。
 
 `/rewind`（或在空输入框上连按两次 `Esc`）列出你说过的每句提问，以及从那以后改过的文件，然后按你的选择恢复：
 
@@ -184,4 +184,4 @@ command hook 的环境变量是 noeta 的（去掉它自己的凭据），再加
 | Restore conversation | 显示到那句提问之前为止的对话，那句提问放回输入框，你可以改了再发；接着这段对话的新任务在你发出时才建 |
 | Restore code | 文件恢复到那句提问之前的内容；当时不存在的文件会被删掉 |
 
-对话从不原地截断：旧任务留在存储里，新任务从它的历史开始（`history_from`），所以回退不会丢任何东西。文件通过任务自己的执行环境写回，不管任务在哪儿跑；只写日志为那个路径记录过的内容，其他的都报告为未恢复（`noeta/host/rewind.py`）。所有前端用的是同一套辅助函数：终端界面和 ACP 里的 `/rewind`、网页版的回退对话框、无界面协议里的 `rewind_files`，以及 HTTP 上的 `GET` / `POST /tasks/{id}/rewind`。
+对话从不原地截断：旧任务留在存储里，新任务从它的历史开始（`history_from`），所以回退不会丢任何东西。文件通过任务自己的执行环境写回，不管任务在哪儿跑；只写日志为那个路径记录过的内容，其他的都报告为未恢复（`memex_code/host/rewind.py`）。所有前端用的是同一套辅助函数：终端界面和 ACP 里的 `/rewind`、网页版的回退对话框、无界面协议里的 `rewind_files`，以及 HTTP 上的 `GET` / `POST /tasks/{id}/rewind`。

@@ -1,7 +1,7 @@
 # One writer and crash recovery
 
 A task can be run by any worker on any machine, and workers die, freeze and lose their network.
-This page explains how noeta makes sure only one worker ever writes to a task, and what the next
+This page explains how Memex Code makes sure only one worker ever writes to a task, and what the next
 worker does with whatever the last one left half done: a model call, a tool call, a plugin's
 event handler.
 
@@ -14,7 +14,7 @@ Before running a task, a worker **claims** it from the store:
   `reclaimed` says whether the claim before still held a lease, never given back
   ([a task that keeps killing its worker](#a-task-that-keeps-killing-its-worker)).
 - `renew(claim, lease_seconds)` extends the lease. The runner's lease keeper does it every
-  third of the lease (default lease 30 s; `noeta worker --lease`).
+  third of the lease (default lease 30 s; `memex worker --lease`).
 - `release(claim)` gives the claim back without ending the task (a worker shutting down): a
   running task becomes `ready`.
 - `requeue(root_id, queue, to)` moves a task tree from one queue to another, unless one of its
@@ -22,7 +22,7 @@ Before running a task, a worker **claims** it from the store:
   [HTTP API](../reference/http-api.md#talking-to-a-task)).
 
 A task is claimable when it is `ready` (and due), `waiting` with a due `ready_at`, or `running`
-or kept with a lease that has run out (`noeta/core/store.py`, `Store.claim`).
+or kept with a lease that has run out (`memex_code/core/store.py`, `Store.claim`).
 
 Every append then carries two conditions, checked by the store in the same transaction as the
 write:
@@ -41,11 +41,11 @@ retry, never a double write. The fence is the epoch. A worker that froze (a long
 `SIGSTOP`, a network partition) and wakes up after another worker has claimed the task holds an
 old epoch; its first append is refused, and it stops. "One writer" is a property the store
 enforces, not a convention a frozen process could break
-([ADR-001](https://github.com/initxy/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)).
+([ADR-001](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)).
 
 How each store makes these checks race-free:
 
-- **Postgres** (`noeta/backends/stores/postgres.py`). An append first locks the task row
+- **Postgres** (`memex_code/backends/stores/postgres.py`). An append first locks the task row
   (`SELECT ... FOR UPDATE`), then checks epoch and seq; any other append, claim, renew, release
   or post on that task waits for the lock and then sees the result. A claim picks a row with
   `FOR UPDATE SKIP LOCKED`, so two workers never take the same task and neither waits for the
@@ -53,10 +53,10 @@ How each store makes these checks race-free:
   scanned. Lease times use the database's clock, so workers with skewed clocks agree on who
   holds a lease. A deadlock (an append posting to a task that is posting back) aborts one
   transaction, which is run again with its checks.
-- **sqlite** (`noeta/backends/stores/sqlite.py`). Every write is one `BEGIN IMMEDIATE`
+- **sqlite** (`memex_code/backends/stores/sqlite.py`). Every write is one `BEGIN IMMEDIATE`
   transaction with the checks inside, so several processes on one machine can share the file.
 
-The store contract tests (`noeta/testing/store_contract.py`) hold any store to these rules: two
+The store contract tests (`memex_code/testing/store_contract.py`) hold any store to these rules: two
 racing runners never both append, a lapsed lease is reclaimed and the old owner loses, a kept
 wait stays with its claim.
 
@@ -100,7 +100,7 @@ and does not count here ([the model step](./one-step.md#when-the-provider-fails)
 
 `ToolStarted` is appended before a tool runs. A crash during the call leaves a `ToolStarted`
 with no `ToolFinished`: the tool may have done all, part or none of its work. The next claimer's
-`next_action` returns `Interrupted`, and `recover_calls` (`noeta/core/runner/calls.py`) decides
+`next_action` returns `Interrupted`, and `recover_calls` (`memex_code/core/runner/calls.py`) decides
 for each such call, in this order:
 
 1. **The tool looks the outcome up.** A tool may define `recover(input, ctx)`. It gets the same
@@ -172,7 +172,7 @@ the `Waiting` is written, before the claim is handed back. A healthy task that l
 once records one `reclaimed` and resets at its next step.
 
 A task gets `Runtime.restart_limit` such restarts in a row (default 3;
-`noeta worker --restart-limit`, `0` no limit). The pickup after one more crash ends it `failed`
+`memex worker --restart-limit`, `0` no limit). The pickup after one more crash ends it `failed`
 instead of running it, its open calls answered, with
 `restart_limit: the task's run stopped without handing it back 4 times in a row ...` as its error.
 That is an ordinary `TaskEnded`: front ends show it like any failure, and a sub-agent's parent
@@ -191,7 +191,7 @@ differently, gate differently, or miss a tool the model was promised. It writes 
 its lease run out, so a worker that has the plugin can claim the task (a rolling install). After
 `LOAD_ATTEMPTS` (3) such claims in a row on one worker with the log unchanged, it ends the task
 `failed` with `plugin_missing`, naming the plugins, rather than leaving it to bounce forever
-([ADR-023](https://github.com/initxy/noeta/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)).
+([ADR-023](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)).
 
 A plugin that *changed* (a new version, other arguments) is recorded again and the task runs on
 with it from its next turn; the change is visible in the log, never silent. Reloading plugins on
@@ -212,7 +212,7 @@ reason ends the task `failed` with `unreadable_log` after 3 claims in a row
 
 ## Every retry is bounded
 
-Recovery never loops forever. The bounds, all in `noeta/core/`:
+Recovery never loops forever. The bounds, all in `memex_code/core/`:
 
 | What repeats | Bound | Then |
 |---|---|---|
@@ -227,7 +227,7 @@ Recovery never loops forever. The bounds, all in `noeta/core/`:
 ## The proof: `make cluster`
 
 The claims on this page are tested end to end by `make cluster` (`tests/cluster/`), which needs
-Docker or a Postgres DSN (`NOETA_TEST_POSTGRES_DSN`). It starts several `noeta worker --lease 1`
+Docker or a Postgres DSN (`MEMEX_TEST_POSTGRES_DSN`). It starts several `memex worker --lease 1`
 processes on one Postgres store, with a scripted model (`tests/cluster/scripted`) that drives
 tool calls with a journalled side effect, background `Bash` jobs, sub-agents, `ScheduleWakeup`
 timers and cron jobs, and messages sent while they run. Meanwhile it `SIGKILL`s workers at
@@ -244,7 +244,7 @@ to three leases, then resumes them. Afterwards it checks:
   starts with finishes, no inbox item is taken twice, and a sampled task row's epoch never goes
   back and names one owner.
 
-`NOETA_CLUSTER_SEED` replays a run; `NOETA_CLUSTER_TASKS` and `NOETA_CLUSTER_SECONDS` size it.
+`MEMEX_CLUSTER_SEED` replays a run; `MEMEX_CLUSTER_TASKS` and `MEMEX_CLUSTER_SECONDS` size it.
 It is not part of `make check`.
 
 ## Related

@@ -1,44 +1,44 @@
 # Models and providers
 
-How to point noeta at a model: Anthropic, an OpenAI-compatible endpoint (vLLM, DeepSeek, a
+How to point Memex Code at a model: Anthropic, an OpenAI-compatible endpoint (vLLM, DeepSeek, a
 gateway), OpenAI's Responses API, or several at once; how to switch models, set effort, and pick
 cheaper models for the side work plugins do. How routing works inside, and why, is
 [Providers and model routing](../how-it-works/models.md).
 
 ## One provider
 
-noeta needs a model id and a provider to send it to. Each setting can be an environment variable,
-a flag or a key in `~/.noeta/config.toml`; a flag wins over the environment, which wins over the
-file (`noeta/cli/config.py`).
+Memex Code needs a model id and a provider to send it to. Each setting can be an environment variable,
+a flag or a key in `~/.memex/config.toml`; a flag wins over the environment, which wins over the
+file (`memex_code/cli/config.py`).
 
 | Setting | Variable | Flag | `config.toml` |
 |---|---|---|---|
-| Model id | `NOETA_MODEL` | `--model` | `model` |
-| Provider family | `NOETA_PROVIDER` | `--provider` | `provider` |
-| Base URL | `NOETA_BASE_URL` | `--base-url` | `base_url` |
-| API key | `NOETA_API_KEY` | — | `api_key` |
-| Effort | `NOETA_EFFORT` | `--effort` | `effort` |
-| Models file | `NOETA_MODELS_FILE` | — | `models_file` |
+| Model id | `MEMEX_MODEL` | `--model` | `model` |
+| Provider family | `MEMEX_PROVIDER` | `--provider` | `provider` |
+| Base URL | `MEMEX_BASE_URL` | `--base-url` | `base_url` |
+| API key | `MEMEX_API_KEY` | — | `api_key` |
+| Effort | `MEMEX_EFFORT` | `--effort` | `effort` |
+| Models file | `MEMEX_MODELS_FILE` | — | `models_file` |
 
-A settings file's `model` key (`~/.noeta/settings.json`, a trusted project's
-`.noeta/settings.json`), Claude Code's place for it and where `/model` saves, outranks
-`config.toml`'s; the variable and the flag outrank it. Without any, `noeta` stops with
+A settings file's `model` key (`~/.memex/settings.json`, a trusted project's
+`.memex/settings.json`), Claude Code's place for it and where `/model` saves, outranks
+`config.toml`'s; the variable and the flag outrank it. Without any, `memex` stops with
 `no model configured`.
 
 ### Anthropic
 
 ```bash
-export NOETA_MODEL=claude-sonnet-5-5 NOETA_API_KEY=sk-ant-...    # or ANTHROPIC_API_KEY
-noeta
+export MEMEX_MODEL=claude-sonnet-5-5 MEMEX_API_KEY=sk-ant-...    # or ANTHROPIC_API_KEY
+memex
 ```
 
-`anthropic` is the default provider. Its base URL is the host only (noeta appends
+`anthropic` is the default provider. Its base URL is the host only (Memex Code appends
 `/v1/messages`), so a gateway that speaks the Messages API is
-`NOETA_BASE_URL=https://gateway.example.com`. The request is the one Claude Code sends an
+`MEMEX_BASE_URL=https://gateway.example.com`. The request is the one Claude Code sends an
 API-key user: its beta headers, adaptive thinking, prompt-cache breakpoints, effort.
 
 The aliases `opus`, `sonnet`, `haiku` and `fable` name the current models
-(`noeta/core/models.py` `ALIASES`): `--model opus` is `claude-opus-5-5`.
+(`memex_code/core/models.py` `ALIASES`): `--model opus` is `claude-opus-5-5`.
 
 The prompt cache lives five minutes by default. `prompt_cache_ttl = "1h"` in `config.toml` (or a
 provider table) asks for the one-hour cache, which costs more per write and pays off when a task
@@ -46,28 +46,28 @@ sits idle between turns.
 
 ### OpenAI-compatible endpoints: vLLM, DeepSeek, gateways
 
-`openai_compat` speaks `/chat/completions`. Its base URL ends in `/v1`; noeta appends
-`/chat/completions`. The key is `NOETA_API_KEY`, else `OPENAI_API_KEY`.
+`openai_compat` speaks `/chat/completions`. Its base URL ends in `/v1`; Memex Code appends
+`/chat/completions`. The key is `MEMEX_API_KEY`, else `OPENAI_API_KEY`.
 
 ```bash
 # DeepSeek
-export NOETA_PROVIDER=openai_compat NOETA_BASE_URL=https://api.deepseek.com/v1
-export NOETA_MODEL=deepseek-flash NOETA_API_KEY=sk-...
+export MEMEX_PROVIDER=openai_compat MEMEX_BASE_URL=https://api.deepseek.com/v1
+export MEMEX_MODEL=deepseek-flash MEMEX_API_KEY=sk-...
 
 # a local vLLM
-export NOETA_PROVIDER=openai_compat NOETA_BASE_URL=http://localhost:8000/v1
-export NOETA_MODEL=Qwen/Qwen3-Coder-30B-A3B-Instruct NOETA_API_KEY=unused
+export MEMEX_PROVIDER=openai_compat MEMEX_BASE_URL=http://localhost:8000/v1
+export MEMEX_MODEL=Qwen/Qwen3-Coder-30B-A3B-Instruct MEMEX_API_KEY=unused
 ```
 
 DeepSeek's current models, `deepseek-flash` and `deepseek-v4-pro`, are in the catalog with their
 windows and list prices; DeepSeek retired the older names `deepseek-chat` and `deepseek-reasoner`
 on 2026-07-24.
 
-A model noeta's catalog does not know runs with conservative default limits (a 128,000-token
-window, 16,384 output tokens) and a warning, unless something tells noeta its real limits:
+A model Memex Code's catalog does not know runs with conservative default limits (a 128,000-token
+window, 16,384 output tokens) and a warning, unless something tells Memex Code its real limits:
 
 - its provider's `/models` listing, when the endpoint publishes the window there (read from your
-  endpoint only, kept a day in `~/.noeta/cache/models`);
+  endpoint only, kept a day in `~/.memex/cache/models`);
 - a provider table's `models` rows (below);
 - a models file:
 
@@ -79,12 +79,12 @@ window, 16,384 output tokens) and a warning, unless something tells noeta its re
 ```
 
 ```bash
-export NOETA_MODELS_FILE=~/.noeta/models.json
+export MEMEX_MODELS_FILE=~/.memex/models.json
 ```
 
 A row needs both limits to count; a row for a model the catalog knows changes nothing. A row may
 also say `"provider": "<table name>"`, the [provider table](#several-providers-at-once) that serves
-the model; that table must exist in `config.toml`, or noeta stops with a config error.
+the model; that table must exist in `config.toml`, or Memex Code stops with a config error.
 
 A gateway that needs its own headers: `headers = {"X-Team" = "infra"}` in a provider table, or
 `extra_headers` for the default provider.
@@ -92,15 +92,15 @@ A gateway that needs its own headers: `headers = {"X-Team" = "infra"}` in a prov
 ### OpenAI Responses
 
 `openai_responses` speaks OpenAI's `/v1/responses`. Its base URL is the whole endpoint, and it has
-no key variable of its own: set `NOETA_API_KEY` or `api_key`.
+no key variable of its own: set `MEMEX_API_KEY` or `api_key`.
 
 ```bash
-export NOETA_PROVIDER=openai_responses NOETA_BASE_URL=https://gateway.example.com/v1/responses
-export NOETA_MODEL=gpt-5.5-2026-04-24 NOETA_API_KEY=sk-...
+export MEMEX_PROVIDER=openai_responses MEMEX_BASE_URL=https://gateway.example.com/v1/responses
+export MEMEX_MODEL=gpt-5.5-2026-04-24 MEMEX_API_KEY=sk-...
 ```
 
 The key goes in an `api-key` header, as Azure OpenAI and gateways like it take it
-(`noeta/backends/providers/openai_responses.py`). OpenAI's own `api.openai.com` wants
+(`memex_code/backends/providers/openai_responses.py`). OpenAI's own `api.openai.com` wants
 `Authorization: Bearer …` instead: add it with `extra_headers = {Authorization = "Bearer sk-..."}`
 in `config.toml` (or `headers` in a provider table).
 
@@ -111,7 +111,7 @@ More providers go in `config.toml` tables. The top-level settings stay the defau
 
 ```toml
 model = "claude-sonnet-5-5"            # the default provider: anthropic
-                                       # (its key: NOETA_API_KEY, else ANTHROPIC_API_KEY)
+                                       # (its key: MEMEX_API_KEY, else ANTHROPIC_API_KEY)
 
 [providers.deepseek]
 family = "openai_compat"               # anthropic | openai_compat | openai_responses
@@ -157,7 +157,7 @@ provider, and tool-call ids another provider wrote are rewritten to the form Ant
   provider each comes from; `/model deepseek-flash` switches directly. The switch takes effect from
   the next request and is recorded in the log, so a resumed task keeps it. As in Claude Code, the
   model picked is also saved as the one new sessions start on (`model` in
-  `~/.noeta/settings.json`, which outranks `config.toml`'s), and the effort becomes the one saved
+  `~/.memex/settings.json`, which outranks `config.toml`'s), and the effort becomes the one saved
   for that model; a terminal UI attached to a server keeps both for the session only.
 - **In the web app and editors:** the model picker; over ACP, `/model [name]` too.
 - **Headless:** `--model`, or the SDK's `set_model` control request.
@@ -167,25 +167,25 @@ provider, and tool-call ids another provider wrote are rewritten to the form Ant
 - **Per skill:** a skill's `model:` frontmatter runs the rest of the turn that loads it on that
   model ([skills](./skills-and-agents.md)).
 
-A switch to a model noeta knows nothing about says so in the transcript (the default limits it
+A switch to a model Memex Code knows nothing about says so in the transcript (the default limits it
 will use), so you can add a models-file row.
 
 ## Effort and thinking
 
 Effort is how hard the model reasons: `low`, `medium`, `high`, `xhigh`, `max`. Set it with
-`--effort`, `NOETA_EFFORT`, `effort` in `config.toml`, `/effort` in the terminal UI, an agent
+`--effort`, `MEMEX_EFFORT`, `effort` in `config.toml`, `/effort` in the terminal UI, an agent
 file's or a skill's `effort:`, or the `effort` parameter of an `Agent` call. With none set, a
 catalogued reasoning model gets its catalog row's default (Claude Code's), else `high`
-(`noeta/core/models.py` `default_effort`); a model outside the catalog (a `config.toml` row
+(`memex_code/core/models.py` `default_effort`); a model outside the catalog (a `config.toml` row
 without `efforts`) gets none, so its provider's default applies.
 
 `/effort` saves the level for the model in use, as Claude Code does: `low` to `xhigh` go to
-`modelSettings.<model>.effortLevel` in `~/.noeta/settings.json`, which the terminal UI and `-p`
+`modelSettings.<model>.effortLevel` in `~/.memex/settings.json`, which the terminal UI and `-p`
 start that model's sessions with; `max` lasts the session; `/effort auto` forgets the saved level
 and goes back to the default. A settings file's top-level `effortLevel` is the effort of every
-model without its own entry. `--effort` and `NOETA_EFFORT` outrank the settings files, and they
+model without its own entry. `--effort` and `MEMEX_EFFORT` outrank the settings files, and they
 outrank `config.toml`'s `effort`. `serve`, `worker` and `acp` start every task, whatever its model,
-with the effort that names no model: `--effort`, `NOETA_EFFORT`, `effortLevel`, else
+with the effort that names no model: `--effort`, `MEMEX_EFFORT`, `effortLevel`, else
 `config.toml`'s.
 
 What each provider makes of it:
@@ -198,7 +198,7 @@ What each provider makes of it:
 
 The word `ultrathink` in your prompt asks for deeper reasoning, as in Claude Code: the model is told
 so, and when a person follows the task live the rest of that turn runs at `xhigh` (unless the
-effort is that high already; `noeta/toolkit/ultrathink.py`). Claude Code's
+effort is that high already; `memex_code/toolkit/ultrathink.py`). Claude Code's
 `--max-thinking-tokens` and the SDK's `set_max_thinking_tokens` are accepted and have no effect:
 thinking is set by effort.
 

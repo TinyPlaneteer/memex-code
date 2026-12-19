@@ -15,7 +15,7 @@ depends on the order of extensions and on every later `before_model`).
 
 ## Decision
 
-- `Extension.tool_changes(view, offered) -> ToolChanges | None` (`noeta/core/extension.py`):
+- `Extension.tool_changes(view, offered) -> ToolChanges | None` (`memex_code/core/extension.py`):
   called after every extension's `tools`, with the tools they offer once the agent's allow and
   deny lists are applied, never with another extension's changes. It returns tools to add,
   offered tools to withhold from the request (each with the error a call to it gets, answered
@@ -23,7 +23,7 @@ depends on the order of extensions and on every later `before_model`).
   named tool or after the tools that are not `listed_last`. Every extension gets the same
   `offered`, so the result does not depend on their order: added tools follow the offered ones
   (first of a name wins), withheld names are a union, entries go in by name.
-- The `tool_search` plugin (`noeta/plugins/tool_search`) owns `ToolSearch`, its search and
+- The `tool_search` plugin (`memex_code/plugins/tool_search`) owns `ToolSearch`, its search and
   description, the not-loaded error and `DeferredToolPlaceholder`, all through
   `tool_changes`. The kernel keeps the vocabulary: the `deferred` tool flag
   (`TaskView.deferred_tool_names`), `ToolSpec.defer_loading` on every sent deferred tool, the
@@ -32,7 +32,7 @@ depends on the order of extensions and on every later `before_model`).
   task's tool results, over `TaskState.history` (never compacted, carried into a continued
   task) and the open batch. `TaskState.loaded_tools` is gone.
 - Every agent built from agent files runs `tool_search` (`ALWAYS_PLUGINS` in
-  `noeta/agents/agent_files.py`) unless the host turns it off; an `Agent` built in code adds
+  `memex_code/agents/agent_files.py`) unless the host turns it off; an `Agent` built in code adds
   `ToolSearch()` itself.
 
 ## Rationale
@@ -50,7 +50,7 @@ callable tool (a call to it would run instead of answering "no such tool").
 
 ## Consequences
 
-- No capability is left in `noeta/core`; ADR-016's exception is gone.
+- No capability is left in `memex_code/core`; ADR-016's exception is gone.
 - Request bytes are unchanged (`make parity` 0; `tests/agents/test_request_golden.py`). A
   snapshot taken before this change has another fold version, so its task folds from the log.
 - An agent with deferred tools and without `tool_search` sends them as ordinary tools marked

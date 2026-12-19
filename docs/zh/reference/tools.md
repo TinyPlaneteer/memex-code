@@ -1,6 +1,6 @@
 # 内置工具
 
-noeta 里模型能调用的每个工具：由哪个插件提供、有哪些参数、权限系统怎么对待它。工具名和参数格式照搬 Claude Code，因为模型对这些名字最熟。每个工具写给模型看的完整说明，就是插件代码里它的 `description`（大多在 `noeta/plugins/<插件>/descriptions/` 下）。
+Memex Code 里模型能调用的每个工具：由哪个插件提供、有哪些参数、权限系统怎么对待它。工具名和参数格式照搬 Claude Code，因为模型对这些名字最熟。每个工具写给模型看的完整说明，就是插件代码里它的 `description`（大多在 `memex_code/plugins/<插件>/descriptions/` 下）。
 
 表格的读法：
 
@@ -45,11 +45,11 @@ noeta 里模型能调用的每个工具：由哪个插件提供、有哪些参�
 
 `main` 代理带着上面所有插件；子代理带得少一些（见[代理文件](../guides/skills-and-agents.md#代理文件)）。关掉某个插件（`[plugins.web] enabled = false`）就拿掉了它的工具；`--tools`、`--disallowedTools`、代理文件的 `tools` / `disallowedTools`、权限插件的 `allowed_tools` / `disallowed_tools` 按名字筛选工具。拿掉 `Bash` 会顺带拿掉 `Monitor` 和 `TaskStop`。
 
-noeta 不提供 `Glob`、`Grep`、`LS` 这几个工具：模型用 `Bash`（`rg`、`find`）来搜，只读命令不用问。`Read(...)` 权限规则仍然覆盖这几个名字。
+Memex Code 不提供 `Glob`、`Grep`、`LS` 这几个工具：模型用 `Bash`（`rg`、`find`）来搜，只读命令不用问。`Read(...)` 权限规则仍然覆盖这几个名字。
 
 ## 文件：`fs` 插件
 
-`noeta/plugins/fs/`。这个插件还会记住模型读过哪些文件：没读过的文件、或读过之后在磁盘上被改过（格式化工具、别的程序）的文件，`Edit` 和 `Write` 会拒绝，直到重新读一遍；读过的文件变了，会告诉模型一次。`Bash` 命令显示过的文件（`cat`、`head`、`sed -n`）也算读过。
+`memex_code/plugins/fs/`。这个插件还会记住模型读过哪些文件：没读过的文件、或读过之后在磁盘上被改过（格式化工具、别的程序）的文件，`Edit` 和 `Write` 会拒绝，直到重新读一遍；读过的文件变了，会告诉模型一次。`Bash` 命令显示过的文件（`cat`、`head`、`sed -n`）也算读过。
 
 ### Read
 
@@ -105,7 +105,7 @@ noeta 不提供 `Glob`、`Grep`、`LS` 这几个工具：模型用 `Bash`（`rg`
 
 ## shell：`shell` 插件
 
-`noeta/plugins/shell/`。命令在任务的执行环境里、任务的工作目录下运行（见[命令在哪里执行](../guides/sandbox.md)）。
+`memex_code/plugins/shell/`。命令在任务的执行环境里、任务的工作目录下运行（见[命令在哪里执行](../guides/sandbox.md)）。
 
 ### Bash
 
@@ -119,7 +119,7 @@ noeta 不提供 `Glob`、`Grep`、`LS` 这几个工具：模型用 `Bash`（`rg`
 | `run_in_background` | boolean | 放到后台跑；模型马上拿到一个 id，跑完时会收到通知 |
 | `dangerouslyDisableSandbox` | boolean | 申请在沙箱外运行 |
 
-权限：每一段都是只读命令（`ls`、`cat`、`git log`、`rg` 等）、并且只读工作目录内东西的命令，放行；`acceptEdits` 下工作目录内的文件操作命令（`touch`、`mkdir`、`mv` 等）也放行；其他要问，并按命令的各段给出可记住的规则。`auto` 下由分类器回答。命令里提到 `.noeta` 的，除了 `bypassPermissions` 以外都要问；写受保护路径的在任何模式下都要问，`bypassPermissions` 也不例外；要离开沙箱的，不管允许规则怎么写都要问（`auto` 下由分类器判断，`bypassPermissions` 下直接跑）。打开沙箱且 `autoAllowBashIfSandboxed` 为默认的开时，在沙箱里跑的命令在 `plan` 以外的模式下放行。`Bash(...)` 规则逐段匹配（见[规则](../guides/permissions.md#规则)）。后台任务运行期间，所属任务会一直被跑它的那个工人认领着。
+权限：每一段都是只读命令（`ls`、`cat`、`git log`、`rg` 等）、并且只读工作目录内东西的命令，放行；`acceptEdits` 下工作目录内的文件操作命令（`touch`、`mkdir`、`mv` 等）也放行；其他要问，并按命令的各段给出可记住的规则。`auto` 下由分类器回答。命令里提到 `.memex` 的，除了 `bypassPermissions` 以外都要问；写受保护路径的在任何模式下都要问，`bypassPermissions` 也不例外；要离开沙箱的，不管允许规则怎么写都要问（`auto` 下由分类器判断，`bypassPermissions` 下直接跑）。打开沙箱且 `autoAllowBashIfSandboxed` 为默认的开时，在沙箱里跑的命令在 `plan` 以外的模式下放行。`Bash(...)` 规则逐段匹配（见[规则](../guides/permissions.md#规则)）。后台任务运行期间，所属任务会一直被跑它的那个工人认领着。
 
 ### Monitor
 
@@ -156,11 +156,11 @@ noeta 不提供 `Glob`、`Grep`、`LS` 这几个工具：模型用 `Bash`（`rg`
 | `ExitWorktree` | **`action`** | string | `keep` 留在磁盘上；`remove` 连同分支一起删掉 |
 | | `discard_changes` | boolean | 有未提交的文件或未合并的提交也照删 |
 
-权限：放行，`auto` 下也不交分类器。Claude Code 进 `.claude/worktrees/` 以外的工作树前会问，因为它在那里会把会话的写权限一起挪过去；noeta 的 `EnterWorktree` 只挪 shell，不动权限范围（见 `parity/deviations.md`）。
+权限：放行，`auto` 下也不交分类器。Claude Code 进 `.claude/worktrees/` 以外的工作树前会问，因为它在那里会把会话的写权限一起挪过去；Memex Code 的 `EnterWorktree` 只挪 shell，不动权限范围（见 `parity/deviations.md`）。
 
 ## 子代理：`subtasks` 插件
 
-`noeta/plugins/subtasks/`。子代理是在后台运行的子任务（见[子代理](../guides/subagents.md)）。
+`memex_code/plugins/subtasks/`。子代理是在后台运行的子任务（见[子代理](../guides/subagents.md)）。
 
 ### Agent
 
@@ -245,7 +245,7 @@ noeta 不提供 `Glob`、`Grep`、`LS` 这几个工具：模型用 `Bash`（`rg`
 
 ## 网络：`web` 插件
 
-`noeta/plugins/web/`。这两个工具都从工人上联网；除了 MCP 服务器和你自己的命令，内置工具里只有它们会联网。
+`memex_code/plugins/web/`。这两个工具都从工人上联网；除了 MCP 服务器和你自己的命令，内置工具里只有它们会联网。
 
 ### WebFetch
 
@@ -261,7 +261,7 @@ noeta 不提供 `Glob`、`Grep`、`LS` 这几个工具：模型用 `Bash`（`rg`
 
 ### WebSearch
 
-搜索网页，返回标题、网址和摘要。只在有搜索密钥时提供（`NOETA_WEB_SEARCH_API_KEY`，或插件的 `search_api_key`；用的是 Tavily）。
+搜索网页，返回标题、网址和摘要。只在有搜索密钥时提供（`MEMEX_WEB_SEARCH_API_KEY`，或插件的 `search_api_key`；用的是 Tavily）。
 
 | 参数 | 类型 | 含义 |
 |---|---|---|
@@ -333,7 +333,7 @@ noeta 不提供 `Glob`、`Grep`、`LS` 这几个工具：模型用 `Bash`（`rg`
 | 参数 | 类型 | 含义 |
 |---|---|---|
 | `script` | string | 整段脚本，以 `export const meta = {…}` 开头 |
-| `name` | string | `.noeta/workflows/` 或 `~/.noeta/workflows/` 里保存的工作流 |
+| `name` | string | `.memex/workflows/` 或 `~/.memex/workflows/` 里保存的工作流 |
 | `scriptPath` | string | 要运行的脚本文件（优先于 `script` 和 `name`） |
 | `args` | any | 脚本里的全局变量 `args` |
 | `resumeFromRunId` | string | 复用一次已结束运行里没变的 `agent()` 结果 |

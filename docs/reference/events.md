@@ -2,7 +2,7 @@
 
 Every event a task's log can hold, every inbox item, and every record the kernel writes under
 `extension="core"`, with their fields and when each is written. The definitions are
-`noeta/core/events.py`, `noeta/core/records.py` and `noeta/core/types.py`. Why the log is built
+`memex_code/core/events.py`, `memex_code/core/records.py` and `memex_code/core/types.py`. Why the log is built
 this way is on [A task is a log](../how-it-works/event-log.md).
 
 ## On the wire
@@ -142,7 +142,7 @@ it in `Extension.folds`). The kernel writes its own under `extension="core"` (be
 | `message` | `Message` \| null | null | With a message, the kernel also adds it to the conversation (a reminder, a notice for the model, recalled memory). |
 
 What each built-in plugin records is on [Built-in plugins](./plugins.md); which plugin records
-other plugins and front ends may read is in `noeta/toolkit/plugin_records.py`.
+other plugins and front ends may read is in `memex_code/toolkit/plugin_records.py`.
 
 ## Inbox items
 
@@ -154,15 +154,15 @@ into the log by `InputTaken`. An `InboxItem` is `seq` (the inbox's own sequence)
 |---|---|---|---|
 | `message` | `Say` | `message` (`Message`), `when` (`now` or `next_turn`, default `next_turn`) | `client.send`, a parent, a sub-agent's hand-back, plugins. `now` joins the running turn at its next step; `next_turn` waits for the turn to end. |
 | `cancel` | `Cancel` | `reason` (str), `turn_only` (bool, default false) | `client.cancel`, a parent ending. `turn_only` stops just the current turn. |
-| `answer` | `Answer` | `request_id` (str), `decision` (`allow` / `deny` / null), `always` (bool), `data` (any) | `client.answer`, with the dedupe key `answer:<request_id>`. For an approval, `data` `{"message": ...}` is what the person added; for a question, `data` is `{"answers": ...}` (`noeta/core/questions.py`). |
+| `answer` | `Answer` | `request_id` (str), `decision` (`allow` / `deny` / null), `always` (bool), `data` (any) | `client.answer`, with the dedupe key `answer:<request_id>`. For an approval, `data` `{"message": ...}` is what the person added; for a question, `data` is `{"answers": ...}` (`memex_code/core/questions.py`). |
 | `child_ended` | `ChildEnded` | `child_id`, `status` (`done` / `failed` / `cancelled`), `answer`, `error`, `last_usage` (its newest reply's usage), `tool_calls`, `output_tokens` | The child, in the same transaction as its own end, with the dedupe key `child:<child_id>`. |
 | `timer` | `TimerFired` | `name` | The runner, for a due timer, with the dedupe key `timer:<name>:<seq that set it>`. |
-| `external` | `External` | `name`, `data` | `client.signal`, plugins, channels. The name `config` changes the task's `model`, `effort`, `max_turns`, `output_schema`, and a few other keys from the next model call (`CHANGEABLE_CONFIG` in `noeta/core/loop/state.py`). |
+| `external` | `External` | `name`, `data` | `client.signal`, plugins, channels. The name `config` changes the task's `model`, `effort`, `max_turns`, `output_schema`, and a few other keys from the next model call (`CHANGEABLE_CONFIG` in `memex_code/core/loop/state.py`). |
 
 ## Core records
 
 The kernel's own entries: `ExtensionRecorded(extension="core", kind=..., data=...)`, one typed
-payload per kind (`noeta/core/records.py`). A plugin cannot write a `core` record of a kind the
+payload per kind (`memex_code/core/records.py`). A plugin cannot write a `core` record of a kind the
 kernel does not know. Front ends read `notice`, `retry`, `turn_failed`, `turn_stopped` and
 `spawned`; the rest is the kernel's bookkeeping.
 

@@ -1,6 +1,6 @@
 # Screenshots
 
-Taken by the end-to-end test (`npm run e2e`, `e2e/app.spec.ts`) against a real `noeta serve`
+Taken by the end-to-end test (`npm run e2e`, `e2e/app.spec.ts`) against a real `memex serve`
 on the offline scripted provider, so they are rewritten on every run.
 
 | File | Shows |
@@ -46,10 +46,10 @@ on the offline scripted provider, so they are rewritten on every run.
 | Disconnect (forget the saved token) | done |
 | Todo list panel | done |
 | Light and dark themes, phone-sized layout | done |
-| Cloud environments, repository picker, branches and pull requests (claude.ai/code) | not here: noeta runs in folders on the server's machine |
+| Cloud environments, repository picker, branches and pull requests (claude.ai/code) | not here: Memex Code runs in folders on the server's machine |
 | Diff review across a whole session, file tree, terminal pane (desktop) | not yet |
 | Search sessions (titles, first prompts, folders of the listed sessions) | done |
 | Archive a session, list the archived ones, bring one back | done (the `archive` signal; `GET /summaries?archived=`) |
 | Delete a session | not here: the store keeps every task's log (continued and forked sessions read their source's); archive hides it instead |
 
-Regenerate with `NOETA_SCREENSHOTS=1 make web`.
+Regenerate with `MEMEX_SCREENSHOTS=1 make web`.

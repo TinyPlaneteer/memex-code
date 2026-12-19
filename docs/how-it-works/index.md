@@ -1,32 +1,32 @@
-# How noeta works
+# How Memex Code works
 
-This section explains noeta's design: what each mechanism is, why it is built that way, and what
+This section explains Memex Code's design: what each mechanism is, why it is built that way, and what
 happens when something fails. This page is the map; each mechanism has its own page.
 
 ## The whole system
 
-noeta is a small kernel that runs tasks from append-only logs, and plugins that give the model
+Memex Code is a small kernel that runs tasks from append-only logs, and plugins that give the model
 everything it can do.
 
 <Diagram name="core-architecture" />
 
-- **Front ends** — the terminal UI, `noeta -p`, editors over ACP, the web and desktop apps, your
+- **Front ends** — the terminal UI, `memex -p`, editors over ACP, the web and desktop apps, your
   own Python code — never touch a task directly. They call one API, the client
-  (`noeta/core/client.py`): `create`, `send`, `answer`, `signal`, `cancel`, `get`, `tasks`,
-  `events`, `watch`, `wait`. In process it is `noeta.Client` on a store; over the network it is the same
-  API on HTTP, with `watch` as server-sent events (`noeta serve`, `noeta.RemoteClient`). ACP and Claude Code's headless
-  protocol (`noeta -p`, `stream-json`) are translations of it, not second APIs
+  (`memex_code/core/client.py`): `create`, `send`, `answer`, `signal`, `cancel`, `get`, `tasks`,
+  `events`, `watch`, `wait`. In process it is `memex_code.Client` on a store; over the network it is the same
+  API on HTTP, with `watch` as server-sent events (`memex serve`, `memex_code.RemoteClient`). ACP and Claude Code's headless
+  protocol (`memex -p`, `stream-json`) are translations of it, not second APIs
   (see [Web, desktop and editors](../guides/front-ends.md) and the [HTTP API](../reference/http-api.md)).
 - **The store** holds every task: its event log, its inbox, a row in the `tasks` table (a
   projection of the log, written in the same transaction) and its fold snapshots. Two
   implementations ship: sqlite (one machine, several processes may share the file) and Postgres
-  (many machines) (`noeta/backends/stores/`).
-- **Workers** (`noeta worker`, or the worker inside `noeta serve` and the terminal UI) claim a
+  (many machines) (`memex_code/backends/stores/`).
+- **Workers** (`memex worker`, or the worker inside `memex serve` and the terminal UI) claim a
   ready task from the store, fold its log, call the model, run tools through plugins and append
   what happened. Any worker can continue any task, because everything a task needs is in its log.
-- **The model provider** is reached through an adapter (`noeta/backends/providers/`: Anthropic,
+- **The model provider** is reached through an adapter (`memex_code/backends/providers/`: Anthropic,
   OpenAI-compatible chat, OpenAI Responses). See [Providers and model routing](./models.md).
-- **The exec env** (`ExecEnv`, `noeta/core/execenv.py`) is where a task's tools read files and
+- **The exec env** (`ExecEnv`, `memex_code/core/execenv.py`) is where a task's tools read files and
   run commands: the local machine, a sandbox, or a container. See
   [Where commands run](../guides/sandbox.md).
 
@@ -62,7 +62,7 @@ what a permission rule says, or how to compact a conversation. Those are plugins
 
 <Diagram name="core-kernel-plugins" />
 
-A plugin implements any of the methods of `Extension` (`noeta/core/extension.py`), all
+A plugin implements any of the methods of `Extension` (`memex_code/core/extension.py`), all
 optional: it can offer tools, add text to the system prompt, add reminders before a model call,
 rewrite the request (`before_model`), judge each tool call (`before_tool`), change a result
 (`after_tool`), watch every event (`on_event`), offer slash commands, and keep durable state.
@@ -70,7 +70,7 @@ rewrite the request (`before_model`), judge each tool call (`before_tool`), chan
 Plugin state never needs a new event type. A plugin records an
 `ExtensionRecorded(extension, kind, data)` entry and folds it back in its own
 `reduce(state, kind, data)`. The kernel uses the same event for its own bookkeeping under
-`extension="core"` (`noeta/core/records.py`). So a plugin's state is as durable and as
+`extension="core"` (`memex_code/core/records.py`). So a plugin's state is as durable and as
 machine-independent as the kernel's: it is in the log, and any worker refolds it.
 
 Plugins are found by name through Python entry points; the built-ins register in
@@ -89,25 +89,25 @@ The package is layered, and imports only go downward. `lint-imports` (the contra
 
 | Package | Holds |
 |---|---|
-| `noeta/core` | The kernel: events, the fold (`loop/`), the runner (`runner/`), the store, client, extension and tool interfaces, the model catalog, retries. |
-| `noeta/toolkit` | Code several plugins (or backends) share: paths, shell parsing, output limits, the sandbox, typed readers of other plugins' records. |
-| `noeta/plugins/<name>` | Capabilities. A plugin imports only `core` and `toolkit`, never another plugin. |
-| `noeta/backends` | Replaceable infrastructure: model providers, exec envs (local, sandbox, container), stores (sqlite, Postgres). Backends never import each other. |
-| `noeta/host` | Running noeta (`LocalApp`) and the ways in: HTTP, ACP, stream-json. Never imports a plugin. |
-| `noeta/agents` | The agent-file format and the built-in agents (`noeta/agents/files/*.md`). |
-| `noeta/cli` | The `noeta` command and its configuration in `~/.noeta`. |
+| `memex_code/core` | The kernel: events, the fold (`loop/`), the runner (`runner/`), the store, client, extension and tool interfaces, the model catalog, retries. |
+| `memex_code/toolkit` | Code several plugins (or backends) share: paths, shell parsing, output limits, the sandbox, typed readers of other plugins' records. |
+| `memex_code/plugins/<name>` | Capabilities. A plugin imports only `core` and `toolkit`, never another plugin. |
+| `memex_code/backends` | Replaceable infrastructure: model providers, exec envs (local, sandbox, container), stores (sqlite, Postgres). Backends never import each other. |
+| `memex_code/host` | Running Memex Code (`LocalApp`) and the ways in: HTTP, ACP, stream-json. Never imports a plugin. |
+| `memex_code/agents` | The agent-file format and the built-in agents (`memex_code/agents/files/*.md`). |
+| `memex_code/cli` | The `memex` command and its configuration in `~/.memex`. |
 
-Everything but `noeta/cli` is the SDK. The front ends are separate projects: `tui/` (the
-terminal UI, `noeta-tui`) runs on `AppAPI`, in process or on a server with `--server`; `web/` and
+Everything but `memex_code/cli` is the SDK. The front ends are separate projects: `tui/` (the
+terminal UI, `memex-tui`) runs on `AppAPI`, in process or on a server with `--server`; `web/` and
 `desktop/` talk HTTP.
 
 Three more rules keep the kernel honest:
 
-- `noeta/core/loop/` (the fold, the request builder, the decision) imports no runner, store or
+- `memex_code/core/loop/` (the fold, the request builder, the decision) imports no runner, store or
   provider: it is pure, so a log always folds to the same state.
 - Two plugins never import each other. One plugin reaches another only through the kernel: a
   tool by name (`TaskView.find_tool`), what a plugin publishes read through a typed reader in
-  `noeta/toolkit/plugin_records.py`, or runnable agents (`TaskView.agents`).
+  `memex_code/toolkit/plugin_records.py`, or runnable agents (`TaskView.agents`).
 - Front ends and hosts import no plugin. They read what they show (the permission mode, a title,
   checkpoints) from the plugins' records by name.
 
@@ -125,5 +125,5 @@ Three more rules keep the kernel honest:
 - [Events reference](../reference/events.md): every event and its fields.
 
 The decisions behind all of this are recorded as ADRs in the repository
-([`docs/adr/`](https://github.com/initxy/noeta/blob/main/docs/adr/index.md)); the vocabulary is
-in [`CONTEXT.md`](https://github.com/initxy/noeta/blob/main/CONTEXT.md).
+([`docs/adr/`](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/index.md)); the vocabulary is
+in [`CONTEXT.md`](https://github.com/TinyPlaneteer/memex-code/blob/main/CONTEXT.md).

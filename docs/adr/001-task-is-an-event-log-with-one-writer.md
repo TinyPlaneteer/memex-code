@@ -16,9 +16,9 @@ the truth: in process memory, in mutable rows, or in a log.
 
 ## Decision
 
-- A task is an append-only log of a small fixed set of event types (`noeta/core/events.py`).
+- A task is an append-only log of a small fixed set of event types (`memex_code/core/events.py`).
   The loop state is a pure fold of the log and the model request a pure function of that state
-  (`noeta/core/loop/`). The `tasks` row is a projection written in the same transaction.
+  (`memex_code/core/loop/`). The `tasks` row is a projection written in the same transaction.
 - Exactly one writer: a worker claims the task (`Store.claim` / `renew` / `release`), and every
   append is conditional on the expected sequence number and the claim's epoch.
 - The inbox is the only way in: messages, answers, cancels, child ends, timers and plugin

@@ -1,11 +1,11 @@
 # Matching Claude Code
 
-What the model sees in noeta follows Claude Code: the tool names and schemas, the order and
+What the model sees in Memex Code follows Claude Code: the tool names and schemas, the order and
 roles of the prompt's parts, the reminders, compaction, the shape of the request a provider
-receives. The machinery underneath (the event log, recovery, many machines) is noeta's own. This
+receives. The machinery underneath (the event log, recovery, many machines) is Memex Code's own. This
 page explains why the line is drawn there, what exactly is matched, how `make parity` checks it
 against Claude Code's recorded requests, how `make eval` checks that models still behave well,
-and where noeta differs on purpose.
+and where Memex Code differs on purpose.
 
 ## Why the model-visible part is a contract
 
@@ -13,22 +13,22 @@ Models are trained and tuned against the tools and prompts of the most-used codi
 strongest priors are on its tool names (`Read`, `Edit`, `Bash`, `Agent`, `ToolSearch` …), its
 schemas, its message shapes and its conventions (`<system-reminder>`, task notifications, the
 compaction summary). A harness that invents its own pays for it in model quality, and its users
-must learn a new set of files and settings. So ([ADR-003](https://github.com/initxy/noeta/blob/main/docs/adr/003-claude-code-is-the-model-visible-contract.md)):
+must learn a new set of files and settings. So ([ADR-003](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/003-claude-code-is-the-model-visible-contract.md)):
 
 - What the model sees follows the latest Claude Code default configuration. A difference is a bug
   unless it is listed, with its reason, in `parity/deviations.md`.
-- The implementation underneath is free to differ where noeta's is better.
+- The implementation underneath is free to differ where Memex Code's is better.
 - Claude Code's wording is allowed where it serves that parity
-  ([ADR-020](https://github.com/initxy/noeta/blob/main/docs/adr/020-claude-code-wording-is-allowed-where-it-serves-parity.md)):
+  ([ADR-020](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/020-claude-code-wording-is-allowed-where-it-serves-parity.md)):
   models are tuned on the texts as Claude Code words them, so rewording a text only to make it
   different risks behaviour for no gain. Prompt texts are judged by the behaviour they produce
   (`make eval`, `make parity`), not by their wording's origin.
-- noeta reads only its own places (`~/.noeta`, `.noeta/`, `NOETA.md`, `AGENTS.md`), never
+- Memex Code reads only its own places (`~/.memex`, `.memex/`, `MEMEX.md`, `AGENTS.md`), never
   `~/.claude`, `.claude/` or `CLAUDE.md`, but the formats inside are Claude Code's: instruction
   layering, settings, skills, agent files, hooks, `mcp.json`, plugin directories.
 
 Rejected: an independent prompt and tool design (measurably worse with current models, and a new
-surface for users), and verbatim copies of everything with no record of where noeta must differ.
+surface for users), and verbatim copies of everything with no record of where Memex Code must differ.
 
 ## What is matched
 
@@ -45,23 +45,23 @@ surface for users), and verbatim copies of everything with no record of where no
 | Sub-agents | The `Agent` tool, completion notices, the hand-back |
 | Files and settings | Skills, agent files, commands, hooks and their events, settings keys, MCP config, Claude Code plugin directories |
 
-The rules behind each prompt text are restated in noeta's words, with hashes of the source texts,
+The rules behind each prompt text are restated in Memex Code's words, with hashes of the source texts,
 under `parity/rules/` (the main prompt, compaction, reminders, side requests, sub-agents, the
 classifier, and one file per tool).
 
 ## How `make parity` works
 
-`make parity` measures how what noeta sends differs from what Claude Code sent in the same
-scenario. It runs offline: noeta talks to a local fake Messages endpoint that answers with the
+`make parity` measures how what Memex Code sends differs from what Claude Code sent in the same
+scenario. It runs offline: Memex Code talks to a local fake Messages endpoint that answers with the
 model turns recorded from Claude Code (`scripts/parity/`).
 
-<Diagram name="parity-replay" caption="Recorded once from Claude Code; replayed against noeta on every run" />
+<Diagram name="parity-replay" caption="Recorded once from Claude Code; replayed against Memex Code on every run" />
 
 **Recording** (outside the repository). `drive.py` types each scenario's steps into Claude Code in
 tmux and answers each prompt with the key the step names (`1` yes, `2` yes and don't
 ask again, `Escape` no; the highlighted first choice by default); `record.py`, a proxy between Claude Code and an
 upstream Messages API, keeps every request and reply. The baseline is an API-key user on default
-settings. The recordings stay in `$NOETA_PARITY_RECORDINGS` (default `~/cc-recordings`), never in
+settings. The recordings stay in `$MEMEX_PARITY_RECORDINGS` (default `~/cc-recordings`), never in
 the repository. The scenarios (`scripts/parity/scenarios.json`):
 
 | Session | What it covers |
@@ -79,23 +79,23 @@ length and hash; `tools.json` with each tool's schema verbatim but every descrip
 fields') reduced to length and hash; `texts.json`; and `script/`, the model's side of each scenario. Claude Code is
 closed source, so only interface facts are committed, not its prose.
 
-**Replaying.** `replay.py` starts the fake endpoint and runs noeta as the `noeta` command would:
-the default agents, its real Anthropic provider, a fresh store and `NOETA_HOME`, the scenario
-project (a small git repository with a `NOETA.md`, a skill, an MCP server) in a scratch directory,
+**Replaying.** `replay.py` starts the fake endpoint and runs Memex Code as the `memex` command would:
+the default agents, its real Anthropic provider, a fresh store and `MEMEX_HOME`, the scenario
+project (a small git repository with a `MEMEX.md`, a skill, an MCP server) in a scratch directory,
 every tool run for real. Main-loop calls are answered by step and position, sub-agent calls by
 their opening prompt, compaction calls with the recorded summary, the classifier the way the
 recording's classifier answered. Approvals are answered with the step's keys as the recording's
 driver answered Claude Code (`Escape` denies, `2` allows always, anything else allows), and
-questions get their first option. Every request noeta makes is kept in `parity/out/`.
+questions get their first option. Every request Memex Code makes is kept in `parity/out/`.
 
-**Comparing.** `compare.py` checks each of noeta's requests against Claude Code's at the same step
+**Comparing.** `compare.py` checks each of Memex Code's requests against Claude Code's at the same step
 and writes `parity/report.md`: one line per difference, ranked by category and severity, each with
 a short id. A difference accepted in `parity/deviations.md` (by its id) is not counted. The run
 exits 1 while any mismatch is left. Against Claude Code 2.1.312 the report reads 0 mismatches,
 with 11 accepted deviations not counted.
 
-`own_words.py` also runs: an advisory report of where noeta's texts repeat a long run of Claude
-Code's recorded texts, for a licensing review. It never fails ([ADR-020](https://github.com/initxy/noeta/blob/main/docs/adr/020-claude-code-wording-is-allowed-where-it-serves-parity.md)).
+`own_words.py` also runs: an advisory report of where Memex Code's texts repeat a long run of Claude
+Code's recorded texts, for a licensing review. It never fails ([ADR-020](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/020-claude-code-wording-is-allowed-where-it-serves-parity.md)).
 
 `make parity` is not part of `make check` (it needs the scenario project and takes minutes), but it
 runs on every change to model-facing text or provider wire behaviour. Inside `make check`,
@@ -117,13 +117,13 @@ that is not Claude. `make eval` (`evals/`) runs prompt-regression scenarios agai
   `evals/baseline.json`). The run fails when a scenario falls below its baseline by more than its
   tolerance (0.34 per scenario, 0.4 for `hook_block_adapts`, 0.05 overall, recorded in the baseline
 file).
-- Credentials come from the repository's `.env` (`NOETA_LIVE_BASE_URL`, `NOETA_LIVE_API_KEY`,
-  `NOETA_LIVE_MODEL`); `--provider` picks `anthropic`, `openai_compat` or `responses`.
+- Credentials come from the repository's `.env` (`MEMEX_LIVE_BASE_URL`, `MEMEX_LIVE_API_KEY`,
+  `MEMEX_LIVE_MODEL`); `--provider` picks `anthropic`, `openai_compat` or `responses`.
 
-Parity says noeta sends what Claude Code sends; eval says the model still does the right thing
+Parity says Memex Code sends what Claude Code sends; eval says the model still does the right thing
 with it. A prompt change needs both.
 
-## Where noeta differs on purpose
+## Where Memex Code differs on purpose
 
 `parity/deviations.md` lists every accepted model-visible difference, over a hundred rows, each
 with its reason and what pi and DeepSeek Harness do for the same thing. The reasons fall into a
@@ -143,7 +143,7 @@ few groups:
 - **Servers run unattended.** A `Stop` hook that blocks eight times in a row is let through; a
   model the catalog does not know gets conservative limits; `Write` refuses content over 8 MB
   because every call's input is logged.
-- **noeta's own places and product.** `NOETA.md` where Claude Code says `CLAUDE.md`, `.noeta/`
+- **Memex Code's own places and product.** `MEMEX.md` where Claude Code says `CLAUDE.md`, `.memex/`
   where it says `.claude/`; no billing header block (so the system cache marks sit one block
   earlier); no `LSP` tool, bundled skills or output styles yet; one fixed identity line.
 

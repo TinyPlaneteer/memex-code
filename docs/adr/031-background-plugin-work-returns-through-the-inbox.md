@@ -7,7 +7,7 @@
 ## Context
 
 Precomputed compaction (Claude Code's) writes a summary while the task keeps working, and
-swaps it in later. noeta's task has one writer and every request is a function of the folded
+swaps it in later. Memex Code's task has one writer and every request is a function of the folded
 log, so a result computed beside the step cannot be written by whoever computed it, and a
 step must never depend on work held only in a process's memory. The title plugin already ran
 one side request this way; compaction is the first whose result decides later requests.

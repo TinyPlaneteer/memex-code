@@ -1,15 +1,15 @@
 # Extension interface
 
 Every hook of `Extension`, every member of `TaskView`, `Tool`, `ToolContext`, `ToolOutput` and
-`ToolFlags`, and the small types they use, read from `noeta/core/extension.py`,
-`noeta/core/tool.py`, `noeta/core/records.py` and `noeta/core/questions.py`. For when each hook
+`ToolFlags`, and the small types they use, read from `memex_code/core/extension.py`,
+`memex_code/core/tool.py`, `memex_code/core/records.py` and `memex_code/core/questions.py`. For when each hook
 runs and why, see [the plugin system](../how-it-works/plugins.md); for a worked example, see
 [Write a plugin](../guides/plugins.md).
 
 The names a plugin usually needs import from the package root:
 
 ```python
-from noeta import (Extension, TaskView, Tool, ToolContext, ToolOutput, ToolChanges, ToolUse,
+from memex_code import (Extension, TaskView, Tool, ToolContext, ToolOutput, ToolChanges, ToolUse,
                    ContextPart, Reminder, Command, CommandContext, Allow, Deny, Ask, Rewrite,
                    StatusItem, Widget, Notice, UiItem,
                    Recorded, TaskState, ask, read_answer, text_output, function_tool)
@@ -17,7 +17,7 @@ from noeta import (Extension, TaskView, Tool, ToolContext, ToolOutput, ToolChang
 
 ## Extension
 
-`class Extension` (`noeta/core/extension.py`). Every method is optional; the defaults do nothing.
+`class Extension` (`memex_code/core/extension.py`). Every method is optional; the defaults do nothing.
 
 ### Class attributes
 
@@ -89,7 +89,7 @@ from noeta import (Extension, TaskView, Tool, ToolContext, ToolOutput, ToolChang
 | Method | Returns | Called |
 |---|---|---|
 | `async ui(self, view: TaskView)` | `Sequence[UiItem]` | Whenever a front end asks what the task shows (`GET /tasks/{id}/ui`, `AppAPI.ui`), again each time the watched log advances: computed from the folded state like `reminders`, cheap, recording nothing. |
-| `async ui_call(self, ctx: CommandContext, name: str, args)` | JSON | The plugin's own front-end code calls it (`POST /plugins/{name}/call`, `AppAPI.plugin_call`) with `ctx.task_id` set. What it changes for good goes into the task's log (a signal, a record), never into the plugin's memory. Raise `UnknownUiCall` (a `LookupError`, from `noeta`) for a `name` it does not answer, or call `super().ui_call`; any other error is the plugin's own and answers `500`. |
+| `async ui_call(self, ctx: CommandContext, name: str, args)` | JSON | The plugin's own front-end code calls it (`POST /plugins/{name}/call`, `AppAPI.plugin_call`) with `ctx.task_id` set. What it changes for good goes into the task's log (a signal, a record), never into the plugin's memory. Raise `UnknownUiCall` (a `LookupError`, from `memex`) for a `name` it does not answer, or call `super().ui_call`; any other error is the plugin's own and answers `500`. |
 
 A plugin named in a task's `plugins_off` config (the `config` signal) keeps folding its records
 (`initial_state`, `reduce`, `continue_state`: its state, the task's snapshots and fold version
@@ -178,7 +178,7 @@ exist on `ToolContext` too.
 
 ## Tool
 
-`class Tool(Protocol)` (`noeta/core/tool.py`).
+`class Tool(Protocol)` (`memex_code/core/tool.py`).
 
 | Member | Type | Meaning |
 |---|---|---|
@@ -197,7 +197,7 @@ exist on `ToolContext` too.
 clearable=False, deferred=False)` makes a tool from a typed function: its schema from the
 annotations (`str`, `int`, `float`, `bool`, `list[...]`, `dict`, `Literal`, `X | None`,
 `Annotated[T, "text"]`), its description from the docstring; a parameter typed `ToolContext` (or
-named `ctx`) gets the context (`noeta/toolkit/function_tool.py`).
+named `ctx`) gets the context (`memex_code/toolkit/function_tool.py`).
 
 ## ToolFlags
 
@@ -234,7 +234,7 @@ named `ctx`) gets the context (`noeta/toolkit/function_tool.py`).
 `Park(on: "question" | "children", keys: list[str] = [], detail: dict = {})`. A question is made
 with `ask({"question": ..., "header"?, "options"?: [{"label", "description"?}], "multiSelect"?},
 ...)`, and its `resume` reads the answer with `read_answer(outcome, asked)` (`None` when the
-question was withdrawn; `noeta/core/questions.py`).
+question was withdrawn; `memex_code/core/questions.py`).
 
 ## ToolContext {#toolcontext}
 

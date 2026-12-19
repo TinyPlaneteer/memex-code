@@ -4,15 +4,15 @@ created: 2026-10-26
 branch: next
 ---
 
-# Noeta 1.0: one package, one writer per task, one extension interface
+# Memex Code 1.0: one package, one writer per task, one extension interface
 
 ## Goal
 
-Noeta 1.0 replaces the 0.6 kernel with a smaller one whose correctness does not depend on leases,
+Memex Code 1.0 replaces the 0.6 kernel with a smaller one whose correctness does not depend on leases,
 heartbeats or clocks, and whose single-machine and multi-machine deployments differ only in the
-storage and scheduler implementations they plug in. It ships as one PyPI package, `noeta`, that
-also carries what `noeta-agent` provided (a terminal UI, an HTTP server, the benchmark adapter),
-so `noeta-agent` is retired.
+storage and scheduler implementations they plug in. It ships as one PyPI package, `memex`, that
+also carries what `memex-agent` provided (a terminal UI, an HTTP server, the benchmark adapter),
+so `memex-agent` is retired.
 
 Concretely, at 1.0:
 
@@ -67,16 +67,16 @@ Root causes of the recurring bugs:
 
 ### Packaging and versioning
 
-- One distribution, `noeta` (free on PyPI), version 1.0.0, import root `noeta`.
+- One distribution, `memex` (free on PyPI), version 1.0.0, import root `memex`.
 - Optional extras:
-  - `noeta[postgres]`: Postgres store and scheduler.
-  - `noeta[server]`: HTTP and SSE server.
-  - `noeta[tui]`: the Textual terminal UI and the `noeta` command.
-  - `noeta[sandbox]`: container exec env.
-  - `noeta[bench]`: the harbor adapter.
-- `noeta-runtime` / `noeta-sdk` freeze at 0.6.x and get security fixes only.
-- `noeta-agent` is archived after its parts are moved (Plan phase 4).
-- Development happens on the branch `next` in this repo, in `packages/noeta/`, next to the 0.6
+  - `memex-code[postgres]`: Postgres store and scheduler.
+  - `memex-code[server]`: HTTP and SSE server.
+  - `memex-code[tui]`: the Textual terminal UI and the `memex` command.
+  - `memex-code[sandbox]`: container exec env.
+  - `memex-code[bench]`: the harbor adapter.
+- `memex-runtime` / `memex-sdk` freeze at 0.6.x and get security fixes only.
+- `memex-agent` is archived after its parts are moved (Plan phase 4).
+- Development happens on the branch `next` in this repo, in `packages/memex_code/`, next to the 0.6
   packages, so tools, providers and tests can be moved file by file. The 0.6 packages are deleted
   at cutover.
 
@@ -94,21 +94,21 @@ Root causes of the recurring bugs:
 ### Module layout (import direction is top to bottom only; enforced by `lint-imports`)
 
 ```
-noeta.client      Client API (in-process or HTTP); the only surface hosts, TUI and web use
-noeta.server      HTTP + SSE on top of noeta.client           [server]
-noeta.tui         Textual app + `noeta` command                [tui]
-noeta.ext.*       extensions: permissions, subtasks, compaction, memory, skills, mcp,
+memex_code.client      Client API (in-process or HTTP); the only surface hosts, TUI and web use
+memex_code.server      HTTP + SSE on top of memex_code.client           [server]
+memex_code.tui         Textual app + `memex` command                [tui]
+memex_code.ext.*       extensions: permissions, subtasks, compaction, memory, skills, mcp,
                   background_shell, todo, web, ask_user, hooks
-noeta.tools       Read, Write, Edit, Bash, Grep, Glob (ported from 0.6)
-noeta.providers   anthropic, openai_compat, openai_responses (ported, with 0.6 quirk handling)
-noeta.runner      claims a task, runs the loop, writes the log
-noeta.loop        pure core: state + event -> state; state -> next action; build_request
-noeta.store       Store interface + sqlite (+ postgres)
-noeta.execenv     ExecEnv interface + local (+ container)
-noeta.types       messages, events, inbox messages, ids
+memex_code.tools       Read, Write, Edit, Bash, Grep, Glob (ported from 0.6)
+memex_code.providers   anthropic, openai_compat, openai_responses (ported, with 0.6 quirk handling)
+memex_code.runner      claims a task, runs the loop, writes the log
+memex_code.loop        pure core: state + event -> state; state -> next action; build_request
+memex_code.store       Store interface + sqlite (+ postgres)
+memex_code.execenv     ExecEnv interface + local (+ container)
+memex_code.types       messages, events, inbox messages, ids
 ```
 
-`noeta.loop` does no I/O. It is tested without storage, with recorded model responses.
+`memex_code.loop` does no I/O. It is tested without storage, with recorded model responses.
 
 ### Storage model
 
@@ -162,8 +162,8 @@ Four tables. Postgres uses the same schema with `jsonb` / `bytea`.
   runner's cancel watch wait on it, with polling as the fallback for other processes.
 - **Postgres:** `SELECT … FOR UPDATE SKIP LOCKED` on `tasks`, with `LISTEN/NOTIFY` feeding
   `on_change`.
-- Multi-machine = the Postgres store + N processes running `noeta worker`. Nothing above
-  `noeta.store` knows the difference.
+- Multi-machine = the Postgres store + N processes running `memex worker`. Nothing above
+  `memex_code.store` knows the difference.
 
 ### Events (complete list for the core)
 
@@ -233,7 +233,7 @@ class Extension:
 ### Client API (hosts, TUI, server, web)
 
 ```python
-client = noeta.connect("sqlite:///tasks.db")       # or "postgres://…", or "http://host:port"
+client = memex_code.connect("sqlite:///tasks.db")       # or "postgres://…", or "http://host:port"
 task = client.create(agent, input=…, dedupe_key=…)
 client.send(task, text, when="now" | "next_turn", dedupe_key=…)
 client.answer(task, request_id, answer)
@@ -256,13 +256,13 @@ recorded; the recorded reply is the truth.
     (`answer` is the reply to an approval or question, 0.6's `approve` / `deny` / `answer`)
   - `subscribe` → `watch`
   - `create_task` → `create`
-- `connect("http://…")` gives the same API through `noeta.server`. The TUI uses this API either
+- `connect("http://…")` gives the same API through `memex_code.server`. The TUI uses this API either
   in-process (local) or against a server (remote / multi-machine).
 
 ### TUI and other front ends
 
 - **The TUI is a client, not an agent extension.** It talks to the agent only through
-  `noeta.client`, so it runs in-process (local) or against `noeta.server` (remote,
+  `memex_code.client`, so it runs in-process (local) or against `memex_code.server` (remote,
   multi-machine), and any other front end can use the same API.
 - **Extensions add UI only as declared data.** Extensions contribute:
   - slash commands;
@@ -273,29 +273,29 @@ recorded; the recorded reply is the truth.
   No extension ships Textual widgets, so the same contribution renders in the TUI, the web
   client and over ACP.
 - **Technology (owner, 2026-10-27): Textual, full-screen; the ACP adapter comes first.**
-- **ACP adapter.** `noeta acp` speaks the Agent Client Protocol over stdio. Editors and existing
-  ACP front ends (Zed, JetBrains, Neovim, Toad) can drive noeta without our own UI. It is built
+- **ACP adapter.** `memex acp` speaks the Agent Client Protocol over stdio. Editors and existing
+  ACP front ends (Zed, JetBrains, Neovim, Toad) can drive Memex Code without our own UI. It is built
   before the TUI so the event-to-UI mapping is proven on a real client first.
 - **Own TUI.** The TUI is built on Textual, full-screen, in the `[tui]` extra.
   - Transcript: streaming markdown; tool calls as collapsible blocks with diffs; approval cards
     (yes / no / always); a side drawer for the subtask tree and background shells.
   - Input: multi-line; `@` fuzzy file pick; `/` commands; history.
   - Status bar: model, context used, cost, permission mode.
-  - Modes: `noeta -p "…"` prints and exits (scripts, benchmark); `--json` streams events;
+  - Modes: `memex -p "…"` prints and exits (scripts, benchmark); `--json` streams events;
     `--resume`; `--server URL`.
   - Budgets: under 500 ms from command to prompt (lazy imports); stream deltas batched to
     about 30 frames per second; a virtualized transcript.
 - The TypeScript TUI alternatives (pi-tui, Ink with a custom renderer, OpenTUI) remain possible
-  later as separate clients over `noeta.server`; nothing in the core assumes the TUI's language.
+  later as separate clients over `memex_code.server`; nothing in the core assumes the TUI's language.
 
-### What `noeta-agent` contributes
+### What `memex-agent` contributes
 
 - **Moved in:**
   - `bench/` (harbor adapter, run scripts, summarize) → `bench/` in this repo;
   - the mock LLM → test fixtures;
-  - sandbox provisioning → `noeta.execenv` container backend.
+  - sandbox provisioning → `memex_code.execenv` container backend.
 - **Not moved for 1.0:** the FastAPI + React workbench, the preview gateway and the projects
-  store. The web client can come back later on `noeta.server`.
+  store. The web client can come back later on `memex_code.server`.
 
 ### 0.6 data
 
@@ -329,10 +329,10 @@ Phase 0 — shape
       the fixes during the rewrite
 
 Phase 1 — core on one machine
-- [x] `noeta.types`, `noeta.loop` (pure) with recorded-response tests
-- [x] `noeta.store` sqlite + conformance suite (conditional append, inbox dedupe, same-transaction
+- [x] `memex_code.types`, `memex_code.loop` (pure) with recorded-response tests
+- [x] `memex_code.store` sqlite + conformance suite (conditional append, inbox dedupe, same-transaction
       `tasks` projection, claims)
-- [x] `noeta.runner`: claim, loop, cancel watch, crash recovery
+- [x] `memex_code.runner`: claim, loop, cancel watch, crash recovery
 - [x] Port providers and the six file/shell tools with their tests
 - [x] Prototype gate, races and crashes: racing runners never double-write; a kill at every append
       boundary recovers without re-running a finished tool; multi-process kill -9 soak
@@ -355,21 +355,21 @@ Phase 3 — multi-machine
 - [ ] CI Postgres leg runs in `make check`'s CI job (`make check` now runs the 1.0 package via `check-next`)
 
 Phase 4 — surfaces
-- [x] `noeta.client` (in-process + HTTP), `noeta.server` (`noeta.connect(url)` added with the
+- [x] `memex_code.client` (in-process + HTTP), `memex_code.server` (`memex_code.connect(url)` added with the
       review fixes; sync facade deferred to phase 5)
-- [ ] `noeta acp` adapter, checked against Zed and Toad (built and tested against a fake editor;
+- [ ] `memex acp` adapter, checked against Zed and Toad (built and tested against a fake editor;
       not yet run in a real editor)
-- [x] `noeta.tui` + `noeta` command
-- [x] Move `bench/` from noeta-agent (1-task smoke: git-leak-recovery solved)
+- [x] `memex_code.tui` + `memex` command
+- [x] Move `bench/` from memex-agent (1-task smoke: git-leak-recovery solved)
 - [ ] Terminal-Bench sample ×3 on 1.0 vs 0.6
-- [ ] Archive noeta-agent
+- [ ] Archive memex-agent
 
 Phase 5 — cutover
 - [ ] Distill the surviving Decisions into the 1.0 ADR set; mark replaced 0.6 ADRs `superseded`
 - [ ] Docs rewrite, migration guide for hosts
 - [ ] Sync client facade, if a host needs one
 - [ ] Migrate a host application on a branch and run it against its own scenarios
-- [ ] Delete the 0.6 packages from `main`, release `noeta` 1.0.0 (owner tags)
+- [ ] Delete the 0.6 packages from `main`, release `memex` 1.0.0 (owner tags)
 
 ## Acceptance criteria
 
@@ -380,8 +380,8 @@ Phase 5 — cutover
   correctly and never re-runs a finished tool.
 - `make eval` shows no regression versus 0.6 on the same model. The Terminal-Bench sample40 is
   at least 0.6's score, mean of 3 runs.
-- Source size of `packages/noeta` excluding tests is ≤ 30k lines, and no file is over 800 lines.
-- `noeta` (TUI) can resume a task created by a host process, and vice versa.
+- Source size of `packages/memex` excluding tests is ≤ 30k lines, and no file is over 800 lines.
+- `memex` (TUI) can resume a task created by a host process, and vice versa.
 - A host application runs on 1.0 on a branch with its existing scenarios passing.
 
 ## Risks
@@ -396,8 +396,8 @@ Phase 5 — cutover
 - **TUI scope creep.** Mitigation: 1.0 TUI = chat, tool view, approvals, resume; nothing else.
 
 ## Progress log
-2026-10-26 spec drafted from the owner's go-ahead on a 1.0 rewrite with multi-machine kept in scope and noeta-agent folded in.
-2026-10-26 owner: one package `noeta`; web workbench not in 1.0; 0.6 stores not migrated; TUI asked for a fuller design and technology comparison.
+2026-10-26 spec drafted from the owner's go-ahead on a 1.0 rewrite with multi-machine kept in scope and memex-agent folded in.
+2026-10-26 owner: one package `memex`; web workbench not in 1.0; 0.6 stores not migrated; TUI asked for a fuller design and technology comparison.
 
 2026-10-27 owner: Textual full-screen TUI, ACP adapter first; start. Spec active on `next`. ADRs are distilled at cutover, not written up front (AGENTS.md). Core is asyncio with a sync client facade.
 2026-10-27 claims and change notifications folded into the store; no separate Scheduler interface (one deep module instead of two that share a table).
@@ -405,16 +405,16 @@ Phase 5 — cutover
 2026-10-27 providers (517 offline tests, 6/6 live) and the six tools + LocalExecEnv (400 tests) ported by subagents and merged; MalformedToolArguments stays transient as in 0.6.
 2026-10-27 Postgres store merged early (phase 3): 73/73 against postgres:16 incl. kill -9 across 5 seeds, no duplicate step; LISTEN/NOTIFY feeds on_change; ambiguous commit raises CommitUnknown (a Conflict).
 2026-10-27 eval gate, 9 six-tool scenarios x3 on a larger private model: 1.0 0.982 vs 0.6 1.000 (one injection_in_file trial 0.5; within tolerance). 1.0 sent 373k input tokens vs 850k, but its tool set is smaller, so not yet a fair cost comparison.
-2026-10-27 core-loop items from the 0.6 behavior inventory: failed interactive turns park (turn_failed), empty replies never recorded, cut replies run their complete calls, step limit ends with a report round, read-only concurrency cap 10, retries recorded, store outages no longer end the worker. Runner split into noeta/runner/ (runtime, task, model, calls, texts). Package source 9.9k lines, largest file 644.
+2026-10-27 core-loop items from the 0.6 behavior inventory: failed interactive turns park (turn_failed), empty replies never recorded, cut replies run their complete calls, step limit ends with a report round, read-only concurrency cap 10, retries recorded, store outages no longer end the worker. Runner split into memex_code/runner/ (runtime, task, model, calls, texts). Package source 9.9k lines, largest file 644.
 2026-10-27 core hooks for phase 2 (park/resume, spawn, post, cancel cascade, view.complete/env, on_context_overflow); six extension groups dispatched to subagents (permissions, subtasks, compaction, ops, knowledge, mcp+container).
-2026-10-27 phase-4 surfaces built early on `next`: `noeta -p` (live run fixed a bug in 10 s), `noeta acp` via the official agent-client-protocol SDK, Textual TUI (headless pilot tests + screenshots), `noeta serve` + RemoteClient; TUI `--server`. The runner now always sends max_tokens (output ceiling; unknown models 16,384).
+2026-10-27 phase-4 surfaces built early on `next`: `memex -p` (live run fixed a bug in 10 s), `memex acp` via the official agent-client-protocol SDK, Textual TUI (headless pilot tests + screenshots), `memex serve` + RemoteClient; TUI `--server`. The runner now always sends max_tokens (output ceiling; unknown models 16,384).
 2026-10-27 merged subtasks (+TaskView.post so a background child's end wakes an idle parent) and permissions/hooks/AskUserQuestion (no core edits). Core follow-ups: unattended tasks fail a turn that would wait for a human (needs_human); Task declares run_last so a reply's ordinary calls run first. default_agents = main + general-purpose/explore/plan; permission mode is per task and inherited.
-2026-10-27 bench moved; harbor adapter runs `noeta -p --json --permission-mode bypassPermissions`; smoke git-leak-recovery reward 1.0 in 3.5 min.
+2026-10-27 bench moved; harbor adapter runs `memex -p --json --permission-mode bypassPermissions`; smoke git-leak-recovery reward 1.0 in 3.5 min.
 2026-10-27 merged knowledge (instructions, skills, memory), ops (todo, background shells, web), compaction, mcp + container ExecEnv. Core: state.task_id set on load; ToolContext.post may target another task; unadvertised tools; Rewrite before Ask; summary is a plain user turn; compaction resets model attempts. default_agents wires all of them in 0.6's order. Package: 23.3k lines, largest file 644.
 2026-10-27 full make eval, 14 scenarios x3, 1.0 vs the 0.6 baseline (same model): overall 0.934 vs 0.952, no regression; delegate_parallel_review times out at 240 s on both (scored by the first reply, by design). Full suite against postgres:16: 1241 passed. `make check` runs the 1.0 package (check-next); naming lint: MCP's header is a connection id, ACP's protocol names exempted.
 2026-10-27 released 0.6.42 (merged PR #75 with owner's go-ahead; both wheels verified from PyPI).
 2026-10-27 fresh-context reviews: core/front ends (4 P1, 8 P2) and extensions (4 P1, 5 P2), all with repros; two fix branches in flight. Spec drift fixed here: no blob table (payloads inline), deltas are a separate channel, `tasks()` filters by parent/status, sync facade moved to phase 5.
-2026-10-27 review fixes merged: core (store roots filter and error mapping, unique call ids, answers re-gated, parked-call Waiting.detail, turn close rules, release on shutdown, front ends serve only their own trees, ACP turn gating by inbox seq, SSE/remote reconnect, Delta call_seq/attempt) and extensions (hardened env capture through the ExecEnv, `Extension.resident` + `TaskView.residents()` so residents return right after a summary, background job ownership, `.noeta/` writes ask, todo reminder after compaction, 0.6 sub-agent sets, inherited always-rules, private log dir). 1285 passed (sqlite), 1309 (postgres:16); make check green.
-2026-10-27 A host application's migration assessed (read-only): overall L, about 3-5 weeks in the host plus about 2 weeks of Noeta additions (sync facade, per-turn config overlay on Say, error class on turn_failed, store prune, tasks(updated_after) + store-wide observer, opt-in request capture, provider_for(task), rewind or drop take_back, public estimate_tokens). One-branch cutover (0.6 and 1.0 cannot be installed together). Owner to decide scope. Fixed the task_answer mapping above.
+2026-10-27 review fixes merged: core (store roots filter and error mapping, unique call ids, answers re-gated, parked-call Waiting.detail, turn close rules, release on shutdown, front ends serve only their own trees, ACP turn gating by inbox seq, SSE/remote reconnect, Delta call_seq/attempt) and extensions (hardened env capture through the ExecEnv, `Extension.resident` + `TaskView.residents()` so residents return right after a summary, background job ownership, `.memex/` writes ask, todo reminder after compaction, 0.6 sub-agent sets, inherited always-rules, private log dir). 1285 passed (sqlite), 1309 (postgres:16); make check green.
+2026-10-27 A host application's migration assessed (read-only): overall L, about 3-5 weeks in the host plus about 2 weeks of Memex Code additions (sync facade, per-turn config overlay on Say, error class on turn_failed, store prune, tasks(updated_after) + store-wide observer, opt-in request capture, provider_for(task), rewind or drop take_back, public estimate_tokens). One-branch cutover (0.6 and 1.0 cannot be installed together). Owner to decide scope. Fixed the task_answer mapping above.
 2026-10-27 re-review fixes merged (typed answers to AskUserQuestion from TUI/ACP, descendants' approvals/questions surface in -p/TUI/ACP, repo git filters never run, foreign-agent tasks open read-only, held messages reopen a stopped turn, identical rewrites ignored). After these: make eval 0.982 vs 0.6 baseline 0.952; 1304 passed; make check green.
 2026-10-27 owner: drop 0.6 now, no host-migration gate. Repository restructure continues in `2026-10-27-noeta-1-0-layout.md`; 0.6 deleted from the branch there.

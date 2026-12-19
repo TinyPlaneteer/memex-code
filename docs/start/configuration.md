@@ -1,50 +1,50 @@
 # Configuration
 
-Where noeta's settings come from, which one wins, and what a project may change only once
+Where Memex Code's settings come from, which one wins, and what a project may change only once
 you trust it. Every key and variable is listed in [Configuration keys](../reference/config.md).
 
 ## Two kinds of settings
 
-noeta has two configuration surfaces, and they answer different questions:
+Memex Code has two configuration surfaces, and they answer different questions:
 
-- **noeta's own: which model, which provider, which store, which plugins.** These come from
-  command-line flags, `NOETA_*` environment variables and `~/.noeta/config.toml`
-  (`noeta/cli/config.py`).
+- **Memex Code's own: which model, which provider, which store, which plugins.** These come from
+  command-line flags, `MEMEX_*` environment variables and `~/.memex/config.toml`
+  (`memex_code/cli/config.py`).
 - **Claude Code's formats: what the agent may do and how it behaves.** Permission rules,
   hooks, MCP servers, sandbox, `env`, language, attribution lines, the starting agent. These
-  come from settings files in Claude Code's `settings.json` format, read from noeta's own
-  places (`noeta/cli/settings_files.py`). Agent files, skills, commands, instruction files and
+  come from settings files in Claude Code's `settings.json` format, read from Memex Code's own
+  places (`memex_code/cli/settings_files.py`). Agent files, skills, commands, instruction files and
   plugin folders are Claude Code's formats too.
 
-<Diagram name="start-config-places" caption="Higher wins. The two project settings files load only after noeta trust." />
+<Diagram name="start-config-places" caption="Higher wins. The two project settings files load only after memex trust." />
 
 ## Model, provider, store: flags > environment > `config.toml`
 
 For the model, the provider, the base URL, the API key, the store and the effort, the first
-of these that sets a value wins (`load_settings` in `noeta/cli/config.py`):
+of these that sets a value wins (`load_settings` in `memex_code/cli/config.py`):
 
 1. a flag: `--model`, `--provider`, `--base-url`, `--store`, `--effort`;
-2. an environment variable: `NOETA_MODEL`, `NOETA_PROVIDER`, `NOETA_BASE_URL`, `NOETA_API_KEY`,
-   `NOETA_STORE`, `NOETA_EFFORT`, `NOETA_MODELS_FILE`;
+2. an environment variable: `MEMEX_MODEL`, `MEMEX_PROVIDER`, `MEMEX_BASE_URL`, `MEMEX_API_KEY`,
+   `MEMEX_STORE`, `MEMEX_EFFORT`, `MEMEX_MODELS_FILE`;
 3. for the model and the effort only: the settings files' `model`, and their
    `modelSettings.<model>.effortLevel` or `effortLevel`, where the terminal UI's `/model` and
    `/effort` save ([effort and thinking](../guides/models.md#effort-and-thinking));
-4. a key in `~/.noeta/config.toml`: `model`, `provider`, `base_url`, `api_key`, `store`,
+4. a key in `~/.memex/config.toml`: `model`, `provider`, `base_url`, `api_key`, `store`,
    `effort`, `models_file`.
 
 With no API key set, the `anthropic` provider also reads `ANTHROPIC_API_KEY` and
 `openai_compat` reads `OPENAI_API_KEY`; `openai_responses` reads no variable of its own. A
 missing key stops the start with a message naming
-where to set one. The store defaults to `sqlite:///~/.noeta/tasks.db`.
+where to set one. The store defaults to `sqlite:///~/.memex/tasks.db`.
 
 A complete `config.toml` might look like this:
 
 ```toml
-# ~/.noeta/config.toml
+# ~/.memex/config.toml
 model = "claude-sonnet-5-5"
 provider = "anthropic"            # or openai_compat, openai_responses, or a table's name
 effort = "high"
-# store = "postgres://noeta:…@db.internal/noeta"
+# store = "postgres://memex:…@db.internal/memex"
 
 [providers.deepseek]              # more providers; each model goes to the one that serves it
 family = "openai_compat"
@@ -66,25 +66,25 @@ it the same way, is in [Models and providers](../guides/models.md) and
 [Providers and model routing](../how-it-works/models.md). Plugin tables are covered under
 [Plugin settings](../reference/config.md#plugin-settings).
 
-`config.toml` exists only in `~/.noeta/`. A project has no `config.toml`; what a project may
+`config.toml` exists only in `~/.memex/`. A project has no `config.toml`; what a project may
 set goes in its settings files.
 
 ## Settings files (Claude Code's format)
 
-Settings files are JSON objects in Claude Code's `settings.json` format. noeta reads them in
+Settings files are JSON objects in Claude Code's `settings.json` format. Memex Code reads them in
 this order, each later one winning a key the earlier ones set:
 
 | # | File | Whose | Read |
 |---|---|---|---|
-| 1 | `~/.noeta/settings.json` | yours | always |
-| 2 | `<project>/.noeta/settings.json` | the project's, checked in | once the project is trusted |
-| 3 | `<project>/.noeta/settings.local.json` | the project's, kept out of git | once the project is trusted |
-| 4 | the `--settings` file or JSON string | yours, for one `noeta -p` run | when given |
+| 1 | `~/.memex/settings.json` | yours | always |
+| 2 | `<project>/.memex/settings.json` | the project's, checked in | once the project is trusted |
+| 3 | `<project>/.memex/settings.local.json` | the project's, kept out of git | once the project is trusted |
+| 4 | the `--settings` file or JSON string | yours, for one `memex -p` run | when given |
 | 5 | `managed-settings.json` in the machine's directory | the machine's administrator | always |
 
-The machine's directory is `/etc/noeta` on Linux, `/Library/Application Support/Noeta` on
-macOS and `C:\Program Files\Noeta` on Windows. `--setting-sources user,project,local` (a
-`noeta -p` flag) picks which of 1–3 are read; the managed file is always read.
+The machine's directory is `/etc/memex` on Linux, `/Library/Application Support/Memex Code` on
+macOS and `C:\Program Files\Memex Code` on Windows. `--setting-sources user,project,local` (a
+`memex -p` flag) picks which of 1–3 are read; the managed file is always read.
 
 How the files combine:
 
@@ -101,13 +101,13 @@ How the files combine:
 - Hooks and MCP consent (`enabledMcpjsonServers`, `disabledMcpjsonServers`,
   `enableAllProjectMcpServers`) are read from the same file list by the hooks and MCP plugins.
 
-**`env` comes first.** The merged `env` object is set into noeta's process before anything
-else is read, as Claude Code does: a `"env": {"NOETA_MODEL": "…"}` in a settings file acts like
-that environment variable, and every command, hook and MCP server noeta starts sees it.
+**`env` comes first.** The merged `env` object is set into Memex Code's process before anything
+else is read, as Claude Code does: a `"env": {"MEMEX_MODEL": "…"}` in a settings file acts like
+that environment variable, and every command, hook and MCP server Memex Code starts sees it.
 
 What each settings key does is in the guides: permissions and hooks in
 [Permissions and hooks](../guides/permissions.md), MCP servers in [MCP servers](../guides/mcp.md),
-the sandbox in [Where commands run](../guides/sandbox.md). The keys noeta reads are listed in
+the sandbox in [Where commands run](../guides/sandbox.md). The keys Memex Code reads are listed in
 [Configuration keys](../reference/config.md#settings-files).
 
 ## Trust
@@ -117,94 +117,94 @@ by itself. So a project's own configuration loads only after you trust it:
 
 ```bash
 cd ~/code/some-project
-noeta trust
+memex trust
 ```
 
 or answer "Yes, I trust this folder" when the terminal UI asks on first opening a folder ("No,
-exit" quits). The trusted folders are kept in `~/.noeta/trusted.json` (`noeta/cli/trust.py`); the check is on
-the exact folder noeta starts in.
+exit" quits). The trusted folders are kept in `~/.memex/trusted.json` (`memex_code/cli/trust.py`); the check is on
+the exact folder Memex Code starts in.
 
 | In a project | Before trust | After trust |
 |---|---|---|
-| `.noeta/settings.json`, `.noeta/settings.local.json` | not read | read |
-| `.noeta/plugins/` (Python plugin files, Claude Code plugin folders) | not loaded, with a notice | loaded |
-| `.noeta/agents/` | not loaded, with a notice | loaded |
-| `.noeta/skills/`, `.agents/skills/` | not loaded, with a notice | loaded |
-| `.noeta/commands/` | not loaded | loaded |
-| `.noeta/prompts/` (prompt overrides) | not read, with a notice | read |
-| `.noeta/mcp.json` | servers never start | a server starts only with consent in the project's own settings files: `enableAllProjectMcpServers: true` or its name in `enabledMcpjsonServers` |
-| `NOETA.md`, `.noeta/NOETA.md`, `NOETA.local.md`, `.noeta/rules/`, `AGENTS.md` | read | read |
+| `.memex/settings.json`, `.memex/settings.local.json` | not read | read |
+| `.memex/plugins/` (Python plugin files, Claude Code plugin folders) | not loaded, with a notice | loaded |
+| `.memex/agents/` | not loaded, with a notice | loaded |
+| `.memex/skills/`, `.agents/skills/` | not loaded, with a notice | loaded |
+| `.memex/commands/` | not loaded | loaded |
+| `.memex/prompts/` (prompt overrides) | not read, with a notice | read |
+| `.memex/mcp.json` | servers never start | a server starts only with consent in the project's own settings files: `enableAllProjectMcpServers: true` or its name in `enabledMcpjsonServers` |
+| `MEMEX.md`, `.memex/MEMEX.md`, `MEMEX.local.md`, `.memex/rules/`, `AGENTS.md` | read | read |
 
 Instruction files are read either way, as Claude Code reads `CLAUDE.md`: they are text for the
 model, not settings. Consent for a project's MCP servers given in your own
-`~/.noeta/settings.json` does not count, so a repository that reuses a server's name cannot
+`~/.memex/settings.json` does not count, so a repository that reuses a server's name cannot
 start it through your consent.
 
 The settings files and plugin folders are read for the folder a front end or server starts in.
 Trusting a folder at the terminal UI's question loads its plugins, agents, skills and prompts at
-once, and reads the settings files again, so the project's `.noeta/settings*.json` apply from
+once, and reads the settings files again, so the project's `.memex/settings*.json` apply from
 the next turn without a restart: permission rules, hooks, MCP servers (and the consent for its
-`.noeta/mcp.json`), skills, plan mode, language. `/reload-plugins` reads them again the same way
+`.memex/mcp.json`), skills, plan mode, language. `/reload-plugins` reads them again the same way
 after you edit one. What is read only at the start (`env`, `model`, `agent`, `sandbox`) is not
-reapplied: when it changed, the UI says to restart noeta, and says so at every new task until
+reapplied: when it changed, the UI says to restart Memex Code, and says so at every new task until
 you do. Prompt overrides, skills and the permission checks look at each task's own working
 directory, so on a server a task running in an untrusted directory does not get that
 directory's prompts or skills.
 
-## Instructions: `NOETA.md` and `AGENTS.md`
+## Instructions: `MEMEX.md` and `AGENTS.md`
 
-Project instructions work like Claude Code's `CLAUDE.md`, under noeta's names
-(`noeta/plugins/instructions/files.py`):
+Project instructions work like Claude Code's `CLAUDE.md`, under Memex Code's names
+(`memex_code/plugins/instructions/files.py`):
 
 | File | Kind |
 |---|---|
-| `NOETA.md` and `.noeta/rules/` in the machine's directory | the administrator's |
-| `~/.noeta/NOETA.md` and `~/.noeta/rules/` | yours, every project |
-| `NOETA.md` or `.noeta/NOETA.md` in each folder from the outermost parent down to the working directory | the project's |
+| `MEMEX.md` and `.memex/rules/` in the machine's directory | the administrator's |
+| `~/.memex/MEMEX.md` and `~/.memex/rules/` | yours, every project |
+| `MEMEX.md` or `.memex/MEMEX.md` in each folder from the outermost parent down to the working directory | the project's |
 | `AGENTS.md`, in a folder that has neither of the above | the cross-tool file |
-| `NOETA.local.md` | yours for this project, kept out of git |
-| `.noeta/rules/*.md` | rules, optionally limited to `paths:` globs in their frontmatter |
+| `MEMEX.local.md` | yours for this project, kept out of git |
+| `.memex/rules/*.md` | rules, optionally limited to `paths:` globs in their frontmatter |
 
 `@path` mentions import another file; imports nest at most four deep (the file that starts
 the chain is depth 0, and a file at depth 5 is not read). An import from a project file
 must stay inside the working directory or the folder of the file that started the chain.
-`/init` writes a `NOETA.md` for the project. More in
+`/init` writes a `MEMEX.md` for the project. More in
 [Instructions and memory](../guides/memory-and-instructions.md).
 
-## Where else noeta looks
+## Where else Memex Code looks
 
-Everything under `~/.noeta` is noeta's home; set `NOETA_HOME` to move it.
+Everything under `~/.memex` is Memex Code's home; set `MEMEX_HOME` to move it.
 
 | Path | Holds |
 |---|---|
-| `~/.noeta/config.toml` | model, provider, store, plugin tables |
-| `~/.noeta/settings.json` | your settings (Claude Code's format); also `pluginConfigs` for Claude Code plugins |
-| `~/.noeta/tasks.db` | the default sqlite store: every task's log |
-| `~/.noeta/trusted.json` | trusted projects |
-| `~/.noeta/agents/`, `<project>/.noeta/agents/` | agent files; a later file wins a name |
-| `~/.noeta/skills/`, `~/.agents/skills/`, `<project>/.noeta/skills/`, `<project>/.agents/skills/` | skills (`~/.agents/skills` is under your home directory whatever `$NOETA_HOME` says); the project's are read in the working directory and each folder above it up to the repository's root |
-| `~/.noeta/commands/`, `<project>/.noeta/commands/` | typed slash commands (Claude Code's `commands/*.md`) |
-| `~/.noeta/prompts/`, `<project>/.noeta/prompts/` | prompt overrides, by prompt name |
-| `~/.noeta/plugins/`, `<project>/.noeta/plugins/` | plugin files and Claude Code plugin folders |
-| `~/.noeta/plugin-sources.json` | where each `noeta plugin add` install came from |
-| `~/.noeta/plugin-data/<name>/` | a Claude Code plugin's `${CLAUDE_PLUGIN_DATA}` |
-| `~/.noeta/mcp-auth/` | MCP sign-ins and OAuth client secrets (owner-only) |
-| `~/.noeta/server-token` | `noeta serve`'s bearer token (owner-only), read by clients on the same machine |
-| `~/.noeta/scratch/<date>/<id>/` | the directories of tasks created without one through `noeta serve` |
-| `~/.noeta/logs/serve.log` | `noeta service`'s output on macOS |
-| `~/.noeta/cache/models/` | providers' model listings, kept a day |
-| `~/.noeta/tool-results/<task>/` | tool outputs too long to return inline |
-| `~/.noeta/image-cache/<task>/` | images pasted into a prompt |
-| `~/.noeta/plans/`, `~/.noeta/projects/<project>/memory/`, `~/.noeta/agent-memory/` | plan files and auto memory |
-| `~/.noeta/device_id` | the random device id Claude Code also sends in `metadata.user_id` |
+| `~/.memex/config.toml` | model, provider, store, plugin tables |
+| `~/.memex/settings.json` | your settings (Claude Code's format); also `pluginConfigs` for Claude Code plugins |
+| `~/.memex/tasks.db` | the default sqlite store: every task's log |
+| `~/.memex/trusted.json` | trusted projects |
+| `~/.memex/agents/`, `<project>/.memex/agents/` | agent files; a later file wins a name |
+| `~/.memex/skills/`, `~/.agents/skills/`, `<project>/.memex/skills/`, `<project>/.agents/skills/` | skills (`~/.agents/skills` is under your home directory whatever `$MEMEX_HOME` says); the project's are read in the working directory and each folder above it up to the repository's root |
+| `~/.memex/commands/`, `<project>/.memex/commands/` | typed slash commands (Claude Code's `commands/*.md`) |
+| `~/.memex/prompts/`, `<project>/.memex/prompts/` | prompt overrides, by prompt name |
+| `~/.memex/plugins/`, `<project>/.memex/plugins/` | plugin files and Claude Code plugin folders |
+| `~/.memex/plugin-sources.json` | where each `memex plugin add` install came from |
+| `~/.memex/plugin-data/<name>/` | a Claude Code plugin's `${CLAUDE_PLUGIN_DATA}` |
+| `~/.memex/mcp-auth/` | MCP sign-ins and OAuth client secrets (owner-only) |
+| `~/.memex/server-token` | `memex serve`'s bearer token (owner-only), read by clients on the same machine |
+| `~/.memex/scratch/<date>/<id>/` | the directories of tasks created without one through `memex serve` |
+| `~/.memex/logs/serve.log` | `memex service`'s output on macOS |
+| `~/.memex/cache/models/` | providers' model listings, kept a day |
+| `~/.memex/tool-results/<task>/` | tool outputs too long to return inline |
+| `~/.memex/image-cache/<task>/` | images pasted into a prompt |
+| `~/.memex/plans/`, `~/.memex/projects/<project>/memory/`, `~/.memex/agent-memory/` | plan files and auto memory |
+| `~/.memex/device_id` | the random device id Claude Code also sends in `metadata.user_id` |
 
-Several hosts must see the same `~/.noeta` (copied, or `NOETA_HOME` on shared storage) for the
+Several hosts must see the same `~/.memex` (copied, or `MEMEX_HOME` on shared storage) for the
 same plugins and agents; which parts must be shared is in
 [Run it as a server](../guides/server.md).
 
-noeta never reads `~/.claude/`, `.claude/`, `CLAUDE.md`, `.mcp.json` or `CLAUDE_*` variables
-([ADR-004](https://github.com/initxy/noeta/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)).
-To reuse Claude Code files, copy or link them into noeta's places; the formats are the same.
+Memex Code never reads `~/.claude/`, `.claude/`, `CLAUDE.md`, `.mcp.json` or `CLAUDE_*` variables
+([ADR-004](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)).
+To reuse Claude Code files, copy or link them into Memex Code's places; the formats are the same.
 
 ## Secrets: `{env:…}` and `{keyring:…}`
 
@@ -225,10 +225,10 @@ token = "{keyring:chat-bridge/bot}"     # needs the keyring extra
 - `{keyring:service/user}` is read from the operating system's keyring; it needs the `keyring`
   extra.
 - Only the reference is stored in config files and in task logs.
-- A variable a reference names becomes noeta's own credential: commands, hooks and MCP servers
-  noeta starts do not inherit it. `NOETA_API_KEY`, `NOETA_STORE`, `NOETA_SERVER_TOKEN`,
-  `NOETA_MCP_CLIENT_SECRET` and `NOETA_WEB_SEARCH_API_KEY` are always withheld the same way
-  (`noeta/toolkit/local_env.py`).
+- A variable a reference names becomes Memex Code's own credential: commands, hooks and MCP servers
+  Memex Code starts do not inherit it. `MEMEX_API_KEY`, `MEMEX_STORE`, `MEMEX_SERVER_TOKEN`,
+  `MEMEX_MCP_CLIENT_SECRET` and `MEMEX_WEB_SEARCH_API_KEY` are always withheld the same way
+  (`memex_code/toolkit/local_env.py`).
 
 The same references work in the top-level `api_key` and `extra_headers` of `config.toml`, so the
 default provider's key need not be written in the file either.
@@ -236,15 +236,15 @@ default provider's key need not be written in the file either.
 ## The machine's say: `[policy]`
 
 An administrator can allow and block plugins by name over every other setting, in the managed
-directory's `config.toml` (`noeta/cli/plugin_policy.py`):
+directory's `config.toml` (`memex_code/cli/plugin_policy.py`):
 
 ```toml
-# /etc/noeta/config.toml
+# /etc/memex_code/config.toml
 [policy]
 allowed_plugins = ["my_company_plugin"]   # when set, only these third-party plugins load
 blocked_plugins = ["web"]                 # never load, built-in or not
 ```
 
-`allowed_plugins` never blocks the plugins noeta ships; `blocked_plugins` blocks anything. A
+`allowed_plugins` never blocks the plugins Memex Code ships; `blocked_plugins` blocks anything. A
 plugin file is checked by its file name before it is imported, every plugin, channel and
 Claude Code plugin by its name.

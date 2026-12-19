@@ -10,11 +10,11 @@ work that lives in one worker's process, and a plugin's model work running in th
 Nothing outside the task's runner ever writes to the task's log. Everyone else **posts** to the
 task's inbox, and the runner **takes** what is there at its next step boundary, recording it in
 the log as one `InputTaken` event
-([ADR-001](https://github.com/initxy/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)).
+([ADR-001](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)).
 
 <Diagram name="core-inbox" />
 
-There are six kinds of inbox item (`noeta/core/events.py`):
+There are six kinds of inbox item (`memex_code/core/events.py`):
 
 | Item | Posted by | Effect when taken |
 |---|---|---|
@@ -78,11 +78,11 @@ A few rules keep this predictable:
   question or an approval fails its turn with `needs_human`, rather than waiting forever.
 - **Front ends see what to show.** `Waiting.detail` carries, per call id, the approval prompt or
   the questions and their options. Every front end renders questions from that one shape
-  (`noeta/core/questions.py`), without importing the plugin that asked.
+  (`memex_code/core/questions.py`), without importing the plugin that asked.
 
 ### Questions to the person
 
-A plugin asks by parking on `ask(...)` from `noeta/core/questions.py`: one or more questions,
+A plugin asks by parking on `ask(...)` from `memex_code/core/questions.py`: one or more questions,
 each with optional options and multi-select. The person's answer comes back as
 `Answer(request_id=<call id>, data={"answers": ...})`, and the tool's `resume` reads it with
 `read_answer`. Telling the person something without asking is `notify(...)`: a `core/notice`
@@ -107,7 +107,7 @@ scheduled wake-up survives every worker restarting.
 
 When the task goes idle, the runner writes `Waiting(on="input", until=<earliest timer>)`, and
 the store sets the row's `ready_at`. Once that time passes, the task is claimable, any worker
-claims it, and `fire_timers` (`noeta/core/runner/timers.py`) posts `TimerFired(name)` with the
+claims it, and `fire_timers` (`memex_code/core/runner/timers.py`) posts `TimerFired(name)` with the
 dedupe key `timer:<name>:<seq of the record that set it>`; a crash between posting and taking it
 is harmless. The timer's text arrives as a message for the next turn.
 
@@ -130,7 +130,7 @@ lives in one worker's process and cannot move. If the task went back to the stor
 another worker could claim it and find no such job.
 
 So a tool that starts such work **keeps its task's claim**
-([ADR-029](https://github.com/initxy/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)).
+([ADR-029](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)).
 `ToolContext.keep()` returns a `KeptClaim`; while one is held, the runner hands the task back
 waiting with `Patch.keep`. The row says `waiting`, but its owner, epoch and lease stay. The
 runner goes on renewing the lease and watching the task's inbox itself (`Runtime.run_claim`
@@ -173,7 +173,7 @@ computed it (that would be a second writer), and a step must never depend on som
 in one process's memory.
 
 So such work comes back through the inbox
-([ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)):
+([ADR-031](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)):
 
 1. A plugin starts the call from a hook and records only a random job id.
 2. When the call finishes, its outcome (and what it cost) is posted to the task's own inbox as

@@ -19,9 +19,9 @@ and one heavy user can take every worker and spend the whole model budget.
 - A client scoped to a tenant (`Client.scoped`) and a task's own posts and task lists reach
   only that tenant's tasks; another tenant's task is unknown. Unscoped host code sees the
   whole store.
-- On `noeta serve`, a request's bearer token picks its tenant: the server token is
-  `default`'s, more come from `noeta token add --tenant` and are stored as digests only.
-- Per-tenant settings (`noeta/cli/tenants.py`, limits in `noeta/core/tenants.py`): a workspace
+- On `memex serve`, a request's bearer token picks its tenant: the server token is
+  `default`'s, more come from `memex token add --tenant` and are stored as digests only.
+- Per-tenant settings (`memex_code/cli/tenants.py`, limits in `memex_code/core/tenants.py`): a workspace
   bounding its tasks' `cwd`, a running limit enforced by the claim across all workers, a
   monthly token and cost budget enforced at the model call, and its own provider.
 

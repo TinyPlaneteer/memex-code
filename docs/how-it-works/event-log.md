@@ -1,6 +1,6 @@
 # A task is a log
 
-Every noeta task is an append-only log of events. This page explains what goes in the log, how
+Every Memex Code task is an append-only log of events. This page explains what goes in the log, how
 the task's state and its next model request are computed from it, and how snapshots keep that
 fast without ever becoming a second source of truth.
 
@@ -10,12 +10,12 @@ A task runs for minutes or days, calls tools with side effects, waits for people
 survive crashes and move between processes and machines. Its state has to live somewhere: in a
 process's memory, in rows updated in place, or in a log.
 
-noeta keeps it in a log ([ADR-001](https://github.com/initxy/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)):
+Memex Code keeps it in a log ([ADR-001](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)):
 
-- The log holds a small, fixed set of event types (`noeta/core/events.py`).
+- The log holds a small, fixed set of event types (`memex_code/core/events.py`).
 - The task's state is a **fold** of the log: read the events in order, apply each one. No I/O,
-  no clock, no randomness (`noeta/core/loop/state.py`).
-- The next model request is a **pure function** of that state (`noeta/core/loop/request.py`).
+  no clock, no randomness (`memex_code/core/loop/state.py`).
+- The next model request is a **pure function** of that state (`memex_code/core/loop/request.py`).
 - The row in the `tasks` table is a projection of the log, written in the same transaction as
   each append.
 
@@ -49,7 +49,7 @@ There are deliberately few types. Anything a plugin needs to remember is an
 `ExtensionRecorded(extension, kind, data)` entry, folded by that plugin's own `reduce`; the
 kernel's own bookkeeping (a timer set, the plugins a task runs with, a turn that failed) uses the
 same event under `extension="core"`, with one typed payload per kind in
-`noeta/core/records.py`. Adding a capability never adds an event type, so an older front end can
+`memex_code/core/records.py`. Adding a capability never adds an event type, so an older front end can
 always read a newer task's log.
 
 ## What a log looks like
@@ -99,7 +99,7 @@ as each completes, and a compaction appears as one `Compacted`.
 
 ## The fold
 
-`apply(state, recorded, reducers)` in `noeta/core/loop/state.py` folds one event into a
+`apply(state, recorded, reducers)` in `memex_code/core/loop/state.py` folds one event into a
 `TaskState`. `fold` applies them all. The state holds what the next step needs:
 
 - `messages` — the conversation as the model sees it (after compaction), and the log seq that
@@ -110,23 +110,23 @@ as each completes, and a compaction appears as one `Compacted`.
 - counters: `steps_in_turn`, `model_attempts`, `usage`, `tool_calls`;
 - `ext` — each plugin's own state, by plugin name, built by its `reduce`.
 
-Then `next_action(state, one_shot=..., max_steps=...)` in `noeta/core/loop/decide.py` decides
+Then `next_action(state, one_shot=..., max_steps=...)` in `memex_code/core/loop/decide.py` decides
 what the runner does next (call the model, run calls, recover interrupted calls, wait, end...)
 from the state and two of the agent's settings, nothing else.
 [One step of a task](./one-step.md) walks through it.
 
-The fold has no I/O. `pyproject.toml` has an import contract for it: `noeta.core.loop` may not
+The fold has no I/O. `pyproject.toml` has an import contract for it: `memex_code.core.loop` may not
 import the runner, the store or the provider. The same events always give the same state; that
 is the whole basis of recovery.
 
 A plugin's `reduce(state, kind, data)` must be pure in the same way. It sees only its own
 records (and the records of plugins it declares in `Extension.folds`), plus one kernel kind,
 `core.erased`, when the person's messages are erased from the conversation (a blocked prompt,
-[ADR-026](https://github.com/initxy/noeta/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)).
+[ADR-026](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)).
 
 ## The request is a function of the state
 
-`build_request(state, ...)` in `noeta/core/loop/request.py` builds the model request:
+`build_request(state, ...)` in `memex_code/core/loop/request.py` builds the model request:
 
 - the system prompt as two cached blocks, as Claude Code sends it: the agent's identity line,
   then its prompt with each plugin's context parts placed in order;
@@ -144,14 +144,14 @@ visible. How the request is laid out for caching is on
 
 ## The log is the only full transcript
 
-Since [ADR-030](https://github.com/initxy/noeta/blob/main/docs/adr/030-the-log-is-the-only-full-transcript.md)
+Since [ADR-030](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/030-the-log-is-the-only-full-transcript.md)
 the fold keeps only what the next step needs. After a compaction, `state.messages` is the
 summary plus what follows it, not every message ever sent. The log keeps everything.
 
 <Diagram name="core-log-vs-fold" />
 
 - A saved transcript, an audit or a rewind reads the log
-  (`noeta/plugins/compaction/transcript.py` refolds it, following `history_from` into a source
+  (`memex_code/plugins/compaction/transcript.py` refolds it, following `history_from` into a source
   task's log).
 - A plugin that needs a fact from before a compaction records it in its own state when it
   happens (the `tool_search` plugin's loaded tools, the memory plugin's pages read), written in
@@ -167,7 +167,7 @@ age: a test task with 14 compactions had a 255 KB snapshot; now it is 5.9 KB.
 `TaskCreated.history_from` starts a task from another task's conversation: that task's log up to
 `history_through` is folded first, then the new task's own events. That is how a fork, a rewind
 and a resumed sub-agent work. Creating the task pins an unset `history_through` to the source's
-last seq at that moment (`noeta.core.store.pin_history`), so the source growing later never
+last seq at that moment (`memex_code.core.store.pin_history`), so the source growing later never
 changes what the new task folds to.
 
 The source's state is carried over through `continued()`: its compacted conversation and each
@@ -181,7 +181,7 @@ There is no separate blob store. Events are stored whole, as msgspec JSON bytes,
 `events` table (`bytea` on Postgres, so text with `\u0000` from a tool cannot fail an append).
 
 What keeps the log small is the large-output rule, which is the kernel's
-(`noeta/core/large_output.py`): a tool result over its limit (50,000 characters by default, and
+(`memex_code/core/large_output.py`): a tool result over its limit (50,000 characters by default, and
 200,000 for all of one reply's results together) is saved whole to a file in the task's own
 directory below the spill root, written through the task's exec env, and the log gets a preview
 and the path. The model reads the rest with `Read` if it needs it, on whichever worker runs the
@@ -192,18 +192,18 @@ task next. See [Context, caching and compaction](./context.md).
 Folding a long log on every claim gets slow: a task is claimed again after every wait, crash or
 move, so the cost would grow with the task's age. A **snapshot** is a task's folded state as of
 one seq, stored so a claim folds the snapshot plus the events after it
-([ADR-006](https://github.com/initxy/noeta/blob/main/docs/adr/006-fold-snapshots.md)).
+([ADR-006](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/006-fold-snapshots.md)).
 
 <Diagram name="core-snapshot" />
 
 **When one is written.** After an append (or right after a claim's load), once the log is at
 least `Runtime.snapshot_every` events past the newest snapshot (default 100;
-`noeta worker --snapshot-every`, `0` never) *and* those events' encoded bytes are at least a
-tenth (`SNAPSHOT_GROWTH`) of the snapshot's size (`noeta/core/runner/snapshotting.py`). Tying the interval to the snapshot's size makes the sizes
+`memex worker --snapshot-every`, `0` never) *and* those events' encoded bytes are at least a
+tenth (`SNAPSHOT_GROWTH`) of the snapshot's size (`memex_code/core/runner/snapshotting.py`). Tying the interval to the snapshot's size makes the sizes
 grow geometrically, so the bytes written stay within about 11 times the log's, while a claim
 folds at most a tenth of the snapshot's bytes in events. With a fixed interval, a 21,627-event
 log wrote 699 MiB of snapshots (91 times the log); with this rule, 75 MiB
-([ADR-012](https://github.com/initxy/noeta/blob/main/docs/adr/012-snapshots-follow-state-size.md)).
+([ADR-012](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/012-snapshots-follow-state-size.md)).
 
 **How.** In the background, folded from the *stored* events after the previous snapshot, never
 from the runner's live state, so a snapshot is exactly what a fold of the log gives. A state is
@@ -212,9 +212,9 @@ carry faithfully means no snapshot for that task, never a wrong one. Writing one
 it is a fold of a log prefix, which never changes.
 
 **Versioned by the code that folds.** A snapshot's version is a hash of the kernel's fold
-modules (`events`, `records`, `types`, `loop/state`, and everything in noeta they import), the
+modules (`events`, `records`, `types`, `loop/state`, and everything in Memex Code they import), the
 agent's name, each plugin's pin (name, source, version or file hash, arguments) and the source
-of each plugin's classes and the modules they import (`noeta/core/snapshots.py`). Source is
+of each plugin's classes and the modules they import (`memex_code/core/snapshots.py`). Source is
 hashed once per process (when the worker starts, or first meets an agent), so a code upgrade on
 disk does not change what a running worker stamps. A worker uses only a snapshot of its own version; anything else and it folds the log
 from the start. An upgrade or a plugin change can only make a snapshot unused, never apply stale
@@ -223,7 +223,7 @@ fold.
 
 **Two versions at once.** A store keeps at most `SNAPSHOT_VERSIONS` (2) per task, one per fold
 version, so during a rolling upgrade workers of two versions do not overwrite each other's
-([ADR-023](https://github.com/initxy/noeta/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)).
+([ADR-023](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)).
 
 **Deleted at the end.** The append that ends a task deletes its snapshots in the same
 transaction, and `put_snapshot` keeps none for an ended task: nothing claims an ended task again.

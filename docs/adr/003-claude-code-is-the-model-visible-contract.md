@@ -18,16 +18,16 @@ configuration surface. Copying another product's prompt text verbatim is not an 
   schemas, the order and roles of prompt parts, reminders and notices, compaction, the request
   shape a provider receives. A difference is a bug unless it is listed with its reason in
   `parity/deviations.md`.
-- Every prompt text is written in noeta's own words, keeping Claude Code's rules and section
+- Every prompt text is written in Memex Code's own words, keeping Claude Code's rules and section
   order (`parity/rules/`).
-- `make parity` replays Claude Code's recorded scenarios offline against noeta and reports
+- `make parity` replays Claude Code's recorded scenarios offline against Memex Code and reports
   every request difference (`scripts/parity/README.md`).
-- The implementation underneath is free to differ where noeta's is better (the event log,
+- The implementation underneath is free to differ where Memex Code's is better (the event log,
   recovery, many machines).
 
 ## Rationale
 
-Matching the model-visible surface lets noeta inherit the models' tuning and Claude Code's
+Matching the model-visible surface lets Memex Code inherit the models' tuning and Claude Code's
 users' habits and files (skills, agents, hooks, settings formats) without inheriting its
 architecture. A recorded, replayable comparison turns "matches Claude Code" from a claim into a
 gate. Own wording keeps the project free of copied text.
@@ -40,4 +40,4 @@ new surface for users); verbatim copies of Claude Code's prompts (licensing).
 - A Claude Code release can open parity gaps; they are closed against new recordings.
 - Changes to model-facing text or provider wire behavior run `make eval` and `make parity`
   in addition to `make check`.
-- Model-visible tool names are exempt from noeta's naming rules (`CONTEXT.md`).
+- Model-visible tool names are exempt from Memex Code's naming rules (`CONTEXT.md`).

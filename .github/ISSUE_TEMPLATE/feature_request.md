@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Propose a change or addition to noeta
+about: Propose a change or addition to Memex Code
 title: "[feat] "
 labels: enhancement
 assignees: ''
@@ -8,12 +8,12 @@ assignees: ''
 
 ## Problem / motivation
 
-What are you trying to do, and where does noeta get in the way? Describe the need, not only
+What are you trying to do, and where does Memex Code get in the way? Describe the need, not only
 the solution.
 
 ## Proposed solution
 
-What you would like noeta to do. If Claude Code already does it, say how. If it could be a
+What you would like Memex Code to do. If Claude Code already does it, say how. If it could be a
 plugin (`docs/guides/plugins.md`), say why it should be built in.
 
 ## Alternatives considered
@@ -23,8 +23,8 @@ the way, name it.
 
 ## Area
 
-- [ ] kernel (`noeta/core`)
-- [ ] a plugin (`noeta/plugins/...`)
+- [ ] kernel (`memex_code/core`)
+- [ ] a plugin (`memex_code/plugins/...`)
 - [ ] backends (providers, exec envs, stores)
-- [ ] ways in (HTTP, ACP, stream-json) or the `noeta` command
+- [ ] ways in (HTTP, ACP, stream-json) or the `memex` command
 - [ ] docs / other

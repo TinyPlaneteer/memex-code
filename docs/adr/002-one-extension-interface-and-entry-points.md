@@ -13,13 +13,13 @@ interface is another contract for third parties and another way for built-ins to
 
 ## Decision
 
-- One capability interface, `Extension` (`noeta/core/extension.py`), whose methods are all
+- One capability interface, `Extension` (`memex_code/core/extension.py`), whose methods are all
   optional: tools, context parts, reminders, commands, gates (`before_tool`), `resolve_ask`,
   `after_tool`, `on_event`, `reduce` and the rest. Backends (providers, exec envs, stores) and
   channels are their own small protocols.
-- Plugins and backends are found by name through entry points (`noeta/core/registry.py`). The
+- Plugins and backends are found by name through entry points (`memex_code/core/registry.py`). The
   built-ins register in `pyproject.toml` exactly as a third-party package would; a plugin can
-  also be a single file in noeta's plugin directories.
+  also be a single file in Memex Code's plugin directories.
 - The kernel carries no capability, and plugins never import each other; they meet only
   through the kernel (a tool by name, inherited config, a record documented as read by
   others). `lint-imports` and `scripts/lint-layout.py` enforce the layering.

@@ -1,6 +1,6 @@
-# bench/ — Noeta on public benchmarks
+# bench/ — Memex Code on public benchmarks
 
-Benchmark Noeta's `main` preset through [harbor](https://github.com/harbor-framework/harbor)
+Benchmark Memex Code's `main` preset through [harbor](https://github.com/harbor-framework/harbor)
 0.25, the official Terminal-Bench harness, and compare it with Claude Code on
 the same model. Current targets:
 
@@ -14,11 +14,11 @@ The reference agent is harbor's built-in `claude-code` agent pinned to Claude
 Code **2.1.312**; the model is DeepSeek V4.1 Flash through an Anthropic
 Messages endpoint, effort `high`, for both agents. Put
 whatever id your provider or gateway uses for DeepSeek V4.1 Flash in the
-git-ignored `.env` as `NOETA_LIVE_MODEL=<model-id>` (the same file `make e2e`
-and `make eval` read; see `.env.example`), or export `NOETA_MODEL`; without
+git-ignored `.env` as `MEMEX_LIVE_MODEL=<model-id>` (the same file `make e2e`
+and `make eval` read; see `.env.example`), or export `MEMEX_MODEL`; without
 either the default is `deepseek-v4.1-flash`. `compare.py --model` overrides it
 per run. `compare.py` prices and sizes (1M context, 64K output)
-the model `NOETA_MODEL` names, so for any other model give the limits through a
+the model `MEMEX_MODEL` names, so for any other model give the limits through a
 models file (below) and expect no cost estimate.
 
 ## Why these benchmarks (checked 2026-11-03, again 2026-11-04)
@@ -44,16 +44,16 @@ names and scores.
 
 | File | Role |
 |------|------|
-| `harbor_adapter.py` | `Noeta(BaseInstalledAgent)` — installs and invokes `noeta -p --output-format stream-json` inside harbor's sandbox. Modelled on harbor's own `pi.py`. |
-| `compare.py` | noeta and Claude Code on one harbor job (same model, effort, tasks, timeouts, concurrency) and the comparison summary. |
-| `run_benchmark.sh` | noeta alone, one command per run mode. |
-| `summarize.py` | Turns a noeta-only job into a score: pass / fail / error, both denominators, per-difficulty split. |
+| `harbor_adapter.py` | `Memex Code(BaseInstalledAgent)` — installs and invokes `memex -p --output-format stream-json` inside harbor's sandbox. Modelled on harbor's own `pi.py`. |
+| `compare.py` | Memex Code and Claude Code on one harbor job (same model, effort, tasks, timeouts, concurrency) and the comparison summary. |
+| `run_benchmark.sh` | Memex Code alone, one command per run mode. |
+| `summarize.py` | Turns a memex-only job into a score: pass / fail / error, both denominators, per-difficulty split. |
 | `datasets/` | Local copies of the public datasets (gitignored; harbor re-downloads on demand). |
 | `jobs/` | harbor run artifacts (gitignored). |
 
 ## Why this is not in `make check`
 
-`make check` verifies everything that can be verified offline: the `noeta -p`
+`make check` verifies everything that can be verified offline: the `memex -p`
 CLI is unit-tested against a fake provider, and the import boundary is enforced.
 Benchmark runs are different in kind — they need **Docker**, the **`harbor`
 CLI**, and **real gateway credentials**, and they **spend real tokens**. They
@@ -81,7 +81,7 @@ suite.
   `downloads.claude.ai` (the auto-updater, off; harbor's install fetches CC from
   there). Network logs of the smoke runs showed CC reaching only the gateway
   and, during install, `downloads.claude.ai`.
-- noeta sends nothing but its model calls (no telemetry exists in the package);
+- Memex Code sends nothing but its model calls (no telemetry exists in the package);
   its `WebFetch` reaches the web only when the agent calls it for the task.
 - The gateway key: never printed; replaced by `<redacted>` in every file under
   the job dir every two minutes and when the run ends (agents sometimes print
@@ -90,48 +90,48 @@ suite.
 
 ## How the adapter works
 
-1. **Install** — noeta goes into its own venv under `/opt/noeta-bench`, never
+1. **Install** — Memex Code goes into its own venv under `/opt/memex-bench`, never
    into the task's interpreter (a same-container verifier, SWE-rebench's and
    TB2.1's, must test the environment the task built) and never with the
    image's package manager. The adapter uploads a static uv and rg and a
    python-build-standalone CPython 3.12 for the image's libc (`compare.py`
    fetches them once, sha256-checked: `bench/compare.py tools <dir>`), makes
-   the venv and installs the wheel (`NOETA_WHEEL`; `compare.py` builds one from
-   the checkout) with its dependencies from PyPI through `NOETA_PROXY` (default:
-   the proxy the Docker client gives containers). Only `rg` goes on noeta's
+   the venv and installs the wheel (`MEMEX_WHEEL`; `compare.py` builds one from
+   the checkout) with its dependencies from PyPI through `MEMEX_PROXY` (default:
+   the proxy the Docker client gives containers). Only `rg` goes on Memex Code's
    `PATH`.
-2. **Run** — `noeta -p "<instruction>" --output-format stream-json --verbose
+2. **Run** — `memex -p "<instruction>" --output-format stream-json --verbose
    --permission-mode bypassPermissions --cwd "$(pwd)" --model <id> --effort <e>`,
-   with `NOETA_PROVIDER` / `NOETA_BASE_URL` / `NOETA_API_KEY` (or the 0.6
+   with `MEMEX_PROVIDER` / `MEMEX_BASE_URL` / `MEMEX_API_KEY` (or the 0.6
    `LLM_BASE_URL` / `LLM_API_KEY`). The effort is harbor's `--effort` (as for
-   `claude-code`), else `NOETA_EFFORT`; pin it — unset, the effort comes from
+   `claude-code`), else `MEMEX_EFFORT`; pin it — unset, the effort comes from
    the model's catalog row (else `high`), and DeepSeek V4.1 refuses `medium`
    (it takes `low` / `high` / `xhigh` / `max`).
-3. **Models manifest** — a gateway model id is unknown to noeta's catalog and
+3. **Models manifest** — a gateway model id is unknown to Memex Code's catalog and
    would run at the 128k-context / 16k-output fallbacks. The adapter uploads a
-   manifest: `NOETA_MODELS_CONFIG=<file>`, or a one-row manifest for the `-m`
-   model from `NOETA_MODEL_CONTEXT_WINDOW` + `NOETA_MODEL_MAX_OUTPUT_TOKENS`.
+   manifest: `MEMEX_MODELS_CONFIG=<file>`, or a one-row manifest for the `-m`
+   model from `MEMEX_MODEL_CONTEXT_WINDOW` + `MEMEX_MODEL_MAX_OUTPUT_TOKENS`.
    A row's `family` is the **wire** family (`anthropic` / `openai`), not the
-   vendor; missing, it is filled from `NOETA_PROVIDER`'s wire, and any other
+   vendor; missing, it is filled from `MEMEX_PROVIDER`'s wire, and any other
    value is refused before the trial starts.
-4. **Network policy** — the adapter declares `NOETA_BASE_URL`'s host to harbor,
+4. **Network policy** — the adapter declares `MEMEX_BASE_URL`'s host to harbor,
    so a task whose sandbox has no internet still allows the model calls (as
    harbor's `claude-code` agent does with `ANTHROPIC_BASE_URL`); no
    `--allow-agent-host` needed.
 5. **End of run** — at the agent timeout harbor only cancels its `docker exec`
    client; the agent process tree is stopped too (STOP, TERM, KILL after 5 s,
    descendants included, also those reparented to PID 1 once their parent
-   died), for noeta and for Claude Code alike.
+   died), for Memex Code and for Claude Code alike.
 6. **Usage** — token counts go into harbor's `n_input_tokens` (all input,
    cached or not) / `n_cache_tokens` / `n_output_tokens`, the fields
    `claude-code` fills. After the run (a timed-out one too) the adapter reads
-   every model call of the task tree from noeta's own store: the main agent,
+   every model call of the task tree from Memex Code's own store: the main agent,
    its sub-agents and compaction summaries (`metadata.usage_source=store`). The
    stream is a fallback: its `result` line misses compaction, and without one
    only the main agent's messages are in it. Side calls (session title) are in
    neither agent's count.
 
-Unlike `pi`, the `-m` string is **not** split on `/` — Noeta model ids can
+Unlike `pi`, the `-m` string is **not** split on `/` — Memex Code model ids can
 contain a slash and the gateway decides routing.
 
 ## Prerequisites
@@ -139,7 +139,7 @@ contain a slash and the gateway decides routing.
 ```bash
 uv venv && uv pip install harbor==0.25.0   # any venv; pass its harbor with --harbor
 # Docker running.
-export NOETA_ENV_FILE=/path/to/.env        # NOETA_BASE_URL / NOETA_API_KEY (or NOETA_LIVE_*)
+export MEMEX_ENV_FILE=/path/to/.env        # MEMEX_BASE_URL / MEMEX_API_KEY (or MEMEX_LIVE_*)
 ```
 
 ### Restricted-network setup
@@ -162,18 +162,18 @@ On a machine that cannot reach the public internet directly:
    ```
 
 2. **pip inside the task container has no proxy of its own** (the daemon
-   proxy above covers pulls only). The adapter passes `NOETA_PROXY` to the
+   proxy above covers pulls only). The adapter passes `MEMEX_PROXY` to the
    install commands; it must be **container-reachable** — a loopback proxy like
    `http://127.0.0.1:7897` is useless inside the container. Both scripts default
    it to the Docker client's proxy (point 5). Without one, dependency install is
    slow enough to blow past harbor's agent-setup timeout.
 
-3. **`noeta` 1.0 isn't on PyPI yet.** `compare.py` builds a wheel from the
+3. **`memex` 1.0 isn't on PyPI yet.** `compare.py` builds a wheel from the
    checkout; for `run_benchmark.sh`, `uv build --wheel` (it picks the newest
-   `dist/noeta-1*.whl`) or set `NOETA_WHEEL`.
+   `dist/memex-1*.whl`) or set `MEMEX_WHEEL`.
 
 4. **The *verifier* container also needs a proxy — not just the agent.** The
-   adapter's `NOETA_PROXY` (point 2) only covers the *agent* exec. But harbor's
+   adapter's `MEMEX_PROXY` (point 2) only covers the *agent* exec. But harbor's
    verifier phase runs its own container step, and many TB2 tasks' `test.sh`
    downloads a toolchain at verify time (e.g. `curl -LsSf https://astral.sh/uv`
    to get `uv`/`pytest`). With no proxy there, that download hangs and the
@@ -211,9 +211,9 @@ export PYTHONPATH="$(git rev-parse --show-toplevel):$PYTHONPATH"
 
 Task images are not uniform; the private install (own CPython, venv, `rg`)
 makes their Python version, PEP 668 marker, package manager and libc
-irrelevant to noeta. One more difference: **WORKDIR is not always `/app`** —
+irrelevant to Memex Code. One more difference: **WORKDIR is not always `/app`** —
 the adapter defaults the workspace to the container's own `$(pwd)` (the
-image's WORKDIR), as harbor's `pi` agent does; `NOETA_WORKSPACE` overrides.
+image's WORKDIR), as harbor's `pi` agent does; `MEMEX_WORKSPACE` overrides.
 
 ### Don't smoke-test with `-l 1`
 
@@ -225,7 +225,7 @@ Prove the loop with an explicit lightweight task instead:
 bench/compare.py run tb21 --tasks fix-git --concurrency 2
 ```
 
-## Running: noeta next to Claude Code
+## Running: Memex Code next to Claude Code
 
 `compare.py` puts both agents in **one** harbor job: harbor interleaves their
 trials (attempt, task, agent), so both see the same gateway load over time, and
@@ -242,7 +242,7 @@ versions, the uploaded tools' sha256s, the price used.
 One real request from each agent, recorded through a local proxy with these
 settings (2026-10-30, DeepSeek V4.1 Flash):
 
-| Field | Claude Code 2.1.312 | noeta |
+| Field | Claude Code 2.1.312 | Memex Code |
 |---|---|---|
 | `max_tokens` | 65536 | 65536 |
 | `thinking` | `adaptive`, display `updates` | `adaptive`, display `updates` |
@@ -255,7 +255,7 @@ Datasets are read from local copies under `--datasets-dir`
 `harbor download` line the script prints when one is missing.
 
 ```bash
-export NOETA_ENV_FILE=/path/to/.env
+export MEMEX_ENV_FILE=/path/to/.env
 H=/path/to/venv/bin/harbor
 
 # smoke: two tasks per dataset, capped agent time
@@ -275,7 +275,7 @@ bench/compare.py summary bench/jobs/<job-name>     # re-summarize a finished job
 ```
 
 Claude Code runs as `bench.harbor_adapter:ClaudeCode`: harbor's own
-`claude-code` agent with one addition, the same one the noeta adapter has —
+`claude-code` agent with one addition, the same one the Memex Code adapter has —
 at the agent timeout the agent's process inside the sandbox is stopped. harbor
 only cancels its `docker exec` client, so without this the agent keeps working
 (and editing files) while a same-container verifier runs (SWE-rebench, TB2.1);
@@ -348,7 +348,7 @@ per agent:
 - **paired difference** — over tasks both agents ran, the mean of the
   per-task pass-rate difference and its standard error.
 - **tokens** in (all input, cached or not) / cached / out, from harbor's trial
-  result: Claude Code's from its session files (sub-agents included), noeta's
+  result: Claude Code's from its session files (sub-agents included), Memex Code's
   from its store (sub-agents and compaction included). *no tokens* counts the
   trials that reported none (their tokens are 0 in the totals).
 - **cost** at DeepSeek's own list price for DeepSeek-V4.1-Flash
@@ -362,8 +362,8 @@ per agent:
   verifier seconds per trial.
 - **429 / overload** — gateway rate-limit or overload signals in the agents'
   logs: Claude Code's `api_retry` events for HTTP 429 / 529, error results
-  naming one, and plain stderr lines. noeta's stream has no retry event; a
-  retry counts only when noeta prints it on stderr, so its count is a lower
+  naming one, and plain stderr lines. Memex Code's stream has no retry event; a
+  retry counts only when Memex Code prints it on stderr, so its count is a lower
   bound.
 
 ### Gateway concurrency
@@ -377,7 +377,7 @@ gateway's Anthropic endpoint, effort `high`:
 | 16 parallel callers | 256 | 0 | 5.3 / 22 s |
 | 32 parallel callers | 423 | 0 | 5.4 / 22 s |
 | 64 parallel callers | 172 | 0 | 50 / 122 s |
-| 16 agents (8 noeta + 8 Claude Code) on TB2.1, 12 min cap | — | 0 rate-limit / overload signals | — |
+| 16 agents (8 Memex Code + 8 Claude Code) on TB2.1, 12 min cap | — | 0 rate-limit / overload signals | — |
 
 No 429 at any level, but past 32 parallel calls the gateway queues: throughput
 halves and latency grows tenfold. An agent is waiting on a tool part of the
@@ -385,17 +385,17 @@ time, so up to ~32 concurrent agents stay under that knee; the host (16 cores,
 31 GB) is the tighter limit. Re-measure before a long run; the gateway is
 shared.
 
-## Running noeta alone
+## Running Memex Code alone
 
 `run_benchmark.sh` sources `.env`, sets the sandbox plumbing (wheel, proxy,
 models manifest, uploaded tools, telemetry off), reads datasets from
-`NOETA_DATASETS_DIR` (default `bench/datasets/<key>`; it refuses a registry id),
+`MEMEX_DATASETS_DIR` (default `bench/datasets/<key>`; it refuses a registry id),
 redacts the key from the jobs dir after each run, and runs one mode:
 
 ```bash
-NOETA_EFFORT=high bench/run_benchmark.sh tb4-full
-NOETA_EFFORT=high NOETA_CONCURRENCY=8 bench/run_benchmark.sh swe-rebench -k 3
-NOETA_EFFORT=high bench/run_benchmark.sh smoke-tb      # one TB2.1 task
+MEMEX_EFFORT=high bench/run_benchmark.sh tb4-full
+MEMEX_EFFORT=high MEMEX_CONCURRENCY=8 bench/run_benchmark.sh swe-rebench -k 3
+MEMEX_EFFORT=high bench/run_benchmark.sh smoke-tb      # one TB2.1 task
 ```
 
 Modes: `tb4-full` · `swe-rebench` · `smoke-tb` · `smoke-swe` · `tb-quick6` ·
@@ -404,7 +404,7 @@ Modes: `tb4-full` · `swe-rebench` · `smoke-tb` · `smoke-swe` · `tb-quick6` �
 further arguments to `harbor run`. `preflight` prints the resolved model /
 effort / concurrency / wheel before it spends anything — check that line first.
 It pulls prebuilt task images into the host's image store and removes none;
-for a full pass of noeta alone use `compare.py run … --agents noeta`, which
+for a full pass of Memex Code alone use `compare.py run … --agents memex`, which
 builds them under the trials' own projects (see Docker above).
 
 ### Reading the result
@@ -442,15 +442,15 @@ tree stopped at the cap), model DeepSeek V4.1 Flash through an Anthropic
 Messages endpoint for both agents, effort `high`, 1M context window
 and 65,536 output tokens for both. Each run is one graded attempt per task
 (k=1; harbor may retry an attempt that ended without a grade, below);
-noeta and Claude Code trials of one job are interleaved, so they share the
-gateway's load over time. Two noeta commits:
+Memex Code and Claude Code trials of one job are interleaved, so they share the
+gateway's load over time. Two Memex Code commits:
 
 - **54121930** — the commit first benchmarked. Its `Bash` handed commands only a
   short allowlist of environment variables (`PATH`, `HOME`, `LANG`, …), so the
   image's `CARGO_HOME`, `RUSTUP_HOME`, `JAVA_HOME` and the like were lost; Claude
   Code passes the whole environment.
 - **34f8acee** — main after the fixes found by these runs. Two changes the model
-  sees: commands inherit the environment minus noeta's own credentials
+  sees: commands inherit the environment minus Memex Code's own credentials
   (`GIT_EDITOR=true` as Claude Code), and the `<total_tokens>` budget notes go
   only to Claude models, as Claude Code 2.1.312 does (784c0cd8; DeepSeek got
   them at 54121930). Also a `-p` race that could drop the final result line.
@@ -462,7 +462,7 @@ Cost is DeepSeek's list price for DeepSeek-V4.1-Flash
 [What the summary measures](#what-the-summary-measures)); every run below fell
 in off-peak hours, so list and off-peak cost agree.
 
-Rate limits are Claude Code's `api_retry` events (HTTP 429 / 529). noeta
+Rate limits are Claude Code's `api_retry` events (HTTP 429 / 529). Memex Code
 retries inside its provider client without logging it, so its rate-limit
 count cannot be observed (it is not zero, it is unknown). No trial failed on a
 rate limit.
@@ -472,66 +472,66 @@ Harbor retried a trial that ended without a grade (up to 3 times, 5 / 10 /
 over in a new container, so a retry gives the agent a second attempt. Most
 causes were the environment: Claude Code's install (`apt-get install nodejs`
 through the proxy failing, or the install timing out), containers harbor could
-not resolve, and network errors. Not all: in TB4, 9 of noeta's 13 retries were
+not resolve, and network errors. Not all: in TB4, 9 of Memex Code's 13 retries were
 the same failure mid-run — the model returned a turn with neither text nor a
-tool call and noeta ended the turn as an error (exit 1): `sglang-qwen-burst` in
+tool call and Memex Code ended the turn as an error (exit 1): `sglang-qwen-burst` in
 run 1 (after 6.8 min, 23 rounds) and in the rerun (43 min, 45 rounds), and
 `vllm-deepseek-streaming` in the rerun (25 min, 54 rounds), each retried 3
 times; a fix is open separately. Claude Code's `gotd__td-1759` in SWE-rebench
 run 1 exited non-zero after writing its trajectory and passed on the retry;
-noeta's `kestra-io__kestra-16119` and `intellectronica__ruler-556` (run 1)
+Memex Code's `kestra-io__kestra-16119` and `intellectronica__ruler-556` (run 1)
 exited non-zero for a reason the logs do not show.
 
-| run | retries, noeta | retries, Claude Code | passed only after a retry |
+| run | retries, Memex Code | retries, Claude Code | passed only after a retry |
 |---|---|---|---|
-| SWE-rebench 1 | 2 (non-zero exit) | 2 (install timeout, non-zero exit) | noeta `kestra-io__kestra-16119`; Claude Code `floci-io__floci-1142`, `gotd__td-1759` |
+| SWE-rebench 1 | 2 (non-zero exit) | 2 (install timeout, non-zero exit) | Memex Code `kestra-io__kestra-16119`; Claude Code `floci-io__floci-1142`, `gotd__td-1759` |
 | SWE-rebench fix | 0 | — | — |
-| SWE-rebench r2 | 8 (container not resolved 7, non-zero exit 1) | 19 (install non-zero exit 10, install timeout 5, container not resolved 4) | noeta `oxc-project__oxc-22623`, `pydantic__pydantic-ai-5580`, `react-hook-form__react-hook-form-13464`, `vuejs__core-14877`; Claude Code `helidon-io__helidon-11979`, `pydantic__pydantic-ai-5580`, `react-hook-form__react-hook-form-13464`, `vuejs__core-14877` |
+| SWE-rebench r2 | 8 (container not resolved 7, non-zero exit 1) | 19 (install non-zero exit 10, install timeout 5, container not resolved 4) | Memex Code `oxc-project__oxc-22623`, `pydantic__pydantic-ai-5580`, `react-hook-form__react-hook-form-13464`, `vuejs__core-14877`; Claude Code `helidon-io__helidon-11979`, `pydantic__pydantic-ai-5580`, `react-hook-form__react-hook-form-13464`, `vuejs__core-14877` |
 | TB4 1 | 7 (non-zero exit 5, network 1, container 1) | 10 (network 5, non-zero exit 3, install timeout 2) | — |
 | TB4 fix | 7 (non-zero exit 6, container 1) | — | — |
 | larger model 1 | 0 | 0 | — |
-| larger model fix | 4 (container not resolved) | — | noeta `kubernetes-sigs__kueue-11619`, `withcoral__coral-1143` |
+| larger model fix | 4 (container not resolved) | — | Memex Code `kubernetes-sigs__kueue-11619`, `withcoral__coral-1143` |
 
 ### SWE-rebench 07-2026 (111 tasks, 50 min cap)
 
 All 111 tasks of `ibragim-badertdinov/swe-rebench-07-2026`, at the dataset's
 own 50-minute agent cap.
 
-**Headline — noeta 34f8acee against Claude Code, two attempts per task each
+**Headline — Memex Code 34f8acee against Claude Code, two attempts per task each
 (k=2, pooled):**
 
-| | noeta 34f8acee | Claude Code 2.1.312 | paired difference (SE) |
+| | Memex Code 34f8acee | Claude Code 2.1.312 | paired difference (SE) |
 |---|---|---|---|
 | all 111 tasks | 50.5 % | 45.0 % | **+5.4 (3.6)** |
 | same-time pair only (run r2, k=1) | 49.5 % | 42.3 % | +7.2 (3.8) |
 | 91 tasks without leaked answers, k=2 | 51.1 % | 44.0 % | +7.1 (3.6) |
 | 91 tasks without leaked answers, r2 only | 50.5 % | 42.9 % | +7.7 (3.9) |
 
-The paired difference is the mean over tasks of noeta's pass rate minus Claude
+The paired difference is the mean over tasks of Memex Code's pass rate minus Claude
 Code's, with its standard error. Pooled k=2: Claude Code's trials of runs 1 and
-r2, noeta's of runs fix and r2. One k=1 run moves by about ±5 points (Claude
+r2, Memex Code's of runs fix and r2. One k=1 run moves by about ±5 points (Claude
 Code scored 47.7 % in run 1 and 42.3 % in r2), so read the pooled row.
 
 Runs:
 
-| run | agents (noeta commit) | started (UTC) | wall | passed | 50-min timeouts | tokens in / cached / out | cost |
+| run | agents (Memex Code commit) | started (UTC) | wall | passed | 50-min timeouts | tokens in / cached / out | cost |
 |---|---|---|---|---|---|---|---|
-| 1 | noeta 54121930 | 10-30 14:37 | 11.6 h | 50 (45.0 %) | 59 | 326M / 317M / 5.4M | $5.58 |
+| 1 | Memex Code 54121930 | 10-30 14:37 | 11.6 h | 50 (45.0 %) | 59 | 326M / 317M / 5.4M | $5.58 |
 | | Claude Code | | | 53 (47.7 %) | 63 | 381M / 370M / 6.0M | $6.25 |
-| fix | noeta 34f8acee | 10-31 03:52 | 5.4 h | 57 (51.4 %) | 43 | 390M / 381M / 5.5M | $5.77 |
-| r2 | noeta 34f8acee | 10-31 21:29 | 11.6 h | 55 (49.5 %) | 49 | 300M / 292M / 4.9M | $5.01 |
+| fix | Memex Code 34f8acee | 10-31 03:52 | 5.4 h | 57 (51.4 %) | 43 | 390M / 381M / 5.5M | $5.77 |
+| r2 | Memex Code 34f8acee | 10-31 21:29 | 11.6 h | 55 (49.5 %) | 49 | 300M / 292M / 4.9M | $5.01 |
 | | Claude Code | | | 47 (42.3 %) | 66 | 319M / 309M / 5.6M | $5.70 |
 
 Concurrency 16 trials in each run; every trial was graded. Run 1 shared the gateway with the
 larger-model run (1 trial) and, from 17:08, the TB4 run (8); run fix was started
 while those two still ran so the gateway load matched; r2 ran beside the TB4
-noeta rerun (8).
-Rate limits: Claude Code 0 in every run; noeta's are not logged.
+Memex Code rerun (8).
+Rate limits: Claude Code 0 in every run; Memex Code's are not logged.
 
-Paired differences per run: run 1 (noeta 54121930) −2.7 (SE 4.3); noeta
+Paired differences per run: run 1 (Memex Code 54121930) −2.7 (SE 4.3); Memex Code
 34f8acee of run fix against run 1's Claude Code +3.6 (SE 5.1); r2 +7.2 (SE 3.8).
 
-What the fix changed (noeta, run 1 → run fix): trials that set toolchain
+What the fix changed (Memex Code, run 1 → run fix): trials that set toolchain
 variables by hand 22 → 5 (the rest are deliberate, such as `GOFLAGS=-mod=mod`),
 trials that hit "toolchain not found" 7 → 2, trials that timed out without
 changing a file 17 → 7, timeouts 59 → 43. The original losses it explains:
@@ -562,16 +562,16 @@ tasks are affected:
 `ubugeeei-prod__vize-1508`, `ubugeeei-prod__vize-774`,
 `vuejs__core-14897`, `withcoral__coral-1186`,
 `woodpecker-ci__woodpecker-6623`. Claude Code had the gateway's server-side
-`WebSearch`; noeta had no search key, only `WebFetch`.
+`WebSearch`; Memex Code had no search key, only `WebFetch`.
 
 **Project instruction files differ.** Claude Code reads the repository's
-`CLAUDE.md` (and `.claude/rules`) and `AGENTS.md`; noeta reads `NOETA.md` and,
+`CLAUDE.md` (and `.claude/rules`) and `AGENTS.md`; Memex Code reads `MEMEX.md` and,
 in a directory without one, `AGENTS.md`, never `CLAUDE.md`. In run 1 Claude
 Code loaded project instructions in 73 of 111 tasks: 56 had a `CLAUDE.md` (22
-of them also an `AGENTS.md`, which noeta reads too), 17 only an `AGENTS.md`.
-So in 34 tasks Claude Code read project instructions and noeta read none;
+of them also an `AGENTS.md`, which Memex Code reads too), 17 only an `AGENTS.md`.
+So in 34 tasks Claude Code read project instructions and Memex Code read none;
 in the 22 with both files Claude Code also read `CLAUDE.md` on top of the
-`AGENTS.md` noeta saw. It cuts both ways: on `Soju06__codex-lb-744` the repo's
+`AGENTS.md` Memex Code saw. It cuts both ways: on `Soju06__codex-lb-744` the repo's
 OpenSpec workflow was in `CLAUDE.md`, and on `kubernetes-sigs__kueue-11619`
 Claude Code followed the repo's instructions, stopped after 37 s to wait for
 an acknowledgement and scored 0. Not equalized in these runs.
@@ -589,18 +589,18 @@ reference solution fails the tests (on the mirror and on the original images:
 2 h, below the tasks' own caps, so the numbers are not leaderboard-comparable.
 Concurrency 8 trials, k=1.
 
-| run | agent (noeta commit) | wall | passed | 2-h timeouts | tokens in / cached / out | cost |
+| run | agent (Memex Code commit) | wall | passed | 2-h timeouts | tokens in / cached / out | cost |
 |---|---|---|---|---|---|---|
-| 1 | noeta 54121930 | 28.3 h | 2 (3.7 %) | 39 | 308M / 303M / 9.1M | $7.10 |
+| 1 | Memex Code 54121930 | 28.3 h | 2 (3.7 %) | 39 | 308M / 303M / 9.1M | $7.10 |
 | | Claude Code | | 1 (1.9 %) | 41 | 287M / 283M / 8.3M | $6.50 |
-| rerun | noeta 34f8acee | 13.8 h | 2 (3.7 %) | 37 | 176M / 172M / 6.9M | $5.23 |
+| rerun | Memex Code 34f8acee | 13.8 h | 2 (3.7 %) | 37 | 176M / 172M / 6.9M | $5.23 |
 
 Run 1 started 10-30 17:08 beside SWE-rebench run 1; the rerun started 10-31
 21:28 beside SWE-rebench run r2. Paired difference, run 1: +1.9 (SE 1.9); the
-rerun's noeta against run 1's Claude Code: +1.9 (SE 3.2). Ungraded trials,
+rerun's Memex Code against run 1's Claude Code: +1.9 (SE 3.2). Ungraded trials,
 counted as fails: in run 1 Claude Code's `wdm-design` never ran (its install
 failed on all 4 attempts: `apt-get` through the proxy got HTTP 500) and its `distributed-dedup` timed out with
-no grade; in the rerun noeta's `distributed-dedup`, `uefi-bootkit` and
+no grade; in the rerun Memex Code's `distributed-dedup`, `uefi-bootkit` and
 `vba-userform-port` timed out with no grade (their verifier did not finish). Both agents are near zero: on this model at a 2-hour cap Terminal-Bench 4.0 does not separate them.
 The failures that did not time out are graded fails (some tests pass, some do
 not); every scored task passes with its reference solution.
@@ -612,21 +612,21 @@ drawn with seed 0 from the 104 SWE-rebench tasks whose image is not large,
 concurrency 1, 50-minute cap. No list price for this model; no leaked answers
 in either run.
 
-| run | agent (noeta commit) | started (UTC) | wall | passed | 50-min timeouts | tokens in / cached / out |
+| run | agent (Memex Code commit) | started (UTC) | wall | passed | 50-min timeouts | tokens in / cached / out |
 |---|---|---|---|---|---|---|
-| 1 | noeta 54121930 | 10-30 14:38 | 29.7 h | 6 (30 %) | 12 | 83M / 81M / 1.2M |
+| 1 | Memex Code 54121930 | 10-30 14:38 | 29.7 h | 6 (30 %) | 12 | 83M / 81M / 1.2M |
 | | Claude Code | | | 10 (50 %) | 8 | 107M / 103M / 0.8M |
-| fix | noeta 34f8acee | 11-01 09:11 | 11.1 h | 10 (50 %) | 5 | 114M / 110M / 0.8M |
+| fix | Memex Code 34f8acee | 11-01 09:11 | 11.1 h | 10 (50 %) | 5 | 114M / 110M / 0.8M |
 
-Paired difference against run 1's Claude Code: noeta 54121930 −20 points
-(SE 11.7), noeta 34f8acee 0 (SE 10.3; each passed 2 tasks the other did not);
-n=20, so neither is significant. Before the fix noeta wrote 810 output tokens
+Paired difference against run 1's Claude Code: Memex Code 54121930 −20 points
+(SE 11.7), Memex Code 34f8acee 0 (SE 10.3; each passed 2 tasks the other did not);
+n=20, so neither is significant. Before the fix Memex Code wrote 810 output tokens
 per model call against Claude Code's 540; after it, 533. The rerun did not
 share the gateway with as much load as run 1 (beside the TB4 rerun for its
 first two hours, then alone; run 1 ran beside SWE-rebench run 1 and the TB4
 run), so part of its shorter time per round (23 s against Claude Code's 27 s
 in run 1) may be the gateway. Claude Code hit 20 rate-limit retries in run 1
-(HTTP 429, in 2 trials, both failed); noeta's retries are not logged, so its
+(HTTP 429, in 2 trials, both failed); Memex Code's retries are not logged, so its
 count is unknown. No trial failed on a rate limit.
 
 ## Publishing

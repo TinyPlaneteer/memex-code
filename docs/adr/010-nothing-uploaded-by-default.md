@@ -1,4 +1,4 @@
-# ADR-010: noeta sends nothing anywhere but to the configured model provider
+# ADR-010: Memex Code sends nothing anywhere but to the configured model provider
 
 - Status: accepted
 - Date: 2026-10-28
@@ -11,7 +11,7 @@ through tool output, and private conversations.
 
 ## Decision
 
-noeta itself makes no network request other than to the model provider the user configured:
+Memex Code itself makes no network request other than to the model provider the user configured:
 no telemetry, no log or session upload, no update check, on by default or otherwise. Tools
 reach the network only when the model calls them (`WebFetch`, `WebSearch`, MCP servers,
 commands) under the permission rules. An operator who wants an exporter installs one as a
@@ -20,7 +20,7 @@ plugin (`on_event`).
 ## Rationale
 
 A server-side harness runs on other people's infrastructure with their data; any default
-upload is a data-handling decision noeta has no right to make for them, and an opt-out is
+upload is a data-handling decision Memex Code has no right to make for them, and an opt-out is
 discovered too late. Keeping the core silent makes the privacy statement checkable by reading
 the code.
 

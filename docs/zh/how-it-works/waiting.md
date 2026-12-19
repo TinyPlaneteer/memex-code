@@ -4,11 +4,11 @@
 
 ## 收件箱 {#the-inbox}
 
-除了持有认领的工人，谁都不会往任务的日志里写东西。其他人一律往任务的收件箱里**投递**，工人在下一步开始时把收件箱里的东西**取走**，在日志里记成一条 `InputTaken`（[ADR-001](https://github.com/initxy/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)）。
+除了持有认领的工人，谁都不会往任务的日志里写东西。其他人一律往任务的收件箱里**投递**，工人在下一步开始时把收件箱里的东西**取走**，在日志里记成一条 `InputTaken`（[ADR-001](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)）。
 
 <Diagram name="core-inbox" />
 
-收件箱条目有六种（`noeta/core/events.py`）：
+收件箱条目有六种（`memex_code/core/events.py`）：
 
 | 条目 | 谁来投递 | 取走后的效果 |
 |---|---|---|
@@ -42,11 +42,11 @@
 - **关卡停在第一个询问处。**同一次回复里，排在等批准的调用后面的调用，既不执行也不拒绝，等批准答复了再过关卡。排在它前面的调用照常执行。
 - **唤醒了却没带来新东西**（投递的不是那个调用在等的东西）：任务照旧交回、继续等，不会把同样的 `Waiting` 再写一遍。
 - **没人可问。**配置里写了 `unattended` 的任务（后台子代理）碰到提问或批准，这一轮以 `needs_human` 失败，而不是永远等下去。
-- **前端知道该显示什么。**`Waiting.detail` 按调用 id 带着批准的提示语，或者提问的问题和选项。所有前端都按这同一个格式（`noeta/core/questions.py`）显示提问，用不着引用提问的那个插件。
+- **前端知道该显示什么。**`Waiting.detail` 按调用 id 带着批准的提示语，或者提问的问题和选项。所有前端都按这同一个格式（`memex_code/core/questions.py`）显示提问，用不着引用提问的那个插件。
 
 ### 向人提问
 
-插件要提问，就停在 `noeta/core/questions.py` 的 `ask(...)` 上：一个或多个问题，每个可以带选项、可以多选。人的答复以 `Answer(request_id=<调用 id>, data={"answers": ...})` 回来，工具的 `resume` 用 `read_answer` 读取。只是告诉人一件事、不需要回答，用 `notify(...)`：写一条 `core/notice` 记录，前端会显示，模型永远看不到。两者都不会被模型当成人说的话。`AskUserQuestion` 就是这样做的（`ask_user` 插件）。
+插件要提问，就停在 `memex_code/core/questions.py` 的 `ask(...)` 上：一个或多个问题，每个可以带选项、可以多选。人的答复以 `Answer(request_id=<调用 id>, data={"answers": ...})` 回来，工具的 `resume` 用 `read_answer` 读取。只是告诉人一件事、不需要回答，用 `notify(...)`：写一条 `core/notice` 记录，前端会显示，模型永远看不到。两者都不会被模型当成人说的话。`AskUserQuestion` 就是这样做的（`ask_user` 插件）。
 
 ### 子任务结束
 
@@ -56,7 +56,7 @@
 
 插件或工具通过自己的 view 或工具上下文调用 `set_timer(name, at, text)` 设定时器（写一条 `core/timer` 记录；`clear_timer` 删除）。定时器是记在日志里的内核状态，所以就算所有工人都重启过，预定的唤醒也不会丢。
 
-任务闲下来时，工人写 `Waiting(on="input", until=<最早的定时器>)`，存储随之设置这一行的 `ready_at`。时间一过，任务就可以被认领；哪个工人认领了它，`fire_timers`（`noeta/core/runner/timers.py`）就投递 `TimerFired(name)`，去重键是 `timer:<名字>:<设定它的那条记录的序号>`，所以投递和取走之间崩溃也没关系。定时器的文字作为下一轮的消息到达。
+任务闲下来时，工人写 `Waiting(on="input", until=<最早的定时器>)`，存储随之设置这一行的 `ready_at`。时间一过，任务就可以被认领；哪个工人认领了它，`fire_timers`（`memex_code/core/runner/timers.py`）就投递 `TimerFired(name)`，去重键是 `timer:<名字>:<设定它的那条记录的序号>`，所以投递和取走之间崩溃也没关系。定时器的文字作为下一轮的消息到达。
 
 定时器只在任务空闲时触发。在一轮进行中到点的定时器——包括这一轮停下来等批准、等提问、等子任务的时候——会在这一轮结束时触发一次，和 Claude Code 只在空闲时触发预定提示一样。`schedule` 插件的 `ScheduleWakeup` 和 cron 工具、`SendMessage` 空闲通知的过期、压缩插件的空闲检查，用的都是这套定时器。
 
@@ -66,7 +66,7 @@
 
 停下来等待之所以可行，是因为任务需要的一切都在日志里。有些工作不是这样：一个后台 `Bash` 任务、一个 `Monitor`、一次本身正在等人答复的 MCP 调用。这些工作活在某一个工人的进程里，搬不走。如果任务照常回到存储，别的工人认领它时会发现根本没有这个后台任务。
 
-所以，启动这类工作的工具会**保留任务的认领**（[ADR-029](https://github.com/initxy/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)）。`ToolContext.keep()` 返回一个 `KeptClaim`；只要还有一个没放掉，工人交回等待中的任务时就带上 `Patch.keep`。这一行显示 `waiting`，但持有者、epoch 和租约都留着。工人继续续租，并且自己盯着这个任务的收件箱（`Runtime.run_claim` 返回，这次运行转到后台继续，只在被唤醒、真正干活的时候才占用工人 `concurrency` 里的一个空位）。认领会跳过租约还没过期的行，所以别的工人不会去跑这个任务，投递给它的东西也由同一次运行取走。等到没有东西再保留认领（后台任务结束、结果也取走了），这次运行交还认领，任务像其他任务一样等待。
+所以，启动这类工作的工具会**保留任务的认领**（[ADR-029](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)）。`ToolContext.keep()` 返回一个 `KeptClaim`；只要还有一个没放掉，工人交回等待中的任务时就带上 `Patch.keep`。这一行显示 `waiting`，但持有者、epoch 和租约都留着。工人继续续租，并且自己盯着这个任务的收件箱（`Runtime.run_claim` 返回，这次运行转到后台继续，只在被唤醒、真正干活的时候才占用工人 `concurrency` 里的一个空位）。认领会跳过租约还没过期的行，所以别的工人不会去跑这个任务，投递给它的东西也由同一次运行取走。等到没有东西再保留认领（后台任务结束、结果也取走了），这次运行交还认领，任务像其他任务一样等待。
 
 <Diagram name="core-kept-claim" />
 
@@ -84,7 +84,7 @@
 
 有些插件会在对话之外调用模型：压缩插件在任务继续干活的同时提前写好摘要（Claude Code 的预先压缩），标题插件给任务起名。在一步之外算出来的结果，不能由算它的人写进日志（那就成了第二个写入者），而一步也绝不能依赖只存在于某个进程内存里的东西。
 
-所以这类工作经由收件箱回来（[ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)）：
+所以这类工作经由收件箱回来（[ADR-031](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)）：
 
 1. 插件在某个 hook 里启动调用，只记下一个随机的工作 id。
 2. 调用完成后，把结果（以及花了多少）作为一个 `External` 信号投递到任务自己的收件箱。

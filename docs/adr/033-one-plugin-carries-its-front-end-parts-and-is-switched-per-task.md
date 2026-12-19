@@ -19,15 +19,15 @@ DeepSeek Harness, to turn plugins on and off from the UI and to install ones tha
 - **A plugin is one name with up to these parts:** its `Extension` (the backend), UI data
   every front end shows, a web part, and later a TUI code part. Claude Code parts (skills,
   agents, commands, hooks, MCP) stay as they are. A manifest beside the plugin's code,
-  `.noeta-plugin/plugin.json` (`name`, `version`, `description`, `ui_api`, `web`), names the
+  `.memex-plugin/plugin.json` (`name`, `version`, `description`, `ui_api`, `web`), names the
   front-end parts; no manifest means backend only. `ui_api` is the one compatibility number;
-  the host runs a range of it (`noeta/host/plugins.py` `UI_API`).
+  the host runs a range of it (`memex_code/host/plugins.py` `UI_API`).
 - **UI data** is `Extension.ui(view)` → `StatusItem` / `Widget` / `Notice`, computed from the
   folded view like reminders and served by `GET /tasks/{id}/ui`; a plugin's own front-end code
   calls `Extension.ui_call`, and anything lasting it changes goes into the task's log.
-- **The web part** is a prebuilt ES module exporting `activate(ctx)`, served by `noeta serve`
+- **The web part** is a prebuilt ES module exporting `activate(ctx)`, served by `memex serve`
   from the plugin's own directory on the page's origin and loaded at runtime. The page provides
-  `react`, `react-dom`, `react/jsx-runtime`, `@initxy/noeta-web-sdk` and `@initxy/noeta-ui` as its own
+  `react`, `react-dom`, `react/jsx-runtime`, `@memex-code/web-sdk` and `@memex-code/ui` as its own
   single instances through a native import map (`web/index.html`, `web/shared-modules.ts`); a
   plugin marks them external and bundles anything else. `ctx` and the slot names
   (`web/sdk`) are the contract, versioned by `ui_api`. The desktop app is the web app;
@@ -41,16 +41,16 @@ DeepSeek Harness, to turn plugins on and off from the UI and to install ones tha
   the existing `config` signal, names plugins the task runs without: from its next turn on,
   on whichever worker runs it, they keep folding their records (state, snapshots and fold
   version unchanged) but are asked nothing else; children inherit it. The machine's default
-  for new tasks (`~/.noeta/plugin-switches.json`) joins each new task's `plugins_off`;
+  for new tasks (`~/.memex/plugin-switches.json`) joins each new task's `plugins_off`;
   `enabled = false` stays the hard switch. A request may switch off only installed plugins and
   the built-ins a task runs well without (`SWITCHABLE_BUILTINS`).
 - **Marketplaces are static files with pinned entries.** A marketplace is Claude Code's
-  `marketplace.json` (plus an optional `noeta` object per entry), read from a path, a pinned
+  `marketplace.json` (plus an optional `memex` object per entry), read from a path, a pinned
   commit or a repository's default branch; each entry installs only the commit it pins, and
   installing runs nothing from the plugin. Installing over HTTP is allowed only on a loopback
   server or with `--allow-plugin-install`.
-- **Optional official plugins live in a separate repository**, `initxy/noeta-plugins`, which is
-  also the marketplace configured by default. Plugins noeta does not need to be Claude Code
+- **Optional official plugins live in a separate repository**, `TinyPlaneteer/memex-code-plugins`, which is
+  also the marketplace configured by default. Plugins Memex Code does not need to be Claude Code
   compatible (`repetition_guard`, the chat channels) live there.
 
 ## Rationale
@@ -78,17 +78,17 @@ Rejected:
 - **A hosted marketplace** with review, ratings and accounts: a service to run and trust for
   what a static file and a pinned commit already give.
 - **Iframes for plugin UI** (as MCP Apps do): isolation the trust model does not need (a
-  plugin's backend already runs with noeta's rights), at the cost of shared theme, slots and
+  plugin's backend already runs with Memex Code's rights), at the cost of shared theme, slots and
   React state; left for a later decision if HTML from MCP servers is wanted.
 
 ## Consequences
 
-- `ctx`, the slot names and the `UiItem` types are public contracts once `@initxy/noeta-web-sdk`
+- `ctx`, the slot names and the `UiItem` types are public contracts once `@memex-code/web-sdk`
   is published; a change needs a new `ui_api` and a host range that keeps the old one.
 - A web part runs with the page's rights (its token, every endpoint): the install confirmation
   and the HTTP install guard are the only checks, as in the projects compared.
 - The TUI shows plugins' UI data only, and with ACP and rewind still reads some plugins'
-  records by name (the readers in `noeta/toolkit/plugin_records.py`, the todos' records)
+  records by name (the readers in `memex_code/toolkit/plugin_records.py`, the todos' records)
   until its code part exists.
-- A setup naming a plugin that moved to `noeta-plugins` gets a notice with its install line
+- A setup naming a plugin that moved to `memex-code-plugins` gets a notice with its install line
   instead of the plugin.

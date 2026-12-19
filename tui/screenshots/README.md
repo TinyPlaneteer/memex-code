@@ -1,6 +1,6 @@
 # Screenshots
 
-What noeta's terminal UI looks like, next to Claude Code 2.1.318's (observed in tmux on
+What Memex Code's terminal UI looks like, next to Claude Code 2.1.318's (observed in tmux on
 2026-11-04). `make tui-screenshots` rewrites them from `tests/test_screenshots.py`, offline,
 with a scripted model.
 
@@ -19,5 +19,5 @@ with a scripted model.
 
 Not shown: Ctrl+R lists the earlier prompts of this run under the prompt, filtered as you
 type (Claude Code's searches every session's). Claude Code's footer also counts down `N% until
-auto-compact` when the context runs low; noeta's shows the share of the window in use, since
+auto-compact` when the context runs low; Memex Code's shows the share of the window in use, since
 the compaction plugin does not publish its threshold.

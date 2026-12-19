@@ -6,7 +6,7 @@
 
 ## Context
 
-ADR-003 requires every prompt text to be in noeta's own words, and a check
+ADR-003 requires every prompt text to be in Memex Code's own words, and a check
 (`scripts/parity/own_words.py`) failed `make parity` and `make check` on any run of text shared
 with Claude Code's recorded requests. Keeping texts clear of that check took repeated rewording
 rounds, and a text reworded only to pass it can drift from the behavior it describes; a

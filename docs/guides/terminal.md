@@ -1,35 +1,35 @@
 # The terminal UI and -p
 
-`noeta` with no arguments opens a full-screen terminal UI shaped after Claude Code's;
-`noeta -p` runs one prompt without it and prints the answer, with Claude Code's headless flags
+`memex` with no arguments opens a full-screen terminal UI shaped after Claude Code's;
+`memex -p` runs one prompt without it and prints the answer, with Claude Code's headless flags
 and its stream-json protocol. This page covers both.
 
 ## Install and start
 
-The terminal UI is its own package, `noeta-tui` (in `tui/`), found through the entry-point
-group `noeta.frontends` under the name `tui`. It is released with noeta at the same version,
+The terminal UI is its own package, `memex-tui` (in `tui/`), found through the entry-point
+group `memex_code.frontends` under the name `tui`. It is released with Memex Code at the same version,
 and the `tui` extra installs it:
 
 ```bash
-uv tool install 'noeta[tui]'      # or: pip install 'noeta[tui]'
+uv tool install 'memex-code[tui]'      # or: pip install 'memex-code[tui]'
 # from a checkout:  uv tool install '.[tui]'
 ```
 
-Without it, `noeta` exits and prints the line that installs it. Then, in a project:
+Without it, `memex` exits and prints the line that installs it. Then, in a project:
 
 ```bash
-export NOETA_MODEL=claude-sonnet-5-5 NOETA_API_KEY=sk-ant-...
+export MEMEX_MODEL=claude-sonnet-5-5 MEMEX_API_KEY=sk-ant-...
 cd ~/src/my-project
-noeta
+memex
 ```
 
-The first time you open a folder, noeta asks Claude Code's question: do you trust it? "Yes"
-runs `noeta trust` for that folder (it is added to `~/.noeta/trusted.json`) and loads the
-project's own plugins, agents, prompts, skills and settings from `.noeta/`. "No" quits. Until a
+The first time you open a folder, Memex Code asks Claude Code's question: do you trust it? "Yes"
+runs `memex trust` for that folder (it is added to `~/.memex/trusted.json`) and loads the
+project's own plugins, agents, prompts, skills and settings from `.memex/`. "No" quits. Until a
 folder is trusted those directories are left alone and a notice names each one
-(`noeta/cli/trust.py`).
+(`memex_code/cli/trust.py`).
 
-The UI is a front end like any other: it runs on noeta's `AppAPI` (`noeta/host/app.py`), a
+The UI is a front end like any other: it runs on Memex Code's `AppAPI` (`memex_code/host/app.py`), a
 `LocalApp` in this process, or a `RemoteApp` against a server with `--server`
 ([below](#attach-to-a-server)). It imports no plugin; everything it shows comes from the task's
 log.
@@ -38,7 +38,7 @@ Flags for a run (all in [the CLI reference](../reference/cli.md)):
 
 | Flag | What it does |
 |---|---|
-| `prompt` (`noeta "fix the tests"`) | Sent as the first message once the task opens (also with `-c` and `-r ID`; with `-r` alone it waits in the input box while you pick) |
+| `prompt` (`memex "fix the tests"`) | Sent as the first message once the task opens (also with `-c` and `-r ID`; with `-r` alone it waits in the input box while you pick) |
 | `--model NAME`, `--effort LEVEL` | The model and effort new tasks start with (`low`, `medium`, `high`, `xhigh`, `max`) |
 | `--permission-mode MODE` | The starting permission mode (default `bypassPermissions`; see [permissions](./permissions.md)) |
 | `--agent NAME` | Start with another agent than `main` |
@@ -47,7 +47,7 @@ Flags for a run (all in [the CLI reference](../reference/cli.md)):
 | `-r`, `--resume [ID]` | Open a task by id; without one, pick from a list |
 | `--system-prompt TEXT`, `--append-system-prompt TEXT` | Replace, or add to, the main agent's system prompt |
 | `--plugin-dir PATH` | Load a plugin file or directory for this run only (repeatable) |
-| `--server URL` | Drive a `noeta serve` server's tasks instead of running them here |
+| `--server URL` | Drive a `memex serve` server's tasks instead of running them here |
 
 ## The screen
 
@@ -57,7 +57,7 @@ it is from the automatic compaction) and the cost so far on the right. The effor
 the task has one, whatever the model; with none set, a catalogued reasoning model's default
 shows, and on any other model nothing is sent and nothing shows. The line under the footer holds
 the plugins' status items; the shipped `project_status` plugin puts the project and its git
-branch there (`noeta  ·  ⎇ main* ↑1`). `?` on an empty prompt shows the shortcuts.
+branch there (`memex  ·  ⎇ main* ↑1`). `?` on an empty prompt shows the shortcuts.
 
 Tool calls in a row fold into one line, as Claude Code's do: `● Searched for 2 patterns, read 3
 files, ran 2 shell commands (ctrl+o to expand)`. A single call shows as itself (`● Bash(pytest
@@ -85,7 +85,7 @@ A long conversation stays quick: only its end is laid out, and older messages co
 scroll up to them. Scrolled up, the transcript stays where you are while the task goes on;
 back at the end, it follows again.
 
-![The transcript](https://raw.githubusercontent.com/initxy/noeta/main/tui/screenshots/transcript.svg)
+![The transcript](https://raw.githubusercontent.com/TinyPlaneteer/memex-code/main/tui/screenshots/transcript.svg)
 
 A new screen creates its task only when you send the first message, so a start, `/clear` or
 `/new` you type nothing after leaves no empty task behind (as Claude Code saves a session only
@@ -111,7 +111,7 @@ from its first message).
 | `?` | Show the shortcuts (on an empty prompt) |
 
 Two presses count as a double press within 0.8 seconds (`DOUBLE_PRESS` in
-`tui/src/noeta_tui/app.py`).
+`tui/src/memex_tui/app.py`).
 
 ### Copying
 
@@ -148,7 +148,7 @@ of a choice, `y` / `a` / `n`, `Esc` for no. `Tab` on Yes or No opens a line for 
 to add: with a no it becomes the reason the model reads, with a yes words it reads beside the
 call's result.
 
-![An approval card](https://raw.githubusercontent.com/initxy/noeta/main/tui/screenshots/approval.svg)
+![An approval card](https://raw.githubusercontent.com/TinyPlaneteer/memex-code/main/tui/screenshots/approval.svg)
 
 A question from the model (`AskUserQuestion`) opens Claude Code's dialog: the question, its
 numbered options with a description under each, a "Type something." row to answer in your own
@@ -160,20 +160,20 @@ reviews your answers before "Submit answers" sends them (unanswered ones are lef
 options have previews, they sit left of the focused option's preview. "Chat about this" sends no
 answer: the model reads that you want to talk the questions over and asks you what to clarify.
 `Esc` declines and stops the turn, as in Claude Code. Afterwards the call's line says
-`User answered noeta's questions:` with each answer (or `User declined to answer questions`).
+`User answered memex's questions:` with each answer (or `User declined to answer questions`).
 A line typed in the prompt answers the current question too: an option's label or number, or
 your own words.
 
 While the task waits for you it holds no worker: the approval is a
 [parked call](../how-it-works/waiting.md), and closing the terminal leaves it waiting. Open the
-task again (`noeta -c`) and the card is shown again.
+task again (`memex -c`) and the card is shown again.
 
 ## What you can type
 
 ### Slash commands
 
 `/` at the start of the box opens a menu of commands, filtered as you type; `Enter` runs the
-highlighted one. The terminal UI's own commands (`tui/src/noeta_tui/slash.py`):
+highlighted one. The terminal UI's own commands (`tui/src/memex_tui/slash.py`):
 
 | Command | What it does |
 |---|---|
@@ -185,7 +185,7 @@ highlighted one. The terminal UI's own commands (`tui/src/noeta_tui/slash.py`):
 | `/context` | What fills the next request, as a grid |
 | `/cost` | Tokens and cost of this task and its sub-agents |
 | `/memory [n]` | The instruction and memory files; `/memory 2` opens the second in `$EDITOR` |
-| `/config [edit user\|project\|local]` | The settings; `edit` opens `~/.noeta/settings.json`, `.noeta/settings.json` or `.noeta/settings.local.json` |
+| `/config [edit user\|project\|local]` | The settings; `edit` opens `~/.memex/settings.json`, `.memex/settings.json` or `.memex/settings.local.json` |
 | `/permissions` | The permission mode, the cycle and the rules from the settings files |
 | `/agents` | The agents this front end runs |
 | `/mcp` | The MCP servers: connected, failed, or waiting for a sign-in |
@@ -199,14 +199,14 @@ highlighted one. The terminal UI's own commands (`tui/src/noeta_tui/slash.py`):
 | `/exit`, `/quit` | Quit |
 
 Everything else in the menu comes from the agent's plugins, and runs the same way in every front
-end (`noeta/core/commands.py`):
+end (`memex_code/core/commands.py`):
 
 | Command | From |
 |---|---|
 | `/compact [instructions]` | the `compaction` plugin: summarize the conversation now |
 | `/plan [request]` | the `plan_mode` plugin: switch to plan mode, and plan the request if given |
 | `/loop [interval] prompt` | the `schedule` plugin: run a prompt on an interval |
-| `/init`, `/review [PR \| branch \| paths]` | the `markdown_commands` plugin: write a `NOETA.md`; review changes |
+| `/init`, `/review [PR \| branch \| paths]` | the `markdown_commands` plugin: write a `MEMEX.md`; review changes |
 | `/<skill>` | every skill a person may invoke ([skills](./skills-and-agents.md)) |
 | `/<plugin>:<command>` | a Claude Code plugin's `commands/*.md` |
 | `/mcp__<server>__<prompt>` | an MCP server's prompts |
@@ -219,10 +219,10 @@ text that goes to the model as your message.
 `@` followed by part of a path offers the files and directories under the task's directory whose
 path contains what you typed: names that start with it first, then shorter paths (at most 15,
 from at most 5,000 paths; `.git`, `node_modules`, virtual envs, `dist`, `build` and hidden
-directories are skipped; `tui/src/noeta_tui/files.py`). `Tab` or `Enter` completes it.
+directories are skipped; `tui/src/memex_tui/files.py`). `Tab` or `Enter` completes it.
 
 The mention is attached inside the task, through `Read`, where the task's files are (the file
-tools plugin, `noeta/plugins/fs/mentions.py`), so a mentioned file goes through the same
+tools plugin, `memex_code/plugins/fs/mentions.py`), so a mentioned file goes through the same
 permission checks as a read by the model. Completion is off with `--server`: the files are on the
 server.
 
@@ -238,7 +238,7 @@ goes with your next message in Claude Code's tags, so the model sees what you ra
 ```
 
 A command may run 120 seconds; the next message carries at most 30,000 characters of each stream
-(`tui/src/noeta_tui/bash_mode.py`). Bash mode does not go through the permission checks: you
+(`tui/src/memex_tui/bash_mode.py`). Bash mode does not go through the permission checks: you
 typed the command. It is refused with `--server`, since the task's files are on the server.
 
 When a command needs you at the keyboard (an interactive login such as `gcloud auth login`), the
@@ -261,7 +261,7 @@ switch for this task and for new tasks, its version and its parts (`backend`, `u
 - **Turn off (or on) for this task**: the task runs without it from its next turn on (the
   `config` signal's `plugins_off`, so it holds on whichever worker runs the task, and its
   sub-agents inherit it). On a new screen this starts the task.
-- **Turn off (or on) for new tasks**: the machine's default (`~/.noeta/plugin-switches.json`;
+- **Turn off (or on) for new tasks**: the machine's default (`~/.memex/plugin-switches.json`;
   on a server, the server's). Tasks already started keep their own switch.
 - **Remove**: uninstall it, after a confirmation.
 
@@ -274,7 +274,7 @@ fetched; installing runs nothing from the plugin, and tasks load it from their n
 Attached to a server, installing and removing work only on a server that allows them over
 HTTP (loopback, or `--allow-plugin-install`); otherwise the UI shows the server's reason.
 
-![The plugins menu](https://raw.githubusercontent.com/initxy/noeta/main/tui/screenshots/plugins.svg)
+![The plugins menu](https://raw.githubusercontent.com/TinyPlaneteer/memex-code/main/tui/screenshots/plugins.svg)
 
 What a task's plugins show (their `ui` hook, [the Extension reference](../reference/extension.md#front-ends))
 is fetched again shortly after the task's log advances:
@@ -289,20 +289,20 @@ All of it is shown as plain text: no terminal control sequence or markup in it r
 ## History, continuing and resuming
 
 Every prompt you send is added to the project's history file,
-`~/.noeta/projects/<project>/history.jsonl` (one `{"text", "at"}` per line, as Claude Code keeps
-its history; the newest 100 are kept; `tui/src/noeta_tui/history.py`). `↑` and `Ctrl+R` read it,
+`~/.memex/projects/<project>/history.jsonl` (one `{"text", "at"}` per line, as Claude Code keeps
+its history; the newest 100 are kept; `tui/src/memex_tui/history.py`). `↑` and `Ctrl+R` read it,
 so prompts from earlier runs are there too.
 
-Tasks themselves are kept in the store (`~/.noeta/tasks.db` by default), so any conversation can
+Tasks themselves are kept in the store (`~/.memex/tasks.db` by default), so any conversation can
 be opened again:
 
 ```bash
-noeta -c              # the newest conversation started in this directory
-noeta -r              # pick from this directory's conversations, by first prompt
-noeta -r 3f9c…        # a task by id
+memex -c              # the newest conversation started in this directory
+memex -r              # pick from this directory's conversations, by first prompt
+memex -r 3f9c…        # a task by id
 ```
 
-`noeta -c` with nothing to continue prints `No conversation found to continue` and exits with
+`memex -c` with nothing to continue prints `No conversation found to continue` and exits with
 code 1, as Claude Code does. Inside the UI, `/resume` offers the same list. It lists the
 conversations started in this directory, the latest first; its last choice lists every
 directory's. Only the one you pick is opened. A rewound conversation is one line, marked
@@ -319,8 +319,8 @@ rewound task continues included; what it records next follows.
 ## Attach to a server
 
 ```bash
-export NOETA_SERVER_TOKEN=...             # on another machine; on the server's, it is read from its token file
-noeta --server http://api.internal:8642
+export MEMEX_SERVER_TOKEN=...             # on another machine; on the server's, it is read from its token file
+memex --server http://api.internal:8642
 ```
 
 The UI then drives that server's tasks over HTTP. It needs no model of its own: a new task runs on
@@ -333,9 +333,9 @@ the server's plugins. See
 ## `-p`: one prompt, no UI
 
 ```bash
-noeta -p "what does this repository do?"
-git diff | noeta -p "review this diff"        # the prompt, then the diff piped on stdin
-noeta -p --output-format json "list the TODOs" | jq .result
+memex -p "what does this repository do?"
+git diff | memex -p "review this diff"        # the prompt, then the diff piped on stdin
+memex -p --output-format json "list the TODOs" | jq .result
 ```
 
 `-p` (`--print`) runs the task in this process, prints the answer and exits with code 0, or 1 when
@@ -345,11 +345,11 @@ prompts. Anything that would ask for permission is refused and the turn goes on,
 Code's headless mode, so give it the permissions it needs up front:
 
 ```bash
-noeta -p --allowedTools "Bash(npm test) Edit" "make the failing test pass"
-noeta -p --permission-mode acceptEdits "fix the lint errors"
+memex -p --allowedTools "Bash(npm test) Edit" "make the failing test pass"
+memex -p --permission-mode acceptEdits "fix the lint errors"
 ```
 
-The flags are Claude Code's (`noeta/cli/headless.py`):
+The flags are Claude Code's (`memex_code/cli/headless.py`):
 
 | Flag | What it does |
 |---|---|
@@ -375,7 +375,7 @@ The flags are Claude Code's (`noeta/cli/headless.py`):
 | `--system-prompt-file`, `--append-system-prompt-file` | The system prompt (or what follows it) from a file |
 | `--plugin-dir PATH` | A plugin for this run only |
 
-Flags Claude Code has and noeta does not use (`--betas`, `--fallback-model`,
+Flags Claude Code has and Memex Code does not use (`--betas`, `--fallback-model`,
 `--max-thinking-tokens`, `--include-hook-events`, `--bare`, …) are accepted and ignored, each named
 on stderr, so a command line written for Claude Code runs unchanged.
 
@@ -391,16 +391,16 @@ on stderr, so a command line written for Claude Code runs unchanged.
 - **`stream-json`** (with `--verbose`): one JSON object per line as the task runs.
 
 ```bash
-noeta -p --output-format stream-json --verbose "count the Python files" | jq -c '{type, subtype}'
+memex -p --output-format stream-json --verbose "count the Python files" | jq -c '{type, subtype}'
 ```
 
 ### The stream-json protocol
 
 With `--input-format stream-json --output-format stream-json --verbose`, stdin and stdout carry
-Claude Code's SDK protocol (`noeta/host/stream_json.py`); the same protocol is served on a server
+Claude Code's SDK protocol (`memex_code/host/stream_json.py`); the same protocol is served on a server
 as the `/stream-json` WebSocket. The root task's id is the protocol's `session_id`.
 
-<Diagram name="guide-stream-json" caption="What goes in and out of noeta -p in stream-json mode, and what each message becomes in the client API" />
+<Diagram name="guide-stream-json" caption="What goes in and out of memex -p in stream-json mode, and what each message becomes in the client API" />
 
 What comes in:
 
@@ -408,7 +408,7 @@ What comes in:
 - `control_request`s: `initialize` (with the client's hook callbacks), `interrupt`,
   `set_permission_mode`, `set_model`, `set_max_thinking_tokens` (accepted, no effect),
   `rewind_files`, `get_context_usage`, `get_session_cost`, `list_models`, `mcp_status`.
-- `control_response`s to noeta's own `can_use_tool` requests, when the client answers
+- `control_response`s to Memex Code's own `can_use_tool` requests, when the client answers
   permission prompts (`--permission-prompt-tool stdio`).
 
 What goes out:
@@ -423,22 +423,22 @@ What goes out:
 
 ### Driving it from Claude Code's Agent SDK
 
-Because noeta speaks the protocol and accepts Claude Code's flags, a program written for
-Claude Code's Agent SDK can run noeta in its place: point the SDK's executable at `noeta`
+Because Memex Code speaks the protocol and accepts Claude Code's flags, a program written for
+Claude Code's Agent SDK can run Memex Code in its place: point the SDK's executable at `memex`
 (`ClaudeAgentOptions(cli_path=...)` in the Python SDK, `pathToClaudeCodeExecutable` in
 TypeScript). The SDK starts it with `--output-format stream-json --verbose --input-format
-stream-json` and its other flags; noeta reads the flags it knows and names the ones it ignores
+stream-json` and its other flags; Memex Code reads the flags it knows and names the ones it ignores
 on stderr.
 
 ```python
 from claude_agent_sdk import ClaudeAgentOptions, query
 
-options = ClaudeAgentOptions(cli_path="/home/me/.local/bin/noeta", allowed_tools=["Read", "Bash"])
+options = ClaudeAgentOptions(cli_path="/home/me/.local/bin/memex", allowed_tools=["Read", "Bash"])
 async for message in query(prompt="What does this repository do?", options=options):
     print(message)
 ```
 
-The model, provider and key come from noeta's own settings (`NOETA_MODEL`, `NOETA_API_KEY`,
-`~/.noeta/config.toml`), not from the SDK's environment for Claude Code. Hook callbacks the
+The model, provider and key come from Memex Code's own settings (`MEMEX_MODEL`, `MEMEX_API_KEY`,
+`~/.memex/config.toml`), not from the SDK's environment for Claude Code. Hook callbacks the
 SDK registers in `initialize` run as `callback` hooks, and a `can_use_tool` callback answers
 permission prompts.

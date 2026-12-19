@@ -7,20 +7,20 @@
 
 ## Context
 
-ADR-009 had `noeta serve` generate its bearer token once into `~/.noeta/server-token` and
-`noeta --server` read it back from there. A file holding the token itself lets anything that
+ADR-009 had `memex serve` generate its bearer token once into `~/.memex/server-token` and
+`memex --server` read it back from there. A file holding the token itself lets anything that
 can read the OS user's files drive the server as the default tenant, which can reach every
 task, and on a server with tenants their tools run as that same OS user.
 
 ## Decision
 
-- `~/.noeta/server-token` (owner-only) keeps only the token's SHA-256, as `sha256:<hex>`,
+- `~/.memex/server-token` (owner-only) keeps only the token's SHA-256, as `sha256:<hex>`,
   like tenant tokens in `tokens.json`. The token is printed once, when it is made.
-- A file an older noeta left holding the token itself is rewritten to its digest on the next
+- A file an older Memex Code left holding the token itself is rewritten to its digest on the next
   start, which prints the token one last time.
-- Clients (`noeta --server`, `noeta acp --server`) take the token from `NOETA_SERVER_TOKEN`
-  (`noeta/cli/server_token.py`); the file serves them only while it still holds an
-  older noeta's plain-text token, until a server start migrates it. Deleting the file and
+- Clients (`memex --server`, `memex acp --server`) take the token from `MEMEX_SERVER_TOKEN`
+  (`memex_code/cli/server_token.py`); the file serves them only while it still holds an
+  older Memex Code's plain-text token, until a server start migrates it. Deleting the file and
   restarting makes a new token.
 
 The rest of ADR-009 stands: a token is always required, `--no-token` only on loopback, and

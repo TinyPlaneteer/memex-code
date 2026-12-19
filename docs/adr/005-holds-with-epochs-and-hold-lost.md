@@ -24,7 +24,7 @@ job; when that worker dies, the job dies with it and the waiting task would neve
   without waking the task.
 - A local job runs beside a guard that kills it once its worker is gone or its hold is no
   longer fresh; a job's end is posted to the inbox before its hold is released and settled
-  once by the task's runner. The holding side is `noeta/core/holds.py`.
+  once by the task's runner. The holding side is `memex_code/core/holds.py`.
 
 ## Rationale
 

@@ -8,7 +8,7 @@
 
 ## Context
 
-ADR-014 fences a non-default tenant's file tools and commands off from noeta's home and other
+ADR-014 fences a non-default tenant's file tools and commands off from Memex Code's home and other
 tenants' workspaces, keeping the task's own corners, among them `projects/<slug>`. Three gaps
 remained: tenants working in the same project shared `projects/<slug>` (auto memory and
 compaction transcripts); everything a task wrote to the temp directory (background job logs,
@@ -20,17 +20,17 @@ to the default tenant's work.
 
 - **Project directories by tenant.** A non-default tenant's memory and compaction transcripts
   live in `projects/<tenant>/<slug>/` (a slug starts with `-`, a tenant name never does); the
-  default tenant's stay in `projects/<slug>/` (`noeta/toolkit/paths.py`). In it a task's own
+  default tenant's stay in `projects/<slug>/` (`memex_code/toolkit/paths.py`). In it a task's own
   corners are `memory/` and, to read, `<task id>.jsonl` and `<root id>.jsonl`.
 - **A temp directory per tenant.** Each non-default tenant has
-  `<temp>/noeta-temp-<uid>/tenants/<tenant>/` (0700; a long or unusual name is cut and
+  `<temp>/memex-temp-<uid>/tenants/<tenant>/` (0700; a long or unusual name is cut and
   hashed so proxy socket paths stay short), holding its job logs (`jobs/`), its sandboxed
   commands' `TMPDIR` (`tmp/`), proxy sockets and scratch copies. The fence refuses, and the
-  tenant's confined profile hides, the rest of `noeta-temp-<uid>` and
-  `noeta-background-<uid>` in every temp directory a command may use; worker sandbox
-  directories live in `noeta-temp-<uid>/sandbox/`.
-- **A workspace is required.** `noeta serve` refuses to start while a non-default tenant it
-  knows of has no `workspace`, `noeta token add` refuses such a tenant, and the HTTP API
+  tenant's confined profile hides, the rest of `memex-temp-<uid>` and
+  `memex-background-<uid>` in every temp directory a command may use; worker sandbox
+  directories live in `memex-temp-<uid>/sandbox/`.
+- **A workspace is required.** `memex serve` refuses to start while a non-default tenant it
+  knows of has no `workspace`, `memex token add` refuses such a tenant, and the HTTP API
   answers 403 to its task creation and to any `cwd` (a token added while serving, host code).
   A `cwd` whose closest workspace is another tenant's is refused, nested workspaces included.
 
@@ -38,7 +38,7 @@ to the default tenant's work.
 
 Each place a task writes is either one only its tenant reaches or one it cannot reach at all;
 a place shared by name (a project slug, `/tmp`) is shared in fact. Requiring a workspace
-makes the operator choose where a tenant's work lives instead of noeta defaulting to the
+makes the operator choose where a tenant's work lives instead of Memex Code defaulting to the
 server's own directory.
 
 Rejected: a temp directory per task (nothing would clean them, and a tenant's tasks already

@@ -1,11 +1,11 @@
 # Extension 接口
 
-`Extension` 的每个钩子，`TaskView`、`Tool`、`ToolContext`、`ToolOutput`、`ToolFlags` 的每个成员，以及它们用到的几个小类型，都照着 `noeta/core/extension.py`、`noeta/core/tool.py`、`noeta/core/records.py`、`noeta/core/questions.py` 整理。每个钩子什么时候调用、为什么这样设计，见[插件体系](../how-it-works/plugins.md)；完整的例子见[写一个插件](../guides/plugins.md)。
+`Extension` 的每个钩子，`TaskView`、`Tool`、`ToolContext`、`ToolOutput`、`ToolFlags` 的每个成员，以及它们用到的几个小类型，都照着 `memex_code/core/extension.py`、`memex_code/core/tool.py`、`memex_code/core/records.py`、`memex_code/core/questions.py` 整理。每个钩子什么时候调用、为什么这样设计，见[插件体系](../how-it-works/plugins.md)；完整的例子见[写一个插件](../guides/plugins.md)。
 
 插件常用的名字都能从包的顶层导入：
 
 ```python
-from noeta import (Extension, TaskView, Tool, ToolContext, ToolOutput, ToolChanges, ToolUse,
+from memex_code import (Extension, TaskView, Tool, ToolContext, ToolOutput, ToolChanges, ToolUse,
                    ContextPart, Reminder, Command, CommandContext, Allow, Deny, Ask, Rewrite,
                    StatusItem, Widget, Notice, UiItem,
                    Recorded, TaskState, ask, read_answer, text_output, function_tool)
@@ -13,7 +13,7 @@ from noeta import (Extension, TaskView, Tool, ToolContext, ToolOutput, ToolChang
 
 ## Extension
 
-`class Extension`（`noeta/core/extension.py`）。所有方法都可选，默认什么都不做。
+`class Extension`（`memex_code/core/extension.py`）。所有方法都可选，默认什么都不做。
 
 ### 类属性
 
@@ -85,7 +85,7 @@ from noeta import (Extension, TaskView, Tool, ToolContext, ToolOutput, ToolChang
 | 方法 | 返回 | 什么时候调用 |
 |---|---|---|
 | `async ui(self, view: TaskView)` | `Sequence[UiItem]` | 前端来问任务此刻要显示什么时（`GET /tasks/{id}/ui`、`AppAPI.ui`），跟踪的日志每往前走一次就再问一次。和 `reminders` 一样从折叠后的状态算出来，要便宜，不能写记录。 |
-| `async ui_call(self, ctx: CommandContext, name: str, args)` | JSON | 插件自己的前端代码来调（`POST /plugins/{name}/call`、`AppAPI.plugin_call`），`ctx.task_id` 一定有值。要长期留下的改动写进任务日志（发信号或写记录），不能只存在插件自己的内存里。不认识的 `name` 抛 `UnknownUiCall`（是 `LookupError` 的子类，从 `noeta` 导入），或者调 `super().ui_call`；抛别的异常算插件自己出错，返回 `500`。 |
+| `async ui_call(self, ctx: CommandContext, name: str, args)` | JSON | 插件自己的前端代码来调（`POST /plugins/{name}/call`、`AppAPI.plugin_call`），`ctx.task_id` 一定有值。要长期留下的改动写进任务日志（发信号或写记录），不能只存在插件自己的内存里。不认识的 `name` 抛 `UnknownUiCall`（是 `LookupError` 的子类，从 `memex` 导入），或者调 `super().ui_call`；抛别的异常算插件自己出错，返回 `500`。 |
 
 任务配置的 `plugins_off`（通过 `config` 信号改）里点了名的插件，照样折叠自己的记录（`initial_state`、
 `reduce`、`continue_state` 照常调用，它的状态、任务的快照和折叠版本都不变），但从下一轮起，这个任务不
@@ -171,7 +171,7 @@ from noeta import (Extension, TaskView, Tool, ToolContext, ToolOutput, ToolChang
 
 ## Tool
 
-`class Tool(Protocol)`（`noeta/core/tool.py`）。
+`class Tool(Protocol)`（`memex_code/core/tool.py`）。
 
 | 成员 | 类型 | 含义 |
 |---|---|---|
@@ -186,7 +186,7 @@ from noeta import (Extension, TaskView, Tool, ToolContext, ToolOutput, ToolChang
 | `async recover(input, ctx)`（可选） | `ToolOutput \| None` | 崩溃留下的没跑完的调用：按 `ctx.idempotency_key` 查到的结果；查不出来返回 `None`。比 `retry_safe` 先问。 |
 | `async rule_inputs(input, view)`（可选） | `Sequence[(input, allow_too)]` | 权限规则还要把这个调用当作哪些别的输入来判断。 |
 
-`function_tool(fn)` 或 `@function_tool(name=None, description=None, read_only=False, clearable=False, deferred=False)` 把一个带类型标注的函数变成工具：参数说明来自标注（`str`、`int`、`float`、`bool`、`list[...]`、`dict`、`Literal`、`X | None`、`Annotated[T, "说明"]`），工具说明来自 docstring；类型是 `ToolContext`（或名叫 `ctx`）的参数会拿到上下文（`noeta/toolkit/function_tool.py`）。
+`function_tool(fn)` 或 `@function_tool(name=None, description=None, read_only=False, clearable=False, deferred=False)` 把一个带类型标注的函数变成工具：参数说明来自标注（`str`、`int`、`float`、`bool`、`list[...]`、`dict`、`Literal`、`X | None`、`Annotated[T, "说明"]`），工具说明来自 docstring；类型是 `ToolContext`（或名叫 `ctx`）的参数会拿到上下文（`memex_code/toolkit/function_tool.py`）。
 
 ## ToolFlags
 
@@ -220,7 +220,7 @@ from noeta import (Extension, TaskView, Tool, ToolContext, ToolOutput, ToolChang
 | `end_turn` | `str \| None` | 这次回复的结果都落下后结束这一轮，用这段文字作为回答（子代理交回结果）。 |
 | `block_list` | `bool` | 即使是纯文字，也按块列表发出。 |
 
-`Park(on: "question" | "children", keys: list[str] = [], detail: dict = {})`。问问题用 `ask({"question": ..., "header"?, "options"?: [{"label", "description"?}], "multiSelect"?}, ...)` 生成，`resume` 里用 `read_answer(outcome, asked)` 读答案（问题被撤回时返回 `None`；`noeta/core/questions.py`）。
+`Park(on: "question" | "children", keys: list[str] = [], detail: dict = {})`。问问题用 `ask({"question": ..., "header"?, "options"?: [{"label", "description"?}], "multiSelect"?}, ...)` 生成，`resume` 里用 `read_answer(outcome, asked)` 读答案（问题被撤回时返回 `None`；`memex_code/core/questions.py`）。
 
 ## ToolContext {#toolcontext}
 

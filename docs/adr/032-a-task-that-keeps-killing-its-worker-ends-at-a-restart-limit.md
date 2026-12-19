@@ -17,14 +17,14 @@ again and again, and with many workers took each of them down in turn.
 
 - `Store.claim` says whether the claim before was given back: `Claim.reclaimed` is true when the
   row still had a lease (no release, no handing-back append), read in the claim's transaction
-  (`noeta/backends/stores/`). A third-party store that leaves it `False` gets no limit.
+  (`memex_code/backends/stores/`). A third-party store that leaves it `False` gets no limit.
 - The worker that will run the task (after the plugin check) records `core/reclaimed` before
-  `on_start` (`noeta/core/runner/task.py`). The count is in the log: written by the next
+  `on_start` (`memex_code/core/runner/task.py`). The count is in the log: written by the next
   worker, fenced by its epoch like any append, the same on every store.
 - The fold counts them (`TaskState.reclaims`) until a step finishes after one: a model reply
   recorded after the latest `reclaimed` whose calls all have results. Parking does not reset it.
 - A task gets `Runtime.restart_limit` such restarts in a row (default 3, `0` no limit;
-  `noeta worker --restart-limit`); the pickup after one more ends it `failed` with
+  `memex worker --restart-limit`); the pickup after one more ends it `failed` with
   `restart_limit` through the usual end, its open calls answered, so a parent hears a failed
   `ChildEnded`. The default sits above the per-call bounds (3 model calls, 3 starts of a
   `retry_safe` call), so those act first.

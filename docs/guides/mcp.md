@@ -1,73 +1,73 @@
 # MCP servers
 
-This page shows how to connect Model Context Protocol (MCP) servers to noeta, what the model
+This page shows how to connect Model Context Protocol (MCP) servers to Memex Code, what the model
 sees of them, and what happens when a server is slow, down or needs a sign-in. The formats are
-Claude Code's (`mcpServers`, `claude mcp …`); the places are noeta's own.
+Claude Code's (`mcpServers`, `claude mcp …`); the places are Memex Code's own.
 
-The `mcp` plugin (`noeta/plugins/mcp/`) does all of it. The `noeta` command turns it on with the
-settings files and the project's `.noeta/mcp.json`; an SDK host that builds agents with
-`default_agents` keeps it off until it passes `plugins={"mcp": {...}}` (`noeta/agents/__init__.py`
+The `mcp` plugin (`memex_code/plugins/mcp/`) does all of it. The `memex` command turns it on with the
+settings files and the project's `.memex/mcp.json`; an SDK host that builds agents with
+`default_agents` keeps it off until it passes `plugins={"mcp": {...}}` (`memex_code/agents/__init__.py`
 `OFF_UNLESS_SET`).
 
 <Diagram name="guide2-mcp" />
 
 ## Add a server
 
-`noeta mcp` works like `claude mcp` (`noeta/cli/mcp_command.py`):
+`memex mcp` works like `claude mcp` (`memex_code/cli/mcp_command.py`):
 
 ```sh
 # a local process (stdio): the command and its arguments, never a shell line
-noeta mcp add files -- npx -y @modelcontextprotocol/server-filesystem /srv/data
+memex mcp add files -- npx -y @modelcontextprotocol/server-filesystem /srv/data
 
 # a remote server over Streamable HTTP, with a header
-noeta mcp add -t http github https://api.example.com/mcp -H 'Authorization: Bearer ${GH_TOKEN}'
+memex mcp add -t http github https://api.example.com/mcp -H 'Authorization: Bearer ${GH_TOKEN}'
 
 # the whole entry as JSON
-noeta mcp add-json -s user search '{"type":"sse","url":"https://search.example.com/sse"}'
+memex mcp add-json -s user search '{"type":"sse","url":"https://search.example.com/sse"}'
 
-noeta mcp list            # every server, its scope, and whether it connects now
-noeta mcp get github      # one server in full
-noeta mcp remove github   # add -s SCOPE when the name is in several
+memex mcp list            # every server, its scope, and whether it connects now
+memex mcp get github      # one server in full
+memex mcp remove github   # add -s SCOPE when the name is in several
 ```
 
 `-e KEY=VALUE` (repeatable) sets a stdio server's environment, `-H "Name: value"` a remote
 server's headers. Both take several values, so put them after the name and the command or URL
-(or close them with `--`): `noeta mcp add -e A=1 files -- …` reads `files` as a variable. Quote `${VAR}` with single quotes so the file keeps the reference and the
+(or close them with `--`): `memex mcp add -e A=1 files -- …` reads `files` as a variable. Quote `${VAR}` with single quotes so the file keeps the reference and the
 secret is read from the environment when the server starts, not written into the file. A server name may hold any characters; the alias used in tool names replaces
-everything outside `[A-Za-z0-9_-]` with `_` (`noeta/plugins/mcp/settings.py` `alias_for`).
+everything outside `[A-Za-z0-9_-]` with `_` (`memex_code/plugins/mcp/settings.py` `alias_for`).
 
 ### Scopes: where the entry is written
 
 | `-s` | File | Who sees it |
 |---|---|---|
-| `local` (default) | `<project>/.noeta/settings.local.json` `mcpServers` | you, in this project; read once the project is trusted |
-| `project` | `<project>/.noeta/mcp.json` | everyone who clones the repository, but only after consent (below) |
-| `user` | `~/.noeta/settings.json` `mcpServers` | you, in every project |
+| `local` (default) | `<project>/.memex/settings.local.json` `mcpServers` | you, in this project; read once the project is trusted |
+| `project` | `<project>/.memex/mcp.json` | everyone who clones the repository, but only after consent (below) |
+| `user` | `~/.memex/settings.json` `mcpServers` | you, in every project |
 
-noeta never reads `~/.claude.json`, `.mcp.json` at a project's root, or anything under
-`.claude/` ([ADR-004](https://github.com/initxy/noeta/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)).
+Memex Code never reads `~/.claude.json`, `.mcp.json` at a project's root, or anything under
+`.claude/` ([ADR-004](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)).
 Copy a Claude Code entry into one of the files above; the format is the same.
 
 ### A project's servers need trust and consent
 
-A repository you clone must not start processes by itself. A server in `.noeta/mcp.json`
+A repository you clone must not start processes by itself. A server in `.memex/mcp.json`
 starts only when both hold:
 
-1. the project is trusted (`noeta trust` in it), and
-2. one of the project's own settings files (`.noeta/settings.json` or
-   `.noeta/settings.local.json`) consents with Claude Code's keys:
+1. the project is trusted (`memex trust` in it), and
+2. one of the project's own settings files (`.memex/settings.json` or
+   `.memex/settings.local.json`) consents with Claude Code's keys:
    `"enableAllProjectMcpServers": true`, or the server's name in `"enabledMcpjsonServers"`.
 
 A name in `"disabledMcpjsonServers"` in any settings file keeps it off. Consent in your user
 settings does not count: it would follow the name into every repository that reuses it
-(`noeta/plugins/mcp/settings.py`). `noeta mcp list` shows such a server as
+(`memex_code/plugins/mcp/settings.py`). `memex mcp list` shows such a server as
 `pending approval (not started)`, and a worker logs which servers wait for consent. In a
-project that is not trusted yet, `noeta mcp list` and `get` start none of its servers, neither
+project that is not trusted yet, `memex mcp list` and `get` start none of its servers, neither
 `local` nor `project` scope (a check would run the server's command): they show
-``project not trusted (not started; run `noeta trust` here)``.
+``project not trusted (not started; run `memex trust` here)``.
 
 ```json
-// <project>/.noeta/settings.local.json
+// <project>/.memex/settings.local.json
 { "enabledMcpjsonServers": ["files"] }
 ```
 
@@ -115,24 +115,24 @@ the others still load.
 
 - **An agent file's `mcpServers`** (Claude Code's field): a bare name refers to a server
   configured elsewhere; a `name: {config}` entry adds a server for that agent's tasks only
-  (`noeta/agents/agent_files.py` `plugin_overlays`).
+  (`memex_code/agents/agent_files.py` `plugin_overlays`).
 - **A Claude Code plugin's `.mcp.json`** (or its manifest's `mcpServers`) installed in
-  `~/.noeta/plugins/`. From a project's `.noeta/plugins/` its servers never start; noeta tells
-  you to copy them into `.noeta/mcp.json`, where consent applies (`noeta/cli/claude_plugins.py`).
-- **`noeta -p --mcp-config FILE_OR_JSON`** (repeatable) adds servers for one headless run;
-  `--strict-mcp-config` uses only those (`noeta/cli/headless.py` `mcp_arguments`).
+  `~/.memex/plugins/`. From a project's `.memex/plugins/` its servers never start; Memex Code tells
+  you to copy them into `.memex/mcp.json`, where consent applies (`memex_code/cli/claude_plugins.py`).
+- **`memex -p --mcp-config FILE_OR_JSON`** (repeatable) adds servers for one headless run;
+  `--strict-mcp-config` uses only those (`memex_code/cli/headless.py` `mcp_arguments`).
 - **An editor over ACP** names its servers per conversation; they stay in memory and never
-  enter the log (`noeta/host/acp.py` `EditorServers`).
+  enter the log (`memex_code/host/acp.py` `EditorServers`).
 - **Host code**: `Mcp(servers=...)` takes a list of `McpServer`, a mapping in the `mcpServers`
   shape, or a function of the task returning either.
 
 When two sources name the same alias, the first found wins: the agent file's own servers, then
 the ones given in code or by flags (`--mcp-config`) and plugins, then the files, highest first:
-managed settings, `--settings`, `.noeta/settings.local.json` (local), the project's
-`.noeta/settings.json`, its `.noeta/mcp.json` (project), `~/.noeta/settings.json` (user). That
-is Claude Code's local > project > user, and `noeta mcp get`, `list` and `remove` use the same
-order, so they show the server the runtime starts (`noeta/toolkit/mcp_sources.py`;
-`noeta/plugins/mcp/extension.py` `_resolve`). Keep each name in one place.
+managed settings, `--settings`, `.memex/settings.local.json` (local), the project's
+`.memex/settings.json`, its `.memex/mcp.json` (project), `~/.memex/settings.json` (user). That
+is Claude Code's local > project > user, and `memex mcp get`, `list` and `remove` use the same
+order, so they show the server the runtime starts (`memex_code/toolkit/mcp_sources.py`;
+`memex_code/plugins/mcp/extension.py` `_resolve`). Keep each name in one place.
 
 ## What the model sees
 
@@ -144,15 +144,15 @@ the same get `_` plus 8 hex digits of the raw name's SHA-256 (one that was alrea
 plain form). A full name over 128 characters
 is not offered (the server's log says so, and a shorter server name fixes it). Two servers that
 produce the same tool name are a clash: the second is reported down until one alias is renamed
-(`noeta/plugins/mcp/config.py`, `extension.py` `refresh`).
+(`memex_code/plugins/mcp/config.py`, `extension.py` `refresh`).
 
-noeta once lower-cased aliases (cutting them to 32 characters) and cut names to 64 characters. Permission rules, hook matchers
+Memex Code once lower-cased aliases (cutting them to 32 characters) and cut names to 64 characters. Permission rules, hook matchers
 and `--disallowedTools` lists written that way still match, but only to narrow: an old name
-works in a deny or ask rule, never in an allow rule (`noeta/core/mcp_names.py`).
+works in a deny or ask rule, never in an allow rule (`memex_code/core/mcp_names.py`).
 
 ### Deferred loading
 
-MCP tools are deferred by default ([ADR-017](https://github.com/initxy/noeta/blob/main/docs/adr/017-deferred-tool-loading-is-a-plugin.md)):
+MCP tools are deferred by default ([ADR-017](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/017-deferred-tool-loading-is-a-plugin.md)):
 the request names them, and the model calls `ToolSearch` to load the schemas it needs before it
 calls one. This keeps a server with fifty tools from costing fifty schemas on every request.
 To send schemas up front, set `"alwaysLoad": true` on the server, or let the server mark single
@@ -160,7 +160,7 @@ tools with `_meta["anthropic/alwaysLoad"]: true`. `_meta["anthropic/searchHint"]
 `ToolSearch` matches. A tool whose `_meta.ui.visibility` leaves out `"model"` is never offered.
 
 A tool's description is cut to 4,096 characters while it is only named and to 16,384 once
-loaded; `NOETA_MAX_MCP_DESCRIPTION_LENGTH` replaces both. A server's `instructions` get the
+loaded; `MEMEX_MAX_MCP_DESCRIPTION_LENGTH` replaces both. A server's `instructions` get the
 first cap and are sent as a system note when the server joins or changes them.
 
 ### The tool set is fixed for a turn
@@ -188,16 +188,16 @@ memory on the worker and never reach the log.
 
 | What | Default | Change it with |
 |---|---|---|
-| `initialize`, lists, prompts, resources | 30 s | `NOETA_MCP_TIMEOUT` (milliseconds) |
-| one `tools/call` | none in practice (100,000 s) | the server's `timeout` (ms), else `NOETA_MCP_TOOL_TIMEOUT` (ms); kept between 1 s and 2,147,483 s |
-| a tool result | 25,000 tokens | `NOETA_MAX_MCP_OUTPUT_TOKENS` |
-| a tool description | 4,096 chars named, 16,384 loaded | `NOETA_MAX_MCP_DESCRIPTION_LENGTH` |
+| `initialize`, lists, prompts, resources | 30 s | `MEMEX_MCP_TIMEOUT` (milliseconds) |
+| one `tools/call` | none in practice (100,000 s) | the server's `timeout` (ms), else `MEMEX_MCP_TOOL_TIMEOUT` (ms); kept between 1 s and 2,147,483 s |
+| a tool result | 25,000 tokens | `MEMEX_MAX_MCP_OUTPUT_TOKENS` |
+| a tool description | 4,096 chars named, 16,384 loaded | `MEMEX_MAX_MCP_DESCRIPTION_LENGTH` |
 | a tool name | 128 chars | (fixed: the Messages API's limit) |
 | an idle connection | closed after 30 min unused | `McpPool(idle_ttl=…)` in host code |
 
 A text result over the budget is saved under the task's spill directory and the model is told
 where it is and how to read it; a result with images keeps what fits and cuts the text
-(`noeta/plugins/mcp/results.py`). `NOETA_TERMINAL_MCP_TOOLS` (comma-separated full names) lists
+(`memex_code/plugins/mcp/results.py`). `MEMEX_TERMINAL_MCP_TOOLS` (comma-separated full names) lists
 tools whose successful result ends the turn, as Claude Code's `CLAUDE_CODE_TERMINAL_MCP_TOOLS`
 does.
 
@@ -210,13 +210,13 @@ does.
   servers once more in that turn.
 - **A stdio server that died, or an HTTP endpoint that restarted**, costs one reconnect: a
   reused connection that fails on a list or read is dropped and opened again once
-  (`noeta/plugins/mcp/pool.py` `use`). A connection that hits EOF, a broken pipe or an oversized
+  (`memex_code/plugins/mcp/pool.py` `use`). A connection that hits EOF, a broken pipe or an oversized
   line is retired, and the next use starts the server again.
 - **A tool call that fails** is not retried: the model gets the error as the call's result.
-  Every call carries its idempotency key in `_meta` (`noeta/idempotencyKey`) for servers that
+  Every call carries its idempotency key in `_meta` (`memex_code/idempotencyKey`) for servers that
   can drop a repeat.
 - **A worker that crashes mid-call** leaves the call "outcome unknown" for the model, never
-  re-run: noeta cannot know whether the server acted.
+  re-run: Memex Code cannot know whether the server acted.
 - **A server that asks the person something** (MCP elicitation) parks the call. The question is
   shown like any other; the worker keeps the task's claim while it waits because the open
   call lives in that process. If that worker dies, the next worker answers the call
@@ -229,35 +229,35 @@ does.
 A remote `http` or `sse` server that answers 401 needs a sign-in. Two ways:
 
 ```sh
-noeta mcp login github              # opens the browser, waits for the redirect
-noeta mcp login --no-browser github # prints the URL; paste back the address you land on
-noeta mcp logout github
+memex mcp login github              # opens the browser, waits for the redirect
+memex mcp login --no-browser github # prints the URL; paste back the address you land on
+memex mcp logout github
 ```
 
 Or inside a task: the server's tools are replaced by `mcp__<alias>__authenticate` and
 `mcp__<alias>__complete_authentication`. The model calls the first and gives you a URL; when
 the browser cannot reach the redirect, you paste the final address and the model passes it to
 the second. The server's tools replace the two once the sign-in succeeds. A sign-in nobody
-finishes within 5 minutes ends (`noeta/plugins/mcp/oauth.py`).
+finishes within 5 minutes ends (`memex_code/plugins/mcp/oauth.py`).
 
-noeta follows the MCP authorization spec: discovery of the authorization server, dynamic client
+Memex Code follows the MCP authorization spec: discovery of the authorization server, dynamic client
 registration unless `oauth.clientId` is set, authorization code with PKCE. The redirect goes to
-`http://localhost:<port>/callback`, the port taken from `NOETA_MCP_OAUTH_CALLBACK_PORT`, else
-`oauth.callbackPort`, else a free one. Tokens are kept per server under `~/.noeta/mcp-auth`
+`http://localhost:<port>/callback`, the port taken from `MEMEX_MCP_OAUTH_CALLBACK_PORT`, else
+`oauth.callbackPort`, else a free one. Tokens are kept per server under `~/.memex/mcp-auth`
 (directory 0700, files 0600) and renewed before they expire.
 
-A client secret is never written to a settings file: `noeta mcp add --client-id ID
---client-secret` asks for it (or reads `NOETA_MCP_CLIENT_SECRET`) and keeps it with the
+A client secret is never written to a settings file: `Memex Code mcp add --client-id ID
+--client-secret` asks for it (or reads `MEMEX_MCP_CLIENT_SECRET`) and keeps it with the
 sign-in. Headers, environment and tokens never enter the task log.
 
-A stdio server starts with noeta's environment minus noeta's own secrets (`NOETA_API_KEY`,
-`NOETA_STORE`, `NOETA_SERVER_TOKEN`, `NOETA_MCP_CLIENT_SECRET`, `NOETA_WEB_SEARCH_API_KEY`, and
-any variable noeta's own config hands to a plugin or channel as `{env:NAME}`), plus its `env` (`noeta/toolkit/local_env.py`).
+A stdio server starts with Memex Code's environment minus Memex Code's own secrets (`MEMEX_API_KEY`,
+`MEMEX_STORE`, `MEMEX_SERVER_TOKEN`, `MEMEX_MCP_CLIENT_SECRET`, `MEMEX_WEB_SEARCH_API_KEY`, and
+any variable Memex Code's own config hands to a plugin or channel as `{env:NAME}`), plus its `env` (`memex_code/toolkit/local_env.py`).
 
 ## MCP on a server with many workers
 
 - Each worker works out a task's servers again every time it picks the task up, from its own
-  `~/.noeta` and the task's working directory. Ship the same settings to every worker, or a task
+  `~/.memex` and the task's working directory. Ship the same settings to every worker, or a task
   that moves finds a different set.
 - A stdio server runs on the worker machine itself, not in the task's exec env or sandbox. Its
   files are the worker's.
@@ -265,7 +265,7 @@ any variable noeta's own config hands to a plugin or channel as `{env:NAME}`), p
   same scope. A stateful server (a browser, a login) would then carry one person's state into
   another's task; host code gives each person a scope with `Mcp(scope=…)` (a string or a
   function of the task).
-- Sign-in tokens live in each machine's `~/.noeta/mcp-auth`. A sign-in started in a task runs
+- Sign-in tokens live in each machine's `~/.memex/mcp-auth`. A sign-in started in a task runs
   in the worker that started it.
 
 ## Related

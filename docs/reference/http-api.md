@@ -1,15 +1,15 @@
 # HTTP / WebSocket API
 
-Every endpoint `noeta serve` answers, its authentication, and the two streaming formats: the
+Every endpoint `memex serve` answers, its authentication, and the two streaming formats: the
 event stream of `/tasks/{id}/watch` and Claude Code's headless protocol at `/stream-json`.
-The code is `noeta/host/http.py`, `_http_routes.py`, `_http_plugins.py`, `_http_stream.py` and
+The code is `memex_code/host/http.py`, `_http_routes.py`, `_http_plugins.py`, `_http_stream.py` and
 `_http_guard.py`;
 `GET /openapi.json` returns the same API as an OpenAPI 3.1 document. Running the server is
 covered in [Run it as a server](../guides/server.md).
 
 The API is the client API on the wire: create, send, answer, signal, cancel, read and watch.
-`noeta.RemoteClient` (and `noeta.connect("https://…")`) calls it with the same methods as
-`noeta.Client`, and the terminal UI (`noeta --server URL`), `noeta acp --server URL`, the web
+`memex_code.RemoteClient` (and `memex_code.connect("https://…")`) calls it with the same methods as
+`memex_code.Client`, and the terminal UI (`memex --server URL`), `memex acp --server URL`, the web
 app and the desktop app all use it.
 
 ## Authentication and the checks every request passes
@@ -24,7 +24,7 @@ app and the desktop app all use it.
 2. **Bearer token.** `Authorization: Bearer <token>` on every request. A WebSocket may pass it
    as `?token=` instead, because a browser cannot set the header there; no other route takes
    the query parameter, and the server keeps `?token=` values out of its logs. Missing or
-   wrong: `401 {"error": "unauthorized"}`. `noeta serve --no-token` (loopback only) turns
+   wrong: `401 {"error": "unauthorized"}`. `memex serve --no-token` (loopback only) turns
    this off.
 3. **What a request may ask for** (`GuardedClient`). A request may set only these task config
    keys when it creates a task: `model`, `effort`, `max_turns`, `cwd`, `permission_mode`,
@@ -39,17 +39,17 @@ app and the desktop app all use it.
    set `disableBypassPermissionsMode` (`403` with `"code": "bypass_permissions_disabled"`). A `cwd`
    may be any directory (a relative one is taken from the server's directory and stored
    absolute); one that does not exist or is not a directory is `400`. A task created without
-   one runs in a scratch directory of its own, `~/.noeta/scratch/<YYYY-MM-DD>/<first 8
+   one runs in a scratch directory of its own, `~/.memex/scratch/<YYYY-MM-DD>/<first 8
    characters of its id>/`, made then. Any other refusal is `403` with the reason.
 
 Other errors: an unknown task is `404 {"error": "unknown task …"}`; a malformed body or query
 is `400` with the reason. Every error body is JSON `{"error": …}`; a path not listed here
 is a plain `404` (unless the server serves the web app's files, below).
 
-The token is `NOETA_SERVER_TOKEN`, else the one in the server's `~/.noeta/server-token`
-(owner only), made on its first start ([ADR-034](https://github.com/initxy/noeta/blob/main/docs/adr/034-the-server-token-file-holds-the-token-and-a-request-may-name-any-directory.md)); every start prints the address to
+The token is `MEMEX_SERVER_TOKEN`, else the one in the server's `~/.memex/server-token`
+(owner only), made on its first start ([ADR-034](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/034-the-server-token-file-holds-the-token-and-a-request-may-name-any-directory.md)); every start prints the address to
 open with it as `#token=…`.
-Host code that builds the app itself calls `noeta.host.http.create_app(client, token=…)` or
+Host code that builds the app itself calls `memex_code.host.http.create_app(client, token=…)` or
 `token_sha256=…`; `auth=False` is the only way to serve without one.
 
 ## Tasks
@@ -113,7 +113,7 @@ provider serves it) is recorded by the server, never taken from a request.
 
 **Cancel.** Ends the task, or with `turn_only: true` stops only the current turn.
 
-**A front end's task.** A conversation the TUI, `noeta -p` or an editor started is on the
+**A front end's task.** A conversation the TUI, `memex -p` or an editor started is on the
 `front-end` queue, which a server's workers never take by themselves. A message, an answer, a
 cancel, a signal that wakes, or a rewind sent here for one makes the server take its task tree
 over: it moves to the server's queue and runs here from then on (a front end opening it later
@@ -157,7 +157,7 @@ them down its side and picks a new one with `GET /dirs`.
 | `GET /dirs` | `?path=` (default: the server's directory) | `{path, parent, dirs: [{name, path}]}`: the subdirectories of any directory, by name, hidden ones (a leading `.`) left out; `parent` is `null` only at `/`. `400` for a path that is not a readable directory |
 
 The saved list is kept in `projects.json` beside a sqlite store's database file, else in
-`~/.noeta/`.
+`~/.memex/`.
 
 ## Plugins
 
@@ -180,7 +180,7 @@ The saved list is kept in `projects.json` beside a sqlite store's database file,
   listing names the agent's plugins first, then installed ones it does not run, plugin files
   that failed to load and Claude Code plugins.
 - A task's own switch is the `config` signal with `plugins_off`; `PUT /plugins/{name}` changes
-  only the machine's default for new tasks (`~/.noeta/plugin-switches.json`, joined into
+  only the machine's default for new tasks (`~/.memex/plugin-switches.json`, joined into
   every new task's `plugins_off`). A plugin a task may not run without is `400`; with
   `--no-worker` the switches stay with the workers (`501`).
 - A `UiEntry` is `{plugin, type, key, …}`: `type` `status` with `text` and `tone`, `widget`
@@ -192,7 +192,7 @@ The saved list is kept in `projects.json` beside a sqlite store's database file,
   still apply.
 - A `MarketEntry` is `{marketplace, name, description, version, source, commit, parts,
   ui_api, installed}`.
-- Installing and removing run what `noeta plugin add` and `noeta plugin remove` run, then
+- Installing and removing run what `memex plugin add` and `memex plugin remove` run, then
   reload the plugins as `/reload-plugins` does. They are allowed only on a server listening on
   a loopback address (the desktop app's) with no `--allow-host` or `--allow-origin` (a proxy
   in front), or started with `--allow-plugin-install`; elsewhere they are `403`. A plugin with options to set (`userConfig`) is refused over HTTP (`400`):
@@ -235,9 +235,9 @@ To resume after a dropped connection, reconnect with `after` set to the last `se
 
 ## Claude Code's headless protocol: `/stream-json`
 
-The same protocol as `noeta -p --input-format stream-json --output-format stream-json`
-(`noeta/host/stream_json.py`), so a program written for Claude Code's Agent SDK can drive a
-remote noeta.
+The same protocol as `memex -p --input-format stream-json --output-format stream-json`
+(`memex_code/host/stream_json.py`), so a program written for Claude Code's Agent SDK can drive a
+remote Memex Code.
 
 **WebSocket** `GET /stream-json` (upgrade): one JSON message per frame, both ways. The client
 sends `user` messages and `control_request`s; the server sends `system` / `init`, `assistant`
@@ -259,15 +259,15 @@ mode or `cwd` the server does not allow is a `403` before anything runs.
 ```bash
 printf '%s\n' '{"type":"user","message":{"role":"user","content":"what is in this folder?"}}' |
   curl -sN -X POST "http://127.0.0.1:8642/stream-json?permission_mode=default" \
-       -H "Authorization: Bearer $NOETA_SERVER_TOKEN" --data-binary @-
+       -H "Authorization: Bearer $MEMEX_SERVER_TOKEN" --data-binary @-
 ```
 
-The control requests and message kinds are the ones `noeta -p` handles
-([The noeta command](./cli.md#headless-noeta-p)).
+The control requests and message kinds are the ones `memex -p` handles
+([The Memex Code command](./cli.md#headless-memex-p)).
 
 ## The web app's files
 
-With `noeta serve --web DIR` (the built web app, `web/dist`), or without `--web` when the
+With `memex serve --web DIR` (the built web app, `web/dist`), or without `--web` when the
 installed package carries the web app (a wheel from PyPI does), every path not listed above
 serves that directory's files without a token: they hold none. They go out with a content
 security policy (the page's scripts, styles and requests are its own server's; images also
@@ -278,8 +278,8 @@ server.
 ## Examples
 
 ```bash
-export NOETA_SERVER_TOKEN=$(cat ~/.noeta/server-token)   # on the server's machine
-H="Authorization: Bearer $NOETA_SERVER_TOKEN"
+export MEMEX_SERVER_TOKEN=$(cat ~/.memex/server-token)   # on the server's machine
+H="Authorization: Bearer $MEMEX_SERVER_TOKEN"
 S=http://127.0.0.1:8642
 
 # start a task
@@ -306,8 +306,8 @@ The same from Python:
 
 ```python
 import os
-import noeta
-client = noeta.connect("http://127.0.0.1:8642", token=os.environ["NOETA_SERVER_TOKEN"])
+import memex_code
+client = memex_code.connect("http://127.0.0.1:8642", token=os.environ["MEMEX_SERVER_TOKEN"])
 task = await client.create("main", "list the TODOs", config={"permission_mode": "default"})
 async for rec in client.watch(task):
     print(rec.seq, type(rec.event).__name__)

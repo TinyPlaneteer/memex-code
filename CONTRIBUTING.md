@@ -1,6 +1,6 @@
 # Contributing
 
-noeta is written by people and coding agents together; the working agreement both follow is
+Memex Code is written by people and coding agents together; the working agreement both follow is
 [`AGENTS.md`](AGENTS.md). Read it first — it is short, needs no particular tool, and says how
 work is shaped, specified, verified and reviewed. This page is the part a first-time
 contributor needs on top.
@@ -19,7 +19,7 @@ make check     # the gate; CI's test job runs this same target
 1. `make lint`: `ruff`, `mypy --strict` (settings in `pyproject.toml`), `scripts/lint-naming.py`
    (banned names, see `CONTEXT.md`), `scripts/lint-layout.py` (where code goes) and
    `lint-imports` (the layer contracts in `pyproject.toml` `[tool.importlinter]`).
-2. `pytest -n auto` with coverage over `noeta`, failing under 85%.
+2. `pytest -n auto` with coverage over `memex`, failing under 85%.
 3. `make example`: `examples/hello-plugin` installed as its own package, and the single-file
    example plugins, each with its tests.
 4. `scripts/check-docs.sh`: doc hygiene — spec statuses, ADR status lines, the `AGENTS.md` /
@@ -32,14 +32,14 @@ Other targets, never part of `check`:
 | Target | What it does | Needs |
 |---|---|---|
 | `make test` / `make lint` | the suite with coverage but no threshold / the static checks only | — |
-| `make e2e` | `-m live` tests against a real model (providers, ACP) | `NOETA_LIVE_*` in `.env` (see `.env.example`) |
+| `make e2e` | `-m live` tests against a real model (providers, ACP) | `MEMEX_LIVE_*` in `.env` (see `.env.example`) |
 | `make eval` | prompt-regression scenarios against a real model, compared to `evals/baseline.json` (`make eval-baseline` re-records it) | same |
-| `make parity` | noeta replayed through Claude Code's recorded scenarios; every request difference in `parity/report.md` (`scripts/parity/README.md`) | the recordings |
-| `make cluster` | worker processes on one Postgres under random SIGKILL / SIGSTOP (`tests/cluster`) | docker, or `NOETA_TEST_POSTGRES_DSN` |
+| `make parity` | Memex Code replayed through Claude Code's recorded scenarios; every request difference in `parity/report.md` (`scripts/parity/README.md`) | the recordings |
+| `make cluster` | worker processes on one Postgres under random SIGKILL / SIGSTOP (`tests/cluster`) | docker, or `MEMEX_TEST_POSTGRES_DSN` |
 | `make build` | wheel and sdist into `dist/` | — |
 
 CI adds what needs infrastructure: the Postgres parameters of the store contract tests
-(`NOETA_TEST_POSTGRES_DSN`), Python 3.11 / 3.12 / 3.13, and a `cluster` job.
+(`MEMEX_TEST_POSTGRES_DSN`), Python 3.11 / 3.12 / 3.13, and a `cluster` job.
 
 A change to model-facing text (prompts, tool descriptions, reminders) or provider wire behavior
 also runs `make eval` and `make parity`, and the relevant `make e2e` tests: `make check` cannot
@@ -47,8 +47,8 @@ judge those.
 
 ## Where code goes
 
-The package is layered and imports only downward: `noeta/cli` > `noeta/agents` >
-`noeta/plugins/<name>` | `noeta/backends` | `noeta/host` > `noeta/toolkit` > `noeta/core`.
+The package is layered and imports only downward: `memex_code/cli` > `memex_code/agents` >
+`memex_code/plugins/<name>` | `memex_code/backends` | `memex_code/host` > `memex_code/toolkit` > `memex_code/core`.
 The kernel (`core`) carries no capability; a plugin imports only `core` and `toolkit`; two
 plugins never import each other; front ends import no plugin. `CONTEXT.md` ("Layers", "Where
 code goes") is the rule, and the lints enforce it. [How it works](docs/how-it-works/index.md)

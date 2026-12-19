@@ -15,11 +15,11 @@ is not a limit on what the tenant spends.
 ## Decision
 
 - The kernel checks the budget before every model call a task makes:
-  - the turn's call, in `call_model` (`noeta/core/runner/model.py`), before the request hooks
+  - the turn's call, in `call_model` (`memex_code/core/runner/model.py`), before the request hooks
     run, so a hook's own call (a compaction) is not made either; a refusal fails the turn with
     `budget_spent`, as before;
   - every extension call (`TaskView.complete`), in `TaskRun.complete`
-    (`noeta/core/runner/task.py`), which raises `BudgetSpent` (`noeta/core/errors.py`, a
+    (`memex_code/core/runner/task.py`), which raises `BudgetSpent` (`memex_code/core/errors.py`, a
     `Fatal`) without calling the provider. An extension handles it as any other
     non-retryable model error.
 - Usage is counted as soon as a call returns, before its reply is appended, so a call whose

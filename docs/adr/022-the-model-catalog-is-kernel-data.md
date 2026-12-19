@@ -6,23 +6,23 @@
 
 ## Context
 
-The model catalog (`noeta/core/models.py`: context windows, output limits, prices) is a table
+The model catalog (`memex_code/core/models.py`: context windows, output limits, prices) is a table
 of facts about vendors' models, which looks like a capability rather than kernel state.
 
 ## Decision
 
 It stays in the kernel. ADR-019 makes budgets and output ceilings kernel scheduling: the
-kernel prices every call it counts against a tenant's budget (`noeta/core/tenants.py`) and caps
-every call's output (`catalog_output_ceiling` in `noeta/core/runner/runtime.py`), and the
+kernel prices every call it counts against a tenant's budget (`memex_code/core/tenants.py`) and caps
+every call's output (`catalog_output_ceiling` in `memex_code/core/runner/runtime.py`), and the
 kernel imports nothing above it, so the table those numbers come from sits beside it.
 
 ## Rationale
 
 Behind a plugin, the budget and the output cap would depend on a plugin being loaded, which
-ADR-019 rejects for the budget. Plugins and providers read the same table (`noeta.core` is
+ADR-019 rejects for the budget. Plugins and providers read the same table (`memex_code.core` is
 importable from every layer), so a model has one row everywhere.
 
-Rejected: moving the catalog to `noeta/toolkit` or a plugin and injecting prices and limits
+Rejected: moving the catalog to `memex_code/toolkit` or a plugin and injecting prices and limits
 into `Runtime` (two places to keep in step for every model, for no change in behavior).
 
 ## Consequences

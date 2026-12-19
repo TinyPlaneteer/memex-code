@@ -1,6 +1,6 @@
 # 事件
 
-任务日志里可能出现的每种事件、每种收件箱条目，以及内核以 `extension="core"` 写下的每种记录，连同字段和写入时机。定义在 `noeta/core/events.py`、`noeta/core/records.py` 和 `noeta/core/types.py`。为什么日志要这样设计，见[任务就是一条日志](../how-it-works/event-log.md)。
+任务日志里可能出现的每种事件、每种收件箱条目，以及内核以 `extension="core"` 写下的每种记录，连同字段和写入时机。定义在 `memex_code/core/events.py`、`memex_code/core/records.py` 和 `memex_code/core/types.py`。为什么日志要这样设计，见[任务就是一条日志](../how-it-works/event-log.md)。
 
 ## 存储和传输的格式
 
@@ -129,7 +129,7 @@
 | `data` | any | null | 内容，任意 JSON。 |
 | `message` | `Message` \| null | null | 带消息时，内核也把它加进对话（一条提醒、一条给模型的通知、召回的记忆）。 |
 
-每个内置插件记些什么，见[内置插件](./plugins.md)；哪些插件记录允许别的插件和前端读取，见 `noeta/toolkit/plugin_records.py`。
+每个内置插件记些什么，见[内置插件](./plugins.md)；哪些插件记录允许别的插件和前端读取，见 `memex_code/toolkit/plugin_records.py`。
 
 ## 收件箱条目 {#inbox-items}
 
@@ -139,14 +139,14 @@
 |---|---|---|---|
 | `message` | `Say` | `message`（`Message`）、`when`（`now` 或 `next_turn`，默认 `next_turn`） | `client.send`、父任务、交回报告的子代理、插件。`now` 在下一步加入正在进行的一轮；`next_turn` 等这一轮结束。 |
 | `cancel` | `Cancel` | `reason`（str）、`turn_only`（bool，默认 false） | `client.cancel`、结束中的父任务。`turn_only` 只叫停当前这一轮。 |
-| `answer` | `Answer` | `request_id`（str）、`decision`（`allow` / `deny` / null）、`always`（bool）、`data`（any） | `client.answer`，去重键 `answer:<request_id>`。答复批准时，`data` 里的 `{"message": ...}` 是人补充的话；答复提问时，`data` 是 `{"answers": ...}`（`noeta/core/questions.py`）。 |
+| `answer` | `Answer` | `request_id`（str）、`decision`（`allow` / `deny` / null）、`always`（bool）、`data`（any） | `client.answer`，去重键 `answer:<request_id>`。答复批准时，`data` 里的 `{"message": ...}` 是人补充的话；答复提问时，`data` 是 `{"answers": ...}`（`memex_code/core/questions.py`）。 |
 | `child_ended` | `ChildEnded` | `child_id`、`status`（`done` / `failed` / `cancelled`）、`answer`、`error`、`last_usage`（它最后一次回复的用量）、`tool_calls`、`output_tokens` | 子任务，和它自己的结束在同一个事务里，去重键 `child:<child_id>`。 |
 | `timer` | `TimerFired` | `name` | 工人，为到点的定时器投递，去重键 `timer:<name>:<设定它的序号>`。 |
-| `external` | `External` | `name`、`data` | `client.signal`、插件、外部渠道。名为 `config` 的信号从下一次模型调用起修改任务的 `model`、`effort`、`max_turns`、`output_schema` 等几个键（`noeta/core/loop/state.py` 里的 `CHANGEABLE_CONFIG`）。 |
+| `external` | `External` | `name`、`data` | `client.signal`、插件、外部渠道。名为 `config` 的信号从下一次模型调用起修改任务的 `model`、`effort`、`max_turns`、`output_schema` 等几个键（`memex_code/core/loop/state.py` 里的 `CHANGEABLE_CONFIG`）。 |
 
 ## 内核记录
 
-内核自己的条目：`ExtensionRecorded(extension="core", kind=..., data=...)`，每种 kind 有一个确定的格式（`noeta/core/records.py`）。插件不能写内核不认识的 `core` 记录。前端会读 `notice`、`retry`、`turn_failed`、`turn_stopped` 和 `spawned`；其余是内核的流水账。
+内核自己的条目：`ExtensionRecorded(extension="core", kind=..., data=...)`，每种 kind 有一个确定的格式（`memex_code/core/records.py`）。插件不能写内核不认识的 `core` 记录。前端会读 `notice`、`retry`、`turn_failed`、`turn_stopped` 和 `spawned`；其余是内核的流水账。
 
 | `kind` | `data` | 什么时候写 |
 |---|---|---|

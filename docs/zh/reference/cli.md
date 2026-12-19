@@ -1,8 +1,8 @@
-# noeta 命令
+# Memex Code 命令
 
-`noeta` 的每个子命令和参数，以及终端界面里的斜杠命令。内容来自 `noeta/cli/main.py`、
-`noeta/cli/headless.py`、`noeta/cli/service_command.py`、`noeta/cli/update_command.py`、
-`noeta/cli/plugin_command.py` 和 `noeta/cli/mcp_command.py`。想按使用场景
+`memex` 的每个子命令和参数，以及终端界面里的斜杠命令。内容来自 `memex_code/cli/main.py`、
+`memex_code/cli/headless.py`、`memex_code/cli/service_command.py`、`memex_code/cli/update_command.py`、
+`memex_code/cli/plugin_command.py` 和 `memex_code/cli/mcp_command.py`。想按使用场景
 了解，看[终端界面与 -p](../guides/terminal.md)。
 
 <Diagram name="ref-ways-in" caption="前端要么在自己进程里的 LocalApp 上跑（只管自己的任务），要么通过 RemoteApp 连服务端；serve 和 worker 运行存储里的所有任务。" />
@@ -10,17 +10,17 @@
 ## 总览
 
 ```text
-noeta [参数] [提示词]           终端界面；带 -p、--output-format 或 --input-format stream-json 就是无界面模式
-noeta acp [--server URL]        在标准输入输出上提供 Agent Client Protocol，给编辑器用
-noeta serve [参数]              HTTP / WebSocket 接口，默认同时跑 worker（--no-worker 关掉）
-noeta service install|status|logs|start|stop|restart|uninstall
-                                把 noeta serve 装成当前用户的系统服务（systemd、launchd）
-noeta update                    升级到最新版，装时带的 extra 都保留
-noeta worker [参数]             从存储里认领并运行任务，直到被停止
-noeta trust                     信任当前目录
-noeta plugins                   列出所有插件及其来源
-noeta plugin add|configure|list|remove|marketplace
-noeta mcp add|add-json|list|get|remove|login|logout
+memex [参数] [提示词]           终端界面；带 -p、--output-format 或 --input-format stream-json 就是无界面模式
+memex acp [--server URL]        在标准输入输出上提供 Agent Client Protocol，给编辑器用
+memex serve [参数]              HTTP / WebSocket 接口，默认同时跑 worker（--no-worker 关掉）
+memex service install|status|logs|start|stop|restart|uninstall
+                                把 memex serve 装成当前用户的系统服务（systemd、launchd）
+memex update                    升级到最新版，装时带的 extra 都保留
+memex worker [参数]             从存储里认领并运行任务，直到被停止
+memex trust                     信任当前目录
+memex plugins                   列出所有插件及其来源
+memex plugin add|configure|list|remove|marketplace
+memex mcp add|add-json|list|get|remove|login|logout
 ```
 
 第一个不是参数的词如果是子命令名，就按子命令处理。子命令前面只能出现下面的通用参数（`--model`、
@@ -33,20 +33,20 @@ noeta mcp add|add-json|list|get|remove|login|logout
 
 | 参数 | 含义 |
 |---|---|
-| `--model MODEL` | 模型 id 或别名（`opus`、`sonnet`、`haiku`、`fable`）；不给就依次看 `NOETA_MODEL`、设置文件里的 `model`（`/model` 会存一个）、`config.toml` |
-| `--effort {low,medium,high,xhigh,max}` | 模型思考的力度；不给就看 `NOETA_EFFORT`、给这个模型记住的强度、`config.toml` 的 `effort`（见[推理强度](../guides/models.md#推理强度和思考)） |
+| `--model MODEL` | 模型 id 或别名（`opus`、`sonnet`、`haiku`、`fable`）；不给就依次看 `MEMEX_MODEL`、设置文件里的 `model`（`/model` 会存一个）、`config.toml` |
+| `--effort {low,medium,high,xhigh,max}` | 模型思考的力度；不给就看 `MEMEX_EFFORT`、给这个模型记住的强度、`config.toml` 的 `effort`（见[推理强度](../guides/models.md#推理强度和思考)） |
 | `--permission-mode MODE` | 起始权限模式：`default`、`acceptEdits`、`plan`、`auto`、`dontAsk`、`bypassPermissions`，或 `manual`（`default` 的别名）。默认 `bypassPermissions`（关掉了 bypass 模式的地方是 `auto`），或设置文件里的 `permissions.defaultMode` |
-| `--provider {anthropic,openai_compat,openai_responses}` | 默认 provider 的类型；不给就看 `NOETA_PROVIDER`、`config.toml` 的 `provider`（后者也可以是某个 `[providers.<name>]` 表的名字） |
-| `--base-url URL` | 默认 provider 的地址；不给就看 `NOETA_BASE_URL` |
-| `--store URL` | `sqlite:///path` 或 `postgres://…`；不给就看 `NOETA_STORE`、`config.toml` 的 `store`，最后是 `~/.noeta/tasks.db` |
+| `--provider {anthropic,openai_compat,openai_responses}` | 默认 provider 的类型；不给就看 `MEMEX_PROVIDER`、`config.toml` 的 `provider`（后者也可以是某个 `[providers.<name>]` 表的名字） |
+| `--base-url URL` | 默认 provider 的地址；不给就看 `MEMEX_BASE_URL` |
+| `--store URL` | `sqlite:///path` 或 `postgres://…`；不给就看 `MEMEX_STORE`、`config.toml` 的 `store`，最后是 `~/.memex/tasks.db` |
 | `--cwd PATH` | 工作目录（默认当前目录）。配合 `--server` 时是服务端上的目录（默认服务端自己的） |
 | `--system-prompt TEXT` | 替换 main 代理的系统提示词（提示词名 `system/main`） |
 | `--append-system-prompt TEXT` | 在 main 代理的系统提示词后面追加文字（`system/main.append`） |
 
-哪里都没指定模型会报错（`noeta: no model configured`），只有用 `--server` 连服务端的前端例外，
+哪里都没指定模型会报错（`memex: no model configured`），只有用 `--server` 连服务端的前端例外，
 它用服务端的模型。
 
-`--permission-mode` 和 `--effort`（连同 `NOETA_EFFORT`、`config.toml` 的 `effort`）成为各个进程
+`--permission-mode` 和 `--effort`（连同 `MEMEX_EFFORT`、`config.toml` 的 `effort`）成为各个进程
 新建任务时的起始配置；任务一直带着创建时的配置，之后不管哪个进程来跑都一样：
 
 - 终端界面和 `-p`：它们开的任务；
@@ -57,12 +57,12 @@ noeta mcp add|add-json|list|get|remove|login|logout
   `--permission-mode` 时，它会在 stderr 上说明这一点。
 
 `serve` 和 `worker` 同时给了 `--permission-mode bypassPermissions` 和 `--disable-bypass-permissions`
-时直接报错退出：`noeta: --permission-mode bypassPermissions contradicts --disable-bypass-permissions`。
+时直接报错退出：`memex: --permission-mode bypassPermissions contradicts --disable-bypass-permissions`。
 
-## 终端界面：`noeta`
+## 终端界面：`memex`
 
-不带无界面参数时，`noeta` 打开终端界面（`noeta-tui` 包，通过 `noeta.frontends` entry point 找到；
-没装时 noeta 会打印安装命令）。不带 `-p` 时给的提示词（`noeta "把测试修好"`）会在第一个任务打开后，
+不带无界面参数时，`memex` 打开终端界面（`memex-tui` 包，通过 `memex_code.frontends` entry point 找到；
+没装时 Memex Code 会打印安装命令）。不带 `-p` 时给的提示词（`memex "把测试修好"`）会在第一个任务打开后，
 像你亲手输入的一样作为第一条消息发出去：新任务、`-c` 打开的、`--resume ID` 打开的都是这样。`--resume`
 不带 id 时，它先留在输入框里，等你挑好任务再发给那个任务。在还没信任
 的目录里，它会先问你是否信任；选 "No, exit" 就直接退出。
@@ -71,7 +71,7 @@ noeta mcp add|add-json|list|get|remove|login|logout
 |---|---|
 | `-c`、`--continue` | 打开本目录里最近开始的那场对话 |
 | `-r`、`--resume [ID]` | 打开任务 `ID`；不给 id 就从列表里挑 |
-| `--server URL` | 操作一台 `noeta serve` 服务端上的任务，而不是在本机跑（token 取自 `NOETA_SERVER_TOKEN`，没有就读同一台机器上服务端的 `~/.noeta/server-token`）。新任务用服务端的模型和目录，除非 `--model` / `--cwd` 另有指定。会影响本机所跑任务的参数（`--plugin-dir`，以及权限、设置、MCP、`--agents`、系统提示词文件这些参数）不能和它一起用 |
+| `--server URL` | 操作一台 `memex serve` 服务端上的任务，而不是在本机跑（token 取自 `MEMEX_SERVER_TOKEN`，没有就读同一台机器上服务端的 `~/.memex/server-token`）。新任务用服务端的模型和目录，除非 `--model` / `--cwd` 另有指定。会影响本机所跑任务的参数（`--plugin-dir`，以及权限、设置、MCP、`--agents`、系统提示词文件这些参数）不能和它一起用 |
 | `--agent NAME` | 新任务用的代理（默认取设置文件里的 `agent`，没有就是 `main`） |
 | `--plugin-dir PATH` | 只在这次运行里加载某个插件文件、插件目录或一组插件目录（可重复） |
 | `-v`、`--version` | 打印版本号后退出 |
@@ -80,9 +80,9 @@ noeta mcp add|add-json|list|get|remove|login|logout
 只有无界面模式才用得上的参数（`--max-turns`、`--json-schema`、`--permission-prompt-tool` 等）
 也接受，但不起作用，界面的提示里会列出来。
 
-## 无界面模式：`noeta -p` {#headless-noeta-p}
+## 无界面模式：`memex -p` {#headless-memex-p}
 
-Claude Code 的打印模式和 stream-json 协议（`noeta/host/stream_json.py`）。带 `-p`、
+Claude Code 的打印模式和 stream-json 协议（`memex_code/host/stream_json.py`）。带 `-p`、
 `--input-format stream-json` 或任意 `--output-format` 时进入无界面模式。
 
 | 参数 | 含义 |
@@ -108,12 +108,12 @@ Claude Code 的打印模式和 stream-json 协议（`noeta/host/stream_json.py`�
 | `-c`、`--continue` | 接着本目录里用同一个代理最近开始的任务 |
 | `-r`、`--resume ID` | 接着任务 `ID` |
 | `--fork-session` | 配合 `--resume` / `--continue`：从那场对话分出一个新任务继续 |
-| `--session-id ID` | 新任务的 id（沿用 Claude Code 的参数名；在 noeta 里它是任务 id） |
+| `--session-id ID` | 新任务的 id（沿用 Claude Code 的参数名；在 Memex Code 里它是任务 id） |
 | `--agent NAME` | 要跑的代理（默认取设置文件里的 `agent`，没有就是 `main`） |
 | `--system-prompt-file PATH` | 用文件内容替换 main 代理的系统提示词 |
 | `--append-system-prompt-file PATH` | 把文件内容追加到系统提示词后面 |
 | `--settings FILE_OR_JSON` | 再加一层设置，位于项目设置之上、管理员设置之下 |
-| `--setting-sources user,project,local` | 读哪些设置文件；管理员的总会读。去掉 `user` 时也不读 `~/.noeta/agents`；去掉 `project` 时不读项目的代理和 `.noeta/mcp.json` |
+| `--setting-sources user,project,local` | 读哪些设置文件；管理员的总会读。去掉 `user` 时也不读 `~/.memex/agents`；去掉 `project` 时不读项目的代理和 `.memex/mcp.json` |
 | `--mcp-config FILE_OR_JSON…` | MCP 服务器：含 `mcpServers` 的 JSON 文件或字符串；同名时后面的为准 |
 | `--strict-mcp-config` | 只用 `--mcp-config` 里的服务器，不读设置文件和项目里的 |
 | `--agents JSON` | 用 JSON 对象定义子代理：名字 → `{description, prompt, …}`（代理文件的字段）；最后加载，同名时以它为准 |
@@ -142,20 +142,20 @@ Claude Code 的打印模式和 stream-json 协议（`noeta/host/stream_json.py`�
 `set_model`、`set_max_thinking_tokens`、`rewind_files`、`get_context_usage`、`get_session_cost`、
 `list_models`、`mcp_status`。
 
-## `noeta acp`
+## `memex acp`
 
 在标准输入输出上提供 Agent Client Protocol，给 Zed 等支持 ACP 的编辑器用（需要 `acp` 组件）。
 本机模式下它跑一个 `LocalApp`，并加上编辑器提供的 MCP 服务器；编辑器里的每次会话对应一个任务。
 
 | 参数 | 含义 |
 |---|---|
-| `--server URL` | 改为操作 `noeta serve` 服务端的任务（token 取自 `NOETA_SERVER_TOKEN`，没有就读同一台机器上服务端的 `~/.noeta/server-token`）；用服务端的模型，除非 `--model` 另行指定；不发送编辑器的本地目录 |
+| `--server URL` | 改为操作 `memex serve` 服务端的任务（token 取自 `MEMEX_SERVER_TOKEN`，没有就读同一台机器上服务端的 `~/.memex/server-token`）；用服务端的模型，除非 `--model` 另行指定；不发送编辑器的本地目录 |
 | `--cwd PATH` | 同通用参数（写在 `acp` 后面也行，后写的为准） |
 | `--model MODEL` | 同通用参数（写在 `acp` 后面也行） |
 
 编辑器怎么配置见[网页、桌面与编辑器](../guides/front-ends.md)。
 
-## `noeta serve`
+## `memex serve`
 
 通过 HTTP 和 WebSocket 提供客户端接口（需要 `server` 组件）；同一个进程里还会跑 `config.toml`
 启用的渠道，没加 `--no-worker` 时也跑 worker。接口清单见 [HTTP / WebSocket 接口](./http-api.md)。
@@ -164,7 +164,7 @@ Claude Code 的打印模式和 stream-json 协议（`noeta/host/stream_json.py`�
 |---|---|---|
 | `--host HOST` | `127.0.0.1` | 绑定的地址 |
 | `--port PORT` | `8642` | 端口 |
-| `--no-worker` | 关 | 只提供接口，worker 在别处跑（`noeta worker`） |
+| `--no-worker` | 关 | 只提供接口，worker 在别处跑（`memex worker`） |
 | `--no-token` | 关 | 不要 bearer token；只有 `--host` 是回环地址时才允许 |
 | `--allow-host NAME` | 无 | 除服务端自己的名字之外，还认可哪个 `Host` 头名字（可重复）。自己的名字：绑回环地址时是回环名字，绑其他地址时还包括本机的主机名、完整域名和本机地址。其余 `Host` 一律拒绝 |
 | `--allow-origin ORIGIN` | 无 | 允许调用接口的网页来源（`https://host:port`，可重复） |
@@ -172,53 +172,53 @@ Claude Code 的打印模式和 stream-json 协议（`noeta/host/stream_json.py`�
 | `--allow-plugin-install` | 关（`--host` 是回环地址、且没带 `--allow-host` / `--allow-origin` 时开） | 允许请求安装和删除插件（`POST /plugins/install`、`DELETE /plugins/{name}`） |
 | `--web DIR` | 包里自带的网页（有的话） | 在其余路径上提供这个目录里的文件（构建好的网页，`web/dist`）。不给的话，就用安装包里自带的那份：从 PyPI 装的都有，源码目录里要先跑一次 `make web-bundle` |
 
-token 取自 `NOETA_SERVER_TOKEN`；没有的话用 `~/.noeta/server-token`（只有自己能读）里的那个，第一次启动时生成；
+token 取自 `MEMEX_SERVER_TOKEN`；没有的话用 `~/.memex/server-token`（只有自己能读）里的那个，第一次启动时生成；
 删掉这个文件再重启就会换一个新的。每次启动都会在 stderr 上打印能打开的地址，令牌放在 `#` 后面（绑非回环地址时，
 本机每个名字和地址各一行；用 `--no-token` 时不带令牌）：
 
 ```text
-$ noeta serve
-noeta: web app at http://127.0.0.1:8642/#token=…
+$ memex serve
+memex: web app at http://127.0.0.1:8642/#token=…
 ```
 
 网页读走令牌后会把它从地址栏里去掉，不会出现在服务端日志里。请求新建任务时没给 `cwd` 的话，任务在自己的目录里跑：
-`~/.noeta/scratch/<YYYY-MM-DD>/<任务 id 前 8 位>/`。加了 `--disable-bypass-permissions` 时，不管通过什么途径要
+`~/.memex/scratch/<YYYY-MM-DD>/<任务 id 前 8 位>/`。加了 `--disable-bypass-permissions` 时，不管通过什么途径要
 `bypassPermissions`，权限插件自己都会拒绝。
 
-## `noeta service`
+## `memex service`
 
-把 `noeta serve` 装成当前用户的系统服务：登录时启动，崩了自动重启。Linux 上是 systemd 用户服务
-（`~/.config/systemd/user/noeta.service`），macOS 上是 launchd 的 LaunchAgent
-（`~/Library/LaunchAgents/dev.noeta.serve.plist`，输出写到 `~/.noeta/logs/serve.log`）。
+把 `memex serve` 装成当前用户的系统服务：登录时启动，崩了自动重启。Linux 上是 systemd 用户服务
+（`~/.config/systemd/user/memex_code.service`），macOS 上是 launchd 的 LaunchAgent
+（`~/Library/LaunchAgents/dev.memex.serve.plist`，输出写到 `~/.memex/logs/serve.log`）。
 
 | 命令 | 作用 |
 |---|---|
-| `noeta service install [serve 的参数]` | 写好服务（用这些参数跑 `noeta serve`；通用参数写在 `service` 前面）并启动；再跑一次就替换掉原来的。Linux 上没开 lingering 时，会提醒退出登录后服务会停，并给出 `loginctl enable-linger` 命令 |
-| `noeta service status` | 服务的状态，以及能打开的地址（按服务的参数和令牌算出来） |
-| `noeta service logs` | 最后 200 行输出，然后持续跟着看（`--no-follow`：看完这些就退出） |
-| `noeta service start` / `stop` / `restart` | 启动、停止、重启 |
-| `noeta service uninstall` | 停掉并删除服务 |
+| `memex service install [serve 的参数]` | 写好服务（用这些参数跑 `memex serve`；通用参数写在 `service` 前面）并启动；再跑一次就替换掉原来的。Linux 上没开 lingering 时，会提醒退出登录后服务会停，并给出 `loginctl enable-linger` 命令 |
+| `memex service status` | 服务的状态，以及能打开的地址（按服务的参数和令牌算出来） |
+| `memex service logs` | 最后 200 行输出，然后持续跟着看（`--no-follow`：看完这些就退出） |
+| `memex service start` / `stop` / `restart` | 启动、停止、重启 |
+| `memex service uninstall` | 停掉并删除服务 |
 
-服务在你的家目录里运行，环境变量是执行 `install` 那个 shell 里的 `NOETA_*`、`ANTHROPIC_*`、`OPENAI_*`、
+服务在你的家目录里运行，环境变量是执行 `install` 那个 shell 里的 `MEMEX_*`、`ANTHROPIC_*`、`OPENAI_*`、
 `DEEPSEEK_*`、代理（`HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`、`NO_PROXY`，大小写都算）、`PATH` 和 `HOME`，
-存在只有自己能读的文件里（Linux 是服务文件旁边的 `noeta.env`，macOS 就是那个 plist）：改了其中哪个，就再跑一次
-`install`。既没有 systemd 用户实例也没有 launchd 时，它会直接说明，并建议在 `tmux` 里跑 `noeta serve`。
-用法讲解见[作为服务端运行](../guides/server.md#让它一直跑着-noeta-service)。
+存在只有自己能读的文件里（Linux 是服务文件旁边的 `memex_code.env`，macOS 就是那个 plist）：改了其中哪个，就再跑一次
+`install`。既没有 systemd 用户实例也没有 launchd 时，它会直接说明，并建议在 `tmux` 里跑 `memex serve`。
+用法讲解见[作为服务端运行](../guides/server.md#让它一直跑着-memex-service)。
 
-## `noeta update`
+## `memex update`
 
-把 noeta 升到 PyPI 上的最新版，装的时候带了什么就还带什么：
+把 Memex Code 升到 PyPI 上的最新版，装的时候带了什么就还带什么：
 
 | 当初怎么装的 | 它会执行 |
 |---|---|
-| `uv tool install` | `uv tool install --reinstall 'noeta[<extra>]'`，`uv-receipt.toml` 里记的每个 `--with`、Python 版本和包索引都原样带上，只去掉版本锁定 |
-| pip | `pip install -U 'noeta[<已装的 extra>]'`（环境里没有 pip 就用 `uv pip install`） |
+| `uv tool install` | `uv tool install --reinstall 'memex-code[<extra>]'`，`uv-receipt.toml` 里记的每个 `--with`、Python 版本和包索引都原样带上，只去掉版本锁定 |
+| pip | `pip install -U 'memex-code[<已装的 extra>]'`（环境里没有 pip 就用 `uv pip install`） |
 | 源码目录或可编辑安装 | 什么都不动，只打印该执行的命令 |
 
-PyPI 上没有更新的版本时，它会说 `noeta is up to date`；连不上 PyPI 时什么也不改（代理照
-`HTTPS_PROXY` / `ALL_PROXY` 走）。升级完会重启已装好的 `noeta service`。
+PyPI 上没有更新的版本时，它会说 `memex is up to date`；连不上 PyPI 时什么也不改（代理照
+`HTTPS_PROXY` / `ALL_PROXY` 走）。升级完会重启已装好的 `memex service`。
 
-## `noeta worker`
+## `memex worker`
 
 从存储里认领并运行任务，直到收到 SIGINT 或 SIGTERM；同时运行 `config.toml` 里启用的渠道。配合
 Postgres 存储就能把任务分到多台机器上跑。
@@ -234,75 +234,75 @@ Postgres 存储就能把任务分到多台机器上跑。
 
 worker 也会每天清理一次本机存下来的旧工具输出（见[清理](../guides/server.md#清理)）。退出时，正在跑的任务立刻交还；为后台作业保留着认领的任务会被释放，并在下一轮被告知作业已经没了。
 
-## `noeta trust`
+## `memex trust`
 
-把当前目录（或 `--cwd`）加进 `~/.noeta/trusted.json`。之后它的 `.noeta/settings*.json`、
-`.noeta/mcp.json`（还要你同意）、代理、技能、命令、提示词覆盖和插件才会加载（[配置](../start/configuration.md#trust)）。
+把当前目录（或 `--cwd`）加进 `~/.memex/trusted.json`。之后它的 `.memex/settings*.json`、
+`.memex/mcp.json`（还要你同意）、代理、技能、命令、提示词覆盖和插件才会加载（[配置](../start/configuration.md#trust)）。
 
-## `noeta plugins`
+## `memex plugins`
 
 列出每个插件及其来源（某个包，或某个插件文件）、所有渠道（标注 `(channel)`），以及找到的 Claude
 Code 插件目录（带版本号）。加载失败的插件文件打印到 stderr，写明原因；缺模块时还会给出补装命令。
 
-## `noeta plugin`
+## `memex plugin`
 
-把插件装进 `~/.noeta/plugins/`，固定到某个版本，安装过程不执行插件里的任何东西。
+把插件装进 `~/.memex/plugins/`，固定到某个版本，安装过程不执行插件里的任何东西。
 
 | 命令 | 含义 |
 |---|---|
-| `noeta plugin add SOURCE` | 从 `<git-url>@<commit>`（https 或 ssh，完整的提交号：40 位十六进制，SHA-256 仓库是 64 位）安装，或复制一个本地路径 |
-| `noeta plugin add NAME` | 从配好的插件市场里装名叫 `NAME` 的插件（好几个市场都有时，用 `--marketplace` 指定一个） |
-| `noeta plugin add --marketplace MARKETPLACE NAME` | 从配好的某个市场（写它的名字），或某个 Claude Code `marketplace.json`（本地路径、`<git-url>@<commit>`，或按默认分支读的 git 地址）安装 `NAME`；只读取 marketplace，不执行 |
+| `memex plugin add SOURCE` | 从 `<git-url>@<commit>`（https 或 ssh，完整的提交号：40 位十六进制，SHA-256 仓库是 64 位）安装，或复制一个本地路径 |
+| `memex plugin add NAME` | 从配好的插件市场里装名叫 `NAME` 的插件（好几个市场都有时，用 `--marketplace` 指定一个） |
+| `memex plugin add --marketplace MARKETPLACE NAME` | 从配好的某个市场（写它的名字），或某个 Claude Code `marketplace.json`（本地路径、`<git-url>@<commit>`，或按默认分支读的 git 地址）安装 `NAME`；只读取 marketplace，不执行 |
 | `  --commit SHA` | marketplace 条目没固定提交时，用这个提交（条目里的 `ref`，也就是分支或标签，不会去跟）；和条目固定的提交不一致就拒绝 |
 | `  --config KEY=VALUE` | Claude Code 插件的 `userConfig` 值（可重复）；没给的在终端上逐个问 |
-| `noeta plugin configure NAME [--config KEY=VALUE]` | 重新设置 Claude Code 插件的 `userConfig` |
-| `noeta plugin list` | 用 `noeta plugin add` 装的插件 |
-| `noeta plugin remove NAME` | 删掉一个 |
-| `noeta plugin marketplace add SOURCE` | 加一个插件市场：本地路径、`<git-url>@<commit>`，或按默认分支读的 git 地址；名字取它 `marketplace.json` 里的 `name`，和已有的重名就替换掉 |
-| `noeta plugin marketplace list` | 列出每个市场和它里面的插件（版本、固定的提交、装没装）；读不出来的市场在 stderr 上说明 |
-| `noeta plugin marketplace remove NAME` | 删掉一个市场（从它装的插件留着） |
+| `memex plugin configure NAME [--config KEY=VALUE]` | 重新设置 Claude Code 插件的 `userConfig` |
+| `memex plugin list` | 用 `memex plugin add` 装的插件 |
+| `memex plugin remove NAME` | 删掉一个 |
+| `memex plugin marketplace add SOURCE` | 加一个插件市场：本地路径、`<git-url>@<commit>`，或按默认分支读的 git 地址；名字取它 `marketplace.json` 里的 `name`，和已有的重名就替换掉 |
+| `memex plugin marketplace list` | 列出每个市场和它里面的插件（版本、固定的提交、装没装）；读不出来的市场在 stderr 上说明 |
+| `memex plugin marketplace remove NAME` | 删掉一个市场（从它装的插件留着） |
 
-插件市场的列表存在 `~/.noeta/marketplaces.json`；这个文件还不存在时，只有官方市场 `noeta-plugins`（`https://github.com/initxy/noeta-plugins`）。`userConfig` 的值存在 `~/.noeta/settings.json` 的 `pluginConfigs` 里，敏感的存进系统钥匙串。详见
+插件市场的列表存在 `~/.memex/marketplaces.json`；这个文件还不存在时，只有官方市场 `memex-code-plugins`（`https://github.com/TinyPlaneteer/memex-code-plugins`）。`userConfig` 的值存在 `~/.memex/settings.json` 的 `pluginConfigs` 里，敏感的存进系统钥匙串。详见
 [写一个插件](../guides/plugins.md)。
 
-## `noeta mcp`
+## `memex mcp`
 
-和 `claude mcp` 一样管理 MCP 服务器，只是写在 noeta 自己的位置。
+和 `claude mcp` 一样管理 MCP 服务器，只是写在 Memex Code 自己的位置。
 
 | 命令 | 含义 |
 |---|---|
-| `noeta mcp add NAME COMMAND_OR_URL [ARGS…]` | 添加一个服务器 |
-| `  -s`、`--scope {local,project,user}` | `local`（默认）：`.noeta/settings.local.json`；`project`：`.noeta/mcp.json`，随仓库共享；`user`：`~/.noeta/settings.json` |
+| `memex mcp add NAME COMMAND_OR_URL [ARGS…]` | 添加一个服务器 |
+| `  -s`、`--scope {local,project,user}` | `local`（默认）：`.memex/settings.local.json`；`project`：`.memex/mcp.json`，随仓库共享；`user`：`~/.memex/settings.json` |
 | `  -t`、`--transport {stdio,sse,http,ws}` | 默认 `stdio` |
 | `  -e`、`--env KEY=value…` | stdio 服务器的环境变量 |
 | `  -H`、`--header "Name: value"…` | 远程服务器的请求头 |
 | `  --client-id ID` | HTTP / SSE 服务器的 OAuth 客户端 id |
-| `  --client-secret` | 提示输入 OAuth 客户端密钥（或者设 `NOETA_MCP_CLIENT_SECRET`） |
+| `  --client-secret` | 提示输入 OAuth 客户端密钥（或者设 `MEMEX_MCP_CLIENT_SECRET`） |
 | `  --callback-port N` | OAuth 回调用的固定端口 |
-| `noeta mcp add-json [-s SCOPE] [--client-secret] NAME JSON` | 用一段 JSON 配置添加服务器 |
-| `noeta mcp list` | 列出已配置的服务器并逐个检查；项目没被信任时，它的 `local` 和 `project` 服务器不启动，显示为 ``project not trusted (not started; run `noeta trust` here)`` |
-| `noeta mcp get NAME` | 查看一个（几个文件都配了同名服务器时，显示运行时会启动的那个：managed > `--settings` > local > project > user） |
-| `noeta mcp remove [-s SCOPE] NAME` | 删掉一个 |
-| `noeta mcp login [--no-browser] NAME` | 登录（OAuth）；`--no-browser` 只打印地址，不打开浏览器 |
-| `noeta mcp logout NAME` | 清掉登录信息 |
+| `memex mcp add-json [-s SCOPE] [--client-secret] NAME JSON` | 用一段 JSON 配置添加服务器 |
+| `memex mcp list` | 列出已配置的服务器并逐个检查；项目没被信任时，它的 `local` 和 `project` 服务器不启动，显示为 ``project not trusted (not started; run `memex trust` here)`` |
+| `memex mcp get NAME` | 查看一个（几个文件都配了同名服务器时，显示运行时会启动的那个：managed > `--settings` > local > project > user） |
+| `memex mcp remove [-s SCOPE] NAME` | 删掉一个 |
+| `memex mcp login [--no-browser] NAME` | 登录（OAuth）；`--no-browser` 只打印地址，不打开浏览器 |
+| `memex mcp logout NAME` | 清掉登录信息 |
 
-客户端密钥和登录 token 存在 `~/.noeta/mcp-auth/` 下，从不写进设置文件。详见 [MCP 服务器](../guides/mcp.md)。
+客户端密钥和登录 token 存在 `~/.memex/mcp-auth/` 下，从不写进设置文件。详见 [MCP 服务器](../guides/mcp.md)。
 
 ## 出错时 {#errors}
 
-noeta 没料到的错误只打印一行，再告诉你完整报告存在哪：
+Memex Code 没料到的错误只打印一行，再告诉你完整报告存在哪：
 
 ```text
-noeta: unexpected error: RuntimeError: …
-noeta: the full report is in ~/.noeta/logs/crash-20261109-101500-4242.txt (--verbose or NOETA_DEBUG=1 prints it here)
+memex: unexpected error: RuntimeError: …
+memex: the full report is in ~/.memex/logs/crash-20261109-101500-4242.txt (--verbose or MEMEX_DEBUG=1 prints it here)
 ```
 
-报告里有调用栈、版本号和完整命令行。命令行里任意位置加 `--verbose`，或者设 `NOETA_DEBUG=1`，调用栈也会
+报告里有调用栈、版本号和完整命令行。命令行里任意位置加 `--verbose`，或者设 `MEMEX_DEBUG=1`，调用栈也会
 直接打在终端上。按 Ctrl+C 退出时退出码是 130。
 
 ## 斜杠命令 {#slash-commands}
 
-终端界面自带的命令（`tui/src/noeta_tui/slash.py`）：
+终端界面自带的命令（`tui/src/memex_tui/slash.py`）：
 
 | 命令 | 作用 |
 |---|---|
@@ -325,21 +325,21 @@ noeta: the full report is in ~/.noeta/logs/crash-20261109-101500-4242.txt (--ver
 | `/reload-plugins` | 重新加载插件、代理和设置文件，下一轮起生效；`env`、`model`、`agent`、`sandbox` 变了要重启才生效（界面会提示） |
 | `/exit`、`/quit` | 退出 |
 
-代理的插件提供的命令（由 `noeta/core/commands.py` 列出和展开；每个前端都会显示，
+代理的插件提供的命令（由 `memex_code/core/commands.py` 列出和展开；每个前端都会显示，
 `POST /tasks/{id}/messages` 也能执行）：
 
 | 命令 | 插件 | 作用 |
 |---|---|---|
 | `/compact [重点]` | `compaction` | 现在就压缩对话，可以指定摘要的侧重点 |
 | `/plan [需求]` | `plan_mode` | 切到计划模式；带上需求就直接开始规划 |
-| `/init` | `markdown_commands` | 为项目写一份 `NOETA.md`，已有就改进它 |
+| `/init` | `markdown_commands` | 为项目写一份 `MEMEX.md`，已有就改进它 |
 | `/review [PR \| 分支 \| 路径]` | `markdown_commands` | 审查改动里的 bug |
 | `/loop [间隔] [提示词]` | `schedule` | 按固定间隔反复执行一个提示词或命令 |
 | `/hooks` | `hooks` | 已配置的 hooks |
 | `/mcp` | `mcp` | MCP 服务器状态 |
 | `/mcp__<server>__<prompt>` | `mcp` | 某个 MCP 服务器提供的 prompt |
 | `/<skill>`、`/<plugin>:<skill>` | `skills` | 按名字运行某个技能 |
-| `/<command>` | `markdown_commands` | `~/.noeta/commands`、`.noeta/commands` 或 Claude Code 插件里的 `commands/*.md` |
+| `/<command>` | `markdown_commands` | `~/.memex/commands`、`.memex/commands` 或 Claude Code 插件里的 `commands/*.md` |
 
 终端界面的按键：Esc 停下这一轮；连按两次 Esc 清空输入框，输入框已空时打开 `/rewind`；Shift+Tab
 切换权限模式；Ctrl+C 清空输入框（输入框为空时连按两次退出）；输入以 `!` 开头时直接执行 shell 命令；

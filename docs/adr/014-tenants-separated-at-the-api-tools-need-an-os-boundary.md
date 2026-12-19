@@ -12,22 +12,22 @@
 
 ADR-007 makes the tenant a fact in the log and confines every API request and a task's own
 posts to it. Tools are another matter: they run in the worker, as the worker's OS user. A
-tenant whose task runs `Bash` (approved by that same tenant) could read `~/.noeta` (tokens,
+tenant whose task runs `Bash` (approved by that same tenant) could read `~/.memex` (tokens,
 the sqlite store, other tenants' settings), the worker's environment (provider keys) and any
 file that user can; a file tool, a skill's script, `git` hooks or a local MCP server could do
 the same. So "nothing crosses it" holds for the API only.
 
 ## Decision
 
-- **Start**: `noeta serve` (with its worker) and `noeta worker` refuse to start when tenants
+- **Start**: `memex serve` (with its worker) and `memex worker` refuse to start when tenants
   besides the default one are known (tokens file or tenant directories), unless the sandbox
   confines every command (`enabled`, `failIfUnavailable`, no `allowUnsandboxedCommands`) or
   `[server] shared_os_user_tenants = true` accepts API-only separation.
 - **Each task**: a worker set up neither way fails a non-default tenant's turn with
   `tenant_not_isolated` before any model call and denies its pending calls, whether or not it
   knows of tenants.
-- **File tools** of a non-default tenant's task are fenced off from noeta's home, the store's
-  files, `/etc/noeta`, `/proc` and other tenants' workspaces (`noeta/toolkit/tenant_fence.py`),
+- **File tools** of a non-default tenant's task are fenced off from Memex Code's home, the store's
+  files, `/etc/memex`, `/proc` and other tenants' workspaces (`memex_code/toolkit/tenant_fence.py`),
   whatever the deployment: a permissions-gate deny ahead of every rule, mode and answer, and
   again on the file actually opened. The task keeps its own corners (its spill directories,
   `plans/<tenant>/`, its `projects/<slug>`, read access to `skills/` and `workflows/`).
@@ -59,7 +59,7 @@ tasks and would outlive the profile it started under).
 
 - With `shared_os_user_tenants = true`, tenants trust each other and the operator with
   everything the OS user can reach; without the sandbox only the file tools' fence stays.
-- A non-default tenant's task cannot use local MCP servers or make worktrees under `.noeta/`
+- A non-default tenant's task cannot use local MCP servers or make worktrees under `.memex/`
   (read-only in the sandbox).
 - Programs that run outside the sandbox by design (hooks and MCP servers of the default
   tenant, the operator's own) are not a tenant boundary.

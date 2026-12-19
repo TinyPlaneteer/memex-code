@@ -1,9 +1,9 @@
 # Built-in tools
 
-Every tool the model can call in noeta, the plugin that provides it, its parameters and how the
+Every tool the model can call in Memex Code, the plugin that provides it, its parameters and how the
 permission system treats it. Names and schemas follow Claude Code, because models carry their
 strongest habits on those names. Each tool's full model-facing text is its `description` in the
-plugin's code (most under `noeta/plugins/<plugin>/descriptions/`).
+plugin's code (most under `memex_code/plugins/<plugin>/descriptions/`).
 
 How to read the tables:
 
@@ -58,13 +58,13 @@ The `main` agent runs every plugin above; sub-agents run fewer
 agent file's `tools` / `disallowedTools` and the permissions plugin's `allowed_tools` /
 `disallowed_tools` filter them by name. Disallowing `Bash` also takes `Monitor` and `TaskStop`.
 
-noeta offers no `Glob`, `Grep` or `LS` tool: the model searches with `Bash` (`rg`, `find`),
+Memex Code offers no `Glob`, `Grep` or `LS` tool: the model searches with `Bash` (`rg`, `find`),
 whose read-only commands run without asking. `Read(...)` permission rules
 still cover those names.
 
 ## Files: the `fs` plugin
 
-`noeta/plugins/fs/`. The plugin also remembers which files the model read: `Edit` and `Write`
+`memex_code/plugins/fs/`. The plugin also remembers which files the model read: `Edit` and `Write`
 refuse a file that was not read, or that changed on disk since (a formatter, another program),
 until it is read again, and the model is told once when a file it read changes. Files a `Bash`
 command showed (`cat`, `head`, `sed -n`) count as read.
@@ -129,7 +129,7 @@ Permission: as `Write`.
 
 ## Shell: the `shell` plugin
 
-`noeta/plugins/shell/`. Commands run in the task's exec env, in the task's working directory
+`memex_code/plugins/shell/`. Commands run in the task's exec env, in the task's working directory
 ([where commands run](../guides/sandbox.md)).
 
 ### Bash
@@ -148,7 +148,7 @@ A result longer than 30,000 characters is saved to a file and the model gets a p
 Permission: a command whose every part is read-only (`ls`, `cat`, `git log`, `rg`, …) and reads
 only inside the working directories is allowed; in `acceptEdits` file commands (`touch`, `mkdir`,
 `mv`, …) inside them are too; any other asks, offering a rule for its parts. In `auto` the
-classifier answers. A command naming `.noeta` asks in every mode but `bypassPermissions`; one
+classifier answers. A command naming `.memex` asks in every mode but `bypassPermissions`; one
 writing a protected path asks in every mode, `bypassPermissions` included; one leaving the
 sandbox asks whatever the allow rules say (in `auto` the classifier answers; `bypassPermissions` lets it run). With the sandbox on
 and `autoAllowBashIfSandboxed` (the default), a command that runs inside the sandbox is allowed
@@ -195,12 +195,12 @@ the task's shell into it; `ExitWorktree` returns the shell to where it was.
 | | `discard_changes` | boolean | remove even with uncommitted files or unmerged commits |
 
 Permission: allowed, also in `auto` (no classifier). Claude Code asks before entering a worktree
-outside `.claude/worktrees/`, because there it moves the session's write access; noeta's
+outside `.claude/worktrees/`, because there it moves the session's write access; Memex Code's
 `EnterWorktree` moves only the shell, never the permission scope (`parity/deviations.md`).
 
 ## Sub-agents: the `subtasks` plugin
 
-`noeta/plugins/subtasks/`. Sub-agents are child tasks that run in the background
+`memex_code/plugins/subtasks/`. Sub-agents are child tasks that run in the background
 ([sub-agents](../guides/subagents.md)).
 
 ### Agent
@@ -295,7 +295,7 @@ a client answers prompts.
 
 ## The web: the `web` plugin
 
-`noeta/plugins/web/`. Both tools reach the network from the worker; they are the only built-in
+`memex_code/plugins/web/`. Both tools reach the network from the worker; they are the only built-in
 tools that do, apart from MCP servers and your commands.
 
 ### WebFetch
@@ -316,7 +316,7 @@ Permission: asks per host, offering `WebFetch(domain:<host>)` as the "always" ru
 ### WebSearch
 
 Searches the web and returns titles, URLs and snippets. Offered only with a search key
-(`NOETA_WEB_SEARCH_API_KEY`, or the plugin's `search_api_key`; Tavily).
+(`MEMEX_WEB_SEARCH_API_KEY`, or the plugin's `search_api_key`; Tavily).
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -398,7 +398,7 @@ Runs a JavaScript workflow script that drives many sub-agents in a fixed way (`a
 | Parameter | Type | Meaning |
 |---|---|---|
 | `script` | string | the whole script, starting with `export const meta = {…}` |
-| `name` | string | a saved workflow in `.noeta/workflows/` or `~/.noeta/workflows/` |
+| `name` | string | a saved workflow in `.memex/workflows/` or `~/.memex/workflows/` |
 | `scriptPath` | string | a script file to run (wins over `script` and `name`) |
 | `args` | any | the script's global `args` |
 | `resumeFromRunId` | string | reuse an ended run's unchanged `agent()` results |

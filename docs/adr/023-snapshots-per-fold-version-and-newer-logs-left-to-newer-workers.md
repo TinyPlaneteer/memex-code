@@ -16,16 +16,16 @@ task `failed` on whichever old worker claimed it first.
 ## Decision
 
 - A store keeps snapshots per (task, fold version), at most `SNAPSHOT_VERSIONS` (2) per task
-  (`noeta/core/store.py`); a write replaces only its own version's snapshot at a lower seq,
+  (`memex_code/core/store.py`); a write replaces only its own version's snapshot at a lower seq,
   and past the cap the one at the lowest seq goes. `snapshot(task_id, version=None)` reads one
   version's, or the newest. The runner reads the newest and asks for its own version only when
   that differs. The ending append still deletes every version in its transaction (ADR-012).
   Store schema version 3 (sqlite rebuilds the table, Postgres swaps the primary key; rows are
-  kept); the store contract tests (`noeta/testing/store_contract.py`) check it.
+  kept); the store contract tests (`memex_code/testing/store_contract.py`) check it.
 - A log or inbox entry this version cannot decode as a newer version's (msgspec's "Invalid
   value" / "Invalid enum value", or a core record of an unknown kind, `records.NewerRecord`)
   makes the worker let the lease run out with nothing written, so a newer worker claims the
-  task sooner or later (`noeta/core/runner/task.py`). A worker missing a task's pinned plugin
+  task sooner or later (`memex_code/core/runner/task.py`). A worker missing a task's pinned plugin
   backs off the same way.
 - A log that no claim can read or fold for any other reason (malformed JSON, a wrong shape),
   or whose pinned plugin is still missing, ends the task `failed` (`unreadable_log`,

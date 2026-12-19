@@ -20,7 +20,7 @@ workers, one of them without the holder's jobs, which is what ADR-011 set out to
 - On Postgres, claim and hold serialize per tree on one advisory lock: a hold takes it
   exclusive; a claim takes it shared after picking its row, looks at `tree_holds` again and,
   if another worker now holds the tree, rolls back and claims afresh
-  (`noeta/backends/stores/postgres.py`). sqlite writes are already serialized.
+  (`memex_code/backends/stores/postgres.py`). sqlite writes are already serialized.
 - Upgrading a version 1 store posts `hold_lost` (epoch 0) for its old `holds` rows, so a task
   that waited on such a hold is told; the old table is then dropped (maintainer's call,
   2026-10-29; it was kept, unused, before).
@@ -37,4 +37,4 @@ serializing claims of different trees, or of one tree among themselves.
 - A background command asked for while a sub-agent of the tree runs on another worker is
   refused as in ADR-011, and the model reads why.
 - A third-party store's `hold` checks running leases of the tree in the same transaction; the
-  store contract tests (`noeta/testing/store_contract.py`) check it.
+  store contract tests (`memex_code/testing/store_contract.py`) check it.

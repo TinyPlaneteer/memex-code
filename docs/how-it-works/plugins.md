@@ -1,6 +1,6 @@
 # The plugin system
 
-Everything noeta does beyond running a task's log is a plugin: the file tools, the shell,
+Everything Memex Code does beyond running a task's log is a plugin: the file tools, the shell,
 permissions, hooks, skills, sub-agents, MCP, memory, compaction, the environment and instruction
 files, deferred tool loading. This page explains the one interface they all implement, when each
 of its hooks runs, how a plugin keeps state that survives crashes and moves between machines, how
@@ -10,12 +10,12 @@ plugins are found and set, and how a task pins the plugins it runs with. For a h
 
 ## One interface
 
-A capability plugin is a subclass of `Extension` (`noeta/core/extension.py`). Every method is
+A capability plugin is a subclass of `Extension` (`memex_code/core/extension.py`). Every method is
 optional: a plugin that only adds a tool implements `tools`, one that only gates calls implements
 `before_tool`. Providers, exec envs, stores and channels are backends with their own small
 protocols, not plugins.
 
-Why one interface ([ADR-002](https://github.com/initxy/noeta/blob/main/docs/adr/002-one-extension-interface-and-entry-points.md)):
+Why one interface ([ADR-002](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/002-one-extension-interface-and-entry-points.md)):
 
 - **A third-party plugin has every power a built-in has.** The 27 built-in plugins register
   exactly as an outside package would, so they prove the interface is enough. An interface per
@@ -25,7 +25,7 @@ Why one interface ([ADR-002](https://github.com/initxy/noeta/blob/main/docs/adr/
 - **Plugins never import each other.** They meet only through the kernel: a tool by its
   model-visible name (`TaskView.find_tool`), config handed to child tasks (`Extension.inherit`),
   the agents a worker can run (`TaskView.agents`), or a record another plugin publishes, read
-  through a typed reader in `noeta/toolkit/plugin_records.py`. `lint-imports` enforces it. Each
+  through a typed reader in `memex_code/toolkit/plugin_records.py`. `lint-imports` enforces it. Each
   plugin can be replaced or switched off on its own.
 - **No hook rewrites the raw provider payload,** and plugin code is not sandboxed in process (not
   achievable in CPython); isolation lives where it is real: the exec env, MCP servers, command
@@ -53,10 +53,10 @@ Why one interface ([ADR-002](https://github.com/initxy/noeta/blob/main/docs/adr/
 | `continue_state(state)` | A task continues this one's conversation (a fork, a resumed sub-agent) | Choose what of the state carries over |
 | `inherit(state)` | A child task is created | Config every child starts with |
 | `before_compact`, `resident`, `lead_resident` | Asked by the compaction plugin | Add summary instructions or refuse; give back text a compaction must keep |
-| `commands(ctx)`, `run_command(ctx, name, args)` | A front end lists or runs slash commands | Offer `/name` commands (`noeta/core/commands.py`) |
+| `commands(ctx)`, `run_command(ctx, name, args)` | A front end lists or runs slash commands | Offer `/name` commands (`memex_code/core/commands.py`) |
 
 **Gating a call.** Every plugin is asked about the exact call; a `Deny` wins, then the first
-`Rewrite`, then the asks (`gate` in `noeta/core/runner/calls.py`). A rewritten call is gated again,
+`Rewrite`, then the asks (`gate` in `memex_code/core/runner/calls.py`). A rewritten call is gated again,
 so a person approves the call that really runs (at most three rewrites). An `Allow(approve=True)`
 (a hook that vouches for the call) satisfies the other plugins' asks unless one is `firm`.
 Before the call parks, each plugin's `resolve_ask` may answer. The calls of a reply are gated in
@@ -65,8 +65,8 @@ order and gating stops at the first ask; the calls after it wait ungated until i
 ## Tools
 
 A tool is any object with `name`, `description`, `input_schema`, `read_only`, `clearable` and an
-async `run(input, ctx)` returning a `ToolOutput` (`noeta/core/tool.py`); `function_tool` makes
-one from a typed Python function (`noeta/toolkit/function_tool.py`). The kernel treats a tool by
+async `run(input, ctx)` returning a `ToolOutput` (`memex_code/core/tool.py`); `function_tool` makes
+one from a typed Python function (`memex_code/toolkit/function_tool.py`). The kernel treats a tool by
 a few rules:
 
 - Its input is checked against its schema before any gate, unless its flags say
@@ -109,41 +109,41 @@ read back with `view.ext_state(name)` and tools with `ctx.state[name]`.
   records front ends read by a fixed name (plan mode keeps its switches under `permissions`).
 - **Erasing.** When a blocked prompt is erased, every reducer is called with
   `records.ERASED_KIND` and the erased seqs, so a plugin takes back what it recorded for those
-  messages ([ADR-026](https://github.com/initxy/noeta/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)).
+  messages ([ADR-026](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)).
 - **Continuing.** `continue_state` decides what a fork or a resumed sub-agent starts from; what
   belongs to the source's run (its timers, running jobs) stays there.
 - **The kernel does the same.** Its own entries are `ExtensionRecorded` under
-  `extension="core"`, one typed payload per kind (`noeta/core/records.py`).
+  `extension="core"`, one typed payload per kind (`memex_code/core/records.py`).
 
 A plugin that runs model work in the background records only a job id, and has the result come
 back through the task's inbox, where `on_event` records it
-([ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md);
+([ADR-031](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md);
 compaction's [summary written ahead](./context.md#writing-the-summary-ahead) is the example).
 
 ## Finding plugins
 
 <Diagram name="plug-registry" caption="From where a plugin's code is to the task that records it" />
 
-Plugins and backends are found by name through Python entry points (`noeta/core/registry.py`):
+Plugins and backends are found by name through Python entry points (`memex_code/core/registry.py`):
 
 | Group | A name points at |
 |---|---|
-| `noeta.plugins` | an `Extension` class (or factory); its registry name is its `Extension.name` |
-| `noeta.providers` | `factory(**kw) -> Provider`, by provider family |
-| `noeta.execenvs` | `factory(cwd, **kw) -> ExecEnv` |
-| `noeta.stores` | `factory(url) -> Store`, by URL scheme |
-| `noeta.channels` | a `Channel` class |
-| `noeta.frontends` | `run(app, start)`, a front end the `noeta` command opens |
+| `memex_code.plugins` | an `Extension` class (or factory); its registry name is its `Extension.name` |
+| `memex_code.providers` | `factory(**kw) -> Provider`, by provider family |
+| `memex_code.execenvs` | `factory(cwd, **kw) -> ExecEnv` |
+| `memex_code.stores` | `factory(url) -> Store`, by URL scheme |
+| `memex_code.channels` | a `Channel` class |
+| `memex_code.frontends` | `run(app, start)`, a front end the `memex` command opens |
 
 The built-ins register in `pyproject.toml` exactly as a third-party package would;
 `examples/hello-plugin` is such a package, installed and tested by `make check`.
 
 **Plugin files.** A plugin can also be one `*.py` file, or a directory with `__init__.py`, in
-`~/.noeta/plugins`, a trusted project's `.noeta/plugins`, or a `--plugin-dir` for one run
+`~/.memex/plugins`, a trusted project's `.memex/plugins`, or a `--plugin-dir` for one run
 (`registry.load_plugin_files`). Every `Extension` (or `Channel`) subclass with a `name` it
 defines registers under that name. An installed package wins a name clash. A file that fails to
 import is remembered with the reason and named when its plugin is asked for; one that imports a
-module noeta's environment lacks is listed with the install line that adds it. A plugin file joins
+module Memex Code's environment lacks is listed with the install line that adds it. A plugin file joins
 the agents its `add_to` names by itself (`"*"` for every agent); an installed package's `add_to` is
 ignored, so a dependency never changes your agents by being installed.
 
@@ -153,29 +153,29 @@ them again from source, reads the settings files again (their plugin settings ap
 each task runs the new code from its next turn, recorded as such. On servers a reload is a
 rolling restart of the workers.
 
-**Claude Code plugin directories.** A directory under `~/.noeta/plugins` (or a trusted project's
-`.noeta/plugins`) with `.claude-plugin/plugin.json` or Claude Code's layout is loaded through the
-plugins that read those formats (`noeta/cli/claude_plugins.py`): `skills/` by the skills plugin,
+**Claude Code plugin directories.** A directory under `~/.memex/plugins` (or a trusted project's
+`.memex/plugins`) with `.claude-plugin/plugin.json` or Claude Code's layout is loaded through the
+plugins that read those formats (`memex_code/cli/claude_plugins.py`): `skills/` by the skills plugin,
 `agents/` as agent files, `commands/` by `markdown_commands`, `hooks/hooks.json` by hooks,
 `.mcp.json` by MCP (never from a project's plugin, so a cloned repository starts no server by
 itself). Its skills, agents and commands are named `<plugin>:<name>`, and
 `${CLAUDE_PLUGIN_ROOT}`, `${CLAUDE_PLUGIN_DATA}` and its `userConfig` values are substituted as
 Claude Code does. Monitors, `bin/`, LSP servers, themes and output styles are not loaded.
 
-**Installing.** `noeta plugin add <git-url>@<commit>` (or a file, or an entry of a Claude Code
-`marketplace.json`, which is only read) copies a plugin into `~/.noeta/plugins` pinned to that
+**Installing.** `memex plugin add <git-url>@<commit>` (or a file, or an entry of a Claude Code
+`marketplace.json`, which is only read) copies a plugin into `~/.memex/plugins` pinned to that
 commit. Installing runs nothing from the plugin: no install scripts, no git hooks, no dependency
 installs.
 
 ## Front-end parts
 
 A plugin also carries what front ends show of it, so one switch takes its tools and its UI
-away together ([ADR-033](https://github.com/initxy/noeta/blob/main/docs/adr/033-one-plugin-carries-its-front-end-parts-and-is-switched-per-task.md)):
+away together ([ADR-033](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/033-one-plugin-carries-its-front-end-parts-and-is-switched-per-task.md)):
 
 - **UI data** (`Extension.ui`) is computed from the folded state, like reminders, and every
   front end draws it, the terminal UI included, without running any plugin code.
 - **A web part** is a built module the web and desktop apps import from the server at run
-  time. The page hands it React and noeta's web SDK through an import map, so every plugin
+  time. The page hands it React and Memex Code's web SDK through an import map, so every plugin
   and the page share one copy of each, and the plugin names no host dependency of its own.
 - **The built-ins' views are web parts too** (`web/src/plugins/<name>/`), through the same
   slots, so the slot API is proven the way the built-in backends prove `Extension`.
@@ -204,13 +204,13 @@ add_plugins = ["my_plugin", {hooks = {}}]   # after the agent file's own; "*" = 
 ```
 
 - An agent file lists its plugins in its frontmatter, as names or `name: {arguments}`
-  (`noeta/agents/agent_files.py`). Every agent built from agent files also gets `tool_search` and
+  (`memex_code/agents/agent_files.py`). Every agent built from agent files also gets `tool_search` and
   `structured_output` (`ALWAYS_PLUGINS`). The built-in agents keep `memory` and `mcp` off
   until set.
 - One plugin instance per name and arguments is shared by every agent that names it.
 - A secret is written as a reference, `{env:NAME}` or `{keyring:service/user}`, and resolved only
   when the plugin is made; the reference, not the secret, is what the pin hashes.
-- The machine's `/etc/noeta/config.toml` `[policy]` (`allowed_plugins`, `blocked_plugins`)
+- The machine's `/etc/memex_code/config.toml` `[policy]` (`allowed_plugins`, `blocked_plugins`)
   wins over every user and project setting.
 
 The arguments of each built-in plugin are in [built-in plugins](../reference/plugins.md).
@@ -224,7 +224,7 @@ a hash of the file's bytes, or of every `*.py` of a directory) and a hash of the
 written.
 
 A worker that lacks a recorded plugin never runs the task without it (`TaskRun._plugin_missing`,
-`noeta/core/runner/task.py`): it lets its lease run out, so a worker that has the plugin can take
+`memex_code/core/runner/task.py`): it lets its lease run out, so a worker that has the plugin can take
 the task, and after three such claims in a row with nothing new in the log it fails the task with
 `plugin_missing`. A plugin present in another version is recorded again and logged, so different
 code on two workers for one task shows in its log, never silently.
@@ -236,7 +236,7 @@ by other plugin code is ignored and the log folded from the start.
 
 ## When a hook raises {#when-a-hook-raises}
 
-What the runner does with an exception a hook lets out (`noeta/core/runner/task.py` `_steps`,
+What the runner does with an exception a hook lets out (`memex_code/core/runner/task.py` `_steps`,
 `calls.py`, `model.py`, `closing.py`). `TurnFailed`, `TurnDone` and `RequestStale` from
 `reminders` or `before_model`, and `TurnFailed` from `on_context_overflow`, are not failures:
 they fail the turn with their reason, end it, or build the request again.

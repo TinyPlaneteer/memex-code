@@ -1,43 +1,43 @@
 # Embed it in Python
 
-The `noeta` package is also a library. This page shows how to run the agent from your own
+The `memex` package is also a library. This page shows how to run the agent from your own
 program: create tasks, follow their events, answer their approvals and questions, add a tool,
 and connect to a store or a server. Every name used here is listed in
 [Python API](../reference/python-api.md).
 
-Everything an embedder needs is outside `noeta.cli`, which is the `noeta` command itself.
+Everything an embedder needs is outside `memex_code.cli`, which is the `memex` command itself.
 
 <Diagram name="start-embedding" />
 
 ## The parts
 
-- **A store** (`noeta.store(url)`) holds every task: its event log, its inbox and its row.
+- **A store** (`memex_code.store(url)`) holds every task: its event log, its inbox and its row.
   `sqlite:///path` for one machine, `postgres://…` (the `postgres` extra) for many.
-- **Agents** (`noeta.default_agents(model)`) are `main` and the three sub-agents `Explore`,
-  `Plan` and `general-purpose`, built from the same agent files the `noeta` command uses.
-- **A provider** (`noeta.provider(family, …)`) talks to the model: `anthropic`,
+- **Agents** (`memex_code.default_agents(model)`) are `main` and the three sub-agents `Explore`,
+  `Plan` and `general-purpose`, built from the same agent files the `memex` command uses.
+- **A provider** (`memex_code.provider(family, …)`) talks to the model: `anthropic`,
   `openai_compat` or `openai_responses`.
 - **A `Runtime`** is a worker: it claims tasks from the store, runs them step by step, and
   releases them when they wait or end.
 - **A `Client`** creates tasks and talks to them: `create`, `send`, `answer`, `signal`,
   `cancel`, `get`, `tasks`, `events`, `watch`, `wait`. It never runs anything; it writes to the
   store and the runtime picks the work up.
-- **`noeta.LocalApp`** is a store, a runtime serving in the background and a client in one
-  object. It is what the terminal UI, `noeta acp` and `noeta -p` run on.
+- **`memex_code.LocalApp`** is a store, a runtime serving in the background and a client in one
+  object. It is what the terminal UI, `memex acp` and `memex -p` run on.
 
 ## A first program
 
 ```python
 import asyncio
-import noeta
-from noeta.core.events import TaskEnded
+import memex_code
+from memex_code.core.events import TaskEnded
 
 async def main() -> None:
-    store = noeta.store("sqlite:///tasks.db")
-    agents = {a.name: a for a in noeta.default_agents("claude-sonnet-5-5", one_shot=True)}
-    model = noeta.provider("anthropic", api_key="sk-ant-...")   # base_url=... for a gateway
-    runtime = noeta.Runtime(store=store, agents=agents, provider_for=lambda _model: model)
-    client = noeta.Client(store)
+    store = memex_code.store("sqlite:///tasks.db")
+    agents = {a.name: a for a in memex_code.default_agents("claude-sonnet-5-5", one_shot=True)}
+    model = memex_code.provider("anthropic", api_key="sk-ant-...")   # base_url=... for a gateway
+    runtime = memex_code.Runtime(store=store, agents=agents, provider_for=lambda _model: model)
+    client = memex_code.Client(store)
 
     task = await client.create("main", "What does this repository do?",
                                config={"cwd": ".", "permission_mode": "default"})
@@ -75,25 +75,25 @@ import asyncio
 import os
 from collections.abc import Sequence
 
-import noeta
-from noeta.core.events import TaskEnded, ToolStarted, Waiting
-from noeta.host.pending import pending_tree
+import memex_code
+from memex_code.core.events import TaskEnded, ToolStarted, Waiting
+from memex_code.host.pending import pending_tree
 
-@noeta.function_tool
+@memex_code.function_tool
 def word_count(text: str) -> str:
     """Count the words in a text."""
     return str(len(text.split()))
 
-class Counting(noeta.Extension):
+class Counting(memex_code.Extension):
     name = "counting"
 
-    def tools(self, view: noeta.TaskView) -> Sequence[noeta.Tool]:
+    def tools(self, view: memex_code.TaskView) -> Sequence[memex_code.Tool]:
         return [word_count]
 
 async def main() -> None:
-    model = noeta.provider("anthropic", api_key=os.environ["ANTHROPIC_API_KEY"])
-    agents = noeta.default_agents("claude-sonnet-5-5", extensions=[Counting()], one_shot=True)
-    async with noeta.LocalApp(noeta.store("sqlite:///tasks.db"), agents, model) as app:
+    model = memex_code.provider("anthropic", api_key=os.environ["ANTHROPIC_API_KEY"])
+    agents = memex_code.default_agents("claude-sonnet-5-5", extensions=[Counting()], one_shot=True)
+    async with memex_code.LocalApp(memex_code.store("sqlite:///tasks.db"), agents, model) as app:
         task = await app.client.create("main", "How many words are in 'a b c'?",
                                        config={"cwd": os.getcwd(), "permission_mode": "default"})
         async for rec in app.client.watch(task):          # ends when the task ends
@@ -162,29 +162,29 @@ await app.client.send(task, "Now summarize it in one line.")
 - `create(…, history_from=other_task, history_through=seq)` starts a task from another
   task's conversation, as a fork or a rewind.
 
-A message can carry images: pass a `noeta.core.types.Message` with `Text` and `Image` blocks
+A message can carry images: pass a `memex_code.core.types.Message` with `Text` and `Image` blocks
 instead of a string.
 
 ## Approvals and questions
 
 A call that needs a person parks the task with `Waiting(on="approval")` or
 `Waiting(on="question")`; a sub-agent's waiting shows on its own task. `pending_tree(client,
-task)` (`noeta/host/pending.py`) lists every open request in a task and its sub-agents, each a
+task)` (`memex_code/host/pending.py`) lists every open request in a task and its sub-agents, each a
 `Pending` with `task_id`, `request_id`, `kind`, `tool`, `input`, `prompt`, `detail` and
 `agent`.
 
 - **An approval:** `client.answer(task_id, request_id, "allow" | "deny", always=False)`.
   `always=True` also remembers the rule the card offered (`detail["always"]`).
-  `noeta.host.pending.choices(detail)` gives the card's options (yes, the "don't ask again"
+  `memex_code.host.pending.choices(detail)` gives the card's options (yes, the "don't ask again"
   rule, a mode switch, no) and `answer_choice` answers with one.
 - **A question** (`AskUserQuestion`): `detail["questions"]` holds the questions, each with an
   `id`, `question`, optional `options` and `multiSelect`. Answer with
-  `noeta.host.questions.answer_question(client, task_id, request_id, data)`, where `data` maps
+  `memex_code.host.questions.answer_question(client, task_id, request_id, data)`, where `data` maps
   each question id to `{"selected": [labels]}` or `{"other": "text"}` (a plain string answers
   a single question). It checks the answer before posting it. To decline instead,
   `client.answer(task_id, request_id, "deny")` withdraws the question; with
   `data={"message": text}` the model reads `text` and goes on (the terminal's "Chat about
-  this" sends `noeta.host.questions.clarify_message(detail, answers)`).
+  this" sends `memex_code.host.questions.clarify_message(detail, answers)`).
 
 Answers are idempotent per request id: a second answer to the same request is ignored.
 
@@ -207,7 +207,7 @@ await app.client.signal(task, "config", {"model": "claude-opus-5-5", "effort": "
 
 ```python
 stop = asyncio.Event()
-runtime = noeta.Runtime(store=store, agents=agents, provider_for=provider_for,
+runtime = memex_code.Runtime(store=store, agents=agents, provider_for=provider_for,
                         concurrency=16, lease_seconds=30.0, queues=("default",),
                         spill_root="/var/lib/my-service/tool-results")
 await runtime.serve(stop)          # until stop is set; running tasks are handed back
@@ -218,7 +218,7 @@ await runtime.serve(stop)          # until stop is set; running tasks are handed
 - `lease_seconds`: how long a claim lasts without renewal. A worker that dies leaves its tasks
   claimable after about this long.
 - `env_for(state)`: the exec env a task's tools run in; the default is the local machine at
-  the task's `cwd`. A container env is in `noeta.backends.execenvs.container`
+  the task's `cwd`. A container env is in `memex_code.backends.execenvs.container`
   ([Where commands run](../guides/sandbox.md)).
 - `spill_root`: where tool outputs too long to return inline are saved. `Runtime`'s default,
   `None`, cuts them instead; `LocalApp` sets a temporary directory.
@@ -226,35 +226,35 @@ await runtime.serve(stop)          # until stop is set; running tasks are handed
 
 A bare `Runtime` does not sweep old saved tool outputs. `await app.run_until(stop)` on a
 `LocalApp` runs its worker, its channels and that daily sweep until `stop` is set, which is
-what `noeta worker` does.
+what `memex worker` does.
 
-The same store can be served by `noeta worker` processes on other machines at the same time;
+The same store can be served by `memex worker` processes on other machines at the same time;
 any of them continues any task ([Many machines](../how-it-works/many-machines.md)). A
 `LocalApp(…, own_tasks_only=True)` serves only the task trees it created or adopted, which is
-how the front ends share `~/.noeta/tasks.db` without picking up each other's tasks. It creates
-them on the `front-end` queue, which `noeta serve` and `noeta worker` don't take (unless told
+how the front ends share `~/.memex/tasks.db` without picking up each other's tasks. It creates
+them on the `front-end` queue, which `memex serve` and `memex worker` don't take (unless told
 to with `--queue`), so such a task runs only in a front end that has it open, until a person
 acts on it through a server ([HTTP API](../reference/http-api.md#talking-to-a-task)).
 
 ## Connecting to an existing store or server
 
-`noeta.connect(url)` gives a client for tasks somewhere else:
+`memex_code.connect(url)` gives a client for tasks somewhere else:
 
 ```python
-client = noeta.connect("sqlite:////home/me/.noeta/tasks.db")    # a Client on that store
-client = noeta.connect("postgres://noeta:…@db.internal/noeta")    # likewise
-client = noeta.connect("https://noeta.internal:8642", token=os.environ["NOETA_SERVER_TOKEN"])
+client = memex_code.connect("sqlite:////home/me/.memex/tasks.db")    # a Client on that store
+client = memex_code.connect("postgres://memex:…@db.internal/memex")    # likewise
+client = memex_code.connect("https://memex-code.internal:8642", token=os.environ["MEMEX_SERVER_TOKEN"])
 ```
 
 A store URL gives a `Client` in this process: it reads and writes the store, and some worker
 must run the tasks. An `http(s)://` URL gives a `RemoteClient` with the same methods over
-`noeta serve`'s HTTP API ([HTTP / WebSocket API](../reference/http-api.md)); the server's
+`memex serve`'s HTTP API ([HTTP / WebSocket API](../reference/http-api.md)); the server's
 workers run the tasks.
 
-## What differs from the `noeta` command
+## What differs from the `memex` command
 
-The command builds its agents from `~/.noeta` (settings files, agent files, plugin files,
-`config.toml`) in `noeta.cli.config.from_settings`. A program that builds agents with
+The command builds its agents from `~/.memex` (settings files, agent files, plugin files,
+`config.toml`) in `memex_code.cli.config.from_settings`. A program that builds agents with
 `default_agents` gets only what it passes:
 
 - The memory and MCP plugins stay off until `plugins` has a setting for them:
@@ -264,8 +264,8 @@ The command builds its agents from `~/.noeta` (settings files, agent files, plug
 - `plugins={"title": False}` turns a plugin off. The title plugin makes one small model call
   per conversation; the auto mode classifier makes calls of its own.
 - A model the catalog does not know runs at 128,000 / 16,384 tokens until you register its
-  limits: `noeta.core.models.register_models({...})`.
+  limits: `memex_code.core.models.register_models({...})`.
 
-Agents can also come from agent files: `noeta.read_agent_dir(path)` and
-`noeta.parse_agent_file(text)` return `AgentFile`s to pass as `default_agents(model,
+Agents can also come from agent files: `memex_code.read_agent_dir(path)` and
+`memex_code.parse_agent_file(text)` return `AgentFile`s to pass as `default_agents(model,
 extra_files=…)`.

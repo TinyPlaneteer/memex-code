@@ -7,9 +7,9 @@
 
 ## Context
 
-ADR-013 kept only the token's digest in `~/.noeta/server-token` so that tenants sharing one OS
+ADR-013 kept only the token's digest in `~/.memex/server-token` so that tenants sharing one OS
 user could not read a credential reaching every task; clients had to carry the token printed
-once at first start in `NOETA_SERVER_TOKEN`. ADR-009 also kept tasks in the server's directory
+once at first start in `MEMEX_SERVER_TOKEN`. ADR-009 also kept tasks in the server's directory
 or `--allow-root` directories. Both guarded against tenants, which ADR-028 removed. A token
 holder can run any shell command as the server's user, so the directory check guarded nothing
 and only refused folders in the web app; the digest made a lost token unrecoverable and every
@@ -17,12 +17,12 @@ restart of a service unable to show its address again.
 
 ## Decision
 
-- `~/.noeta/server-token` (owner-only, mode 0600) holds the token itself. A file an older
-  noeta left holding only a digest is replaced by a new token on the next start.
-- `NOETA_SERVER_TOKEN` set on the server still wins and is written nowhere.
-- Clients on the same machine (`noeta --server`, `noeta acp --server`) take
-  `NOETA_SERVER_TOKEN`, else the file (`noeta/cli/server_token.py`).
-- Every `noeta serve` start prints the addresses to open with the token in the fragment
+- `~/.memex/server-token` (owner-only, mode 0600) holds the token itself. A file an older
+  Memex Code left holding only a digest is replaced by a new token on the next start.
+- `MEMEX_SERVER_TOKEN` set on the server still wins and is written nowhere.
+- Clients on the same machine (`memex --server`, `memex acp --server`) take
+  `MEMEX_SERVER_TOKEN`, else the file (`memex_code/cli/server_token.py`).
+- Every `memex serve` start prints the addresses to open with the token in the fragment
   (`http://<host>:<port>/#token=…`); `--no-token` (loopback only) prints them without.
 - A request's `cwd` (a task's, a project's, the folder picker's) may be any directory; only one
   that does not exist or is not a directory is refused. `--allow-root` is gone.

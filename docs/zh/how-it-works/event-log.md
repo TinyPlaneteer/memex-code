@@ -1,16 +1,16 @@
 # 任务就是一条日志
 
-noeta 的每个任务都是一条只追加的事件日志。本页讲日志里记了什么、任务状态和下一次模型请求怎样从日志算出来，以及快照怎样让这件事变快，同时又绝不变成第二份“真相”。
+Memex Code 的每个任务都是一条只追加的事件日志。本页讲日志里记了什么、任务状态和下一次模型请求怎样从日志算出来，以及快照怎样让这件事变快，同时又绝不变成第二份“真相”。
 
 ## 为什么用日志
 
 一个任务可能跑几分钟，也可能跑好几天；它调用有副作用的工具，等人回话，还得扛住崩溃、在进程和机器之间搬家。它的状态总得放在某个地方：进程内存里、原地更新的数据库行里，或者一条日志里。
 
-noeta 放在日志里（[ADR-001](https://github.com/initxy/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)）：
+Memex Code 放在日志里（[ADR-001](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)）：
 
-- 日志里只有少数几种固定的事件类型（`noeta/core/events.py`）。
-- 任务状态是日志的**折叠**（fold）结果：按顺序读事件，一条条应用上去。不做 I/O，不看时钟，没有随机数（`noeta/core/loop/state.py`）。
-- 下一次模型请求是这个状态的**纯函数**（`noeta/core/loop/request.py`）。
+- 日志里只有少数几种固定的事件类型（`memex_code/core/events.py`）。
+- 任务状态是日志的**折叠**（fold）结果：按顺序读事件，一条条应用上去。不做 I/O，不看时钟，没有随机数（`memex_code/core/loop/state.py`）。
+- 下一次模型请求是这个状态的**纯函数**（`memex_code/core/loop/request.py`）。
 - `tasks` 表里的那一行是日志的投影，每次追加时在同一个事务里一起写。
 
 这样一来，崩溃恢复、换一台机器接着跑、分叉对话、回退、审计、精确复用提示词缓存，全都是同一个操作：折叠日志。
@@ -34,7 +34,7 @@ noeta 放在日志里（[ADR-001](https://github.com/initxy/noeta/blob/main/docs
 
 每种事件的每个字段见[事件参考](../reference/events.md)。
 
-种类刻意很少。插件要记住什么，就写一条 `ExtensionRecorded(extension, kind, data)`，由它自己的 `reduce` 折叠；内核自己的流水账（设了一个定时器、任务用了哪些插件、这一轮失败了）也用这同一种事件，记在 `extension="core"` 名下，每种 kind 在 `noeta/core/records.py` 里有一个确定的格式。加一项能力从来不用加事件类型，所以旧版前端总能读懂新版任务的日志。
+种类刻意很少。插件要记住什么，就写一条 `ExtensionRecorded(extension, kind, data)`，由它自己的 `reduce` 折叠；内核自己的流水账（设了一个定时器、任务用了哪些插件、这一轮失败了）也用这同一种事件，记在 `extension="core"` 名下，每种 kind 在 `memex_code/core/records.py` 里有一个确定的格式。加一项能力从来不用加事件类型，所以旧版前端总能读懂新版任务的日志。
 
 ## 日志长什么样
 
@@ -69,7 +69,7 @@ noeta 放在日志里（[ADR-001](https://github.com/initxy/noeta/blob/main/docs
 
 ## 折叠
 
-`noeta/core/loop/state.py` 里的 `apply(state, recorded, reducers)` 把一条事件折进 `TaskState`，`fold` 把所有事件依次折进去。状态里存的是下一步需要的东西：
+`memex_code/core/loop/state.py` 里的 `apply(state, recorded, reducers)` 把一条事件折进 `TaskState`，`fold` 把所有事件依次折进去。状态里存的是下一步需要的东西：
 
 - `messages`——模型看到的对话（压缩之后的），以及每条消息来自哪个日志序号；
 - `calls`——最近一次回复里还没全部得到结果的工具调用，每个都标着已开始、已完成或正在等待；
@@ -77,15 +77,15 @@ noeta 放在日志里（[ADR-001](https://github.com/initxy/noeta/blob/main/docs
 - 计数：`steps_in_turn`、`model_attempts`、`usage`、`tool_calls`；
 - `ext`——每个插件自己的状态，按插件名存放，由插件的 `reduce` 构建。
 
-然后 `noeta/core/loop/decide.py` 里的 `next_action(state, one_shot=..., max_steps=...)` 只看状态和代理的两项设置，决定工人下一步做什么（调用模型、执行调用、恢复被打断的调用、等待、结束……）。[任务的一步](./one-step.md)会逐项讲。
+然后 `memex_code/core/loop/decide.py` 里的 `next_action(state, one_shot=..., max_steps=...)` 只看状态和代理的两项设置，决定工人下一步做什么（调用模型、执行调用、恢复被打断的调用、等待、结束……）。[任务的一步](./one-step.md)会逐项讲。
 
-折叠不做 I/O。`pyproject.toml` 里有一条引用规则专门管它：`noeta.core.loop` 不准引用运行器、存储和 provider。同样的事件永远得到同样的状态，恢复的全部基础就在这里。
+折叠不做 I/O。`pyproject.toml` 里有一条引用规则专门管它：`memex_code.core.loop` 不准引用运行器、存储和 provider。同样的事件永远得到同样的状态，恢复的全部基础就在这里。
 
-插件的 `reduce(state, kind, data)` 也必须同样是纯的。它只看到自己的记录（以及它在 `Extension.folds` 里声明要一起折叠的那些插件的记录），外加内核的一种记录：`core.erased`，在人的消息被从对话里抹掉时出现（提示词被拦下，[ADR-026](https://github.com/initxy/noeta/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)）。
+插件的 `reduce(state, kind, data)` 也必须同样是纯的。它只看到自己的记录（以及它在 `Extension.folds` 里声明要一起折叠的那些插件的记录），外加内核的一种记录：`core.erased`，在人的消息被从对话里抹掉时出现（提示词被拦下，[ADR-026](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)）。
 
 ## 请求是状态的函数 {#the-request-is-a-function-of-the-state}
 
-`noeta/core/loop/request.py` 里的 `build_request(state, ...)` 组装模型请求：
+`memex_code/core/loop/request.py` 里的 `build_request(state, ...)` 组装模型请求：
 
 - 系统提示词分成两个带缓存的块，和 Claude Code 发的一样：代理的身份那一行，然后是代理的提示词，各插件提供的内容按顺序插在里面；
 - 消息就是 `state.messages`，原样不动；
@@ -96,11 +96,11 @@ noeta 放在日志里（[ADR-001](https://github.com/initxy/noeta/blob/main/docs
 
 ## 日志是唯一完整的记录
 
-从 [ADR-030](https://github.com/initxy/noeta/blob/main/docs/adr/030-the-log-is-the-only-full-transcript.md) 起，折叠只保留下一步需要的东西。压缩之后，`state.messages` 是摘要加上摘要之后的内容，而不是发过的每一条消息。完整的东西都在日志里。
+从 [ADR-030](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/030-the-log-is-the-only-full-transcript.md) 起，折叠只保留下一步需要的东西。压缩之后，`state.messages` 是摘要加上摘要之后的内容，而不是发过的每一条消息。完整的东西都在日志里。
 
 <Diagram name="core-log-vs-fold" />
 
-- 保存对话记录、审计、回退，都去读日志（`noeta/plugins/compaction/transcript.py` 会重新折叠日志，遇到 `history_from` 就顺着读进源任务的日志）。
+- 保存对话记录、审计、回退，都去读日志（`memex_code/plugins/compaction/transcript.py` 会重新折叠日志，遇到 `history_from` 就顺着读进源任务的日志）。
 - 插件如果需要压缩之前的某件事，就在事情发生时把它记进自己的状态（`tool_search` 插件记已加载的工具，记忆插件记读过的页面），和工具结果写在同一次追加里。
 - 折叠里唯一还随调用次数增长的是 `TaskState.call_ids`（每次调用几十个字节），用来保证即使网关重复使用工具调用 id，整个任务里的 id 也不重复。
 
@@ -108,7 +108,7 @@ noeta 放在日志里（[ADR-001](https://github.com/initxy/noeta/blob/main/docs
 
 ## 接续另一个任务的对话
 
-`TaskCreated.history_from` 让一个任务从另一个任务的对话开始：先折叠源任务日志里 `history_through` 之前的部分，再折叠新任务自己的事件。分叉、回退、恢复一个子代理，都是这么做的。创建任务时如果没给 `history_through`，就钉在源任务当时的最后一个序号上（`noeta.core.store.pin_history`），这样源任务以后再长，也不会改变新任务折叠出的结果。
+`TaskCreated.history_from` 让一个任务从另一个任务的对话开始：先折叠源任务日志里 `history_through` 之前的部分，再折叠新任务自己的事件。分叉、回退、恢复一个子代理，都是这么做的。创建任务时如果没给 `history_through`，就钉在源任务当时的最后一个序号上（`memex_code.core.store.pin_history`），这样源任务以后再长，也不会改变新任务折叠出的结果。
 
 源任务的状态经由 `continued()` 带过来：压缩后的对话，以及每个插件的状态（经由 `Extension.continue_state`）；和源任务那次运行绑定的东西（它的收件箱、定时器、子任务、没结束的那一轮）都不带。源任务里还没结束的调用，在副本里会得到一个结果，说明它们是在原来那段对话里跑的。
 
@@ -116,21 +116,21 @@ noeta 放在日志里（[ADR-001](https://github.com/initxy/noeta/blob/main/docs
 
 没有单独的大对象存储。事件整条存进存储的 `events` 表，格式是 msgspec 的 JSON 字节（Postgres 上用 `bytea`，所以工具输出里带 `\u0000` 也不会让追加失败）。
 
-让日志保持小巧的是大输出规则，这是内核的规则（`noeta/core/large_output.py`）：工具结果超过上限（默认 50,000 个字符；一次回复里所有结果加起来 200,000），就把全文存成一个文件，放在任务自己的目录里、溢出目录（spill root）之下，通过任务的执行环境写入；日志里只留预览和路径。模型需要时用 `Read` 去读剩下的部分，不管接下来是哪个工人在跑这个任务。见[上下文、缓存与压缩](./context.md)。
+让日志保持小巧的是大输出规则，这是内核的规则（`memex_code/core/large_output.py`）：工具结果超过上限（默认 50,000 个字符；一次回复里所有结果加起来 200,000），就把全文存成一个文件，放在任务自己的目录里、溢出目录（spill root）之下，通过任务的执行环境写入；日志里只留预览和路径。模型需要时用 `Read` 去读剩下的部分，不管接下来是哪个工人在跑这个任务。见[上下文、缓存与压缩](./context.md)。
 
 ## 快照 {#snapshots}
 
-每次认领都把很长的日志从头折叠一遍会越来越慢：任务每次等待、崩溃、换机器之后都要被重新认领，代价会随任务年龄增长。**快照**是任务在某个序号时的折叠结果，存下来之后，认领时只要折叠快照加上它之后的事件（[ADR-006](https://github.com/initxy/noeta/blob/main/docs/adr/006-fold-snapshots.md)）。
+每次认领都把很长的日志从头折叠一遍会越来越慢：任务每次等待、崩溃、换机器之后都要被重新认领，代价会随任务年龄增长。**快照**是任务在某个序号时的折叠结果，存下来之后，认领时只要折叠快照加上它之后的事件（[ADR-006](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/006-fold-snapshots.md)）。
 
 <Diagram name="core-snapshot" />
 
-**什么时候写。**每次追加之后（认领时刚加载完也算），当日志比最新快照多出至少 `Runtime.snapshot_every` 条事件（默认 100；`noeta worker --snapshot-every`，`0` 表示从不写），**并且**这些事件编码后的字节数至少是快照大小的十分之一（`SNAPSHOT_GROWTH`），就写一份新的（`noeta/core/runner/snapshotting.py`）。把间隔和快照大小挂钩，快照的大小就按几何级数增长，写入的总字节数保持在日志大小的 11 倍左右以内，而认领时要折叠的事件最多只有快照字节数的十分之一。用固定间隔时，一条 21,627 条事件的日志写了 699 MiB 快照（日志的 91 倍）；换成这条规则后是 75 MiB（[ADR-012](https://github.com/initxy/noeta/blob/main/docs/adr/012-snapshots-follow-state-size.md)）。
+**什么时候写。**每次追加之后（认领时刚加载完也算），当日志比最新快照多出至少 `Runtime.snapshot_every` 条事件（默认 100；`memex worker --snapshot-every`，`0` 表示从不写），**并且**这些事件编码后的字节数至少是快照大小的十分之一（`SNAPSHOT_GROWTH`），就写一份新的（`memex_code/core/runner/snapshotting.py`）。把间隔和快照大小挂钩，快照的大小就按几何级数增长，写入的总字节数保持在日志大小的 11 倍左右以内，而认领时要折叠的事件最多只有快照字节数的十分之一。用固定间隔时，一条 21,627 条事件的日志写了 699 MiB 快照（日志的 91 倍）；换成这条规则后是 75 MiB（[ADR-012](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/012-snapshots-follow-state-size.md)）。
 
 **怎么写。**在后台，从上一份快照之后**已经存进存储的**事件折叠而来，从不拿工人手里的实时状态，所以快照一定就是折叠日志得到的结果。状态必须能原样解码回来才会保存（`snapshots.encode`）；某个插件的状态没法被编码如实承载时，这个任务就不写快照，绝不写一份错的。写快照不需要认领：它是日志前缀的折叠结果，而日志前缀永远不变。
 
-**按折叠代码定版本。**快照的版本是一个哈希，算进了内核负责折叠的模块（`events`、`records`、`types`、`loop/state`，以及它们在 noeta 里引用到的所有模块）、代理名、每个插件的版本记录（名字、来源、版本号或文件哈希、参数），以及每个插件的类和它们引用的模块的源码（`noeta/core/snapshots.py`）。源码哈希每个进程只算一次（工人启动时，或者第一次遇到某个代理时），所以磁盘上的代码升级了，正在跑的工人打上的版本也不会变。工人只用和自己同版本的快照，否则就从头折叠日志。升级或改插件只会让快照用不上，永远不会让旧的折叠规则被套用。手工维护版本号的方案被否掉了，因为忘了改号就会折叠出错误的结果。
+**按折叠代码定版本。**快照的版本是一个哈希，算进了内核负责折叠的模块（`events`、`records`、`types`、`loop/state`，以及它们在 Memex Code 里引用到的所有模块）、代理名、每个插件的版本记录（名字、来源、版本号或文件哈希、参数），以及每个插件的类和它们引用的模块的源码（`memex_code/core/snapshots.py`）。源码哈希每个进程只算一次（工人启动时，或者第一次遇到某个代理时），所以磁盘上的代码升级了，正在跑的工人打上的版本也不会变。工人只用和自己同版本的快照，否则就从头折叠日志。升级或改插件只会让快照用不上，永远不会让旧的折叠规则被套用。手工维护版本号的方案被否掉了，因为忘了改号就会折叠出错误的结果。
 
-**两个版本同时存在。**每个任务最多保留 `SNAPSHOT_VERSIONS`（2）份，每个折叠版本一份，这样滚动升级期间新旧两个版本的工人不会互相覆盖（[ADR-023](https://github.com/initxy/noeta/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)）。
+**两个版本同时存在。**每个任务最多保留 `SNAPSHOT_VERSIONS`（2）份，每个折叠版本一份，这样滚动升级期间新旧两个版本的工人不会互相覆盖（[ADR-023](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)）。
 
 **结束时删除。**结束任务的那次追加会在同一个事务里删掉它的快照，`put_snapshot` 也不会给已结束的任务留快照：已结束的任务不会再被认领。
 

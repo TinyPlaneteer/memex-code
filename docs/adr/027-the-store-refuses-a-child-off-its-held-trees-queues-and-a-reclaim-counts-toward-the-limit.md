@@ -19,19 +19,19 @@ back a dead worker's task while its tenant's next task ran, two running at a lim
 
 - A hold keeps the queues it was taken with (`tree_holds.queues`, a column added in place;
   NULL from an older hold, which is not checked). `Store.append` raises
-  `noeta.core.errors.UnservedQueue` for a created child of a held tree on a queue the hold did
-  not name, writing nothing (`noeta/core/store.py`). On Postgres the append first takes the
+  `memex_code.core.errors.UnservedQueue` for a created child of a held tree on a queue the hold did
+  not name, writing nothing (`memex_code/core/store.py`). On Postgres the append first takes the
   tree's hold lock shared, as a claim does, so a hold being taken is waited for and seen
-  (`noeta/backends/stores/postgres.py`).
+  (`memex_code/backends/stores/postgres.py`).
 - The runner turns a refused tool call into ADR-024's tool error naming the queue, dropping
   the records its hooks staged with the child, and drops a refused hook flush with a warning
-  (`noeta/core/runner/calls.py`). ADR-024's earlier checks stay, so the usual refusal comes
+  (`memex_code/core/runner/calls.py`). ADR-024's earlier checks stay, so the usual refusal comes
   before the hooks run.
 - Taking back a running task whose lease ran out is limited by its tenant's running limit
   like any claim, on every store; Postgres counts under the tenant lock for every claim of a
   limited tenant.
 
-The store contract tests (`noeta/testing/store_contract.py`) check both rules.
+The store contract tests (`memex_code/testing/store_contract.py`) check both rules.
 
 ## Rationale
 

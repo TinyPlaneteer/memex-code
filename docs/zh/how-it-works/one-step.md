@@ -1,6 +1,6 @@
 # 任务的一步
 
-本页跟着一个工人走完对某个任务的一次认领：它怎么接手任务，每一步做什么，一次模型调用和一批工具调用怎么跑，这一步又怎么收尾。代码在 `noeta/core/runner/`（`Runtime` 负责认领和调度，`TaskRun` 跑一次认领；`model.py`、`calls.py`、`closing.py` 分别是模型这一步、工具这一步、以及一轮的几种收尾方式）和 `noeta/core/loop/decide.py`（决定下一步做什么）。
+本页跟着一个工人走完对某个任务的一次认领：它怎么接手任务，每一步做什么，一次模型调用和一批工具调用怎么跑，这一步又怎么收尾。代码在 `memex_code/core/runner/`（`Runtime` 负责认领和调度，`TaskRun` 跑一次认领；`model.py`、`calls.py`、`closing.py` 分别是模型这一步、工具这一步、以及一轮的几种收尾方式）和 `memex_code/core/loop/decide.py`（决定下一步做什么）。
 
 <Diagram name="core-step" />
 
@@ -12,9 +12,9 @@
 
 ## 接手一个任务
 
-一个工人进程跑一个 `Runtime`（`noeta/core/runner/runtime.py`）。`Runtime.serve` 在有空位时认领可以跑的任务（空位数是 `concurrency`，默认 8；`noeta worker --concurrency`），每次认领交给一个 `TaskRun` 去跑。只要存储报告了一个可能让任务变得可认领的变化（建了任务、有投递、有认领被交还），它就去找活干；否则每隔 `poll_interval`（0.5 秒）看一次。
+一个工人进程跑一个 `Runtime`（`memex_code/core/runner/runtime.py`）。`Runtime.serve` 在有空位时认领可以跑的任务（空位数是 `concurrency`，默认 8；`memex worker --concurrency`），每次认领交给一个 `TaskRun` 去跑。只要存储报告了一个可能让任务变得可认领的变化（建了任务、有投递、有认领被交还），它就去找活干；否则每隔 `poll_interval`（0.5 秒）看一次。
 
-接着 `TaskRun.run`（`noeta/core/runner/task.py`）依次：
+接着 `TaskRun.run`（`memex_code/core/runner/task.py`）依次：
 
 1. 启动**续租**，每过三分之一租期续一次。
 2. **加载**任务：如果有和本工人折叠版本相同的快照，就读快照，再折叠它之后的事件；否则从头折叠整条日志，先折叠它接续的那段对话（[任务就是一条日志](./event-log.md#snapshots)）。按日志里记的名字找到任务的代理。工人没有这个代理时，任务以 `failed` 结束，好让等着它的父任务知道。
@@ -50,14 +50,14 @@
 
 ## 模型这一步
 
-`call_model`（`noeta/core/runner/model.py`）：
+`call_model`（`memex_code/core/runner/model.py`）：
 
 1. **防止崩溃死循环。**如果连续三条 `ModelCalled` 都没有回复（每次调用时工人都死了），这一轮以 `llm_error` 失败，不再无限重试。
 2. 按折叠出的状态**组装请求**（`build_request`；见[任务就是一条日志](./event-log.md#the-request-is-a-function-of-the-state)）。
 3. **提醒（reminders）。**每个插件的 `reminders(view)` 返回给模型看的、不算人说的话的文字（Claude Code 的 `<system-reminder>` 备注、召回的记忆、待办提醒）。它们先记进日志，再放进请求，这样重新组装出的请求还是同一份。
 4. **`before_model`。**每个插件都可以改请求。hook 也可以不调用模型就结束这一轮（`TurnDone`，比如 `/compact`），让工人按新状态重新组装请求（`RequestStale`，压缩之后），或者让这一轮失败（`TurnFailed`）。
 5. **追加 `ModelCalled`**，带上请求的哈希，然后才发出去。
-6. 经由 `complete_with_retries`（`noeta/core/retry.py`）**调用 provider**。回复是流式的：每段文字推给正在实时观看的前端（`Runtime.on_delta`；跨机器时经 Postgres 通知转发），从不进日志。
+6. 经由 `complete_with_retries`（`memex_code/core/retry.py`）**调用 provider**。回复是流式的：每段文字推给正在实时观看的前端（`Runtime.on_delta`；跨机器时经 Postgres 通知转发），从不进日志。
 7. **追加 `ModelReplied`。**provider 没给 id 或者重复用了 id 的工具调用，先换成在本任务里唯一的 id，因为答复、批准、子任务 id 都按调用 id 对应。
 
 有几种回复不会原样记下：
@@ -83,7 +83,7 @@
 
 ## 工具这一步
 
-`run_calls`（`noeta/core/runner/calls.py`）按顺序处理回复里的工具调用。
+`run_calls`（`memex_code/core/runner/calls.py`）按顺序处理回复里的工具调用。
 
 **过关卡之前先查。**调用了请求里被扣下的工具（还没加载的延迟加载工具），直接拒绝。参数不符合工具的 JSON schema，拒绝并列出问题（Claude Code 也是这么查的）；声明了不检查参数的工具（MCP 工具）除外。人已经拒绝过的调用，拒绝，同一次回复里排在它后面的调用也一律拒绝；等这次回复的结果都落地后停下这一轮。
 
@@ -100,7 +100,7 @@
 
 **执行。**放行的调用会分组：连续的只读调用一起跑，同时最多 10 个；其他调用一个一个按顺序跑。工具声明了 `run_last` 的调用（交给子代理的那种）放到这次回复的其他调用之后。每一组，工人先为组里每个调用追加 `ToolStarted`，**然后**才执行。每个工具拿到一个 `ToolContext`：任务的执行环境、写插件记录的方法、安排子任务、往收件箱投递、保留认领，以及一个 `idempotency_key`（`<任务 id>:<调用 id>`）。
 
-**结果。**工具抛了异常，得到的是一个带着异常信息的报错结果，而不是任务死掉。接着内核套用结果上限（过大的结果存成文件、只留预览，`noeta/core/large_output.py`），依次调用每个插件的 `after_tool`，然后在一次追加里写下 `ToolFinished`、工具产生的记录、以及它安排的子任务（停下来等待的调用，子任务也和它的 park 记录在同一次追加里写下）。所以子任务只有在父任务的调用完成或停下来等待时才存在，重试的调用也永远不会造出第二个子任务。
+**结果。**工具抛了异常，得到的是一个带着异常信息的报错结果，而不是任务死掉。接着内核套用结果上限（过大的结果存成文件、只留预览，`memex_code/core/large_output.py`），依次调用每个插件的 `after_tool`，然后在一次追加里写下 `ToolFinished`、工具产生的记录、以及它安排的子任务（停下来等待的调用，子任务也和它的 park 记录在同一次追加里写下）。所以子任务只有在父任务的调用完成或停下来等待时才存在，重试的调用也永远不会造出第二个子任务。
 
 **停下来等待（park）。**需要等待的工具不返回结果，而是返回 `ToolOutput(park=...)`：等人回答提问，或者等它创建的子任务。工人记下哪个调用在等什么（`core/parked`），等没有别的可以执行了，就追加 `Waiting`。见[等待与唤醒](./waiting.md)。
 
