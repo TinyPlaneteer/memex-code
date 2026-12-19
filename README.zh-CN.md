@@ -36,7 +36,7 @@
 任务一个进程都不占。单机用 SQLite 也照样能跑，可以在终端里直接用，也可以嵌进 Python 程序。
 
 <p align="center">
-  <img alt="Memex Code 的终端界面在修一个失败的测试" src="https://raw.githubusercontent.com/TinyPlaneteer/memex-code/main/tui/screenshots/transcript.svg" width="760">
+  <img alt="Memex Code 欢迎界面（v2.1.99）" src="https://raw.githubusercontent.com/TinyPlaneteer/memex-code/main/tui/screenshots/memex-code-welcome.png" width="760">
 </p>
 
 ## 亮点
