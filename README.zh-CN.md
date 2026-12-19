@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TinyPlaneteer/memex-code/main/docs/assets/logo/noeta-logo-dark.svg">
-    <img alt="Memex Code" src="https://raw.githubusercontent.com/TinyPlaneteer/memex-code/main/docs/assets/logo/noeta-logo-light.svg" height="88">
-  </picture>
+  <h1 align="center">Memex Code</h1>
 </p>
 
 <h3 align="center">兼容 Claude Code、可以自己部署成多机集群的编程智能体。</h3>
