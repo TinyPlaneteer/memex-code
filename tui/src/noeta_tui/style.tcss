@@ -1,0 +1,102 @@
+/* The terminal's own background and text colour show through (an ANSI
+   theme); lines and the scrollbar are its grey. */
+Screen { layout: vertical; background: transparent; }
+#transcript, .agent-log { height: 1fr; padding: 0 1; scrollbar-size-vertical: 1; scrollbar-color: ansi_bright_black; scrollbar-color-hover: ansi_white; scrollbar-color-active: ansi_white; scrollbar-background: transparent; scrollbar-background-hover: transparent; scrollbar-background-active: transparent; }
+
+.welcome { border: round ansi_bright_black; padding: 1 2; margin: 0 0 1 0; width: auto; max-width: 100%; height: auto; }
+.welcome-logo { width: auto; padding: 0 3 0 0; }
+.welcome-info { width: auto; text-style: bold; }
+.user-message { margin: 1 0 0 0; padding: 0 1 0 0; }
+.thinking { margin: 1 0 0 2; height: auto; }
+.row { height: auto; margin: 1 0 0 0; }
+.bullet { width: 2; }
+.assistant-message { width: 1fr; margin: 0; padding: 0; }
+/* A reply reads like Claude Code's: its blocks one blank line apart and none
+   above the first (beside the bullet), headings bold in the text colour,
+   inline code in one soft colour, code blocks without blank padding.
+   (`*:last-child` would make every widget's place matter: each mount would
+   restyle all its siblings.) */
+.assistant-message > * { margin: 0 0 1 0; }
+.assistant-message > MarkdownBlock:last-child { margin: 0; }
+/* A finished reply: its pieces (text, tables), the last one marked. */
+.reply { height: auto; }
+.reply > .-last { margin: 0; }
+/* A reply being streamed: its blocks done, then the one being written. */
+.streaming { height: auto; width: 1fr; }
+.streaming > .reply { margin: 0 0 1 0; }
+.assistant-message MarkdownHeader { margin: 0 0 1 0; color: $foreground; background: transparent; text-style: bold; content-align: left top; width: 1fr; }
+.assistant-message MarkdownFence > Label { padding: 0 2; }
+.assistant-message MarkdownTableContent > .header { color: $foreground; }
+.assistant-message MarkdownBlock > .code_inline { color: #b1b9f9; background: transparent; }
+.assistant-message MarkdownBlock:light > .code_inline { color: #5769f7; }
+.notice { text-style: dim; margin: 1 0 0 0; }
+.notice.-error { color: $error; }
+.worked { margin: 1 0 0 0; }
+.command-output { margin: 1 0 0 2; height: auto; }
+
+.tool-call { height: auto; margin: 1 0 0 0; }
+.tool-head { height: auto; }
+.tool-body { height: auto; }
+.tool-note { height: auto; }
+.tool-group { height: auto; }
+.group-head { height: auto; margin: 1 0 0 0; }
+/* A call that runs or waits in a folded run shows under the run's line. */
+.tool-group > .tool-call.-live { margin: 0 0 0 2; }
+/* A run of one call: the run's line is the call's, its result right under it. */
+.tool-group > .tool-call.-single { margin: 0; }
+.approval-diff { padding: 0 2 1 2; }
+
+.approval { border-top: solid $warning; padding: 0 1; margin: 1 0; height: auto; }
+.approval-title { color: $warning; }
+.approval-prompt { padding: 1 2; }
+.approval-result { text-style: dim; }
+.choices { height: auto; margin: 1 0 0 0; }
+.hint { text-style: dim; margin: 1 0 0 0; }
+
+/* The agent's questions, as Claude Code's dialog: a grey rule above, the
+   tabs and the question, the options (left of a preview when they have
+   one), the "Type something." box, then "Chat about this" and the keys. */
+.question { border-top: solid ansi_bright_black; padding: 0 1; margin: 1 0; height: auto; }
+.question-head { height: auto; }
+.question-body { height: auto; margin: 1 0 0 0; }
+.question-options { width: 1fr; height: auto; }
+.question.-previews .question-options { width: 32; }
+.question-preview { width: 1fr; height: auto; border: round ansi_bright_black; padding: 0 1; }
+.question-other { height: 1; }
+.question-other-mark { width: auto; height: 1; }
+.question-other-line, .question-other-line:focus { border: none; height: 1; padding: 0; width: 1fr; background: transparent; }
+.question-foot { height: auto; }
+
+#overlay { height: auto; }
+.picker { border-top: solid $secondary; padding: 0 1; height: auto; }
+.picker-title { color: $secondary; }
+
+#spinner { height: 1; padding: 0 1; margin: 1 0 0 0; }
+#tasks { height: auto; padding: 0 1; }
+#queued { height: auto; padding: 0 1; }
+#attachments { height: 1; padding: 0 1; }
+#prompt-box { height: auto; border: round ansi_bright_black; margin: 1 0 0 0; }
+#prompt-box.-bash, #prompt-box.-bash:focus-within { border: round #fd5db1; }
+#marker { width: 2; padding: 0 0 0 1; }
+#prompt { height: auto; max-height: 10; min-height: 1; width: 1fr; border: none; background: transparent; }
+#prompt .text-area--cursor-line { background: transparent; }
+#prompt .text-area--placeholder { color: ansi_default; text-style: dim; }
+#prompt .text-area--cursor { background: ansi_default; color: ansi_default; text-style: reverse; }
+#completions { height: 8; padding: 0 2; text-wrap: nowrap; text-overflow: ellipsis; }
+#shortcuts { height: auto; padding: 0 1; }
+#footer { height: 1; padding: 0 2; }
+#hints { width: 1fr; padding: 0 2 0 0; }
+#status { width: auto; }
+#agents { height: auto; padding: 0 2; margin: 1 0 0 0; }
+#agents:focus { background: transparent; }
+
+.agent-view { height: 1fr; }
+.agent-head { height: auto; padding: 0 1; border-bottom: solid ansi_bright_black; }
+.agent-hint { height: 1; padding: 0 1; }
+
+.notice.-warn { color: $warning; }
+.plugin-widgets { height: auto; max-height: 12; padding: 0 2; }
+#widgets-above { margin: 1 0 0 0; }
+.plugin-widget { margin: 0; }
+.plugin-widget MarkdownParagraph { margin: 0; }
+#plugin-status { height: 1; padding: 0 2; text-wrap: nowrap; text-overflow: ellipsis; }

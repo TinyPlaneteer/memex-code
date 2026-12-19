@@ -1,0 +1,171 @@
+# ==============================================================================
+# 模块名称: textual_input_compat 回归测试
+# 版本: v1.0.2-20261219234330
+# 更新时间: 2026-12-19 23:43:30 UTC+8
+# 总函数数: 7
+# File Name: test_textual_input_compat.py
+# File Path: /opt/memex-code/tui/tests/test_textual_input_compat.py
+# 项目: noeta-tui
+# 基于: 最优解方案 v1 C3 与 Textual 8.2.8 linux_driver
+# ------------------------------------------------------------------------------
+# 函数清单:
+# 1. test_utf8_invalid_bytes_ignored() - 非法 UTF-8 字节被忽略
+# 2. test_x10_mouse_report_high_bytes() - X10 鼠标上报高位坐标字节不抛异常
+# 3. test_split_multibyte_char_kept() - 跨 decode 调用的多字节字符保持完整
+# 4. test_install_idempotent_and_other_errors_kept() - 重复安装幂等且严格模式仍报错
+# 5. test_mode_report_reply_stripped() - DECRPM 应答被过滤且保留普通文本
+# 6. test_mode_report_reply_split_chunks_stripped() - 跨 chunk 的 DECRPM 应答被过滤
+# 7. test_exit_restore_writes_sequences() - 正常返回与异常路径都会恢复终端
+# 技术栈: Python 3.11+, pytest, Textual 8.2.8
+# 相关文件: tui/src/noeta_tui/textual_input_compat.py
+# 变更日志:
+#   v1.0.0-20261219165230 (2026-12-19 16:52:30 UTC+8) 新增 4 个驱动解码兼容回归用例
+#   v1.0.2-20261219234330 (2026-12-19 23:43:30 UTC+8) 新增 DECRPM 过滤与退出恢复回归用例
+# ==============================================================================
+"""Textual 8.2.8 linux_driver 输入解码兼容的回归测试。"""
+
+from __future__ import annotations
+
+import sys
+import termios
+
+import pytest
+from textual._xterm_parser import XTermParser
+from textual.drivers import linux_driver
+
+import noeta_tui
+from noeta.host.app import FrontEndStart
+from noeta_tui import textual_input_compat
+
+
+def test_utf8_invalid_bytes_ignored() -> None:
+    textual_input_compat.install()
+    decoder = linux_driver.getincrementaldecoder("utf-8")()
+    text = decoder.decode(b"\x1b[MC\x83\x82.")
+    assert text.startswith("\x1b[MC")
+    assert text.endswith(".")
+
+
+def test_x10_mouse_report_high_bytes() -> None:
+    textual_input_compat.install()
+    for value in range(0x80, 0x100):
+        decoder = linux_driver.getincrementaldecoder("utf-8")()
+        data = b"\x1b[M" + bytes([0x20, 0x20, value])
+        decoder.decode(data, final=True)
+
+
+def test_split_multibyte_char_kept() -> None:
+    textual_input_compat.install()
+    decoder = linux_driver.getincrementaldecoder("utf-8")()
+    data = "中".encode("utf-8")
+    first = decoder.decode(data[:1], final=False)
+    second = decoder.decode(data[1:], final=True)
+    assert first + second == "中"
+
+
+def test_install_idempotent_and_other_errors_kept() -> None:
+    textual_input_compat.install()
+    first = linux_driver.getincrementaldecoder
+    textual_input_compat.install()
+    assert linux_driver.getincrementaldecoder is first
+    assert getattr(linux_driver, "_memexcode_input_compat", None) is True
+    strict_decoder = linux_driver.getincrementaldecoder("utf-8")("strict")
+    with pytest.raises(UnicodeDecodeError):
+        strict_decoder.decode(b"\x83")
+
+
+def test_mode_report_reply_stripped() -> None:
+    textual_input_compat.install()
+    parser = XTermParser()
+    messages = list(parser.feed("abc\x1b[?2048;0$ydef"))
+    characters = "".join(getattr(message, "character", "") for message in messages)
+    assert characters == "abcdef"
+    for message in messages:
+        assert "2048" not in repr(message)
+        assert "$y" not in repr(message)
+
+
+def test_mode_report_reply_split_chunks_stripped() -> None:
+    textual_input_compat.install()
+    parser = XTermParser()
+    messages = list(parser.feed("\x1b[?2048;0"))
+    messages.extend(parser.feed("$y"))
+    characters = "".join(getattr(message, "character", "") for message in messages)
+    assert characters == ""
+    for message in messages:
+        assert "2048" not in repr(message)
+        assert "$y" not in repr(message)
+
+
+def test_exit_restore_writes_sequences(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from noeta_tui import app as app_module
+
+    restore_sequence = (
+        "\x1b[?1000l\x1b[?1003l\x1b[?1015l\x1b[?1006l"
+        "\x1b[?2004l\x1b[?2048l\x1b[?25h"
+    )
+    flush_calls: list[tuple[int, int]] = []
+    run_behaviors: list[str] = []
+
+    class _FakeStdin:
+        def fileno(self) -> int:
+            return 0
+
+    class _FakeNoetaApp:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            self.crashed: Exception | None = None
+            self.return_code = 0
+
+        def run(self) -> None:
+            if run_behaviors and run_behaviors[0] == "raise":
+                raise _Boom("boom")
+
+    class _Boom(Exception):
+        pass
+
+    monkeypatch.setattr(sys, "stdin", _FakeStdin())
+    monkeypatch.setattr(
+        termios, "tcflush", lambda fd, queue: flush_calls.append((fd, queue))
+    )
+    monkeypatch.setattr(app_module, "NoetaApp", _FakeNoetaApp)
+    start = FrontEndStart(agent="test", cwd=".", model="test")
+
+    noeta_tui.run(object(), start)
+    out = capsys.readouterr().out
+    assert restore_sequence in out
+    assert len(flush_calls) == 1
+
+    run_behaviors.append("raise")
+    flush_calls.clear()
+    with pytest.raises(_Boom):
+        noeta_tui.run(object(), start)
+    out = capsys.readouterr().out
+    assert restore_sequence in out
+    assert len(flush_calls) == 1
+
+# ==============================================================================
+# 模块名称: textual_input_compat 回归测试
+# 版本: v1.0.2-20261219234330
+# 更新时间: 2026-12-19 23:43:30 UTC+8
+# 总函数数: 7
+# File Name: test_textual_input_compat.py
+# File Path: /opt/memex-code/tui/tests/test_textual_input_compat.py
+# 项目: noeta-tui
+# 基于: 最优解方案 v1 C3 与 Textual 8.2.8 linux_driver
+# ------------------------------------------------------------------------------
+# 函数清单:
+# 1. test_utf8_invalid_bytes_ignored() - 非法 UTF-8 字节被忽略
+# 2. test_x10_mouse_report_high_bytes() - X10 鼠标上报高位坐标字节不抛异常
+# 3. test_split_multibyte_char_kept() - 跨 decode 调用的多字节字符保持完整
+# 4. test_install_idempotent_and_other_errors_kept() - 重复安装幂等且严格模式仍报错
+# 5. test_mode_report_reply_stripped() - DECRPM 应答被过滤且保留普通文本
+# 6. test_mode_report_reply_split_chunks_stripped() - 跨 chunk 的 DECRPM 应答被过滤
+# 7. test_exit_restore_writes_sequences() - 正常返回与异常路径都会恢复终端
+# 技术栈: Python 3.11+, pytest, Textual 8.2.8
+# 相关文件: tui/src/noeta_tui/textual_input_compat.py
+# 变更日志:
+#   v1.0.0-20261219165230 (2026-12-19 16:52:30 UTC+8) 新增 4 个驱动解码兼容回归用例
+#   v1.0.2-20261219234330 (2026-12-19 23:43:30 UTC+8) 新增 DECRPM 过滤与退出恢复回归用例
+# ==============================================================================
