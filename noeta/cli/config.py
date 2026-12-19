@@ -117,10 +117,14 @@ class MissingAPIKey(ConfigError):
 #: The name the default provider goes by when no ``providers`` table is it.
 DEFAULT_PROVIDER = "default"
 
+#: How an OpenAI-shaped provider echoes reasoning_content/encrypted reasoning back.
+_REASONING_CONTINUATIONS = ("off", "chat", "responses")
+
 
 def _adapter(family: str, base_url: str | None, api_key: str | None,
              headers: Mapping[str, str], cache_ttl: str | None = None,
-             max_request_bytes: int | None = None) -> Provider:
+             max_request_bytes: int | None = None,
+             reasoning_continuation: str | None = None) -> Provider:
     kw: dict[str, Any] = {}
     if headers:
         kw["extra_headers"] = dict(headers)
@@ -132,6 +136,12 @@ def _adapter(family: str, base_url: str | None, api_key: str | None,
             kw["prompt_cache_ttl"] = cache_ttl
     elif cache_ttl:
         raise ConfigError(f"prompt_cache_ttl is an anthropic provider's setting, not {family}'s")
+    if reasoning_continuation is not None:
+        _check_reasoning_continuation(reasoning_continuation, "reasoning_continuation")
+        if family not in ("openai_compat", "openai_responses"):
+            raise ConfigError("reasoning_continuation is an openai provider's setting, "
+                              f"not {family}'s")
+        kw["reasoning_continuation"] = reasoning_continuation
     try:
         return registry.provider(family, base_url=base_url, api_key=api_key, **kw)
     except registry.UnknownName:
@@ -149,7 +159,7 @@ def _adapter(family: str, base_url: str | None, api_key: str | None,
 
 #: The keys of a ``[providers.<name>]`` table.
 _PROVIDER_KEYS = frozenset({"family", "base_url", "api_key", "headers", "models", "list_models",
-                            "prompt_cache_ttl", "max_request_bytes"})
+                            "prompt_cache_ttl", "max_request_bytes", "reasoning_continuation"})
 
 
 @dataclass
@@ -188,6 +198,9 @@ class Settings:
     #: The default provider's request size limit in bytes; ``None``: the
     #: adapter's default.
     max_request_bytes: int | None = None
+    #: OpenAI-shaped providers only: ``off``, ``chat`` or ``responses``;
+    #: ``None`` keeps the adapter default. DeepSeek thinking mode needs ``chat``.
+    reasoning_continuation: str | None = None
     #: Prompt overrides for every task this front end starts (name -> text,
     #: see ``noeta.core.prompts``): ``--system-prompt`` sets ``system/main``,
     #: ``--append-system-prompt`` ``system/main.append``.
@@ -222,7 +235,7 @@ class Settings:
                     f"or api_key in {home_dir.HOME / 'config.toml'}"
                     + self._other_vendor_hint())
         return _adapter(self.provider, self.base_url, key, headers, self.prompt_cache_ttl,
-                        self.max_request_bytes)
+                        self.max_request_bytes, self.reasoning_continuation)
 
     def _other_vendor_hint(self) -> str:
         """For a model that does not look like Claude on the default
@@ -262,7 +275,8 @@ class Settings:
             raise MissingAPIKey(f"no API key for provider {name!r}: set api_key in its "
                                 f"[providers.{name}] table of {home_dir.HOME / 'config.toml'}")
         return _adapter(family, table.get("base_url"), key, headers,
-                        table.get("prompt_cache_ttl"), table.get("max_request_bytes"))
+                        table.get("prompt_cache_ttl"), table.get("max_request_bytes"),
+                        table.get("reasoning_continuation"))
 
     def make_router(self) -> ProviderRouter:
         """Every configured provider behind one ``provider_for(model)``, the
@@ -341,6 +355,7 @@ def load_settings(*, cwd: str | None = None, sources: Collection[str] | None = N
         "store": os.environ.get("NOETA_STORE"),
         "effort": os.environ.get("NOETA_EFFORT"),
         "models_file": os.environ.get("NOETA_MODELS_FILE"),
+        "reasoning_continuation": os.environ.get("NOETA_REASONING_CONTINUATION"),
     }
     # What the settings files say (``/model`` and ``/effort`` save there)
     # outranks config.toml; the environment and the arguments outrank both.
@@ -351,6 +366,8 @@ def load_settings(*, cwd: str | None = None, sources: Collection[str] | None = N
     data["model_efforts"] = dict(found.model_efforts)
     data.update({k: v for k, v in env.items() if v})
     data.update({k: v for k, v in overrides.items() if v is not None})
+    _check_reasoning_continuation(data.get("reasoning_continuation"),
+                                  str(home_dir.HOME / "config.toml"))
     data["effort_given"] = bool(env["effort"] or overrides.get("effort"))
     data["plugins"] = _plugin_tables(data.get("plugins", {}))
     data["channels"] = _plugin_tables(data.get("channels", {}), "channels")
@@ -415,6 +432,7 @@ def _provider_tables(value: Any) -> dict[str, dict[str, Any]]:
         if not isinstance(table.get("headers", {}), dict):
             raise ValueError(f"{where}: headers is a table of strings")
         _check_request_limit(table.get("max_request_bytes"), where)
+        _check_reasoning_continuation(table.get("reasoning_continuation"), where)
         rows = table.get("models", [])
         if not isinstance(rows, list) or not all(
                 (isinstance(r, str) and r) or (isinstance(r, dict) and isinstance(r.get("id"), str))
@@ -430,6 +448,13 @@ def _check_request_limit(value: Any, where: str) -> None:
                               or value <= 0):
         raise ConfigError(f"{where}: max_request_bytes is a positive integer (bytes), "
                           f"got {value!r}")
+
+
+def _check_reasoning_continuation(value: Any, where: str) -> None:
+    """A reasoning_continuation that is set is off, chat or responses."""
+    if value is not None and value not in _REASONING_CONTINUATIONS:
+        raise ConfigError(f"{where}: reasoning_continuation is one of "
+                          f"{', '.join(_REASONING_CONTINUATIONS)}, got {value!r}")
 
 
 def _plugin_tables(value: Any, table: str = "plugins") -> dict[str, dict[str, Any]]:

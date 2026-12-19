@@ -597,3 +597,38 @@ def test_a_model_named_for_two_providers_is_an_error(home: Path) -> None:
     (home / "config.toml").write_text(f'models_file = "{home / "models.json"}"\n' + tables)
     with pytest.raises(ValueError, match=r"models\.json"):
         load_settings()
+
+def test_reasoning_continuation_env_and_provider_table(
+        home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("NOETA_REASONING_CONTINUATION", raising=False)
+    (home / "config.toml").write_text(
+        'model = "deepseek-flash"\nprovider = "openai_compat"\n'
+        'base_url = "https://api.deepseek.com/v1"\napi_key = "k"\n')
+    assert load_settings().reasoning_continuation is None
+    monkeypatch.setenv("NOETA_REASONING_CONTINUATION", "chat")
+    s = load_settings()
+    assert s.reasoning_continuation == "chat"
+    provider = s.make_provider()
+    inner = getattr(provider, "_inner", provider)
+    assert getattr(inner, "_reasoning_continuation", None) == "chat"
+    monkeypatch.delenv("NOETA_REASONING_CONTINUATION")
+    (home / "config.toml").write_text(
+        '[providers.deepseek]\nfamily = "openai_compat"\n'
+        'base_url = "https://api.deepseek.com/v1"\napi_key = "k"\n'
+        'reasoning_continuation = "chat"\nmodels = ["deepseek-flash"]\n')
+    s2 = load_settings()
+    p2 = s2._table_provider("deepseek")
+    inner2 = getattr(p2, "_inner", None) or p2
+    assert getattr(inner2, "_reasoning_continuation", None) == "chat"
+    (home / "config.toml").write_text(
+        'model = "deepseek-flash"\nprovider = "openai_compat"\n'
+        'base_url = "https://api.deepseek.com/v1"\napi_key = "k"\n'
+        'reasoning_continuation = "bogus"\n')
+    with pytest.raises(ValueError, match="reasoning_continuation"):
+        load_settings()
+    (home / "config.toml").write_text(
+        'model = "claude-opus-5-5"\napi_key = "k"\n'
+        'reasoning_continuation = "chat"\n')
+    with pytest.raises(ValueError, match="openai provider's setting"):
+        load_settings().make_provider()
+
