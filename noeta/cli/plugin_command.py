@@ -603,10 +603,10 @@ def _configure(name: str, path: Path, given: list[str]) -> int:
     try:
         notes = plugin_options.configure(name, fields, given)
     except plugin_options.OptionError as exc:
-        print(f"noeta: {exc}", file=sys.stderr)
+        print(f"memex: {exc}", file=sys.stderr)
         return 1
     for note in notes:
-        print(f"noeta: {note}", file=sys.stderr)
+        print(f"memex: {note}", file=sys.stderr)
     return 0
 
 
@@ -629,7 +629,7 @@ def _remove(name: str, *, quiet: bool = False, keep_options: bool = False) -> in
     if quiet:
         return 0
     if not removed and rec is None:
-        print(f"noeta: no plugin {name} in {plugins}", file=sys.stderr)
+        print(f"memex: no plugin {name} in {plugins}", file=sys.stderr)
         return 1
     print(f"removed {name}; running front ends pick it up with /reload-plugins")
     return 0
@@ -649,7 +649,7 @@ def _marketplace_add(source: str) -> int:
                                      f"official marketplace's name, but it is not "
                                      f"{OFFICIAL_SOURCE}; not added")
     except (PluginInstallError, OSError, ValueError) as exc:
-        print(f"noeta: {exc}", file=sys.stderr)
+        print(f"memex: {exc}", file=sys.stderr)
         return 1
     table = _configured()
     before = table.get(name)
@@ -668,7 +668,7 @@ def _configured() -> dict[str, str]:
     notices: list[str] = []
     table = marketplaces(notices)
     for notice in notices:
-        print(f"noeta: {notice}", file=sys.stderr)
+        print(f"memex: {notice}", file=sys.stderr)
     return table
 
 
@@ -685,7 +685,7 @@ def _marketplace_list() -> int:
             print(f"  {e['name']}\t{e['version'] or '-'}\t"
                   f"{e['commit'] or '(pins no commit)'}{installed}")
     for notice in notices:
-        print(f"noeta: {notice}", file=sys.stderr)
+        print(f"memex: {notice}", file=sys.stderr)
     return 0
 
 
@@ -693,7 +693,7 @@ def _marketplace_remove(name: str) -> int:
     table = _configured()
     source = table.pop(name, None)
     if source is None:
-        print(f"noeta: no marketplace {name} (noeta plugin marketplace list)", file=sys.stderr)
+        print(f"memex: no marketplace {name} (noeta plugin marketplace list)", file=sys.stderr)
         return 1
     _save_marketplaces(table)
     _cache_file(source).unlink(missing_ok=True)
@@ -716,27 +716,27 @@ def run(args: argparse.Namespace, cwd: str) -> int:
     if args.plugin_command == "configure":
         path = _installed(args.name)
         if path is None or not _fields(path):
-            print(f"noeta: {args.name} is no installed Claude Code plugin with userConfig "
+            print(f"memex: {args.name} is no installed Claude Code plugin with userConfig "
                   "options", file=sys.stderr)
             return 1
         return _configure(args.name, path, args.config)
     try:
         name, path = install(args.source, marketplace=args.marketplace, commit=args.commit)
     except (PluginInstallError, OSError, ValueError) as exc:
-        print(f"noeta: {exc}", file=sys.stderr)
+        print(f"memex: {exc}", file=sys.stderr)
         return 1
     if path.is_dir() and _fields(path):
         if _configure(name, path, args.config):
             # Not left installed half configured; options kept from before
             # stay (a failed configure writes none).
             _remove(name, quiet=True, keep_options=True)
-            print(f"noeta: {name} was not installed; add it again once its options can be "
+            print(f"memex: {name} was not installed; add it again once its options can be "
                   "kept (--config KEY={env:NAME} keeps a secret in a variable)",
                   file=sys.stderr)
             return 1
     elif args.config:
         _remove(name, quiet=True, keep_options=True)
-        print(f"noeta: --config was given but plugin {name!r} declares no userConfig options; "
+        print(f"memex: --config was given but plugin {name!r} declares no userConfig options; "
               "not installed", file=sys.stderr)
         return 1
     print(f"installed {name} in {path}; it loads in front ends started from now "

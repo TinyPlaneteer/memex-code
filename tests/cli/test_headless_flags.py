@@ -142,7 +142,7 @@ def test_an_unknown_model_is_announced_once(home: Path, tmp_path: Path,
     said = capsys.readouterr().err.splitlines()
     limits = [line for line in said if "gateway-model-x1" in line and "context window" in line]
     assert len(limits) == 1  # once, not from the loader, the front end and the catalog each
-    assert limits[0].startswith("noeta: warning: unknown model 'gateway-model-x1'")
+    assert limits[0].startswith("memex: warning: unknown model 'gateway-model-x1'")
     # ... and its price is in that one notice, not announced again.
     assert [line for line in said if "gateway-model-x1" in line] == limits
 
@@ -184,7 +184,7 @@ def test_stream_json_input_reads_a_regular_file_on_stdin(tmp_path: Path) -> None
              "--output-format", "stream-json", "--verbose", "--cwd", str(work)],
             stdin=stdin, capture_output=True, text=True, env=env, timeout=120, check=False)
     assert done.returncode == 0, done.stderr
-    assert "noeta: not JSON" in done.stderr
+    assert "memex: not JSON" in done.stderr
     out = [json.loads(x) for x in done.stdout.splitlines()]
     [response] = [x for x in out if x["type"] == "control_response"]
     assert response["response"]["request_id"] == "r1"

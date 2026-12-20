@@ -334,7 +334,7 @@ def _piped_stdin() -> str:
         # Not something to wait on (a Windows pipe, a replaced stdin).
         return ""
     if not ready:
-        print(f"noeta: no stdin data received in {STDIN_WAIT:g}s, proceeding without it "
+        print(f"memex: no stdin data received in {STDIN_WAIT:g}s, proceeding without it "
               "(redirect stdin from /dev/null to skip the wait)", file=sys.stderr)
         return ""
     return sys.stdin.read()
@@ -377,21 +377,21 @@ async def run(app: Any, s: Settings, args: argparse.Namespace, *, cwd: str,
     from noeta.host.stream_json import HeadlessOptions, StreamJson, drive, find_latest_task
 
     for flag in _ignored(args):
-        print(f"noeta: {flag} is accepted for compatibility and ignored", file=sys.stderr)
+        print(f"memex: {flag} is accepted for compatibility and ignored", file=sys.stderr)
     output = args.output_format or "text"
     if args.input_format == "stream-json" and output != "stream-json":
-        print("noeta: --input-format=stream-json requires --output-format=stream-json",
+        print("memex: --input-format=stream-json requires --output-format=stream-json",
               file=sys.stderr)
         return 1
     if output == "stream-json" and not args.verbose:
-        print("noeta: --output-format=stream-json requires --verbose", file=sys.stderr)
+        print("memex: --output-format=stream-json requires --verbose", file=sys.stderr)
         return 1
     schema = None
     if args.json_schema:
         try:
             schema = json_schema(args.json_schema)
         except FlagError as exc:
-            print(f"noeta: {exc}", file=sys.stderr)
+            print(f"memex: {exc}", file=sys.stderr)
             return 1
     mode = args.permission_mode
     agent = args.agent or getattr(app, "main_agent", "main")
@@ -400,7 +400,7 @@ async def run(app: Any, s: Settings, args: argparse.Namespace, *, cwd: str,
         if args.continue_last and not resume:
             resume = await find_latest_task(app.client, cwd, agent)
             if resume is None:
-                print("noeta: no task to continue in this directory", file=sys.stderr)
+                print("memex: no task to continue in this directory", file=sys.stderr)
                 return 1
         options = HeadlessOptions(
             agent=agent, model=s.model, cwd=cwd, permission_mode=mode,
@@ -423,16 +423,16 @@ async def run(app: Any, s: Settings, args: argparse.Namespace, *, cwd: str,
         bad: list[str] = []
         if args.input_format == "stream-json":
             result = await drive(conversation, lines=_stdin_lines(bad),
-                                 on_bad_line=lambda e: print(f"noeta: {e}", file=sys.stderr))
+                                 on_bad_line=lambda e: print(f"memex: {e}", file=sys.stderr))
         else:
             text = _prompt_text(args)
             if not text or not text.strip():
-                print("noeta: no prompt (pass one, or pipe it on stdin)", file=sys.stderr)
+                print("memex: no prompt (pass one, or pipe it on stdin)", file=sys.stderr)
                 return 1
             prompt = Message(role="user", content=[Text(text=text)], origin="human")
             result = await drive(conversation, prompt=prompt)
         for problem in bad:
-            print(f"noeta: {problem}", file=sys.stderr)
+            print(f"memex: {problem}", file=sys.stderr)
     if result is None:
         return 0 if args.input_format == "stream-json" else 1
     if output == "json":

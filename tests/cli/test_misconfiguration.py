@@ -20,7 +20,7 @@ def _env(tmp_path: Path, **more: str) -> dict[str, str]:
     home = tmp_path / "home"
     home.mkdir(mode=0o700, exist_ok=True)
     env = {k: v for k, v in os.environ.items()
-           if not k.startswith(("NOETA_", "ANTHROPIC_", "OPENAI_"))}
+           if not k.startswith(("NOETA_", "MEMEX_", "ANTHROPIC_", "OPENAI_"))}
     env.update(NOETA_HOME=str(home), HOME=str(tmp_path / "user"),
                NOETA_STORE=f"sqlite:///{tmp_path / 't.db'}", **more)
     return env
@@ -40,7 +40,7 @@ def test_no_api_key_names_the_variables_to_set(
     assert done.returncode == 1, done.stderr
     assert "Traceback" not in done.stderr, done.stderr
     line = done.stderr.strip().splitlines()[-1]
-    assert line.startswith("noeta: no API key") and "NOETA_API_KEY" in line and also in line
+    assert line.startswith("memex: no API key") and "MEMEX_API_KEY" in line and also in line
 
 
 def test_no_model_names_a_model_a_key_and_the_quickstart(tmp_path: Path) -> None:
@@ -49,8 +49,8 @@ def test_no_model_names_a_model_a_key_and_the_quickstart(tmp_path: Path) -> None
         capture_output=True, text=True, timeout=120, check=False, env=_env(tmp_path))
     assert done.returncode == 1, done.stderr
     assert "Traceback" not in done.stderr, done.stderr
-    for wanted in ("no model configured", "API key", "NOETA_MODEL=", "ANTHROPIC_API_KEY=",
-                   "NOETA_PROVIDER=openai_compat", "NOETA_BASE_URL=",
+    for wanted in ("no model configured", "API key", "MEMEX_MODEL=", "ANTHROPIC_API_KEY=",
+                   "MEMEX_PROVIDER=openai_compat", "MEMEX_BASE_URL=",
                    "https://initxy.github.io/noeta/start/quickstart"):
         assert wanted in done.stderr, wanted
 
@@ -71,7 +71,7 @@ def test_a_setting_noeta_cannot_use_ends_with_one_line(
     assert done.returncode == 1, done.stderr
     assert "Traceback" not in done.stderr, done.stderr
     line = done.stderr.strip().splitlines()[-1]
-    assert line.startswith("noeta: ") and wanted in line, line
+    assert line.startswith("memex: ") and wanted in line, line
 
 
 def test_a_missing_key_stops_the_start_before_any_request(
@@ -92,12 +92,12 @@ def test_a_missing_key_stops_the_start_before_any_request(
     with pytest.raises(MissingAPIKey) as missing:
         from_settings(s, cwd=str(tmp_path))
     assert read == []
-    assert "NOETA_PROVIDER=openai_compat" in str(missing.value)
-    assert "NOETA_BASE_URL" in str(missing.value)
+    assert "MEMEX_PROVIDER=openai_compat" in str(missing.value)
+    assert "MEMEX_BASE_URL" in str(missing.value)
     s = load_settings(model="sonnet", store=f"sqlite:///{tmp_path / 't.db'}")
     with pytest.raises(MissingAPIKey) as missing:
         from_settings(s, cwd=str(tmp_path))
-    assert "NOETA_PROVIDER" not in str(missing.value)
+    assert "MEMEX_PROVIDER" not in str(missing.value)
 
 
 class _Agents(BaseHTTPRequestHandler):
@@ -139,7 +139,7 @@ def test_a_front_end_on_a_server_without_its_token_names_the_variable(
     assert done.returncode == 1, done.stderr
     assert "Traceback" not in done.stdout + done.stderr, done.stdout
     line = done.stderr.strip().splitlines()[-1]
-    assert line.startswith(f"noeta: the server at {server}") and "NOETA_SERVER_TOKEN" in line
+    assert line.startswith(f"memex: the server at {server}") and "MEMEX_SERVER_TOKEN" in line
 
 
 def test_a_server_that_takes_the_token_has_no_problem(server: str) -> None:

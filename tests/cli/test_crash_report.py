@@ -40,7 +40,7 @@ def test_an_unexpected_error_prints_one_line_and_writes_a_report(
     err = capsys.readouterr().err
     assert "Traceback" not in err
     lines = err.splitlines()
-    assert lines[0] == "noeta: unexpected error: RuntimeError: the disk is on fire"
+    assert lines[0] == "memex: unexpected error: RuntimeError: the disk is on fire"
     reports = list((home / "logs").glob("crash-*.txt"))
     assert len(reports) == 1 and str(reports[0]) in lines[1]
     assert "NOETA_DEBUG=1" in lines[1]
@@ -59,7 +59,7 @@ def test_verbose_or_noeta_debug_prints_the_traceback(
     monkeypatch.setattr(cli, "_main", _raise(KeyError("x")))
     assert _exit(argv) == 1
     err = capsys.readouterr().err
-    assert "Traceback" in err and "noeta: unexpected error: KeyError: 'x'" in err
+    assert "Traceback" in err and "memex: unexpected error: KeyError: 'x'" in err
     assert "the full report is in" in err
 
 

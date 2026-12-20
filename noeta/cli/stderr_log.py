@@ -1,5 +1,5 @@
 """What noeta logs at warning level and above, on stderr as one line each:
-``noeta: warning: …`` / ``noeta: error: …``. On a terminal the label is
+``memex: warning: …`` / ``memex: error: …``. On a terminal the label is
 coloured (yellow, red) and a warning's text dimmed, so it stands apart from
 a command's own output; ``NO_COLOR`` or a dumb terminal keeps it plain. The
 terminal UI takes these lines over (its screen covers stderr)."""
@@ -41,9 +41,9 @@ class StderrLines(logging.Handler):
         stream = sys.stderr  # read now: whoever replaced it since gets the line
         if _coloured(stream):
             body = text if label == "error" else f"{_DIM}{text}{_RESET}"
-            line = f"{_DIM}noeta:{_RESET} {_LABEL[label]}{label}:{_RESET} {body}"
+            line = f"{_DIM}memex:{_RESET} {_LABEL[label]}{label}:{_RESET} {body}"
         else:
-            line = f"noeta: {label}: {text}"
+            line = f"memex: {label}: {text}"
         try:
             stream.write(line + "\n")
             stream.flush()

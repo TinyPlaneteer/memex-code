@@ -233,7 +233,7 @@ class Settings:
             if not (fallback and os.environ.get(fallback)):
                 also = f" ({fallback} is read too)" if fallback else ""
                 raise MissingAPIKey(
-                    f"no API key for the {self.provider} provider: set NOETA_API_KEY{also}, "
+                    f"no API key for the {self.provider} provider: set MEMEX_API_KEY{also}, "
                     f"or api_key in {home_dir.HOME / 'config.toml'}"
                     + self._other_vendor_hint())
         return _adapter(self.provider, self.base_url, key, headers, self.prompt_cache_ttl,
@@ -248,8 +248,8 @@ class Settings:
                 or models.model_family(real) == "anthropic":
             return ""
         return (f"; {real!r} does not look like an Anthropic model: for an OpenAI-compatible "
-                "API set NOETA_PROVIDER=openai_compat and NOETA_BASE_URL (its URL ending in "
-                "/v1, e.g. https://api.deepseek.com/v1), with its key in NOETA_API_KEY")
+                "API set MEMEX_PROVIDER=openai_compat and MEMEX_BASE_URL (its URL ending in "
+                "/v1, e.g. https://api.deepseek.com/v1), with its key in MEMEX_API_KEY")
 
     def _default_secrets(self) -> tuple[str | None, dict[str, str]]:
         """The default provider's key and headers, their secret references
@@ -561,7 +561,7 @@ def open_store(url: str) -> Any:
     try:
         return registry.store(url)
     except ValueError as exc:
-        raise ConfigError(f"{exc}: set NOETA_STORE, --store or store in "
+        raise ConfigError(f"{exc}: set MEMEX_STORE, --store or store in "
                           f"{home_dir.HOME / 'config.toml'}") from None
 
 

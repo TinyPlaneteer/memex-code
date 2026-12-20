@@ -53,7 +53,7 @@ def crash(exc: BaseException, argv: list[str]) -> int:
     """Tell the person about ``exc`` on stderr in a line or two, write its
     report, and return the exit code (1)."""
     message = next((line for line in str(exc).splitlines() if line.strip()), "")
-    head = f"noeta: unexpected error: {type(exc).__name__}" + (f": {message}" if message else "")
+    head = f"memex: unexpected error: {type(exc).__name__}" + (f": {message}" if message else "")
     path = write_report(exc, argv)
     shown = debug(argv) or path is None
     if shown:
@@ -61,5 +61,5 @@ def crash(exc: BaseException, argv: list[str]) -> int:
     print(head, file=sys.stderr)
     if path is not None:
         more = "" if shown else f" (--verbose or {DEBUG_ENV}=1 prints it here)"
-        print(f"noeta: the full report is in {path}{more}", file=sys.stderr)
+        print(f"memex: the full report is in {path}{more}", file=sys.stderr)
     return 1

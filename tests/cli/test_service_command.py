@@ -143,7 +143,7 @@ def test_install_writes_the_unit_starts_it_and_shows_where_to_open_it(
                             ["systemctl", "--user", "restart", "noeta.service"]]
     out = capsys.readouterr().out
     token = (home / "noeta-home" / "server-token").read_text().strip()
-    assert f"noeta: at http://127.0.0.1:18642/#token={token}" in out
+    assert f"memex: at http://127.0.0.1:18642/#token={token}" in out
     assert "installed" in out and "active" in out
     assert "loginctl enable-linger me" in out
     # Again: replaced, the same token.
@@ -163,7 +163,7 @@ def test_status_logs_control_and_uninstall(
     assert "linger" not in capsys.readouterr().out
     assert _service(["service", "status"], service, {}) == 0
     out = capsys.readouterr().out
-    assert out.startswith("noeta service: active (") and "at http://127.0.0.1:8642/\n" in out
+    assert out.startswith("memex service: active (") and "at http://127.0.0.1:8642/\n" in out
     fake.ran.clear()
     for action in ("stop", "start", "restart"):
         assert _service(["service", action], service, {}) == 0

@@ -15,7 +15,7 @@
     noeta mcp ...              add, list, remove and sign in to MCP servers
 
 Model and provider come from ``--model`` / ``--provider`` or the environment
-(``NOETA_MODEL``, ``NOETA_PROVIDER``, ``NOETA_BASE_URL``, ``NOETA_API_KEY``)
+(``MEMEX_MODEL``, ``MEMEX_PROVIDER``, ``MEMEX_BASE_URL``, ``MEMEX_API_KEY``)
 or ``~/.noeta/config.toml``.
 """
 
@@ -121,12 +121,12 @@ def _serve_arguments(sv: argparse.ArgumentParser) -> None:
 
 def _parser() -> argparse.ArgumentParser:
     """The subcommands (``noeta acp`` …)."""
-    ap = argparse.ArgumentParser(prog="noeta", description="Durable AI agents.")
+    ap = argparse.ArgumentParser(prog="memex", description="Durable AI agents.")
     _common(ap)
     sub = ap.add_subparsers(dest="command")
     ac = sub.add_parser("acp", help="serve the Agent Client Protocol on stdio")
     ac.add_argument("--server", metavar="URL",
-                    help="drive the tasks of a noeta server (token: NOETA_SERVER_TOKEN, else "
+                    help="drive the tasks of a noeta server (token: MEMEX_SERVER_TOKEN, else "
                          "~/.noeta/server-token) "
                          "instead of running them here")
     # The top-level --cwd and --model, also taken after "acp" (the later wins).
@@ -164,12 +164,12 @@ def _front_parser() -> argparse.ArgumentParser:
     from noeta.cli.headless import add_arguments
 
     ap = argparse.ArgumentParser(
-        prog="noeta", description="Durable AI agents. Subcommands: " + ", ".join(SUBCOMMANDS))
+        prog="memex", description="Durable AI agents. Subcommands: " + ", ".join(SUBCOMMANDS))
     _common(ap)
     ap.add_argument("-r", "--resume", nargs="?", const="", default=None,
                     help="resume a task (id; the TUI offers a list without one)")
     ap.add_argument("--server", metavar="URL",
-                    help="TUI: drive the tasks of a noeta server (token: NOETA_SERVER_TOKEN, "
+                    help="TUI: drive the tasks of a noeta server (token: MEMEX_SERVER_TOKEN, "
                          "else ~/.noeta/server-token)")
     add_arguments(ap)
     return ap
@@ -219,12 +219,12 @@ def _plugins(cwd: str) -> None:
 QUICKSTART_URL = "https://initxy.github.io/noeta/start/quickstart"
 #: What a start with no model says: a model and a key for its provider.
 NO_MODEL = (
-    "noeta: no model configured. noeta needs a model and an API key for its provider:\n"
+    "memex: no model configured. noeta needs a model and an API key for its provider:\n"
     "  Anthropic:\n"
-    "    export NOETA_MODEL=sonnet ANTHROPIC_API_KEY=sk-ant-...\n"
+    "    export MEMEX_MODEL=sonnet ANTHROPIC_API_KEY=sk-ant-...\n"
     "  an OpenAI-compatible API (DeepSeek here):\n"
-    "    export NOETA_PROVIDER=openai_compat NOETA_BASE_URL=https://api.deepseek.com/v1\n"
-    "    export NOETA_MODEL=deepseek-flash NOETA_API_KEY=sk-...\n"
+    "    export MEMEX_PROVIDER=openai_compat MEMEX_BASE_URL=https://api.deepseek.com/v1\n"
+    "    export MEMEX_MODEL=deepseek-flash MEMEX_API_KEY=sk-...\n"
     "Flags (--model, --provider, --base-url) and ~/.noeta/config.toml work too. "
     f"Quickstart: {QUICKSTART_URL}")
 
@@ -247,7 +247,7 @@ def _settings(args: argparse.Namespace, *, need_model: bool = True,
 
 def _task_defaults(s: Settings, args: argparse.Namespace) -> dict[str, Any]:
     """What new tasks' config starts with unless whoever creates one says
-    otherwise: the effort (flag, ``NOETA_EFFORT`` or config.toml) and the
+    otherwise: the effort (flag, ``MEMEX_EFFORT`` or config.toml) and the
     command line's permission mode. A task keeps the config it was created
     with, whichever process later runs it."""
     return {**({"effort": s.effort} if s.effort else {}),
@@ -258,13 +258,13 @@ def _check_serve(args: argparse.Namespace) -> None:
     """Exit when ``noeta serve``'s flags contradict each other."""
     from noeta.host.http import LOOPBACK_HOSTS
     if args.no_token and args.host not in LOOPBACK_HOSTS:
-        sys.exit("noeta: --no-token serves only a loopback address")
+        sys.exit("memex: --no-token serves only a loopback address")
     _refuse_bypass(args)
 
 
 def _refuse_bypass(args: argparse.Namespace) -> None:
     if args.permission_mode == "bypassPermissions" and args.disable_bypass_permissions:
-        sys.exit("noeta: --permission-mode bypassPermissions contradicts "
+        sys.exit("memex: --permission-mode bypassPermissions contradicts "
                  "--disable-bypass-permissions")
 
 
@@ -290,7 +290,7 @@ def _local_app(args: argparse.Namespace, cwd: str) -> tuple[Any, Settings, Any]:
         hooks = headless.hooks_arguments(args)
         agent_files = headless.agent_files(args)
     except headless.FlagError as exc:
-        sys.exit(f"noeta: {exc}")
+        sys.exit(f"memex: {exc}")
     s = _settings(args, **layers)
     if args.system_prompt_file:
         s.prompts["system/main"] = Path(args.system_prompt_file).read_text("utf-8")
@@ -344,7 +344,7 @@ async def _serve(s: Settings, args: argparse.Namespace, cwd: str) -> None:
     web = os.path.abspath(args.web) if args.web else bundled_web_dir()
     server = None if args.no_token else serve_token()
     if server is not None and server.made:
-        print(f"noeta: made a new bearer token, kept in {HOME / 'server-token'} (owner "
+        print(f"memex: made a new bearer token, kept in {HOME / 'server-token'} (owner "
               "only; noeta --server and noeta acp --server on this machine read it)",
               file=sys.stderr)
     machine = await _machine_names(host)
@@ -374,7 +374,7 @@ async def _serve(s: Settings, args: argparse.Namespace, cwd: str) -> None:
     what = "web app" if web else "API (no web app)"
     for url in addresses(host, args.port, server.token if server else None, args.allow_host,
                          machine):
-        print(f"noeta: {what} at {url}", file=sys.stderr)
+        print(f"memex: {what} at {url}", file=sys.stderr)
     config = uvicorn.Config(api, host=host, port=args.port)
     redact_token_logs()
     try:
@@ -403,7 +403,7 @@ async def _worker(s: Settings, queues: list[str], concurrency: int,
     if flags:
         where = "only to the tasks this worker's channels start" if app.channels else \
             "to no task: this worker has no channels, and it runs tasks others created"
-        print(f"noeta: {' and '.join(flags)} apply {where}; a task keeps the config it was "
+        print(f"memex: {' and '.join(flags)} apply {where}; a task keeps the config it was "
               "created with", file=sys.stderr)
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
@@ -454,7 +454,7 @@ def _install_hint(module: str) -> str:
         return (f"; it needs the {extra} extra: {_uv_reinstall(extra)} (name every extra and"
                 " --with you use: a reinstall drops the rest; from a checkout, its path instead"
                 f" of the name), or {_pip(_noeta(extra))}")
-    return (f"; install it next to noeta: {_uv_reinstall(with_=f' --with {module}')} (name"
+    return (f"; install it next to memex: {_uv_reinstall(with_=f' --with {module}')} (name"
             " every extra and --with you use: a reinstall drops the rest; from a checkout, its"
             f" path instead of the name), or pip install {module} in noeta's"
             " environment; the package's name may differ from the module's")
@@ -466,7 +466,7 @@ def main(argv: list[str] | None = None) -> None:
     try:
         _main(words)
     except (ConfigError, AgentFileError, PluginArgumentError) as exc:
-        sys.exit(f"noeta: {exc}")
+        sys.exit(f"memex: {exc}")
     except KeyboardInterrupt:
         sys.exit(130)
     except ImportError as exc:
@@ -474,7 +474,7 @@ def main(argv: list[str] | None = None) -> None:
         if extra is None:
             sys.exit(crash_report.crash(exc, words))
         # A uv tool reinstall keeps only the extras it names.
-        sys.exit(f"noeta: this needs the {extra} extra, which is not installed: "
+        sys.exit(f"memex: this needs the {extra} extra, which is not installed: "
                  f"{_pip(_noeta(extra))} (or, for a uv tool install, {_uv_reinstall(extra)}, "
                  "listing every extra you want: a reinstall drops the ones it does not name)")
     except Exception as exc:  # noqa: BLE001 - any other error: one line and a report
@@ -515,7 +515,7 @@ def _main(argv: list[str]) -> None:
             from noeta.host.remote import RemoteApp
             token = server_token()
             if (problem := server_problem(args.server, token)) is not None:
-                sys.exit(f"noeta: {problem}")
+                sys.exit(f"memex: {problem}")
             # The editor's directory is a path on this machine, and the
             # model is the server's unless --model names one.
             asyncio.run(serve_stdio(RemoteApp(args.server, token=token),
@@ -561,7 +561,7 @@ def _front(argv: list[str]) -> None:
         args.permission_mode = "bypassPermissions"
     if headless.headless(args):
         if args.server:
-            sys.exit("noeta: -p runs its task here; --server attaches the terminal UI "
+            sys.exit("memex: -p runs its task here; --server attaches the terminal UI "
                      "(or noeta acp --server) to a server")
         app, s, hook_callbacks = _local_app(args, cwd)
         sys.exit(asyncio.run(headless.run(app, s, args, cwd=cwd,
@@ -583,7 +583,7 @@ def _front(argv: list[str]) -> None:
     backend: Any
     if args.server:
         if local := headless.local_app_flags(args):
-            sys.exit(f"noeta: {', '.join(local)} apply to the tasks this process runs; with "
+            sys.exit(f"memex: {', '.join(local)} apply to the tasks this process runs; with "
                      "--server the server's settings and plugins run")
         from noeta.cli.server_token import server_problem, server_token
         from noeta.host.remote import RemoteApp
@@ -591,7 +591,7 @@ def _front(argv: list[str]) -> None:
         s = _settings(args, need_model=False)
         token = server_token()
         if (problem := server_problem(args.server, token)) is not None:
-            sys.exit(f"noeta: {problem}")
+            sys.exit(f"memex: {problem}")
         backend = RemoteApp(args.server, token=token)
         # The server's model and directory unless --model / --cwd name one;
         # a local path or a model only this machine knows means nothing there.
@@ -651,7 +651,7 @@ def front_end(name: str) -> Any:
     try:
         return registry.load(registry.FRONTENDS, name)
     except registry.UnknownName:
-        sys.exit(f"noeta: the terminal UI is its own package, noeta-tui, which is not "
+        sys.exit(f"memex: the terminal UI is its own package, noeta-tui, which is not "
                  f"installed: {_uv_reinstall('tui')} (name every extra and --with you use: a "
                  "reinstall drops the rest; from a checkout, '.[tui]' in it), or "
                  f"{_pip('noeta-tui')}")

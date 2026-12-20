@@ -47,9 +47,9 @@ ENV_NAMES = (*_PROXIES, *(p.lower() for p in _PROXIES), "PATH", "HOME")
 #: The flags whose value is a path, made absolute (the service runs in the home directory).
 PATH_FLAGS = ("cwd", "web")
 
-NO_MANAGER = ("noeta service: no systemd user instance or launchd here to run a service; "
+NO_MANAGER = ("memex service: no systemd user instance or launchd here to run a service; "
               "run noeta serve in tmux (tmux new -d -s noeta 'noeta serve') instead")
-NOT_INSTALLED = "noeta service: not installed (noeta service install [serve flags])"
+NOT_INSTALLED = "memex service: not installed (noeta service install [serve flags])"
 
 Manager = Literal["systemd", "launchd"]
 #: Adds the ``noeta serve`` flags to a parser (``noeta.cli.main``'s, shared).
@@ -125,7 +125,7 @@ def flags(parser: argparse.ArgumentParser, args: argparse.Namespace) -> list[str
 
 
 def noeta_command() -> list[str]:
-    """How to start this noeta: the ``noeta`` script that runs now, else
+    """How to start this memex: the ``noeta`` script that runs now, else
     this Python with ``-m``."""
     script = sys.argv[0] if sys.argv else ""
     if os.path.basename(script) == "noeta" and os.path.isfile(script):
@@ -375,7 +375,7 @@ def _addresses(service: Service, serve_arguments: AddArguments) -> list[str]:
 
 def _report(problems: Sequence[str]) -> int:
     for problem in problems:
-        print(f"noeta service: {problem}", file=sys.stderr)
+        print(f"memex service: {problem}", file=sys.stderr)
     return 1 if problems else 0
 
 
@@ -395,18 +395,18 @@ def run(args: argparse.Namespace, *, serve_arguments: AddArguments,
         return 1
     if action == "uninstall":
         code = _report(service.uninstall())
-        print(f"noeta service: removed {service.path}")
+        print(f"memex service: removed {service.path}")
         return code
     if action in ("start", "stop", "restart"):
         code = _report(service.control(action))
         if code == 0:
-            print(f"noeta service: {action} done; now {service.state()}")
+            print(f"memex service: {action} done; now {service.state()}")
         return code
     if action == "logs":
         return service.logs(follow=not args.no_follow)
-    print(f"noeta service: {service.state()} ({service.path})")
+    print(f"memex service: {service.state()} ({service.path})")
     for url in _addresses(service, serve_arguments):
-        print(f"noeta: at {url}")
+        print(f"memex: at {url}")
     return 0
 
 
@@ -422,7 +422,7 @@ def _install(service: Service, args: argparse.Namespace, serve_arguments: AddArg
     named = config_env_refs()
     env = service_env(environ, named)
     if missing := sorted(n for n in named if n not in environ):
-        print(f"noeta service: config.toml refers to {', '.join(missing)}, which this shell "
+        print(f"memex service: config.toml refers to {', '.join(missing)}, which this shell "
               "does not set; set it and install again, or the service cannot use it",
               file=sys.stderr)
     if not args.no_token and not any(k in env for k in ("NOETA_SERVER_TOKEN", "MEMEX_SERVER_TOKEN")):
@@ -430,18 +430,18 @@ def _install(service: Service, args: argparse.Namespace, serve_arguments: AddArg
     replacing = service.installed()
     if problems := service.install(argv, env):
         return _report(problems)
-    print(f"noeta service: {'replaced' if replacing else 'installed'} {service.path} "
+    print(f"memex service: {'replaced' if replacing else 'installed'} {service.path} "
           f"running: {shlex.join(argv)}")
-    print(f"noeta service: {service.state()}; it starts at login and again after a crash "
+    print(f"memex service: {service.state()}; it starts at login and again after a crash "
           "(noeta service status | logs | stop | uninstall)")
     if service.linger_off():
-        print(f"noeta service: lingering is off for {service.user}, so the service stops "
+        print(f"memex service: lingering is off for {service.user}, so the service stops "
               f"when you log out; to keep it running: loginctl enable-linger {service.user}")
     names = ", ".join(sorted(env)) or "none"
-    print(f"noeta service: its environment ({names}) is this shell's now; after changing "
+    print(f"memex service: its environment ({names}) is this shell's now; after changing "
           "a key or a variable, install again")
     for url in _addresses(service, serve_arguments):
-        print(f"noeta: at {url}")
+        print(f"memex: at {url}")
     return 0
 
 

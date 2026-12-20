@@ -53,7 +53,7 @@ def _admin() -> Any:
     try:
         return registry.load(registry.PLUGINS, "mcp").admin
     except (registry.UnknownName, AttributeError) as exc:
-        raise SystemExit(f"noeta: no MCP plugin to manage servers with ({exc})") from exc
+        raise SystemExit(f"memex: no MCP plugin to manage servers with ({exc})") from exc
 
 
 def add_parser(sub: Any) -> None:
@@ -114,9 +114,9 @@ def _read(path: Path) -> dict[str, Any]:
     except FileNotFoundError:
         return {}
     except (OSError, ValueError) as exc:
-        raise SystemExit(f"noeta: cannot read {path}: {exc}") from exc
+        raise SystemExit(f"memex: cannot read {path}: {exc}") from exc
     if not isinstance(data, dict):
-        raise SystemExit(f"noeta: {path} is not a JSON object")
+        raise SystemExit(f"memex: {path} is not a JSON object")
     return data
 
 
@@ -145,14 +145,14 @@ def _find(name: str, cwd: str) -> tuple[str, dict[str, Any]]:
     for scope, n, spec in configured(cwd):
         if n == name:
             return scope, spec
-    raise SystemExit(f"noeta: no MCP server named {name!r}")
+    raise SystemExit(f"memex: no MCP server named {name!r}")
 
 
 def _transport(name: str, spec: dict[str, Any]) -> str:
     try:
         return str(_admin().transport(name, spec))
     except ValueError as exc:
-        raise SystemExit(f"noeta: {exc} (see the log)") from exc
+        raise SystemExit(f"memex: {exc} (see the log)") from exc
 
 
 def _consented(name: str, cwd: str) -> bool:
@@ -175,7 +175,7 @@ def _pairs(values: list[str], sep: str, what: str) -> dict[str, str]:
     for value in values:
         key, found, rest = value.partition(sep)
         if not found or not key.strip():
-            raise SystemExit(f"noeta: invalid {what} {value!r} (expected KEY{sep.strip()}VALUE)")
+            raise SystemExit(f"memex: invalid {what} {value!r} (expected KEY{sep.strip()}VALUE)")
         out[key.strip()] = rest.strip() if sep == ":" else rest
     return out
 
@@ -187,7 +187,7 @@ def _secret(asked: bool) -> str | None:
     if secret:
         return secret
     if not sys.stdin.isatty():
-        raise SystemExit(f"noeta: no terminal to ask for the client secret; set "
+        raise SystemExit(f"memex: no terminal to ask for the client secret; set "
                          f"{CLIENT_SECRET_ENV}")
     return getpass.getpass("OAuth client secret: ") or None
 
@@ -198,9 +198,9 @@ def _save(name: str, spec: dict[str, Any], scope: str, cwd: str, secret: str | N
     data = _read(path)
     table = data.setdefault("mcpServers", {})
     if not isinstance(table, dict):
-        raise SystemExit(f"noeta: {path}: 'mcpServers' is not an object")
+        raise SystemExit(f"memex: {path}: 'mcpServers' is not an object")
     if name in table:
-        raise SystemExit(f"noeta: MCP server {name!r} already exists in {scope} config")
+        raise SystemExit(f"memex: MCP server {name!r} already exists in {scope} config")
     table[name] = spec
     _write(path, data)
     if secret is not None:
@@ -228,12 +228,12 @@ def _add(args: argparse.Namespace, cwd: str) -> int:
                                    ("callbackPort", args.callback_port)) if v}
         if oauth:
             if args.transport == "ws":
-                raise SystemExit("noeta: OAuth options apply to http and sse servers only")
+                raise SystemExit("memex: OAuth options apply to http and sse servers only")
             spec["oauth"] = oauth
     if args.callback_port is not None and not 0 < args.callback_port <= 65535:
-        raise SystemExit("noeta: --callback-port must be an integer in [1, 65535]")
+        raise SystemExit("memex: --callback-port must be an integer in [1, 65535]")
     if args.client_secret and not args.client_id:
-        raise SystemExit("noeta: --client-secret needs --client-id")
+        raise SystemExit("memex: --client-secret needs --client-id")
     _save(args.name, spec, args.scope, cwd, _secret(args.client_secret))
     return 0
 
@@ -242,9 +242,9 @@ def _add_json(args: argparse.Namespace, cwd: str) -> int:
     try:
         spec = json.loads(args.json)
     except ValueError as exc:
-        raise SystemExit(f"noeta: invalid JSON: {exc}") from exc
+        raise SystemExit(f"memex: invalid JSON: {exc}") from exc
     if not isinstance(spec, dict):
-        raise SystemExit("noeta: the server must be a JSON object")
+        raise SystemExit("memex: the server must be a JSON object")
     _save(args.name, spec, args.scope, cwd, _secret(args.client_secret))
     return 0
 
@@ -253,15 +253,15 @@ def _remove(args: argparse.Namespace, cwd: str) -> int:
     scopes = [args.scope] if args.scope else [
         s for s, n, _ in configured(cwd) if n == args.name]
     if not scopes:
-        raise SystemExit(f"noeta: no MCP server named {args.name!r}")
+        raise SystemExit(f"memex: no MCP server named {args.name!r}")
     if len(scopes) > 1:
-        raise SystemExit(f"noeta: MCP server {args.name!r} exists in several scopes "
+        raise SystemExit(f"memex: MCP server {args.name!r} exists in several scopes "
                          f"({', '.join(scopes)}); name one with -s")
     path = scope_file(scopes[0], cwd)
     data = _read(path)
     table = data.get("mcpServers") or {}
     if args.name not in table:
-        raise SystemExit(f"noeta: no MCP server named {args.name!r} in {scopes[0]} config")
+        raise SystemExit(f"memex: no MCP server named {args.name!r} in {scopes[0]} config")
     del table[args.name]
     _write(path, data)
     print(f"Removed MCP server {args.name} from {scopes[0]} config ({path})")
@@ -359,7 +359,7 @@ def _login(args: argparse.Namespace, cwd: str) -> int:
                                    open_browser=not args.no_browser,
                                    pasted=pasted if args.no_browser else None))
     except Exception as exc:  # the plugin's own error type, not imported here
-        raise SystemExit(f"noeta: sign-in to {args.name} failed: {exc}") from exc
+        raise SystemExit(f"memex: sign-in to {args.name} failed: {exc}") from exc
     print(f"Authentication successful for {args.name}.")
     return 0
 

@@ -50,9 +50,9 @@ def server_problem(url: str, token: str | None) -> str | None:
     where = home_dir.HOME / "server-token"
     if resp.status_code == 401:
         if token is None:
-            return (f"the server at {url} needs its bearer token: set NOETA_SERVER_TOKEN "
+            return (f"the server at {url} needs its bearer token: set MEMEX_SERVER_TOKEN "
                     f"to the token in its {where} (the #token= of the address it prints)")
-        return (f"the server at {url} refused the token: set NOETA_SERVER_TOKEN to the "
+        return (f"the server at {url} refused the token: set MEMEX_SERVER_TOKEN to the "
                 f"token in its {where} (the #token= of the address it prints)")
     if resp.is_error:
         return f"the server at {url} answered {resp.status_code} to GET /agents"

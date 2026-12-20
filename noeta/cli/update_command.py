@@ -200,39 +200,39 @@ def run(_args: argparse.Namespace) -> int:
     how = plan()
     if how.kind == "source":
         where = f" ({how.note})" if how.note else ""
-        print(f"noeta update: this noeta ({installed}) runs from source{where}, so nothing is "
+        print(f"memex update: this memex ({installed}) runs from source{where}, so nothing is "
               "changed. To update the checkout: git pull, then uv sync --all-extras. To use the "
               f"release instead: {_shown(how.command)}")
         return 0
     try:
         latest = latest_version()
     except (httpx.HTTPError, ValueError) as exc:
-        print("noeta update: cannot reach PyPI to check for a new version "
+        print("memex update: cannot reach PyPI to check for a new version "
               f"({str(exc) or type(exc).__name__}); nothing changed", file=sys.stderr)
         return 1
     if not _newer(latest, installed):
-        print(f"noeta is up to date ({installed})")
+        print(f"memex is up to date ({installed})")
         return 0
-    print(f"noeta update: {installed} -> {latest}\n$ {_shown(how.command)}", flush=True)
+    print(f"memex update: {installed} -> {latest}\n$ {_shown(how.command)}", flush=True)
     try:
         code = subprocess.run(how.command, check=False).returncode
     except OSError as exc:
-        print(f"noeta update: cannot run {how.command[0]}: {exc.strerror or exc}",
+        print(f"memex update: cannot run {how.command[0]}: {exc.strerror or exc}",
               file=sys.stderr)
         code = 1
     if code != 0:
-        print(f"noeta update: the update failed (exit {code}); see the output above",
+        print(f"memex update: the update failed (exit {code}); see the output above",
               file=sys.stderr)
         return code
     now = _reported_version()
     if now and _newer(latest, now):
-        print(f"noeta update: the index still serves {now}, not {latest}; try again in a few "
+        print(f"memex update: the index still serves {now}, not {latest}; try again in a few "
               "minutes", file=sys.stderr)
         return 1
-    print(f"noeta update: now at {now or latest}")
+    print(f"memex update: now at {now or latest}")
     restarted = service_command.restart_if_installed()
     if restarted is not None:
-        print("noeta update: restarted noeta service" if restarted else
-              "noeta update: could not restart noeta service; run noeta service restart",
+        print("memex update: restarted noeta service" if restarted else
+              "memex update: could not restart noeta service; run noeta service restart",
               file=sys.stdout if restarted else sys.stderr)
     return 0

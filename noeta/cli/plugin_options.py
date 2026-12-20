@@ -255,7 +255,7 @@ def configure(plugin: str, fields: Mapping[str, Mapping[str, Any]],
                 values[key] = _parse(key, field, raw)
                 break
             except OptionError as exc:
-                print(f"noeta: {exc}", file=sys.stderr)
+                print(f"memex: {exc}", file=sys.stderr)
     for key, field in fields.items():
         value = values.get(key)
         if field.get("sensitive") and isinstance(value, str) and not _SECRET_REF.match(value):
