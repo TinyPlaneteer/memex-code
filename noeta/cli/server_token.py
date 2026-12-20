@@ -4,6 +4,8 @@ clients on the same machine read."""
 
 from __future__ import annotations
 
+from noeta.toolkit.env_compat import env_get
+
 import contextlib
 import os
 import secrets
@@ -29,7 +31,7 @@ def _kept() -> str:
 def server_token() -> str | None:
     """The bearer token a client sends to ``noeta serve``:
     ``NOETA_SERVER_TOKEN``, else the one in ``~/.noeta/server-token``."""
-    return os.environ.get("NOETA_SERVER_TOKEN") or _kept() or None
+    return env_get("NOETA_SERVER_TOKEN") or _kept() or None
 
 
 def server_problem(url: str, token: str | None) -> str | None:
@@ -72,8 +74,9 @@ def serve_token() -> ServerToken:
     """``NOETA_SERVER_TOKEN``, else the token kept in ``~/.noeta/server-token``.
     A missing file, or one an older noeta left holding only a digest, gets a
     new token, written owner-only."""
-    if os.environ.get("NOETA_SERVER_TOKEN"):
-        return ServerToken(os.environ["NOETA_SERVER_TOKEN"], from_env=True)
+    env_token = env_get("NOETA_SERVER_TOKEN")
+    if env_token:
+        return ServerToken(env_token, from_env=True)
     if kept := _kept():
         return ServerToken(kept)
     value = secrets.token_urlsafe(32)

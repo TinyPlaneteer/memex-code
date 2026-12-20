@@ -17,6 +17,8 @@ tool their way (``noeta/core/mcp_names.py``).
 
 from __future__ import annotations
 
+from noeta.toolkit.env_compat import env_get
+
 import hashlib
 import os
 import re
@@ -69,7 +71,7 @@ MAX_TIMEOUT_S = 2_147_483.647
 
 
 def _env_ms(name: str) -> float | None:
-    raw = os.environ.get(name, "").strip()
+    raw = (env_get(name, "") or "").strip()
     try:
         value = float(raw)
     except ValueError:
@@ -98,7 +100,7 @@ def terminal_tools() -> frozenset[str]:
     """``NOETA_TERMINAL_MCP_TOOLS`` (Claude Code's
     ``CLAUDE_CODE_TERMINAL_MCP_TOOLS``): MCP tools, by their full names,
     whose successful result ends the turn: no reply need follow one."""
-    raw = os.environ.get("NOETA_TERMINAL_MCP_TOOLS", "")
+    raw = env_get("NOETA_TERMINAL_MCP_TOOLS", "") or ""
     return frozenset(n.strip() for n in raw.split(",") if n.strip())
 
 
@@ -240,7 +242,7 @@ def description_max_chars(*, loaded: bool = False) -> int:
     :data:`LOADED_DESCRIPTION_MAX_CHARS` for a ``loaded`` description and
     :data:`DESCRIPTION_MAX_CHARS` otherwise."""
     try:
-        value = int(os.environ.get("NOETA_MAX_MCP_DESCRIPTION_LENGTH", ""))
+        value = int(env_get("NOETA_MAX_MCP_DESCRIPTION_LENGTH", "") or "")
     except ValueError:
         value = 0
     if value > 0:

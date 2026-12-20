@@ -632,3 +632,19 @@ def test_reasoning_continuation_env_and_provider_table(
     with pytest.raises(ValueError, match="openai provider's setting"):
         load_settings().make_provider()
 
+def test_memex_env_names_take_priority_over_legacy(
+        home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("NOETA_MODEL", "NOETA_API_KEY", "NOETA_PROVIDER", "NOETA_BASE_URL",
+                 "MEMEX_MODEL", "MEMEX_API_KEY", "MEMEX_PROVIDER", "MEMEX_BASE_URL"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("NOETA_MODEL", "legacy-model")
+    monkeypatch.setenv("NOETA_API_KEY", "legacy-key")
+    monkeypatch.setenv("MEMEX_MODEL", "new-model")
+    monkeypatch.setenv("MEMEX_API_KEY", "new-key")
+    s = load_settings()
+    assert s.model == "new-model" and s.api_key == "new-key"
+    monkeypatch.delenv("MEMEX_MODEL")
+    monkeypatch.delenv("MEMEX_API_KEY")
+    s = load_settings()
+    assert s.model == "legacy-model" and s.api_key == "legacy-key"
+

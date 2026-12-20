@@ -22,6 +22,8 @@ are left out and the text is cut to its head, marked at the end.
 
 from __future__ import annotations
 
+from noeta.toolkit.env_compat import env_get
+
 import asyncio
 import base64
 import binascii
@@ -57,7 +59,7 @@ def max_output_tokens() -> int:
     """``NOETA_MAX_MCP_OUTPUT_TOKENS`` when it is a positive number, else the
     default."""
     try:
-        value = int(os.environ.get("NOETA_MAX_MCP_OUTPUT_TOKENS", ""))
+        value = int(env_get("NOETA_MAX_MCP_OUTPUT_TOKENS", "") or "")
     except ValueError:
         return DEFAULT_MAX_OUTPUT_TOKENS
     return value if value > 0 else DEFAULT_MAX_OUTPUT_TOKENS

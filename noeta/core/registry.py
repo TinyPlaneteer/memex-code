@@ -73,12 +73,22 @@ __all__ = [
 
 log = logging.getLogger("noeta.registry")
 
-PLUGINS = "noeta.plugins"
-PROVIDERS = "noeta.providers"
-EXECENVS = "noeta.execenvs"
-STORES = "noeta.stores"
-CHANNELS = "noeta.channels"
-FRONTENDS = "noeta.frontends"
+PLUGINS = "memex_code.plugins"
+PROVIDERS = "memex_code.providers"
+EXECENVS = "memex_code.execenvs"
+STORES = "memex_code.stores"
+CHANNELS = "memex_code.channels"
+FRONTENDS = "memex_code.frontends"
+
+#: The legacy noeta entry-point groups: still read, after the new group.
+_LEGACY_GROUPS = {
+    PLUGINS: "noeta.plugins",
+    PROVIDERS: "noeta.providers",
+    EXECENVS: "noeta.execenvs",
+    STORES: "noeta.stores",
+    CHANNELS: "noeta.channels",
+    FRONTENDS: "noeta.frontends",
+}
 
 
 class UnknownName(LookupError):
@@ -87,7 +97,12 @@ class UnknownName(LookupError):
 
 @cache
 def _group(group: str) -> dict[str, EntryPoint]:
-    return {ep.name: ep for ep in entry_points(group=group)}
+    found = {ep.name: ep for ep in entry_points(group=group)}
+    legacy = _LEGACY_GROUPS.get(group)
+    if legacy:
+        for ep in entry_points(group=legacy):
+            found.setdefault(ep.name, ep)
+    return found
 
 
 #: Plugins from files: name -> (path, the Extension class).
@@ -108,7 +123,8 @@ _arguments: weakref.WeakKeyDictionary[Any, str] = weakref.WeakKeyDictionary()
 
 def _from_files(group: str) -> dict[str, tuple[str, Any]]:
     """What plugin files registered in ``group``: name -> (path, class)."""
-    return {PLUGINS: _files, CHANNELS: _channel_files}.get(group, {})
+    return {PLUGINS: _files, CHANNELS: _channel_files,
+            "noeta.plugins": _files, "noeta.channels": _channel_files}.get(group, {})
 
 
 def available(group: str) -> list[str]:

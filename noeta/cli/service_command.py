@@ -40,7 +40,7 @@ from noeta.toolkit.local_env import env_refs
 UNIT = "noeta.service"
 LABEL = "dev.noeta.serve"
 #: The prefixes of the variables the service gets from the installing shell.
-ENV_PREFIXES = ("NOETA_", "ANTHROPIC_", "OPENAI_", "DEEPSEEK_")
+ENV_PREFIXES = ("MEMEX_", "NOETA_", "ANTHROPIC_", "OPENAI_", "DEEPSEEK_")
 _PROXIES = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY")
 #: The other variables it gets: the proxies (both spellings), ``PATH`` and ``HOME``.
 ENV_NAMES = (*_PROXIES, *(p.lower() for p in _PROXIES), "PATH", "HOME")
@@ -425,7 +425,7 @@ def _install(service: Service, args: argparse.Namespace, serve_arguments: AddArg
         print(f"noeta service: config.toml refers to {', '.join(missing)}, which this shell "
               "does not set; set it and install again, or the service cannot use it",
               file=sys.stderr)
-    if not args.no_token and "NOETA_SERVER_TOKEN" not in env:
+    if not args.no_token and not any(k in env for k in ("NOETA_SERVER_TOKEN", "MEMEX_SERVER_TOKEN")):
         serve_token()  # made now, so status can show it before the service first starts
     replacing = service.installed()
     if problems := service.install(argv, env):

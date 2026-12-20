@@ -15,6 +15,8 @@ never "compaction off".
 
 from __future__ import annotations
 
+from noeta.toolkit.env_compat import env_get
+
 import os
 from dataclasses import dataclass
 
@@ -65,7 +67,7 @@ def check_percent(value: float | None) -> None:
 
 
 def window_from_env() -> int | None:
-    raw = os.environ.get(WINDOW_ENV, "").strip()
+    raw = (env_get(WINDOW_ENV, "") or "").strip()
     try:
         value = int(raw)
     except ValueError:
@@ -74,7 +76,7 @@ def window_from_env() -> int | None:
 
 
 def percent_from_env() -> float | None:
-    raw = os.environ.get(PERCENT_ENV, "").strip()
+    raw = (env_get(PERCENT_ENV, "") or "").strip()
     try:
         value = float(raw)
     except ValueError:

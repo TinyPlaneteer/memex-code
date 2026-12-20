@@ -4,12 +4,14 @@ module reads :data:`HOME` from here at call time, so tests set it once."""
 
 from __future__ import annotations
 
+from noeta.toolkit.env_compat import default_home
+
 import contextlib
 import os
 import secrets
 from pathlib import Path
 
-HOME = Path(os.environ.get("NOETA_HOME") or Path.home() / ".noeta")
+HOME = default_home()
 #: The skills directory coding agents share (``~/.agents/skills``), not
 #: noeta's own: ``$NOETA_HOME`` does not move it.
 AGENTS_SKILLS = Path.home() / ".agents" / "skills"

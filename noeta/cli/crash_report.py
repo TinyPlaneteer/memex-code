@@ -4,6 +4,8 @@ naming it and a report file (traceback, version, command line) under
 
 from __future__ import annotations
 
+from noeta.toolkit.env_compat import env_get
+
 import os
 import platform
 import sys
@@ -20,7 +22,7 @@ DEBUG_ENV = "NOETA_DEBUG"
 def debug(argv: list[str]) -> bool:
     """Whether the person asked for tracebacks: ``--verbose`` on the command
     line or ``NOETA_DEBUG`` set (``-v`` is ``--version``, as in Claude Code)."""
-    flag = os.environ.get(DEBUG_ENV, "").strip().lower()
+    flag = (env_get(DEBUG_ENV, "") or "").strip().lower()
     return "--verbose" in argv or flag not in ("", "0", "false", "no")
 
 

@@ -14,11 +14,11 @@ from typing import Any
 #: Claude Code, which likewise withholds only its own credential variables.
 OWN_SECRETS = frozenset(
     {
-        "NOETA_API_KEY",
-        "NOETA_STORE",
-        "NOETA_SERVER_TOKEN",
-        "NOETA_MCP_CLIENT_SECRET",
-        "NOETA_WEB_SEARCH_API_KEY",
+        "NOETA_API_KEY", "MEMEX_API_KEY",
+        "NOETA_STORE", "MEMEX_STORE",
+        "NOETA_SERVER_TOKEN", "MEMEX_SERVER_TOKEN",
+        "NOETA_MCP_CLIENT_SECRET", "MEMEX_MCP_CLIENT_SECRET",
+        "NOETA_WEB_SEARCH_API_KEY", "MEMEX_WEB_SEARCH_API_KEY",
     }
 )
 

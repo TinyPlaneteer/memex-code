@@ -27,6 +27,8 @@ Tokens and secrets never reach the task log.
 
 from __future__ import annotations
 
+from noeta.toolkit.env_compat import env_get
+
 import asyncio
 import base64
 import contextlib
@@ -328,7 +330,7 @@ def _port_free(port: int) -> bool:
 def callback_port(configured: int | None = None) -> int:
     """The redirect port: the environment's, else ``configured`` when it is
     free, else a free one in the dynamic range, else 3118."""
-    raw = os.environ.get(CALLBACK_PORT_ENV, "").strip()
+    raw = (env_get(CALLBACK_PORT_ENV, "") or "").strip()
     if raw.isdigit() and 0 < int(raw) <= 65535:
         return int(raw)
     if configured and _port_free(configured):

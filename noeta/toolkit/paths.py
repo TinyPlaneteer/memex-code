@@ -3,6 +3,8 @@ per-project directory under the home, and its places in the temp directory."""
 
 from __future__ import annotations
 
+from noeta.toolkit.env_compat import default_home
+
 import os
 import re
 import stat
@@ -16,8 +18,9 @@ PROJECT_SLUG_MAX = 200
 
 
 def noeta_home() -> Path:
-    """noeta's config directory: ``$NOETA_HOME``, else ``~/.noeta``."""
-    return Path(os.environ.get("NOETA_HOME") or Path.home() / ".noeta")
+    """Memex Code's config directory: ``$MEMEX_HOME`` / ``$NOETA_HOME``, else
+    ``~/.memex`` (an existing ``~/.noeta`` is read as a fallback)."""
+    return default_home()
 
 
 def plans_dir() -> Path:

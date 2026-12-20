@@ -23,6 +23,8 @@ sign-in under ``~/.noeta/mcp-auth``, never in a settings file.
 
 from __future__ import annotations
 
+from noeta.toolkit.env_compat import env_get
+
 import argparse
 import asyncio
 import contextlib
@@ -181,7 +183,7 @@ def _pairs(values: list[str], sep: str, what: str) -> dict[str, str]:
 def _secret(asked: bool) -> str | None:
     if not asked:
         return None
-    secret = os.environ.get(CLIENT_SECRET_ENV)
+    secret = env_get(CLIENT_SECRET_ENV)
     if secret:
         return secret
     if not sys.stdin.isatty():

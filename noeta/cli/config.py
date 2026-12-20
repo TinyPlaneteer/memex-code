@@ -39,6 +39,8 @@ write (default ``"5m"``, the API's). A built-in provider takes
 
 from __future__ import annotations
 
+from noeta.toolkit.env_compat import env_get
+
 import dataclasses
 import functools
 import logging
@@ -348,14 +350,14 @@ def load_settings(*, cwd: str | None = None, sources: Collection[str] | None = N
             log.warning("%s: unknown top-level keys %s; ignored", path, unknown)
         _check_request_limit(data.get("max_request_bytes"), str(path))
     env = {
-        "model": os.environ.get("NOETA_MODEL"),
-        "provider": os.environ.get("NOETA_PROVIDER"),
-        "base_url": os.environ.get("NOETA_BASE_URL"),
-        "api_key": os.environ.get("NOETA_API_KEY"),
-        "store": os.environ.get("NOETA_STORE"),
-        "effort": os.environ.get("NOETA_EFFORT"),
-        "models_file": os.environ.get("NOETA_MODELS_FILE"),
-        "reasoning_continuation": os.environ.get("NOETA_REASONING_CONTINUATION"),
+        "model": env_get("NOETA_MODEL"),
+        "provider": env_get("NOETA_PROVIDER"),
+        "base_url": env_get("NOETA_BASE_URL"),
+        "api_key": env_get("NOETA_API_KEY"),
+        "store": env_get("NOETA_STORE"),
+        "effort": env_get("NOETA_EFFORT"),
+        "models_file": env_get("NOETA_MODELS_FILE"),
+        "reasoning_continuation": env_get("NOETA_REASONING_CONTINUATION"),
     }
     # What the settings files say (``/model`` and ``/effort`` save there)
     # outranks config.toml; the environment and the arguments outrank both.
