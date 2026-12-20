@@ -203,3 +203,5 @@ Claude Code 格式的 markdown 文件，提示词都有名字、可以覆盖，C
 ## 许可证
 
 [Apache-2.0](https://github.com/TinyPlaneteer/memex-code/blob/main/LICENSE)
+
+Memex Code 基于并衍生自原 noeta 项目（[https://github.com/initxy/noeta](https://github.com/initxy/noeta)）。该项目的版权归 The Noeta Authors 所有（Copyright 2026 The Noeta Authors），并依据 Apache License, Version 2.0 许可（见 LICENSE）。Memex Code 中的修改与新增部分的版权归 Memex Code 贡献者所有（Copyright 2026 Memex Code contributors）。Memex Code 是一个独立的分叉版本（fork），与原项目及其作者无关联，亦未获得其认可或背书。
