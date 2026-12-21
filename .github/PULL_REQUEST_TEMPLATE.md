@@ -27,6 +27,6 @@ Paste the result. For model-facing text or provider wire changes, also `make eva
 ## Checklist
 
 - [ ] `make check` passes.
-- [ ] Docs the change makes wrong are fixed in it (`CONTEXT.md`, `docs/`, `CHANGELOG.md` Unreleased).
+- [ ] Docs the change makes wrong are fixed in it (`CONTEXT.md`, `docs/`).
 - [ ] If this implements a spec: its status, Plan checkboxes and Progress log are up to date.
 - [ ] A human owner has read this change and can answer review questions about it.

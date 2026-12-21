@@ -12,7 +12,7 @@
   <a href="https://github.com/TinyPlaneteer/memex-code/"><img alt="PyPI" src="https://img.shields.io/pypi/v/memex-code?color=10b981"></a>
   <a href="https://github.com/TinyPlaneteer/memex-code/"><img alt="Python" src="https://img.shields.io/pypi/pyversions/memex-code"></a>
   <a href="https://github.com/TinyPlaneteer/memex-code/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/TinyPlaneteer/memex-code/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/TinyPlaneteer/memex-code/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
+  <a href="https://github.com/TinyPlaneteer/memex-code/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0%20%7C%20MITNC--1.0-blue"></a>
   <a href="https://github.com/TinyPlaneteer/memex-code/tree/main/docs/zh/"><img alt="文档" src="https://img.shields.io/badge/文档-TinyPlaneteer.github.io%2Fmemex-8b5cf6"></a>
 </p>
 
@@ -197,11 +197,9 @@ Claude Code 格式的 markdown 文件，提示词都有名字、可以覆盖，C
 欢迎提 issue 和 PR。先看 [CONTRIBUTING.md](https://github.com/TinyPlaneteer/memex-code/blob/main/CONTRIBUTING.md)；
 术语表在 [CONTEXT.md](https://github.com/TinyPlaneteer/memex-code/blob/main/CONTEXT.md)，设计决策在
 [docs/adr/](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/index.md)。安全问题见
-[SECURITY.md](https://github.com/TinyPlaneteer/memex-code/blob/main/SECURITY.md)，变更记录见
-[CHANGELOG.md](https://github.com/TinyPlaneteer/memex-code/blob/main/CHANGELOG.md)。
+[SECURITY.md](https://github.com/TinyPlaneteer/memex-code/blob/main/SECURITY.md)。
 
 ## 许可证
 
 [Apache-2.0](https://github.com/TinyPlaneteer/memex-code/blob/main/LICENSE)
-
-Memex Code 基于并衍生自原 noeta 项目（[https://github.com/initxy/noeta](https://github.com/initxy/noeta)）。该项目的版权归 The Noeta Authors 所有（Copyright 2026 The Noeta Authors），并依据 Apache License, Version 2.0 许可（见 LICENSE）。Memex Code 中的修改与新增部分的版权归 Memex Code 贡献者所有（Copyright 2026 Memex Code contributors）。Memex Code 是一个独立的分叉版本（fork），与原项目及其作者无关联，亦未获得其认可或背书。
+[MITNC-1.0](https://github.com/the-shop/mitnc/blob/main/LICENSE)

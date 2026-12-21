@@ -233,4 +233,4 @@ snake_case.
 
 `scripts/lint-naming.py` (in `make check`) rejects the banned class names and identifiers above
 everywhere, and compound `session` identifiers inside `memex_code/`. Files that state the bans
-(`CONTEXT.md`, `AGENTS.md`, `CHANGELOG.md`, the script) are exempt.
+(`CONTEXT.md`, `AGENTS.md`, the script) are exempt.

@@ -137,10 +137,6 @@ EXEMPT_FILE_NAMES: frozenset[str] = frozenset(
         "glossary.md",
         "lint-naming.py",
         "test_lint_naming.py",
-        # A changelog entry says what a given version shipped under; editing it
-        # to satisfy the current vocabulary would falsify that record. A name
-        # change is a new breaking-change entry instead.
-        "CHANGELOG.md",
         # The Agent Client Protocol names its own methods and fields
         # (new_session, session_update, session_id): the adapter and its test
         # must use them as the protocol spells them.

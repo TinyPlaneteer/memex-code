@@ -124,7 +124,7 @@ for f in CONTEXT.md docs/adr/[0-9]*.md; do
 done
 
 # Docs name only docs that exist: every `docs/...` path and every relative markdown link in a
-# live doc resolves (a missing docs/adr/ went unnoticed once). History (CHANGELOG, archived
+# live doc resolves (a missing docs/adr/ went unnoticed once). History (archived
 # specs), shipped prompt texts, tests and recordings are not live docs.
 while IFS= read -r f; do
   while IFS= read -r p; do
@@ -138,7 +138,7 @@ while IFS= read -r f; do
     [ -n "$p" ] || continue
     [ -e "$(dirname "$f")/$p" ] || red "$f: links '$p', which does not exist"
   done < <(grep -oE '\]\([^) ]+' "$f" | cut -c3- | sort -u)
-done < <(files '*.md' | grep -vE '^(docs/specs/archive|noeta|tests|parity)/|^CHANGELOG\.md$')
+done < <(files '*.md' | grep -vE '^(docs/specs/archive|noeta|tests|parity)/')
 
 [ $due = 1 ] && echo "gc due: tell the user and offer a scoped gc per docs/gc.md — never inside a feature diff"
 if [ $fail != 0 ]; then

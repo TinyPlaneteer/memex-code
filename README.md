@@ -207,8 +207,7 @@ frozen worker that lost its claim can never write again.
 
 Issues and pull requests are welcome. Start with [CONTRIBUTING.md](https://github.com/TinyPlaneteer/memex-code/blob/main/CONTRIBUTING.md); the
 vocabulary is in [CONTEXT.md](https://github.com/TinyPlaneteer/memex-code/blob/main/CONTEXT.md) and the design decisions in
-[docs/adr/](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/index.md). Security reports: [SECURITY.md](https://github.com/TinyPlaneteer/memex-code/blob/main/SECURITY.md). Changes:
-[CHANGELOG.md](https://github.com/TinyPlaneteer/memex-code/blob/main/CHANGELOG.md).
+[docs/adr/](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/index.md). Security reports: [SECURITY.md](https://github.com/TinyPlaneteer/memex-code/blob/main/SECURITY.md).
 
 ## License
 

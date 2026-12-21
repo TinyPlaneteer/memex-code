@@ -5,7 +5,7 @@ description = "Open-source, Claude Code-compatible coding agent you can self-hos
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-authors = [{ name = "The Noeta Authors", email = "initxy0@gmail.com" }]
+authors = [{ name = "Memex Code contributors" }]
 keywords = ["ai-agent", "coding-agent", "ai-coding", "claude-code", "llm", "agentic-ai", "agent-sdk", "cli", "tui", "mcp", "acp", "anthropic", "claude", "deepseek", "openai", "self-hosted", "durable-execution", "event-sourcing", "human-in-the-loop", "multi-agent"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -43,11 +43,10 @@ workflow = ["mini-racer>=0.14,<0.15"]
 tui = ["noeta-tui==2.1.99"]
 
 [project.urls]
-Homepage = "https://github.com/initxy/noeta"
-Documentation = "https://initxy.github.io/noeta/"
-Source = "https://github.com/initxy/noeta"
-Issues = "https://github.com/initxy/noeta/issues"
-Changelog = "https://github.com/initxy/noeta/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/TinyPlaneteer/memex-code"
+Documentation = "https://github.com/TinyPlaneteer/memex-code/tree/main/docs"
+Source = "https://github.com/TinyPlaneteer/memex-code"
+Issues = "https://github.com/TinyPlaneteer/memex-code/issues"
 
 [project.scripts]
 memex = "noeta.cli.main:main"

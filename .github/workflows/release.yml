@@ -35,14 +35,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Changelog gate — the tagged version must have a dated section
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          if ! grep -Eq "^## \[${VERSION}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md; then
-            echo "::error::CHANGELOG.md has no dated '## [${VERSION}] - YYYY-MM-DD' section; see docs/releasing.md"
-            exit 1
-          fi
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
@@ -131,7 +123,7 @@ jobs:
             (cd "web/$p" && npm publish --access public)
           done
 
-  # The GitHub Release, its notes the tagged version's CHANGELOG section. Skipped when it exists
+  # The GitHub Release, its notes are empty. Skipped when it exists
   # (a re-run after a hang).
   github-release:
     needs: [publish]
@@ -141,7 +133,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Create the release from the changelog
+      - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -149,8 +141,7 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             echo "release $GITHUB_REF_NAME exists"; exit 0
           fi
-          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
-          gh release create "$GITHUB_REF_NAME" --title "noeta $VERSION" --notes-file notes.md --latest
+          gh release create "$GITHUB_REF_NAME" --title "Memex Code $VERSION" --notes "" --latest
 
   # The desktop installers, unsigned, attached to that release (a re-run replaces them).
   desktop:
