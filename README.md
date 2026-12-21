@@ -213,5 +213,4 @@ vocabulary is in [CONTEXT.md](https://github.com/TinyPlaneteer/memex-code/blob/m
 ## License
 
 [Apache-2.0](https://github.com/TinyPlaneteer/memex-code/blob/main/LICENSE)
-
-Memex Code is based on and derived from the original noeta project ([https://github.com/initxy/noeta](https://github.com/initxy/noeta)), which is Copyright 2026 The Noeta Authors and licensed under the Apache License, Version 2.0 (see LICENSE). Modifications and additions in Memex Code are Copyright 2026 Memex Code contributors. Memex Code is an independent fork and is not affiliated with or endorsed by the original project or its authors.
+[MITNC-1.0](https://github.com/the-shop/mitnc/blob/main/LICENSE)
