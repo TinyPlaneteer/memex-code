@@ -53,13 +53,16 @@ from noeta.core.types import Message, ToolUse, user
 from noeta.plugins.instructions.files import (
     FALLBACK_FILES,
     LOCAL,
+    LOCAL_FILES,
     LOCAL_FILE,
     MANAGED,
     MEMORY,
     PROJECT,
     PROJECT_FILES,
     RULES_DIR,
+    RULES_DIRS,
     USER,
+    USER_RULES_DIRS,
     InstructionFile,
     Reader,
     clean,
@@ -121,6 +124,32 @@ FILE_TOOLS = {"Read": "file_path", "Edit": "file_path", "Write": "file_path",
 #: kind, its ``by``): it brings the file's instructions as a ``Read`` would,
 #: as in Claude Code.
 SHELL_READ = (pr.FS, "read", "Bash")
+
+
+async def _read_rules(reader: Reader, directory: str, kind: str, *,
+                      match: str | None = None) -> list[InstructionFile]:
+    """Read rules from .memex/rules and legacy .noeta/rules (new first)."""
+    out: list[InstructionFile] = []
+    for rel in RULES_DIRS:
+        out += await reader.rules(posixpath.join(directory, rel), kind, match=match)
+    return out
+
+
+async def _read_local(reader: Reader, directory: str) -> list[InstructionFile]:
+    """Read MEMEX.local.md and legacy NOETA.local.md (new first)."""
+    out: list[InstructionFile] = []
+    for name in LOCAL_FILES:
+        out += await reader.file(posixpath.join(directory, name), LOCAL)
+    return out
+
+
+async def _read_user_rules(reader: Reader, directory: str, *,
+                           match: str | None = None) -> list[InstructionFile]:
+    """Read the user's rules/ (user_dir is already ~/.memex or ~/.noeta)."""
+    out: list[InstructionFile] = []
+    for rel in USER_RULES_DIRS:
+        out += await reader.rules(posixpath.join(directory, rel), USER, match=match)
+    return out
 
 
 def render_file(path: str, kind: str, text: str) -> str:
@@ -303,21 +332,23 @@ class Instructions(Extension):
     async def _start_files(self, reader: Reader, cwd: str) -> list[InstructionFile]:
         out: list[InstructionFile] = []
         if self.managed_dir:
-            out += await reader.file(posixpath.join(self.managed_dir, PROJECT_FILES[0]), MANAGED)
-            out += await reader.rules(posixpath.join(self.managed_dir, RULES_DIR), MANAGED)
+            for name in ("MEMEX.md", "NOETA.md"):
+                out += await reader.file(posixpath.join(self.managed_dir, name), MANAGED)
+            out += await _read_rules(reader, self.managed_dir, MANAGED)
         if self.managed_only:
             return out
         if self.user_dir:
-            out += await reader.file(posixpath.join(self.user_dir, PROJECT_FILES[0]), USER)
-            out += await reader.rules(posixpath.join(self.user_dir, "rules"), USER)
+            for name in ("MEMEX.md", "NOETA.md"):
+                out += await reader.file(posixpath.join(self.user_dir, name), USER)
+            out += await _read_user_rules(reader, self.user_dir)
         if self.file is not None:
             path = self.file if posixpath.isabs(self.file) else posixpath.join(cwd, self.file)
             return out + await reader.file(path, PROJECT)
         for d in self._dirs(cwd):
             out += await reader.directory(d, self.filenames)
-            out += await reader.rules(posixpath.join(d, RULES_DIR), PROJECT)
+            out += await _read_rules(reader, d, PROJECT)
             if self.local:
-                out += await reader.file(posixpath.join(d, LOCAL_FILE), LOCAL)
+                out += await _read_local(reader, d)
         return out
 
     def _memory_dir(self, view: TaskView, *, pending: bool) -> str | None:
@@ -515,20 +546,19 @@ class Instructions(Extension):
                             target: str) -> list[InstructionFile]:
         out: list[InstructionFile] = []
         if self.user_dir:
-            out += await reader.rules(posixpath.join(self.user_dir, "rules"), USER,
-                                      match=posixpath.relpath(target, root))
+            out += await _read_user_rules(reader, self.user_dir,
+                                          match=posixpath.relpath(target, root))
         for d in self._dirs(root):
-            out += await reader.rules(posixpath.join(d, RULES_DIR), PROJECT,
-                                      match=posixpath.relpath(target, d))
+            out += await _read_rules(reader, d, PROJECT,
+                                     match=posixpath.relpath(target, d))
         d = root
         for part in posixpath.relpath(target, root).split("/")[:-1]:
             d = posixpath.join(d, part)
             out += await reader.directory(d, self.filenames)
-            rules = posixpath.join(d, RULES_DIR)
-            out += await reader.rules(rules, PROJECT)
-            out += await reader.rules(rules, PROJECT, match=posixpath.relpath(target, d))
+            out += await _read_rules(reader, d, PROJECT)
+            out += await _read_rules(reader, d, PROJECT, match=posixpath.relpath(target, d))
             if self.local:
-                out += await reader.file(posixpath.join(d, LOCAL_FILE), LOCAL)
+                out += await _read_local(reader, d)
         return out
 
     async def lead_resident(self, view: TaskView) -> Sequence[Message]:

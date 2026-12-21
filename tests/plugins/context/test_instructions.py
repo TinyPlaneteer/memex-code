@@ -765,3 +765,26 @@ async def test_a_compaction_never_rehangs_a_file_a_deny_rule_now_covers(h: Harne
     await h.start(guarded)
     sent = "\n".join(m.text for m in h.last_messages())
     assert "hunter2" not in sent and "(summary)" in sent
+
+async def test_memex_instruction_files_are_read_with_memex_rules(h: Harness) -> None:
+    (h.work / "MEMEX.md").write_text("Use spaces.\n")
+    (h.work / ".memex" / "rules").mkdir(parents=True)
+    (h.work / ".memex" / "rules" / "m.md").write_text("memex rule\n")
+    (h.work / "MEMEX.local.md").write_text("private memex\n")
+    h.provider.add(reply("ok"))
+    await h.start(agent())
+    texts = [m.text for m in h.provider.requests[0].messages]
+    joined = "\n".join(texts)
+    assert str(h.work / "MEMEX.md") in joined and "Use spaces." in joined
+    assert str(h.work / ".memex" / "rules" / "m.md") in joined and "memex rule" in joined
+    assert str(h.work / "MEMEX.local.md") in joined and "private memex" in joined
+
+
+async def test_legacy_noeta_instruction_files_still_read(h: Harness) -> None:
+    (h.work / "NOETA.md").write_text("legacy\n")
+    (h.work / "MEMEX.md").write_text("new\n")
+    h.provider.add(reply("ok"))
+    await h.start(agent())
+    joined = "\n".join(m.text for m in h.provider.requests[0].messages)
+    assert str(h.work / "MEMEX.md") in joined and "new" in joined
+    assert str(h.work / "NOETA.md") in joined and "legacy" in joined
