@@ -46,7 +46,12 @@ def run(app: Any, start: FrontEndStart) -> None:
     ``RemoteApp``) until the person quits; exits with the app's code when it
     is not 0 (``-c`` with nothing to continue). An error that ended it is
     raised again here, after the terminal is restored."""
+    from noeta_tui import textual_input_compat
     from noeta_tui.app import NoetaApp
+
+    warning = textual_input_compat.startup_diagnostics()
+    if warning:
+        print(warning, file=sys.stderr)
 
     tui = NoetaApp(app, agent=start.agent, model=start.model, cwd=start.cwd,
                    resume=start.resume, permission_mode=start.permission_mode,

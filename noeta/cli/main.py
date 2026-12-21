@@ -34,6 +34,7 @@ from typing import Any
 from noeta.agents.agent_files import AgentFileError, PluginArgumentError
 from noeta.cli import (
     crash_report,
+    doctor_command,
     home_dir,
     mcp_command,
     plugin_command,
@@ -45,7 +46,7 @@ from noeta.cli.config import ConfigError, Settings, load_settings
 from noeta.cli.settings_files import save_effort, save_model
 from noeta.toolkit.permission_modes import MODE_ALIASES, PERMISSION_MODES
 
-SUBCOMMANDS = ("acp", "worker", "serve", "service", "update", "trust", "plugins", "plugin", "mcp")
+SUBCOMMANDS = ("acp", "worker", "serve", "service", "update", "trust", "plugins", "plugin", "mcp", "doctor")
 
 #: The extras the README's install line names.
 README_EXTRAS: tuple[str, ...] = ()
@@ -156,6 +157,7 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("plugins", help="list the plugins and where each comes from")
     plugin_command.add_parser(sub)
     mcp_command.add_parser(sub)
+    doctor_command.add_parser(sub)
     return ap
 
 
@@ -508,6 +510,8 @@ def _main(argv: list[str]) -> None:
         sys.exit(plugin_command.run(args, cwd))
     if args.command == "mcp":
         sys.exit(mcp_command.run(args, cwd))
+    if args.command == "doctor":
+        sys.exit(doctor_command.run(args))
     if args.command == "acp":
         from noeta.host.acp import EditorServers, serve_stdio
         if args.server:

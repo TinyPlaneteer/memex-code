@@ -1,8 +1,8 @@
 # ==============================================================================
 # 模块名称: textual_input_compat 回归测试
-# 版本: v1.0.2-20261219234330
-# 更新时间: 2026-12-19 23:43:30 UTC+8
-# 总函数数: 7
+# 版本: v1.0.3-20261221084150
+# 更新时间: 2026-12-21 08:51:08 UTC+8
+# 总函数数: 10
 # File Name: test_textual_input_compat.py
 # File Path: /opt/memex-code/tui/tests/test_textual_input_compat.py
 # 项目: noeta-tui
@@ -20,7 +20,7 @@
 # 相关文件: tui/src/noeta_tui/textual_input_compat.py
 # 变更日志:
 #   v1.0.0-20261219165230 (2026-12-19 16:52:30 UTC+8) 新增 4 个驱动解码兼容回归用例
-#   v1.0.2-20261219234330 (2026-12-19 23:43:30 UTC+8) 新增 DECRPM 过滤与退出恢复回归用例
+#   v1.0.3-20261221084150 (2026-12-21 08:51:08 UTC+8) 新增 DECRPM 过滤与退出恢复回归用例
 # ==============================================================================
 """Textual 8.2.8 linux_driver 输入解码兼容的回归测试。"""
 
@@ -147,9 +147,9 @@ def test_exit_restore_writes_sequences(
 
 # ==============================================================================
 # 模块名称: textual_input_compat 回归测试
-# 版本: v1.0.2-20261219234330
-# 更新时间: 2026-12-19 23:43:30 UTC+8
-# 总函数数: 7
+# 版本: v1.0.3-20261221084150
+# 更新时间: 2026-12-21 08:51:08 UTC+8
+# 总函数数: 10
 # File Name: test_textual_input_compat.py
 # File Path: /opt/memex-code/tui/tests/test_textual_input_compat.py
 # 项目: noeta-tui
@@ -167,5 +167,32 @@ def test_exit_restore_writes_sequences(
 # 相关文件: tui/src/noeta_tui/textual_input_compat.py
 # 变更日志:
 #   v1.0.0-20261219165230 (2026-12-19 16:52:30 UTC+8) 新增 4 个驱动解码兼容回归用例
-#   v1.0.2-20261219234330 (2026-12-19 23:43:30 UTC+8) 新增 DECRPM 过滤与退出恢复回归用例
+#   v1.0.3-20261221084150 (2026-12-21 08:51:08 UTC+8) 新增 DECRPM 过滤与退出恢复回归用例
 # ==============================================================================
+
+
+def test_mouse_reports_stripped() -> None:
+    from noeta_tui import textual_input_compat as compat
+    clean, pending = compat.strip_mouse_reports("a\x1b[<0;10;20Mb")
+    assert clean == "ab" and pending == ""
+    clean, pending = compat.strip_mouse_reports("a\x1b[M !xb")
+    assert clean == "ab" and pending == ""
+
+
+def test_mouse_report_split_chunk_pending() -> None:
+    from noeta_tui import textual_input_compat as compat
+    clean, pending = compat.strip_mouse_reports("hi\x1b[M !")
+    assert clean == "hi" and pending == "\x1b[M !"
+
+
+def test_mouse_report_mode_env(monkeypatch) -> None:
+    from noeta_tui import textual_input_compat as compat
+    monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
+    monkeypatch.delenv("NOETA_MOUSE_REPORT", raising=False)
+    assert compat.mouse_report_mode() == "auto"
+    monkeypatch.setenv("MEMEX_MOUSE_REPORT", "on")
+    assert compat.mouse_report_mode() == "on"
+    monkeypatch.setenv("MEMEX_MOUSE_REPORT", "off")
+    assert compat.mouse_report_mode() == "off"
+    monkeypatch.setenv("MEMEX_MOUSE_REPORT", "bogus")
+    assert compat.mouse_report_mode() == "auto"

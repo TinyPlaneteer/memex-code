@@ -675,12 +675,15 @@ class NoetaApp(TranscriptView):
         if key == "down" and not box.text and panel.agents:
             panel.focus()  # Claude Code: ↓ from an empty prompt to the agents
             return True
-        if key in ("up", "down") and self.history:
+        if textual_input_compat.is_history_key(key) and self.history:
             row = box.cursor_location[0]
             last = box.document.line_count - 1
-            if (key == "up" and row == 0) or (key == "down" and row == last):
-                self._step_history(-1 if key == "up" else 1)
-                return True
+            back = key in ("up", "ctrl+p")
+            current = self.history[self.history_at] if self.history_at < len(self.history) else ""
+            if (back and row == 0) or ((not back) and row == last):
+                if textual_input_compat.can_step_history(box.text, current):
+                    self._step_history(-1 if back else 1)
+                    return True
         return False
 
     def action_search_history(self) -> None:

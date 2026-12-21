@@ -18,7 +18,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install check test lint example tui tui-screenshots web desktop frontends docs docs-dev e2e eval eval-baseline \
-	parity cluster build web-bundle
+	parity cluster build web-bundle version-check
 
 help:
 	@echo "noeta"
@@ -150,3 +150,11 @@ check:
 	$(MAKE) --no-print-directory example
 	$(MAKE) --no-print-directory tui
 	bash scripts/check-docs.sh
+
+## version consistency gate: pyproject / tui pyproject
+version-check:
+	@v1=$$(grep -m1 '^version' pyproject.toml | sed 's/.*"\(.*\)".*/\1/'); \
+	 v2=$$(grep -m1 '^version' tui/pyproject.toml | sed 's/.*"\(.*\)".*/\1/'); \
+	 echo "version-check: $$v1 / $$v2"; \
+	 test -n "$$v1" && test "$$v1" = "$$v2" || { echo "version-check: pyproject versions differ"; exit 1; }; \
+	 echo "version-check ok"
