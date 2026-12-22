@@ -28,15 +28,20 @@ def _restore_terminal() -> None:
     两步各自吞掉异常，确保不掩盖调用方的原始异常。
     """
     try:
+        from noeta_tui import textual_input_compat
+        textual_input_compat.disable_mouse_now()
+    except (ImportError, AttributeError):
+        pass
+    try:
         sys.stdout.write(_RESTORE_SEQUENCES)
         sys.stdout.flush()
-    except Exception:
+    except Exception:  # noqa: BLE001
         pass
     try:
         import termios
 
         termios.tcflush(sys.stdin.fileno(), termios.TCIFLUSH)
-    except Exception:
+    except Exception:  # noqa: BLE001
         pass
 # 函数结束: _restore_terminal
 

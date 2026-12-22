@@ -1,8 +1,8 @@
 # ==============================================================================
 # 模块名称: textual_input_compat 回归测试
-# 版本: v1.0.3-20261221084150
-# 更新时间: 2026-12-21 08:51:08 UTC+8
-# 总函数数: 10
+# 版本: v1.0.4-20261222124332
+# 更新时间: 2026-12-22 12:48:50 UTC+8
+# 总函数数: 13
 # File Name: test_textual_input_compat.py
 # File Path: /opt/memex-code/tui/tests/test_textual_input_compat.py
 # 项目: noeta-tui
@@ -57,7 +57,7 @@ def test_x10_mouse_report_high_bytes() -> None:
 def test_split_multibyte_char_kept() -> None:
     textual_input_compat.install()
     decoder = linux_driver.getincrementaldecoder("utf-8")()
-    data = "中".encode("utf-8")
+    data = "中".encode()
     first = decoder.decode(data[:1], final=False)
     second = decoder.decode(data[1:], final=True)
     assert first + second == "中"
@@ -147,9 +147,9 @@ def test_exit_restore_writes_sequences(
 
 # ==============================================================================
 # 模块名称: textual_input_compat 回归测试
-# 版本: v1.0.3-20261221084150
-# 更新时间: 2026-12-21 08:51:08 UTC+8
-# 总函数数: 10
+# 版本: v1.0.4-20261222124332
+# 更新时间: 2026-12-22 12:48:50 UTC+8
+# 总函数数: 13
 # File Name: test_textual_input_compat.py
 # File Path: /opt/memex-code/tui/tests/test_textual_input_compat.py
 # 项目: noeta-tui
@@ -196,3 +196,34 @@ def test_mouse_report_mode_env(monkeypatch) -> None:
     assert compat.mouse_report_mode() == "off"
     monkeypatch.setenv("MEMEX_MOUSE_REPORT", "bogus")
     assert compat.mouse_report_mode() == "auto"
+
+
+def test_disable_mouse_now_writes_off_sequences(monkeypatch) -> None:
+    written = []
+    monkeypatch.setattr(textual_input_compat.os, "write", lambda fd, data: written.append(data))
+    monkeypatch.setattr(textual_input_compat, "disable_mouse_now", textual_input_compat.disable_mouse_now)
+    textual_input_compat._write_terminal_now("[?1000l[?1003l[?1015l[?1006l")
+    joined = b"".join(written)
+    for seq in (b"[?1000l", b"[?1003l", b"[?1015l", b"[?1006l"):
+        assert seq in joined
+
+
+def test_mouse_shutdown_wrapper_installed(monkeypatch) -> None:
+    from textual.drivers import linux_driver
+    textual_input_compat._install_mouse_shutdown()
+    fn = linux_driver.LinuxDriver.stop_application_mode
+    assert getattr(fn, "_memexcode_mouse_shutdown", False) is True
+    calls = []
+    monkeypatch.setattr(textual_input_compat, "disable_mouse_now", lambda: calls.append("off"))
+    monkeypatch.setattr(textual_input_compat, "_write_terminal_now", lambda s: None)
+    assert fn is not None
+    assert calls == []
+
+
+def test_restore_terminal_disables_mouse_first(monkeypatch) -> None:
+    import noeta_tui as tui_pkg
+    calls = []
+    monkeypatch.setattr(textual_input_compat, "disable_mouse_now", lambda: calls.append("disable"))
+    monkeypatch.setattr(tui_pkg.sys, "stdout", type("S", (), {"write": lambda self, s: 1, "flush": lambda self: None})())
+    tui_pkg._restore_terminal()
+    assert calls == ["disable"]

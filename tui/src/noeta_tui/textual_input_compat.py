@@ -1,7 +1,7 @@
 # ==============================================================================
 # 模块名称: textual_input_compat 输入解码兼容模块
-# 版本: v1.0.4-20261221190301
-# 更新时间: 2026-12-21 08:51:08 UTC+8
+# 版本: v1.0.6-20261222124850
+# 更新时间: 2026-12-22 12:48:50 UTC+8
 # 总函数数: 7
 # File Name: textual_input_compat.py
 # File Path: /opt/memex-code/tui/src/noeta_tui/textual_input_compat.py
@@ -71,7 +71,7 @@ def mouse_report_mode() -> str:
     try:
         from noeta.toolkit.env_compat import env_get
         raw = env_get("NOETA_MOUSE_REPORT", "") or ""
-    except Exception:
+    except Exception:  # noqa: BLE001
         raw = ""
     value = str(raw).strip().lower()
     if value in ("on", "off"):
@@ -85,7 +85,7 @@ def _install_mouse_off() -> None:
         return
     try:
         from textual.drivers import linux_driver
-    except Exception:
+    except Exception:  # noqa: BLE001
         return
     if getattr(linux_driver, "_memexcode_mouse_off", False):
         return
@@ -128,7 +128,8 @@ def startup_diagnostics() -> str:
         problems.append("TERM=dumb")
     if not problems:
         return ""
-    return "memex: 终端环境提示：" + "；".join(problems) + "。建议 UTF-8 locale 与 xterm-256color；不影响启动。"
+    return ("memex: 终端环境提示：" + "；".join(problems)
+            + "。建议 UTF-8 locale 与 xterm-256color；不影响启动。")
 
 
 # 函数名称: _install_parser_compat
@@ -140,7 +141,7 @@ def _install_parser_compat() -> None:
     """包装 XTermParser.feed，过滤 CSI DECRPM 应答并处理跨 chunk 拆分。"""
     try:
         from textual import _xterm_parser
-    except Exception:
+    except Exception:  # noqa: BLE001
         return
     parser_cls = getattr(_xterm_parser, "XTermParser", None)
     if parser_cls is None:
@@ -178,13 +179,73 @@ def _install_parser_compat() -> None:
 # 参数: 无
 # 返回: None
 # 调用方: noeta_tui.app 模块加载时
+def _write_terminal_now(text: str) -> None:
+    """Write text synchronously to the real terminal (stderr fd first), swallowing errors."""
+    import sys
+    fds: list[int] = []
+    err = getattr(sys, "__stderr__", None)
+    if err is not None and hasattr(err, "fileno"):
+        try:
+            fds.append(err.fileno())
+        except (OSError, ValueError):
+            pass
+    if not fds:
+        try:
+            fds.append(sys.stdout.fileno())
+        except (OSError, ValueError, AttributeError):
+            pass
+    data = text.encode("ascii", "ignore")
+    for fd in fds:
+        try:
+            os.write(fd, data)
+        except OSError:
+            pass
+    try:
+        import termios
+    except ImportError:
+        return
+    for fd in fds:
+        try:
+            termios.tcdrain(fd)
+        except (OSError, termios.error):
+            pass
+
+
+def disable_mouse_now() -> None:
+    """Disable terminal mouse reporting synchronously (before tty ECHO is restored)."""
+    _write_terminal_now("[?1000l[?1003l[?1015l[?1006l")
+
+
+def _install_mouse_shutdown() -> None:
+    """Wrap LinuxDriver.stop_application_mode so mouse-off runs before tty restore."""
+    try:
+        from textual.drivers import linux_driver
+    except ImportError:
+        return
+    cls = getattr(linux_driver, "LinuxDriver", None)
+    if cls is None:
+        return
+    orig = getattr(cls, "stop_application_mode", None)
+    if not callable(orig) or getattr(orig, "_memexcode_mouse_shutdown", False):
+        return
+
+    def _stop_application_mode(self: Any, *args: Any, **kwargs: Any) -> Any:
+        disable_mouse_now()
+        return orig(self, *args, **kwargs)
+
+    _stop_application_mode._memexcode_mouse_shutdown = True
+    cls.stop_application_mode = _stop_application_mode
+
+
 def install() -> None:
     """为 textual.drivers.linux_driver 的 stdin 增量解码器安装兼容包装。"""
     _install_parser_compat()
     try:
         from textual.drivers import linux_driver
-    except Exception:
+    except ImportError:
         return
+    _install_mouse_off()
+    _install_mouse_shutdown()
     if getattr(linux_driver, "_memexcode_input_compat", False) is True:
         return
     original = getattr(linux_driver, "getincrementaldecoder", None)
@@ -211,14 +272,13 @@ def install() -> None:
 
     linux_driver.getincrementaldecoder = compat_getincrementaldecoder
     linux_driver._memexcode_input_compat = True
-    _install_mouse_off()
 # 函数结束: install
 
 
 # ==============================================================================
 # 模块名称: textual_input_compat 输入解码兼容模块
-# 版本: v1.0.4-20261221190301
-# 更新时间: 2026-12-21 08:51:08 UTC+8
+# 版本: v1.0.6-20261222124850
+# 更新时间: 2026-12-22 12:48:50 UTC+8
 # 总函数数: 7
 # File Name: textual_input_compat.py
 # File Path: /opt/memex-code/tui/src/noeta_tui/textual_input_compat.py
