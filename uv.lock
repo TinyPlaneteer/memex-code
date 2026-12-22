@@ -853,7 +853,7 @@ wheels = [
 
 [[package]]
 name = "memex-code"
-version = "2.1.103"
+version = "2.1.104"
 source = { editable = "." }
 dependencies = [
     { name = "httpx", extra = ["socks"] },
@@ -935,7 +935,7 @@ dev = [
 
 [[package]]
 name = "memex-code-tui"
-version = "2.1.103"
+version = "2.1.104"
 source = { editable = "tui" }
 dependencies = [
     { name = "markdown-it-py" },
