@@ -12,16 +12,16 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.events import External
-from noeta.core.extension import Extension, Notice, StatusItem, TaskView, UiItem, Widget
-from noeta.host.local import LocalApp
-from noeta.host.plugins import MarketEntry, PluginAdmin
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui import plugin_ui
-from noeta_tui.app import NoetaApp
-from noeta_tui.widgets import Picker
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.events import External
+from memex_code.core.extension import Extension, Notice, StatusItem, TaskView, UiItem, Widget
+from memex_code.host.local import LocalApp
+from memex_code.host.plugins import MarketEntry, PluginAdmin
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui import plugin_ui
+from memex_code_tui.app import NoetaApp
+from memex_code_tui.widgets import Picker
 
 from support import make_app, plain, ready, settle, shown, type_line
 
@@ -226,8 +226,8 @@ async def test_a_switch_a_host_cannot_keep_is_shown(tmp_path: Path) -> None:
 async def test_a_server_that_refuses_to_remove_says_why(tmp_path: Path) -> None:
     httpx = pytest.importorskip("httpx")
     pytest.importorskip("starlette")
-    from noeta.host.http import create_app
-    from noeta.host.remote import RemoteApp
+    from memex_code.host.http import create_app
+    from memex_code.host.remote import RemoteApp
 
     agent = Agent(name="main", model="claude-sonnet-4-5", extensions=[Panel()])
     local = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], ScriptedProvider([]),

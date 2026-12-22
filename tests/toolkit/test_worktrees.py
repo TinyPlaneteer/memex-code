@@ -1,4 +1,4 @@
-"""noeta's worktrees: what removing one would lose."""
+"""memex_code's worktrees: what removing one would lose."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import asyncio
 import subprocess
 from pathlib import Path
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.toolkit.worktrees import (
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.toolkit.worktrees import (
     add_worktree,
     after_jobs,
     job_runs_in,

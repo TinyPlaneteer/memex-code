@@ -7,12 +7,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from noeta.core.types import Usage
-from noeta.plugins.compaction import Compaction
-from noeta.plugins.compaction.window import derive_window
-from noeta.plugins.hooks import Hooks
-from noeta.plugins.markdown_commands import REVIEW_PROMPT, MarkdownCommands
-from noeta.testing import ScriptedProvider, reply
+from memex_code.core.types import Usage
+from memex_code.plugins.compaction import Compaction
+from memex_code.plugins.compaction.window import derive_window
+from memex_code.plugins.hooks import Hooks
+from memex_code.plugins.markdown_commands import REVIEW_PROMPT, MarkdownCommands
+from memex_code.testing import ScriptedProvider, reply
 
 from support import MODEL, AskBash, Lines, make_app, plain, ready, settle, shown, type_line
 
@@ -60,8 +60,8 @@ async def test_mcp_and_hooks_are_panels_of_what_the_plugins_say(tmp_path: Path) 
 
 
 async def test_prompt_history_is_kept_per_project_across_sessions(tmp_path: Path) -> None:
-    from noeta_tui import history
-    from noeta_tui.widgets import Completions, PromptInput
+    from memex_code_tui import history
+    from memex_code_tui.widgets import Completions, PromptInput
 
     provider = ScriptedProvider([reply("a"), reply("b")])
     first = make_app(tmp_path, provider)
@@ -85,7 +85,7 @@ async def test_prompt_history_is_kept_per_project_across_sessions(tmp_path: Path
 
 
 def test_the_history_file_is_bounded(tmp_path: Path) -> None:
-    from noeta_tui import history
+    from memex_code_tui import history
 
     path = history.history_file(str(tmp_path), "/w")
     assert path is not None
@@ -103,7 +103,7 @@ def test_the_history_file_is_bounded(tmp_path: Path) -> None:
 def test_a_history_trim_uses_its_own_temp_file(tmp_path: Path) -> None:
     """Two TUIs trimming one project's history at once must not share a
     temp file: here another's is in the way (a directory, so writing it fails)."""
-    from noeta_tui import history
+    from memex_code_tui import history
 
     path = history.history_file(str(tmp_path), "/w")
     assert path is not None
@@ -116,8 +116,8 @@ def test_a_history_trim_uses_its_own_temp_file(tmp_path: Path) -> None:
 
 
 async def test_tab_amends_a_yes_or_a_no_with_what_to_do(tmp_path: Path) -> None:
-    from noeta.core.types import ToolResult
-    from noeta_tui.widgets import ApprovalCard, ToolCall
+    from memex_code.core.types import ToolResult
+    from memex_code_tui.widgets import ApprovalCard, ToolCall
 
     provider = ScriptedProvider([reply("", ("Bash", {"command": "rm -rf build", "n": 1})),
                                  reply("", ("Bash", {"command": "ls", "n": 1})),
@@ -164,7 +164,7 @@ async def test_tab_amends_a_yes_or_a_no_with_what_to_do(tmp_path: Path) -> None:
 
 
 async def test_esc_in_the_amend_line_closes_it_and_keeps_the_turn(tmp_path: Path) -> None:
-    from noeta_tui.widgets import ApprovalCard, Choices
+    from memex_code_tui.widgets import ApprovalCard, Choices
 
     provider = ScriptedProvider([reply("", ("Bash", {"command": "rm -rf build", "n": 1})),
                                  reply("ok")])
@@ -185,7 +185,7 @@ async def test_esc_in_the_amend_line_closes_it_and_keeps_the_turn(tmp_path: Path
 
 async def test_tab_completes_the_command_word_with_the_cursor_anywhere_in_it(
         tmp_path: Path) -> None:
-    from noeta_tui.widgets import Completions, PromptInput
+    from memex_code_tui.widgets import Completions, PromptInput
 
     app = make_app(tmp_path, ScriptedProvider([]))
     async with app.run_test(size=(120, 36)) as pilot:
@@ -209,15 +209,15 @@ async def test_tab_completes_the_command_word_with_the_cursor_anywhere_in_it(
 def test_the_front_end_exits_with_the_apps_code(monkeypatch: Any) -> None:
     import pytest
 
-    import noeta_tui
-    from noeta.host.app import FrontEndStart
-    from noeta_tui.app import NoetaApp
+    import memex_code_tui
+    from memex_code.host.app import FrontEndStart
+    from memex_code_tui.app import NoetaApp
 
     def ran(self: NoetaApp, **_: Any) -> None:
         self._return_code = 1
 
     monkeypatch.setattr(NoetaApp, "run", ran)
     with pytest.raises(SystemExit) as exited:
-        noeta_tui.run(object(), FrontEndStart(agent="main", cwd="/w", model=MODEL,
+        memex_code_tui.run(object(), FrontEndStart(agent="main", cwd="/w", model=MODEL,
                                               continue_last=True))
     assert exited.value.code == 1

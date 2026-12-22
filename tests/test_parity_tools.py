@@ -274,12 +274,12 @@ def test_each_request_tool_list_is_compared_in_order(tmp_path: Path) -> None:
     (cdir / "s.json").write_text(json.dumps({"requests": [
         contract_row("a", 1, ["user: text:prompt"], toolset="a"),
         contract_row("a", 2, ["user: text:prompt"], toolset="a2")]}))
-    noeta = {"toolsets": {"b": first,
+    memex_code = {"toolsets": {"b": first,
                           "b2": [tool("A"), tool("L", True), tool("B"), tool("P", True)]},
              "sessions": {"s": {"requests": [
                  contract_row("a", 1, ["user: text:prompt"], toolset="b"),
                  contract_row("a", 2, ["user: text:prompt"], toolset="b2")]}}}
-    report, count = compare.compare_all(cdir, noeta)
+    report, count = compare.compare_all(cdir, memex_code)
     assert count == 1 and "tool order in the request differs" in report
 
 
@@ -289,9 +289,9 @@ def test_a_tool_list_missing_from_tools_json_is_a_mismatch(tmp_path: Path) -> No
     (cdir / "tools.json").write_text(json.dumps({}))
     (cdir / "s.json").write_text(json.dumps({"requests": [
         contract_row("a", 1, ["user: text:prompt"], toolset="gone")]}))
-    noeta = {"toolsets": {}, "sessions": {"s": {"requests": [
+    memex_code = {"toolsets": {}, "sessions": {"s": {"requests": [
         contract_row("a", 1, ["user: text:prompt"], toolset="lost")]}}}
-    report, count = compare.compare_all(cdir, noeta)
+    report, count = compare.compare_all(cdir, memex_code)
     assert count == 1
     assert "tool list not in tools.json: Claude Code's gone, noeta's lost" in report
 
@@ -313,10 +313,10 @@ def test_per_request_cache_marks_and_description_changes(tmp_path: Path) -> None
     (cdir / "s.json").write_text(json.dumps({"requests": [
         contract_row("a", 1, ["user: text:prompt"], toolset="a"),
         contract_row("a", 2, ["user: text:prompt"], toolset="a2")]}))
-    noeta = {"toolsets": {"b": [tool("A", "uno")]}, "sessions": {"s": {"requests": [
+    memex_code = {"toolsets": {"b": [tool("A", "uno")]}, "sessions": {"s": {"requests": [
         contract_row("a", 1, ["user: text:prompt"], toolset="b"),
         contract_row("a", 2, ["user: text:prompt"], toolset="b")]}}}
-    report, count = compare.compare_all(cdir, noeta)
+    report, count = compare.compare_all(cdir, memex_code)
     assert count == 1
     assert "tool A's description changes at this request in Claude Code only" in report
 
@@ -349,11 +349,11 @@ def test_compare_all_reports_and_counts(tmp_path: Path) -> None:
     cc_rows = [contract_row("a", 1, ["user: text:prompt | text:date"]),
                {"kind": "session-title", "step": "a", "status": 200}]
     (cdir / "s.json").write_text(json.dumps({"requests": cc_rows}))
-    noeta = {"toolsets": {"t": [tool]}, "sessions": {"s": {
+    memex_code = {"toolsets": {"t": [tool]}, "sessions": {"s": {
         "notes": ["step a: approval asked for Bash"],
         "requests": [contract_row("a", 1, ["user: text:prompt"]),
                      contract_row("a", 2, ["user: text:prompt"])]}}}
-    report, count = compare.compare_all(cdir, noeta)
+    report, count = compare.compare_all(cdir, memex_code)
     assert "text kind Claude Code sends, noeta does not: date" in report
     assert "Claude Code makes a session-title request, noeta does not" in report
     assert "noeta made a main-loop call Claude Code did not make" in report
@@ -363,7 +363,7 @@ def test_compare_all_reports_and_counts(tmp_path: Path) -> None:
     ids = [line.rsplit("`", 2)[1] for line in report.splitlines()
            if "session-title" in line and line.startswith("- ")]
     (tmp_path / "parity" / "deviations.md").write_text(f"- `{ids[0]}` accepted\n")
-    _, count = compare.compare_all(cdir, noeta)
+    _, count = compare.compare_all(cdir, memex_code)
     assert count == 4
 
 

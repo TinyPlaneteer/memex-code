@@ -9,14 +9,14 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.loop.state import TaskState
-from noeta.core.runner import Runtime
-from noeta.plugins.environment import Environment, notes
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.loop.state import TaskState
+from memex_code.core.runner import Runtime
+from memex_code.plugins.environment import Environment, notes
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def _no_sleep(_: float) -> None:
@@ -72,7 +72,7 @@ async def test_told_mid_turn_when_the_day_changes_between_model_calls(
         clearable = False
 
         async def run(self, input: dict[str, Any], ctx: Any) -> Any:
-            from noeta.core.tool import text_output
+            from memex_code.core.tool import text_output
             return text_output("ok")
 
     store = SqliteStore(str(tmp_path / "t.db"))

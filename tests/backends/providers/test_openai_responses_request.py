@@ -16,8 +16,8 @@ from typing import Any
 import pytest
 import respx
 
-from noeta.backends.providers.openai_responses import OpenAIResponsesProvider
-from noeta.core.types import (
+from memex_code.backends.providers.openai_responses import OpenAIResponsesProvider
+from memex_code.core.types import (
     Message,
     ModelRequest,
     SystemPart,
@@ -94,7 +94,7 @@ async def test_multiple_text_blocks_flatten_into_one_segment() -> None:
 @pytest.mark.parametrize("origin", ["system", "memory"])
 @respx.mock
 async def test_host_injected_turn_renders_as_system_item_with_preamble(origin: Any) -> None:
-    from noeta.backends.providers._common import HOST_INJECTED_PREAMBLE
+    from memex_code.backends.providers._common import HOST_INJECTED_PREAMBLE
 
     route = mock_ok()
     request = basic_request(

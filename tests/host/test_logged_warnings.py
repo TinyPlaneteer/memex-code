@@ -5,18 +5,18 @@ from __future__ import annotations
 
 import logging
 
-from noeta.host.app import LoggedWarnings
+from memex_code.host.app import LoggedWarnings
 
 
 def test_warnings_are_held_then_shown_once_each() -> None:
     held = LoggedWarnings()
-    log = logging.getLogger("noeta.plugins.example")
+    log = logging.getLogger("memex_code.plugins.example")
     log.addHandler(held)
     try:
         log.warning("settings: %s could not be read", "a.json")
         log.info("not a warning")
-        logging.getLogger("noeta.core.runner.task").addHandler(held)
-        logging.getLogger("noeta.core.runner.task").error("task t: ended failed")
+        logging.getLogger("memex_code.core.runner.task").addHandler(held)
+        logging.getLogger("memex_code.core.runner.task").error("task t: ended failed")
         log.warning("a notice the front end shows itself")
         held.forget(["a notice the front end shows itself"])
         shown: list[tuple[str, int]] = []
@@ -31,4 +31,4 @@ def test_warnings_are_held_then_shown_once_each() -> None:
         assert shown[1:] == [("mcp: cannot start: no such file", logging.ERROR)]
     finally:
         log.removeHandler(held)
-        logging.getLogger("noeta.core.runner.task").removeHandler(held)
+        logging.getLogger("memex_code.core.runner.task").removeHandler(held)

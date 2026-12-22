@@ -13,21 +13,21 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ExtensionRecorded, TaskEnded, ToolFinished
-from noeta.core.runner import Runtime
-from noeta.core.types import ModelRequest
-from noeta.plugins.empty_reply import EmptyReply
-from noeta.plugins.structured_output import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ExtensionRecorded, TaskEnded, ToolFinished
+from memex_code.core.runner import Runtime
+from memex_code.core.types import ModelRequest
+from memex_code.plugins.empty_reply import EmptyReply
+from memex_code.plugins.structured_output import (
     ENFORCE,
     ENFORCE_TAG,
     StructuredOutput,
     structured_answer,
 )
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.empty_reply import EMPTY_REPLY_NUDGE
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.empty_reply import EMPTY_REPLY_NUDGE
 
 SCHEMA = {"type": "object", "properties": {"a": {"type": "integer"}}, "required": ["a"],
           "additionalProperties": False}
@@ -182,9 +182,9 @@ class Forgetful(StructuredOutput):
 
 async def test_a_reminder_lost_to_a_crash_is_given_on_the_next_pickup(
         store: SqliteStore) -> None:
-    from noeta.core.events import ModelReplied
-    from noeta.core.extension import TaskView
-    from noeta.core.loop.state import fold
+    from memex_code.core.events import ModelReplied
+    from memex_code.core.extension import TaskView
+    from memex_code.core.loop.state import fold
 
     provider = ScriptedProvider([reply("no tool")])
     client, tid = await run(store, provider, Agent(name="s", model="m",
@@ -210,7 +210,7 @@ async def test_only_refusals_since_the_last_accepted_answer_count(store: SqliteS
     """Turns opened by notices, with no message of the person's between
     them: each accepted answer starts the count again (Claude Code counts the
     calls of one run, which an accepted call ends)."""
-    from noeta.core.types import user
+    from memex_code.core.types import user
 
     accepted = [reply("", ("StructuredOutput", {"a": n})) for n in range(3)]
     provider = ScriptedProvider([reply("", ("StructuredOutput", {"a": "no"})), *accepted])

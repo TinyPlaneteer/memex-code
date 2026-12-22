@@ -10,11 +10,11 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.errors import ContextOverflow, RequestTooLarge
-from noeta.core.events import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.errors import ContextOverflow, RequestTooLarge
+from memex_code.core.events import (
     Answer,
     ChildEnded,
     Compacted,
@@ -23,10 +23,10 @@ from noeta.core.events import (
     ToolFinished,
     Waiting,
 )
-from noeta.core.extension import Extension, TaskView
-from noeta.core.runner import Runtime
-from noeta.core.tool import Park, ToolContext, ToolOutput, text_output
-from noeta.testing import ScriptedProvider, reply
+from memex_code.core.extension import Extension, TaskView
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import Park, ToolContext, ToolOutput, text_output
+from memex_code.testing import ScriptedProvider, reply
 
 
 class AskTool:

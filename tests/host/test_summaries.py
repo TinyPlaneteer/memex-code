@@ -10,13 +10,13 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.events import ExtensionRecorded, External, InboxItem, TaskEnded
-from noeta.core.store import Claim, Patch
-from noeta.host import summaries
-from noeta.host.app import archive_task
-from noeta.host.summaries import archived_in, root_summaries
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.events import ExtensionRecorded, External, InboxItem, TaskEnded
+from memex_code.core.store import Claim, Patch
+from memex_code.host import summaries
+from memex_code.host.app import archive_task
+from memex_code.host.summaries import archived_in, root_summaries
 
 
 class _Counting(Client):

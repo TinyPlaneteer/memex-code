@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from noeta.core.tool_input import input_problems, tool_use_error
+from memex_code.core.tool_input import input_problems, tool_use_error
 
 SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -54,7 +54,7 @@ def test_one_problem_says_issue() -> None:
 
 
 def test_the_checked_input_carries_the_coerced_values() -> None:
-    from noeta.core.tool_input import check_input
+    from memex_code.core.tool_input import check_input
     value, problem = check_input("T", SCHEMA, {"file_path": "a", "limit": "5", "flag": "false",
                                                "items": '[{"q": "x"}]'})
     assert problem is None

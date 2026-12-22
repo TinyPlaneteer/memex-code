@@ -18,16 +18,16 @@ uvicorn = pytest.importorskip("uvicorn")
 
 from acp import schema  # noqa: E402
 
-from noeta.backends.stores.sqlite import SqliteStore  # noqa: E402
-from noeta.core.agent import Agent  # noqa: E402
-from noeta.core.extension import Ask, Command, CommandContext, Extension, TaskView  # noqa: E402
-from noeta.core.tool import ToolContext, ToolOutput, text_output  # noqa: E402
-from noeta.core.types import ToolUse  # noqa: E402
-from noeta.host.acp import NoetaAcpAgent  # noqa: E402
-from noeta.host.http import create_app  # noqa: E402
-from noeta.host.local import LocalApp  # noqa: E402
-from noeta.host.remote import RemoteApp  # noqa: E402
-from noeta.testing import ScriptedProvider, reply  # noqa: E402
+from memex_code.backends.stores.sqlite import SqliteStore  # noqa: E402
+from memex_code.core.agent import Agent  # noqa: E402
+from memex_code.core.extension import Ask, Command, CommandContext, Extension, TaskView  # noqa: E402
+from memex_code.core.tool import ToolContext, ToolOutput, text_output  # noqa: E402
+from memex_code.core.types import ToolUse  # noqa: E402
+from memex_code.host.acp import NoetaAcpAgent  # noqa: E402
+from memex_code.host.http import create_app  # noqa: E402
+from memex_code.host.local import LocalApp  # noqa: E402
+from memex_code.host.remote import RemoteApp  # noqa: E402
+from memex_code.testing import ScriptedProvider, reply  # noqa: E402
 
 MODEL = "claude-opus-5-5"
 
@@ -136,7 +136,7 @@ async def test_acp_drives_a_served_app(
 
 
 async def _created_config(local: LocalApp, task_id: str) -> Any:
-    from noeta.core.events import TaskCreated
+    from memex_code.core.events import TaskCreated
 
     first = (await local.client.events(task_id))[0].event
     assert isinstance(first, TaskCreated)
@@ -173,7 +173,7 @@ async def test_acp_rewind_on_a_server(
     """``/rewind`` is the server's ``POST /tasks/{id}/rewind``: the session's
     config holds what the server wrote (``prompts``), which a request may
     not set, so the adapter making the fork itself was refused (403)."""
-    from noeta.core.events import TaskCreated
+    from memex_code.core.events import TaskCreated
 
     url, provider, local = server
     local.client.task_config = {"prompts": {"system/main": "You help."}}

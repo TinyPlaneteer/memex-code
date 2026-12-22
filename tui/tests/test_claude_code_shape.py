@@ -8,12 +8,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from noeta.core.types import Text
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.todos import Todos
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui.app import NoetaApp
-from noeta_tui.widgets import ApprovalCard, Completions, PromptInput, ToolCall, Welcome
+from memex_code.core.types import Text
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.todos import Todos
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui.app import NoetaApp
+from memex_code_tui.widgets import ApprovalCard, Completions, PromptInput, ToolCall, Welcome
 
 from support import (
     MODEL,

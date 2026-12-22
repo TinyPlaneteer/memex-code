@@ -5,14 +5,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ToolFinished
-from noeta.core.runner import Runtime
-from noeta.plugins.fs import FileTools
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ToolFinished
+from memex_code.core.runner import Runtime
+from memex_code.plugins.fs import FileTools
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def _no_sleep(_: float) -> None:
@@ -28,7 +28,7 @@ async def test_read_then_edit_in_one_reply(tmp_path: Path) -> None:
     provider = ScriptedProvider([
         reply("", ("Read", {"file_path": str(target)}),
               ("Edit", {"file_path": str(target), "old_string": "world",
-                        "new_string": "noeta"})),
+                        "new_string": "memex_code"})),
         reply("done"),
     ])
     rt = Runtime(store=store, agents={"a": Agent(name="a", model="m", extensions=[FileTools()])},
@@ -40,5 +40,5 @@ async def test_read_then_edit_in_one_reply(tmp_path: Path) -> None:
     results = [r.event.result for r in await client.events(tid)
                if isinstance(r.event, ToolFinished)]
     assert [r.is_error for r in results] == [False, False], [r.text for r in results]
-    assert target.read_text() == "hello noeta\n"
+    assert target.read_text() == "hello memex_code\n"
     await store.close()

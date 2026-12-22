@@ -15,19 +15,19 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ExtensionRecorded, TaskCreated, ToolFinished
-from noeta.core.runner import Runtime
-from noeta.core.types import ModelRequest, ModelResponse
-from noeta.plugins.structured_output import StructuredOutput
-from noeta.plugins.workflow import Orchestration
-from noeta.plugins.workflow import engine as engine_module
-from noeta.plugins.workflow.engine import Engine
-from noeta.testing import reply
-from noeta.toolkit.background_tasks import STOP_RUN
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ExtensionRecorded, TaskCreated, ToolFinished
+from memex_code.core.runner import Runtime
+from memex_code.core.types import ModelRequest, ModelResponse
+from memex_code.plugins.structured_output import StructuredOutput
+from memex_code.plugins.workflow import Orchestration
+from memex_code.plugins.workflow import engine as engine_module
+from memex_code.plugins.workflow.engine import Engine
+from memex_code.testing import reply
+from memex_code.toolkit.background_tasks import STOP_RUN
 
 SCRIPT = """export const meta = {
   name: 'count-words',
@@ -269,7 +269,7 @@ async def test_a_schema_agent_started_by_an_older_noeta_answers_in_json_text(
     """A child started before agents answered through ``StructuredOutput``
     (its prompt asked for JSON text; its log holds no such call) and ending
     after the upgrade: its text, valid for the schema, is its result."""
-    import noeta.plugins.workflow as workflow
+    import memex_code.plugins.workflow as workflow
 
     monkeypatch.setattr(workflow, "SCHEMA_NOTE", "\n\nYou are a step of a workflow script: "
                         "your final reply is parsed as JSON matching this schema and returned "
@@ -519,7 +519,7 @@ def test_a_continuation_keeps_finished_runs_only() -> None:
 
 
 def test_a_run_keeps_two_to_sixteen_agents_running(monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.plugins import workflow
+    from memex_code.plugins import workflow
     for cpus, want in [(1, 2), (3, 2), (8, 6), (64, 16)]:
         monkeypatch.setattr(workflow.os, "cpu_count", lambda c=cpus: c)
         assert workflow.default_max_running() == want

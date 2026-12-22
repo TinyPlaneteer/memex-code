@@ -6,15 +6,15 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ExtensionRecorded
-from noeta.core.extension import Extension, Reminder, TaskView
-from noeta.core.loop.request import cache_breakpoints
-from noeta.core.records import CORE
-from noeta.core.runner import Runtime
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ExtensionRecorded
+from memex_code.core.extension import Extension, Reminder, TaskView
+from memex_code.core.loop.request import cache_breakpoints
+from memex_code.core.records import CORE
+from memex_code.core.runner import Runtime
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def _no_sleep(_: float) -> None:
@@ -54,7 +54,7 @@ async def test_a_reminder_is_recorded_and_sent_where_the_log_puts_it(tmp_path: P
     assert rec.kind == "nudged" and rec.data == {"n": 1}
 
     # The breakpoints are the ones a fresh fold of the log gives.
-    from noeta.core.loop.state import fold
+    from memex_code.core.loop.state import fold
 
     records = await client.events(tid)
     upto = next(i for i, r in enumerate(records) if r.event == rec)

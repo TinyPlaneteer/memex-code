@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from noeta.core.tool import ToolContext
-from noeta.plugins.fs import EditTool, ReadTool
+from memex_code.core.tool import ToolContext
+from memex_code.plugins.fs import EditTool, ReadTool
 from tests.plugins.conftest import Harness, text_of
 
 

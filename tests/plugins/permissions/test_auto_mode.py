@@ -10,17 +10,17 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.errors import Fatal
-from noeta.core.events import ExtensionRecorded, ToolFinished, Waiting
-from noeta.core.extension import Extension
-from noeta.core.types import Message, ModelRequest, Text, ToolUse, user
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.permissions import classifier as c
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.signals import RESUMED_SIGNAL
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.errors import Fatal
+from memex_code.core.events import ExtensionRecorded, ToolFinished, Waiting
+from memex_code.core.extension import Extension
+from memex_code.core.types import Message, ModelRequest, Text, ToolUse, user
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.permissions import classifier as c
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.signals import RESUMED_SIGNAL
 from tests.plugins.permissions.helpers import Fake, agent, events, runtime, with_plans
 
 MODEL = "claude-opus-5-5"
@@ -244,8 +244,8 @@ async def test_the_server_side_context_describes_the_tasks_exec_env(tmp_path: Pa
     import os
     import subprocess
 
-    from noeta.plugins.permissions import auto as a
-    from noeta.plugins.permissions import scope as sc
+    from memex_code.plugins.permissions import auto as a
+    from memex_code.plugins.permissions import scope as sc
 
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -280,8 +280,8 @@ async def test_auto_request_bytes_come_from_the_log(store: SqliteStore, tmp_path
     """The safeguards offer and the main betas follow the task's log, not
     the process: a fresh plugin (another worker, a restart) sends what the
     first one would."""
-    from noeta.plugins.compaction import Compaction
-    from noeta.plugins.compaction.extension import command_text
+    from memex_code.plugins.compaction import Compaction
+    from memex_code.plugins.compaction.extension import command_text
 
     provider = ScriptedProvider([reply("hi"), reply("again"), reply("summary"),
                                  reply("after"), reply("resumed")])
@@ -318,7 +318,7 @@ async def test_auto_request_bytes_come_from_the_log(store: SqliteStore, tmp_path
 
 
 def test_transcript_rendering_and_chunks() -> None:
-    from noeta.core.types import Message, ToolResult, ToolUse, user
+    from memex_code.core.types import Message, ToolResult, ToolUse, user
 
     msgs = [
         user("fix it", origin="human"),
@@ -436,10 +436,10 @@ def test_an_auto_mode_line_goes_in_as_written() -> None:
 
 
 def test_a_block_list_without_defaults_is_logged(caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level("WARNING", logger="noeta.permissions"):
+    with caplog.at_level("WARNING", logger="memex_code.permissions"):
         Permissions(mode="auto", auto_mode={"soft_deny": ["$defaults", "x"], "allow": ["y"]})
     assert not caplog.records
-    with caplog.at_level("WARNING", logger="noeta.permissions"):
+    with caplog.at_level("WARNING", logger="memex_code.permissions"):
         Permissions(mode="auto", auto_mode={"hard_deny": ["Never touch prod"]})
     [rec] = caplog.records
     assert "auto_mode.hard_deny" in rec.getMessage() and "$defaults" in rec.getMessage()
@@ -480,7 +480,7 @@ async def test_the_classifier_sees_what_a_file_tool_writes_and_whose_instruction
 
 
 def test_file_tools_render_as_claude_code_renders_them() -> None:
-    from noeta.core.types import ToolUse
+    from memex_code.core.types import ToolUse
 
     assert c.render_call(ToolUse(id="1", name="Read", input={"file_path": "/x/a"})) == "/x/a"
     assert c.render_call(ToolUse(id="2", name="Edit", input={
@@ -502,10 +502,10 @@ async def test_a_sub_agent_without_instructions_shows_the_classifier_its_roots()
     # Claude Code 2.1.312 (m1/0032, 0035): the classifier of an Explore call
     # carries the project instructions block, though Explore runs without
     # them; noeta takes the ones its root task was shown, kept up to date.
-    from noeta.core.events import Recorded
-    from noeta.core.extension import TaskView
-    from noeta.core.loop.state import new_state
-    from noeta.plugins.permissions.auto import Classifier
+    from memex_code.core.events import Recorded
+    from memex_code.core.extension import TaskView
+    from memex_code.core.loop.state import new_state
+    from memex_code.plugins.permissions.auto import Classifier
 
     reads: list[tuple[str, int]] = []
     log = [Recorded(seq=1, at=0, event=ExtensionRecorded(
@@ -567,7 +567,7 @@ async def test_a_transcript_too_long_falls_back_to_asking(store: SqliteStore,
                                                           tmp_path: Path) -> None:
     """Claude Code: the classifier transcript overflows its window, so the
     call is asked about as if auto mode were off (a retry never fits)."""
-    from noeta.core.errors import ContextOverflow
+    from memex_code.core.errors import ContextOverflow
 
     bash = Fake("Bash")
     provider = ScriptedProvider([
@@ -597,7 +597,7 @@ class _Handback:
         self.runs: list[dict[str, Any]] = []
 
     async def run(self, input: dict[str, Any], ctx: Any) -> Any:
-        from noeta.core.tool import text_output
+        from memex_code.core.tool import text_output
         self.runs.append(input)
         return text_output("delivered")
 
@@ -606,7 +606,7 @@ async def test_a_flagged_hand_back_is_delivered_under_a_warning(store: SqliteSto
                                                                 tmp_path: Path) -> None:
     """Claude Code's ``onBlock: "flag"``: a blocked hand-back still runs,
     with the warning its caller reads above the report; no denial counts."""
-    from noeta.toolkit.notices import HANDBACK_REVIEW_KEY
+    from memex_code.toolkit.notices import HANDBACK_REVIEW_KEY
 
     tool = _Handback()
     provider = ScriptedProvider([
@@ -626,7 +626,7 @@ async def test_a_flagged_hand_back_is_delivered_under_a_warning(store: SqliteSto
 
 async def test_a_hand_back_the_classifier_cannot_review_goes_with_a_note(
         store: SqliteStore, tmp_path: Path) -> None:
-    from noeta.toolkit.notices import HANDBACK_REVIEW_KEY
+    from memex_code.toolkit.notices import HANDBACK_REVIEW_KEY
 
     tool = _Handback()
     provider = ScriptedProvider([
@@ -640,7 +640,7 @@ async def test_a_hand_back_the_classifier_cannot_review_goes_with_a_note(
 async def test_a_reviewed_hand_back_runs_as_written(store: SqliteStore, tmp_path: Path) -> None:
     """An allowed hand-back runs unchanged, and a review key the model wrote
     itself is taken out."""
-    from noeta.toolkit.notices import HANDBACK_REVIEW_KEY
+    from memex_code.toolkit.notices import HANDBACK_REVIEW_KEY
 
     tool = _Handback()
     provider = ScriptedProvider([
@@ -715,8 +715,8 @@ async def test_plan_mode_from_default_asks_the_person_on_an_auto_mode_host(
 
 def test_only_a_plan_begun_in_auto_mode_keeps_the_classifier() -> None:
     """Settled on entry, from the plan record's ``auto_during_plan``."""
-    from noeta.plugins.permissions import state as ps
-    from noeta.plugins.plan_mode.state import plan_classifier_on as on
+    from memex_code.plugins.permissions import state as ps
+    from memex_code.plugins.plan_mode.state import plan_classifier_on as on
 
     assert on("auto", auto_during_plan=True)
     assert not on("auto", auto_during_plan=False)
@@ -756,10 +756,10 @@ async def test_plan_mode_never_lets_the_classifier_allow_a_file_write(
 def test_a_sub_agents_auto_note_waits_for_its_first_reply() -> None:
     """Claude Code sends it with a sub-agent's second request: once the
     model has replied, a reply still in view or one a compaction summarized."""
-    from noeta.core.events import Compacted
-    from noeta.core.extension import TaskView
-    from noeta.core.loop.state import new_state
-    from noeta.plugins.permissions.modes import _guidance_due
+    from memex_code.core.events import Compacted
+    from memex_code.core.extension import TaskView
+    from memex_code.core.loop.state import new_state
+    from memex_code.plugins.permissions.modes import _guidance_due
 
     child = new_state()
     child.parent_id, child.root_id = "p", "root"

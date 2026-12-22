@@ -1,4 +1,4 @@
-"""The store contract (``noeta.testing.store_contract``) for each store this
+"""The store contract (``memex_code.testing.store_contract``) for each store this
 package ships."""
 
 from __future__ import annotations
@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.store import Store
-from noeta.testing.store_contract import *  # noqa: F403
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.store import Store
+from memex_code.testing.store_contract import *  # noqa: F403
 
 
 @pytest.fixture(params=["sqlite", "postgres"])

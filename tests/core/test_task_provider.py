@@ -8,11 +8,11 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core import models
-from noeta.core.agent import Agent
-from noeta.host.local import LocalApp
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core import models
+from memex_code.core.agent import Agent
+from memex_code.host.local import LocalApp
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def test_limits_registered_by_task_provider_size_the_same_request(

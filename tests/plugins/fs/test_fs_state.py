@@ -8,9 +8,9 @@ from typing import Any
 
 import msgspec
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.plugins.fs import EditTool, ReadTool
-from noeta.plugins.fs.state import (
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.plugins.fs import EditTool, ReadTool
+from memex_code.plugins.fs.state import (
     FS,
     KIND_CHANGED,
     KIND_CHECKED,

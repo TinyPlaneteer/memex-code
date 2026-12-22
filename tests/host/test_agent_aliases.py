@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.host.local import LocalApp, former_agent_names
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.host.local import LocalApp, former_agent_names
+from memex_code.testing import ScriptedProvider, reply
 
 
 def test_former_names_are_the_unambiguous_bare_plugin_agent_names() -> None:

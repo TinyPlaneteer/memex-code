@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from noeta.host.stream_json import HeadlessOptions, StreamJson
+from memex_code.host.stream_json import HeadlessOptions, StreamJson
 
 SECRET = "/srv/secret/place"
 
@@ -42,9 +42,9 @@ async def test_an_http_request_hides_a_library_errors_text(tmp_path: Path,
                                                            ) -> None:
     pytest.importorskip("starlette")
     httpx = pytest.importorskip("httpx")
-    from noeta.backends.stores.sqlite import SqliteStore
-    from noeta.core.client import Client
-    from noeta.host.http import create_app
+    from memex_code.backends.stores.sqlite import SqliteStore
+    from memex_code.core.client import Client
+    from memex_code.host.http import create_app
 
     async def tasks(*_: Any, **__: Any) -> Any:
         _library_error()

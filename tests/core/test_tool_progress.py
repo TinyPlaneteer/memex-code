@@ -8,14 +8,14 @@ from typing import Any
 
 import msgspec
 
-from noeta.backends.stores.postgres_feed import delta_payloads
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import Delta
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.postgres_feed import delta_payloads
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import Delta
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Slow:

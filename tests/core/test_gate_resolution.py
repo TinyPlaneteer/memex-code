@@ -9,12 +9,12 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.events import External, InputTaken, ToolFinished, Waiting
-from noeta.core.extension import Allow, Ask, Deny, Extension, Gate, TaskView
-from noeta.core.types import ToolUse
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.events import External, InputTaken, ToolFinished, Waiting
+from memex_code.core.extension import Allow, Ask, Deny, Extension, Gate, TaskView
+from memex_code.core.types import ToolUse
+from memex_code.testing import ScriptedProvider, reply
 from tests.plugins.permissions.helpers import Fake, agent, events, runtime
 
 
@@ -96,9 +96,9 @@ async def test_a_signal_reaches_the_task_without_a_turn(store: SqliteStore) -> N
 async def test_a_declined_call_stops_the_turn(store: SqliteStore) -> None:
     """Claude Code stops the turn when the person declines: no further model
     call; the results carry the marker and the next prompt joins them."""
-    from noeta.backends.providers.anthropic import AnthropicProvider
-    from noeta.core.runner.texts import REJECTED_BY_USER, REJECTED_MARKER
-    from noeta.core.types import ModelRequest
+    from memex_code.backends.providers.anthropic import AnthropicProvider
+    from memex_code.core.runner.texts import REJECTED_BY_USER, REJECTED_MARKER
+    from memex_code.core.types import ModelRequest
 
     tool = Fake("T")
     provider = ScriptedProvider([reply("", ("T", {})), reply("after")])

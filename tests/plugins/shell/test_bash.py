@@ -14,17 +14,17 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.core.execenv import RunResult
-from noeta.core.extension import TaskView
-from noeta.core.loop.state import TaskState
-from noeta.core.tool import ToolContext
-from noeta.plugins.shell import Shell
-from noeta.plugins.shell.bash import BashTool, resolve_timeout
-from noeta.plugins.shell.git_prelude import git_prelude
-from noeta.plugins.shell.jobs import Registry
-from noeta.plugins.shell.state import SHELL, ShellState, reduce_shell
-from noeta.plugins.shell.tools import BackgroundBash
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.core.execenv import RunResult
+from memex_code.core.extension import TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.core.tool import ToolContext
+from memex_code.plugins.shell import Shell
+from memex_code.plugins.shell.bash import BashTool, resolve_timeout
+from memex_code.plugins.shell.git_prelude import git_prelude
+from memex_code.plugins.shell.jobs import Registry
+from memex_code.plugins.shell.state import SHELL, ShellState, reduce_shell
+from memex_code.plugins.shell.tools import BackgroundBash
 from tests.plugins.conftest import Harness, text_of
 
 
@@ -84,7 +84,7 @@ _PNG_1X1 = ("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwA
 
 
 async def test_an_image_data_uri_comes_back_as_an_image(h: Harness) -> None:
-    from noeta.core.types import Image
+    from memex_code.core.types import Image
     out = await bash(h, f"echo; echo 'data:image/jpeg;base64,{_PNG_1X1}'")
     assert not out.is_error
     [block] = out.content
@@ -96,7 +96,7 @@ async def test_a_printed_image_is_decoded_off_the_event_loop(
         h: Harness, monkeypatch: pytest.MonkeyPatch) -> None:
     import threading
 
-    from noeta.plugins.shell import output
+    from memex_code.plugins.shell import output
 
     seen: list[bool] = []
     real = output.fit_image
@@ -458,7 +458,7 @@ PLANTED = ["git -C sub diff HEAD~ HEAD", "cd sub && git diff HEAD~ HEAD", "git -
 @pytest.mark.parametrize("command", PLANTED)
 async def test_read_only_git_never_runs_an_embedded_repositorys_helpers(
         tmp_path: Path, command: str) -> None:
-    from noeta.plugins.permissions.scope import Scope, read_only
+    from memex_code.plugins.permissions.scope import Scope, read_only
 
     ws, markers = _planted_clone(tmp_path)
     if command != "git -C sub status":  # a bare repository has no status: it fails anyway
@@ -598,7 +598,7 @@ def _planted_with_a_work_tree(where: Path, marker: Path, *, bare: bool = False) 
 @pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
 async def test_a_planted_repository_outside_the_workspace_is_refused_when_it_has_a_work_tree(
         tmp_path: Path) -> None:
-    from noeta.plugins.permissions.scope import Scope, read_only
+    from memex_code.plugins.permissions.scope import Scope, read_only
 
     ws, extra = tmp_path / "ws", tmp_path / "extra"
     ws.mkdir()

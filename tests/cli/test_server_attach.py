@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-import noeta.cli.main as cli
-from noeta.cli import config, home_dir, server_token
+import memex_code.cli.main as cli
+from memex_code.cli import config, home_dir, server_token
 
 
 @pytest.fixture(autouse=True)
@@ -31,7 +31,7 @@ def no_model(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 ])
 def test_the_tui_on_a_server_needs_no_local_model(
         argv: list[str], asked: dict[str, str], monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.host.remote import RemoteApp
+    from memex_code.host.remote import RemoteApp
 
     seen: dict[str, Any] = {}
     monkeypatch.setattr(cli, "front_end",
@@ -54,7 +54,7 @@ def test_print_mode_refuses_a_server_instead_of_running_here() -> None:
 
 
 def test_acp_on_a_server_leaves_the_directory_to_it(monkeypatch: pytest.MonkeyPatch) -> None:
-    import noeta.host.acp as acp
+    import memex_code.host.acp as acp
 
     seen: dict[str, Any] = {}
 
@@ -75,7 +75,7 @@ def test_acp_on_a_server_leaves_the_directory_to_it(monkeypatch: pytest.MonkeyPa
 ])
 def test_acp_takes_cwd_and_model_on_either_side(
         argv: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
-    import noeta.host.acp as acp
+    import memex_code.host.acp as acp
 
     seen: dict[str, Any] = {}
 
@@ -90,7 +90,7 @@ def test_acp_takes_cwd_and_model_on_either_side(
 
 def test_acp_on_a_server_starts_sessions_with_the_effort_and_mode_asked(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    import noeta.host.acp as acp
+    import memex_code.host.acp as acp
 
     seen: dict[str, Any] = {}
 

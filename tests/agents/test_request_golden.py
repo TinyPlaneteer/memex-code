@@ -20,17 +20,17 @@ from typing import Any
 import msgspec
 import pytest
 
-from noeta.agents import default_agents
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.providers.anthropic import AnthropicProvider
-from noeta.backends.providers.openai_compat import OpenAICompatProvider
-from noeta.backends.providers.openai_responses import OpenAIResponsesProvider
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.runner import Runtime
-from noeta.core.types import Message, ModelRequest, ModelResponse, Text, ToolUse, Usage
-from noeta.plugins.memory import memory_dir_for
-from noeta.toolkit.paths import project_slug
+from memex_code.agents import default_agents
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.providers.anthropic import AnthropicProvider
+from memex_code.backends.providers.openai_compat import OpenAICompatProvider
+from memex_code.backends.providers.openai_responses import OpenAIResponsesProvider
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.runner import Runtime
+from memex_code.core.types import Message, ModelRequest, ModelResponse, Text, ToolUse, Usage
+from memex_code.plugins.memory import memory_dir_for
+from memex_code.toolkit.paths import project_slug
 
 GOLDEN = Path(__file__).parent / "golden" / "requests.json"
 MODEL = "claude-sonnet-4-6"

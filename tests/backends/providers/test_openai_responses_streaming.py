@@ -13,8 +13,8 @@ import httpx
 import pytest
 import respx
 
-from noeta.core.errors import ContextOverflow, Fatal, RateLimited, Transient
-from noeta.core.types import Text, Thinking, ToolUse, Usage
+from memex_code.core.errors import ContextOverflow, Fatal, RateLimited, Transient
+from memex_code.core.types import Text, Thinking, ToolUse, Usage
 from tests.backends.providers._responses_helpers import (
     ENDPOINT,
     DeltaRecorder,

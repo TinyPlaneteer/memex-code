@@ -12,14 +12,14 @@ import httpx
 import pytest
 import respx
 
-from noeta.core.errors import (
+from memex_code.core.errors import (
     ContextOverflow,
     Fatal,
     MalformedToolArguments,
     RateLimited,
     Transient,
 )
-from noeta.core.types import Message, ModelRequest, Text, Thinking, ToolUse, Usage
+from memex_code.core.types import Message, ModelRequest, Text, Thinking, ToolUse, Usage
 from tests.backends.providers._responses_helpers import (
     ENDPOINT,
     basic_request,

@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from noeta.cli import home_dir
-from noeta.cli.config import from_settings, load_settings
-from noeta.host._http_guard import BYPASS_REFUSED, GuardedClient, Refused
-from noeta.host.app import bypass_allowed, start_mode
+from memex_code.cli import home_dir
+from memex_code.cli.config import from_settings, load_settings
+from memex_code.host._http_guard import BYPASS_REFUSED, GuardedClient, Refused
+from memex_code.host.app import bypass_allowed, start_mode
 
 
 async def test_the_settings_say_what_mode_a_task_starts_in(

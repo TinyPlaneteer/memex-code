@@ -17,14 +17,14 @@ import pytest
 pytest.importorskip("starlette")
 uvicorn = pytest.importorskip("uvicorn")
 
-from noeta.backends.stores.sqlite import SqliteStore  # noqa: E402
-from noeta.core.agent import Agent  # noqa: E402
-from noeta.core.events import ModelReplied, Waiting  # noqa: E402
-from noeta.core.types import Delta  # noqa: E402
-from noeta.host.http import create_app  # noqa: E402
-from noeta.host.local import LocalApp  # noqa: E402
-from noeta.host.remote import RemoteClient  # noqa: E402
-from noeta.testing import ScriptedProvider, reply  # noqa: E402
+from memex_code.backends.stores.sqlite import SqliteStore  # noqa: E402
+from memex_code.core.agent import Agent  # noqa: E402
+from memex_code.core.events import ModelReplied, Waiting  # noqa: E402
+from memex_code.core.types import Delta  # noqa: E402
+from memex_code.host.http import create_app  # noqa: E402
+from memex_code.host.local import LocalApp  # noqa: E402
+from memex_code.host.remote import RemoteClient  # noqa: E402
+from memex_code.testing import ScriptedProvider, reply  # noqa: E402
 from tests.conftest import Pg  # noqa: E402
 
 WORKER = str(Path(__file__).parent / "procs" / "delta_worker.py")
@@ -99,7 +99,7 @@ def test_long_output_is_cut_under_the_notification_limit() -> None:
     pytest.importorskip("psycopg")
     import msgspec
 
-    from noeta.backends.stores.postgres_feed import DELTA_PAYLOAD_BYTES, delta_payloads
+    from memex_code.backends.stores.postgres_feed import DELTA_PAYLOAD_BYTES, delta_payloads
 
     text = "日本語の文" * 3000 + "\u0000end"
     payloads = delta_payloads([("t1", Delta(kind="text", text=text, call_seq=7)),

@@ -12,8 +12,8 @@ import zlib
 
 import pytest
 
-from noeta.core import images
-from noeta.core.images import (
+from memex_code.core import images
+from memex_code.core.images import (
     MAX_BASE64_BYTES,
     MAX_DECODED_PIXELS,
     TARGET_RAW_BYTES,

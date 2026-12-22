@@ -1,4 +1,4 @@
-"""A third-party plugin asks the person (``noeta.core.questions``) and tells
+"""A third-party plugin asks the person (``memex_code.core.questions``) and tells
 them something (``notify``); the TUI and ACP handle both with no code for
 that plugin. MCP servers given as data, in Claude Code's shape."""
 
@@ -12,17 +12,17 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.events import ToolFinished
-from noeta.core.extension import Extension, TaskView
-from noeta.core.questions import AnswerValidationError, ask, read_answer
-from noeta.core.tool import Tool, ToolContext, ToolOutput, text_output
-from noeta.host.acp import EditorServers
-from noeta.host.local import LocalApp
-from noeta.host.questions import answer_question
-from noeta.plugins.mcp import Mcp, McpPool
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.events import ToolFinished
+from memex_code.core.extension import Extension, TaskView
+from memex_code.core.questions import AnswerValidationError, ask, read_answer
+from memex_code.core.tool import Tool, ToolContext, ToolOutput, text_output
+from memex_code.host.acp import EditorServers
+from memex_code.host.local import LocalApp
+from memex_code.host.questions import answer_question
+from memex_code.plugins.mcp import Mcp, McpPool
+from memex_code.testing import ScriptedProvider, reply
 from tests.host.test_acp_review import acp_session, text_block
 
 FAKE_MCP = str(Path(__file__).parents[1] / "plugins" / "mcp" / "fake_server.py")
@@ -146,7 +146,7 @@ async def test_mcp_servers_in_claude_codes_shape() -> None:
     editor.add("t", [Server()])
     assert editor.by_task["t"] == {"fake server": {"command": sys.executable,
                                                    "args": [FAKE_MCP], "env": {}}}
-    from noeta.core.extension import CommandContext
+    from memex_code.core.extension import CommandContext
 
     try:
         mcp = Mcp({"fake": {"command": sys.executable, "args": [FAKE_MCP]}}, pool=pool)

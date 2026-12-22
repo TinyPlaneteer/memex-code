@@ -10,12 +10,12 @@ from typing import Any
 
 import pytest
 
-from noeta.cli import home_dir, main
-from noeta.cli.config import from_settings, load_settings
-from noeta.cli.trust import trust_project
-from noeta.core.commands import expand_command
-from noeta.core.extension import CommandContext
-from noeta.toolkit.commands import command_message
+from memex_code.cli import home_dir, main
+from memex_code.cli.config import from_settings, load_settings
+from memex_code.cli.trust import trust_project
+from memex_code.core.commands import expand_command
+from memex_code.core.extension import CommandContext
+from memex_code.toolkit.commands import command_message
 
 
 def make_plugin(root: Path, *, manifest: bool = True) -> Path:

@@ -33,7 +33,7 @@ from typing import Any
 
 import pytest
 
-from noeta.core.events import TaskEnded, ToolFinished, ToolStarted
+from memex_code.core.events import TaskEnded, ToolFinished, ToolStarted
 from tests.cluster.harness import (
     ROOT_AGENT,
     SPILL_AGENT,

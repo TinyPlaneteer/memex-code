@@ -11,15 +11,15 @@ from typing import Any
 import pytest
 from acp import schema
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.commands import expand_command, list_commands, parse_command
-from noeta.core.extension import Command, CommandContext, Extension
-from noeta.host.acp import NoetaAcpAgent
-from noeta.host.local import LocalApp
-from noeta.plugins.mcp import Mcp, McpPool, McpServer
-from noeta.plugins.skills import Skills
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.commands import expand_command, list_commands, parse_command
+from memex_code.core.extension import Command, CommandContext, Extension
+from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.local import LocalApp
+from memex_code.plugins.mcp import Mcp, McpPool, McpServer
+from memex_code.plugins.skills import Skills
+from memex_code.testing import ScriptedProvider, reply
 
 FAKE_MCP = str(Path(__file__).parents[1] / "plugins" / "mcp" / "fake_server.py")
 
@@ -154,7 +154,7 @@ async def test_mcp_prompts_are_commands(tmp_path: Path) -> None:
 
 
 async def test_slash_mcp_shows_each_servers_state(tmp_path: Path) -> None:
-    from noeta.core.commands import Typed, run_typed
+    from memex_code.core.commands import Typed, run_typed
 
     pool = McpPool()
     mcp = Mcp([McpServer(alias="fake", command=[sys.executable, FAKE_MCP]),
@@ -182,7 +182,7 @@ class Status(Extension):
 
 
 async def test_a_local_command_runs_but_sends_nothing() -> None:
-    from noeta.core.commands import Typed, run_typed
+    from memex_code.core.commands import Typed, run_typed
 
     agent = Agent(name="main", model="m", extensions=[Status(), Greeter()])
     assert await run_typed(agent.all_extensions(), CTX, "/where") == Typed("in /w", local=True)

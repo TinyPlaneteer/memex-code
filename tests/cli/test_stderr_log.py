@@ -9,7 +9,7 @@ import logging
 
 import pytest
 
-from noeta.cli import stderr_log
+from memex_code.cli import stderr_log
 
 
 class Terminal(io.StringIO):
@@ -21,7 +21,7 @@ def _say(monkeypatch: pytest.MonkeyPatch, stream: io.StringIO) -> str:
     monkeypatch.setattr("sys.stderr", stream)
     stderr_log.install()
     stderr_log.install()
-    log = logging.getLogger("noeta.test_stderr_log")
+    log = logging.getLogger("memex_code.test_stderr_log")
     log.info("not shown")
     log.warning("no price is known for model %r", "m")
     log.error("the store is gone")

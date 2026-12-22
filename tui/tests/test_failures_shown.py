@@ -12,9 +12,9 @@ from typing import Any
 
 import httpx
 
-from noeta.host.app import LoggedWarnings
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui.widgets import Choices, Notice
+from memex_code.host.app import LoggedWarnings
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui.widgets import Choices, Notice
 
 from support import AskBash, Lines, make_app, plain, ready, settle, shown, type_line
 
@@ -95,7 +95,7 @@ async def test_what_is_logged_is_said_in_the_transcript(tmp_path: Path) -> None:
     """stderr is under the screen: a warning logged before the app opens and
     an error logged while it runs are shown, each once."""
     held = LoggedWarnings()
-    log = logging.getLogger("noeta.plugins.example")
+    log = logging.getLogger("memex_code.plugins.example")
     log.addHandler(held)
     try:
         log.warning("settings: a.json could not be read; ignored")

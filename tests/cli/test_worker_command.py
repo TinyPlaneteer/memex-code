@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from noeta.cli import main as cli
+from memex_code.cli import main as cli
 
 
 class _Client:
@@ -79,10 +79,10 @@ def test_a_worker_sweeps_saved_outputs_once(tmp_path: Path,
                                              monkeypatch: pytest.MonkeyPatch) -> None:
     """A process that only runs tasks removes ended tasks' old saved tool
     outputs as ``noeta serve`` does: one sweep loop, on the app's spill root."""
-    from noeta.backends.stores.sqlite import SqliteStore
-    from noeta.host import spill_sweep
-    from noeta.host.local import LocalApp
-    from noeta.testing import ScriptedProvider
+    from memex_code.backends.stores.sqlite import SqliteStore
+    from memex_code.host import spill_sweep
+    from memex_code.host.local import LocalApp
+    from memex_code.testing import ScriptedProvider
 
     swept: list[str] = []
 

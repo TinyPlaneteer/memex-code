@@ -8,17 +8,17 @@ import asyncio
 from pathlib import Path
 from typing import Any
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.types import ModelRequest, ModelResponse
-from noeta.host.app import FrontEndStart
-from noeta.host.local import LocalApp
-from noeta.plugins.fs import FileTools
-from noeta.plugins.subtasks import SubagentSpec, Subtasks
-from noeta.testing import reply
-from noeta_tui.agents import AgentsPanel, AgentView
-from noeta_tui.app import NoetaApp
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.types import ModelRequest, ModelResponse
+from memex_code.host.app import FrontEndStart
+from memex_code.host.local import LocalApp
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.subtasks import SubagentSpec, Subtasks
+from memex_code.testing import reply
+from memex_code_tui.agents import AgentsPanel, AgentView
+from memex_code_tui.app import NoetaApp
 
 from support import MODEL, plain, ready, settle, shown, type_line
 

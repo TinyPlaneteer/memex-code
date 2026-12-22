@@ -18,9 +18,9 @@ import httpx
 import pytest
 import respx
 
-from noeta.backends.providers.anthropic import AnthropicProvider
-from noeta.core import models
-from noeta.core.errors import (
+from memex_code.backends.providers.anthropic import AnthropicProvider
+from memex_code.core import models
+from memex_code.core.errors import (
     ContextOverflow,
     Fatal,
     MalformedToolArguments,
@@ -29,8 +29,8 @@ from noeta.core.errors import (
     TimedOut,
     Transient,
 )
-from noeta.core.provider import Provider
-from noeta.core.types import (
+from memex_code.core.provider import Provider
+from memex_code.core.types import (
     Delta,
     Image,
     Message,
@@ -600,7 +600,7 @@ async def test_a_call_in_one_piece_that_outlasts_its_limit_times_out() -> None:
 async def test_a_call_in_one_piece_answered_by_a_proxy_page_fails_at_once() -> None:
     """A body that is not a JSON message (a gateway's HTML page) is not
     retried, as on the streaming path."""
-    from noeta.core.retry import complete_with_retries
+    from memex_code.core.retry import complete_with_retries
 
     route = respx.post(MESSAGES_ENDPOINT).mock(return_value=httpx.Response(
         200, text="<html>login</html>", headers={"content-type": "text/html"}))
@@ -626,7 +626,7 @@ async def test_a_call_in_one_piece_answered_by_a_proxy_page_fails_at_once() -> N
 async def test_a_broken_stream_goes_on_in_one_piece_through_the_retry_helper() -> None:
     """The recorded Claude Code sequence: a stream cut by a server error,
     then non-streaming calls (a 504 retried) until one answers."""
-    from noeta.core.retry import complete_with_retries
+    from memex_code.core.retry import complete_with_retries
 
     whole = {"id": "m", "type": "message", "role": "assistant", "model": "claude-opus-4-7",
              "content": [{"type": "text", "text": "summary"}], "stop_reason": "end_turn",

@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from noeta.core import snapshots
-from noeta.core.events import (
+from memex_code.core import snapshots
+from memex_code.core.events import (
     Cancel,
     ExtensionRecorded,
     InboxItem,
@@ -18,9 +18,9 @@ from noeta.core.events import (
     TaskCreated,
     ToolStarted,
 )
-from noeta.core.loop.state import fold
-from noeta.core.records import CORE, ERASED_KIND
-from noeta.core.types import Message, ModelResponse, ToolUse, user
+from memex_code.core.loop.state import fold
+from memex_code.core.records import CORE, ERASED_KIND
+from memex_code.core.types import Message, ModelResponse, ToolUse, user
 
 
 def _rec(seq: int, ev: Any) -> Recorded:

@@ -15,8 +15,8 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.core.events import (
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.core.events import (
     ExtensionRecorded,
     External,
     InboxItem,
@@ -24,16 +24,16 @@ from noeta.core.events import (
     Recorded,
     Say,
 )
-from noeta.core.extension import TaskView
-from noeta.core.loop.state import TaskState
-from noeta.core.tool import KeptClaim, ToolContext
-from noeta.core.types import Text, user
-from noeta.plugins.shell import JOBS_LOST, Registry, Shell
-from noeta.plugins.shell.job_logs import DEAD_WORKER_LOGS_KEEP_S
-from noeta.plugins.shell.jobs import _KEEP_HEAD, _KEEP_TAIL, JOB_ENDED, Job
-from noeta.plugins.shell.state import ShellState
-from noeta.plugins.shell.tools import STOP_JOB
-from noeta.toolkit.notices import NOTICE_GUARD
+from memex_code.core.extension import TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.core.tool import KeptClaim, ToolContext
+from memex_code.core.types import Text, user
+from memex_code.plugins.shell import JOBS_LOST, Registry, Shell
+from memex_code.plugins.shell.job_logs import DEAD_WORKER_LOGS_KEEP_S
+from memex_code.plugins.shell.jobs import _KEEP_HEAD, _KEEP_TAIL, JOB_ENDED, Job
+from memex_code.plugins.shell.state import ShellState
+from memex_code.plugins.shell.tools import STOP_JOB
+from memex_code.toolkit.notices import NOTICE_GUARD
 
 OTHER = "some-other-host:4242"
 
@@ -391,8 +391,8 @@ async def test_a_loose_existing_directory_is_tightened(tmp_path: Path) -> None:
 
 _WORKER = """
 import asyncio, sys
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.plugins.shell import Registry
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.plugins.shell import Registry
 
 async def main(work, marker):
     async def post(*_a, **_k):
@@ -629,7 +629,7 @@ async def test_the_stall_watch_survives_an_env_that_fails_to_read(
     job: Any = type("J", (), {"status": "running", "job_id": "j", "out_path": "/x",
                               "env": Broken()})()
     registry = Registry(stall_check_s=0.001)
-    with caplog.at_level("WARNING", logger="noeta.plugins.shell"):
+    with caplog.at_level("WARNING", logger="memex_code.plugins.shell"):
         await asyncio.wait_for(registry._stall(job), 5)
     assert Broken.calls == 3
     assert "cannot read the size of job j's output" in caplog.text

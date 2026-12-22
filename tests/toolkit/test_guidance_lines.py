@@ -3,7 +3,7 @@ goes by its mark, and the heading (with its blank line) only with the last."""
 
 from __future__ import annotations
 
-from noeta.toolkit.guidance_lines import drop_guidance_line
+from memex_code.toolkit.guidance_lines import drop_guidance_line
 
 BANG = " - Suggest `! <command>` for it.\n"
 SKILL = " - When the user types `/<skill-name>`, run it.\n"

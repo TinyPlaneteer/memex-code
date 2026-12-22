@@ -16,16 +16,16 @@ uvicorn = pytest.importorskip("uvicorn")
 
 import httpx  # noqa: E402
 
-from noeta.backends.stores.sqlite import SqliteStore  # noqa: E402
-from noeta.core.agent import Agent  # noqa: E402
-from noeta.core.events import ModelReplied, ToolFinished, Waiting  # noqa: E402
-from noeta.core.extension import Ask, Extension, TaskView  # noqa: E402
-from noeta.core.tool import ToolContext, ToolOutput, text_output  # noqa: E402
-from noeta.core.types import Delta, ToolUse  # noqa: E402
-from noeta.host.http import create_app  # noqa: E402
-from noeta.host.local import LocalApp  # noqa: E402
-from noeta.host.remote import RemoteClient  # noqa: E402
-from noeta.testing import ScriptedProvider, reply  # noqa: E402
+from memex_code.backends.stores.sqlite import SqliteStore  # noqa: E402
+from memex_code.core.agent import Agent  # noqa: E402
+from memex_code.core.events import ModelReplied, ToolFinished, Waiting  # noqa: E402
+from memex_code.core.extension import Ask, Extension, TaskView  # noqa: E402
+from memex_code.core.tool import ToolContext, ToolOutput, text_output  # noqa: E402
+from memex_code.core.types import Delta, ToolUse  # noqa: E402
+from memex_code.host.http import create_app  # noqa: E402
+from memex_code.host.local import LocalApp  # noqa: E402
+from memex_code.host.remote import RemoteClient  # noqa: E402
+from memex_code.testing import ScriptedProvider, reply  # noqa: E402
 
 
 class Look:
@@ -148,7 +148,7 @@ async def test_token_is_required(served: tuple[str, ScriptedProvider]) -> None:
 
 
 async def test_create_app_needs_a_token_unless_auth_is_turned_off(tmp_path: Path) -> None:
-    from noeta.core.client import Client
+    from memex_code.core.client import Client
 
     client = Client(SqliteStore(str(tmp_path / "t.db")))
     with pytest.raises(ValueError, match="auth=False"):

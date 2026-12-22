@@ -14,10 +14,10 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import (
     Compacted,
     Event,
     ExtensionRecorded,
@@ -25,18 +25,26 @@ from noeta.core.events import (
     InputTaken,
     TimerFired,
 )
-from noeta.core.provider import OnDelta
-from noeta.core.store import Appended, Claim, NewTask, Patch, Post
-from noeta.core.types import Message, ModelRequest, ModelResponse, Text, ToolResult, ToolUse, Usage
-from noeta.plugins.compaction import Compaction
-from noeta.plugins.compaction import extension as compaction_ext
-from noeta.plugins.compaction.clearing import PLACEHOLDER
-from noeta.plugins.compaction.extension import (
+from memex_code.core.provider import OnDelta
+from memex_code.core.store import Appended, Claim, NewTask, Patch, Post
+from memex_code.core.types import (
+    Message,
+    ModelRequest,
+    ModelResponse,
+    Text,
+    ToolResult,
+    ToolUse,
+    Usage,
+)
+from memex_code.plugins.compaction import Compaction
+from memex_code.plugins.compaction import extension as compaction_ext
+from memex_code.plugins.compaction.clearing import PLACEHOLDER
+from memex_code.plugins.compaction.extension import (
     IDLE_NOTICE,
     IDLE_TIMER,
     command_text,
 )
-from noeta.plugins.compaction.summary import KEPT_NOTE, SUMMARIZE_PROMPT, SUMMARY_PREAMBLE
+from memex_code.plugins.compaction.summary import KEPT_NOTE, SUMMARIZE_PROMPT, SUMMARY_PREAMBLE
 
 from ._harness import FORMATTED, Model, Probe, is_summarize, note_reply, rebuilt, runtime
 
@@ -332,7 +340,7 @@ async def test_a_malformed_or_forged_result_is_not_taken(store: SqliteStore) -> 
 
 
 def test_a_malformed_record_folds_to_nothing() -> None:
-    from noeta.plugins.compaction.extension import CompactionState
+    from memex_code.plugins.compaction.extension import CompactionState
 
     ext = Compaction()
     st = CompactionState(compactions=2)
@@ -341,7 +349,7 @@ def test_a_malformed_record_folds_to_nothing() -> None:
 
 
 async def test_an_overflow_takes_the_summary_written_ahead(store: SqliteStore) -> None:
-    from noeta.core.errors import ContextOverflow
+    from memex_code.core.errors import ContextOverflow
 
     ext = Compaction()
     a = agent(ext)
@@ -384,7 +392,7 @@ class Big:
     clearable = True
 
     async def run(self, input: dict[str, Any], ctx: Any) -> Any:
-        from noeta.core.tool import text_output
+        from memex_code.core.tool import text_output
 
         return text_output(f"{ctx.call_id}:" + "y" * 24_000)
 
@@ -554,9 +562,9 @@ async def test_a_compaction_in_the_clearing_step_summarizes_the_real_results(
 
 
 def test_a_clearing_counts_off_the_usage_it_saved() -> None:
-    from noeta.core.loop.state import TaskState
-    from noeta.core.types import user
-    from noeta.plugins.compaction.extension import CompactionState
+    from memex_code.core.loop.state import TaskState
+    from memex_code.core.types import user
+    from memex_code.plugins.compaction.extension import CompactionState
 
     reply = Message(role="assistant", content=[Text(text="ok")])
     messages = [user("go"), reply, user("more")]
@@ -698,7 +706,7 @@ async def test_an_idle_firing_cut_short_by_a_crash_is_finished(tmp_path: Path) -
 
 
 def test_only_the_one_hour_cache_counts() -> None:
-    from noeta.core.loop.state import TaskState
+    from memex_code.core.loop.state import TaskState
 
     assert compaction_ext.cache_life(TaskState()) is None
     assert compaction_ext.cache_life(TaskState(cache_ttl=300)) is None

@@ -13,17 +13,17 @@ pytest.importorskip("acp")
 
 from acp import schema
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.host._acp_updates import plan_entries
-from noeta.host.acp import NoetaAcpAgent
-from noeta.host.local import LocalApp
-from noeta.plugins.fs import FileTools
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.plan_mode import PlanMode
-from noeta.plugins.plan_mode import plan as pl
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.host._acp_updates import plan_entries
+from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.local import LocalApp
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.plan_mode import PlanMode
+from memex_code.plugins.plan_mode import plan as pl
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Editor:

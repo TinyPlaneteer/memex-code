@@ -13,10 +13,10 @@ from typing import Any
 
 import pytest
 
-import noeta.cli.main as cli
-from noeta.cli import config, headless, home_dir
-from noeta.cli.config import from_settings, load_settings
-from noeta.cli.settings_files import load, settings_layers
+import memex_code.cli.main as cli
+from memex_code.cli import config, headless, home_dir
+from memex_code.cli.config import from_settings, load_settings
+from memex_code.cli.settings_files import load, settings_layers
 
 
 @pytest.fixture
@@ -132,7 +132,7 @@ def test_an_unknown_model_is_announced_once(home: Path, tmp_path: Path,
                                             monkeypatch: pytest.MonkeyPatch,
                                             capsys: pytest.CaptureFixture[str],
                                             caplog: pytest.LogCaptureFixture) -> None:
-    from noeta.testing import ScriptedProvider, reply
+    from memex_code.testing import ScriptedProvider, reply
 
     monkeypatch.setattr(config.Settings, "make_provider",
                         lambda self: ScriptedProvider([reply("ok")]))
@@ -150,7 +150,7 @@ def test_an_unknown_model_is_announced_once(home: Path, tmp_path: Path,
 def test_an_unknown_model_from_the_settings_file_is_announced_once(
         home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture) -> None:
-    from noeta.testing import ScriptedProvider, reply
+    from memex_code.testing import ScriptedProvider, reply
 
     (home / "config.toml").write_text(
         f'api_key = "k"\nstore = "sqlite:///{tmp_path / "t.db"}"\n')
@@ -180,7 +180,7 @@ def test_stream_json_input_reads_a_regular_file_on_stdin(tmp_path: Path) -> None
                NOETA_STORE=f"sqlite:///{tmp_path / 't.db'}")
     with lines.open("rb") as stdin:  # a regular file (`< in.jsonl`), not a pipe
         done = subprocess.run(
-            [sys.executable, "-m", "noeta.cli.main", "-p", "--input-format", "stream-json",
+            [sys.executable, "-m", "memex_code.cli.main", "-p", "--input-format", "stream-json",
              "--output-format", "stream-json", "--verbose", "--cwd", str(work)],
             stdin=stdin, capture_output=True, text=True, env=env, timeout=120, check=False)
     assert done.returncode == 0, done.stderr

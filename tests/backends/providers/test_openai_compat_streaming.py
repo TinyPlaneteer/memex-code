@@ -1,4 +1,4 @@
-"""Streaming behavior of :class:`noeta.backends.providers.openai_compat.OpenAICompatProvider`.
+"""Streaming behavior of :class:`memex_code.backends.providers.openai_compat.OpenAICompatProvider`.
 
 Deltas fire for text / reasoning fragments only (tool-call fragments
 accumulate silently, since partial JSON is unrenderable), and the returned
@@ -19,9 +19,9 @@ import httpx
 import pytest
 import respx
 
-from noeta.backends.providers.openai_compat import OpenAICompatProvider
-from noeta.core.errors import Fatal, MalformedToolArguments, Transient
-from noeta.core.types import (
+from memex_code.backends.providers.openai_compat import OpenAICompatProvider
+from memex_code.core.errors import Fatal, MalformedToolArguments, Transient
+from memex_code.core.types import (
     Delta,
     Message,
     ModelRequest,

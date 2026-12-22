@@ -4,18 +4,18 @@ once."""
 
 from __future__ import annotations
 
-from noeta.core import models, records
-from noeta.core.events import (
+from memex_code.core import models, records
+from memex_code.core.events import (
     Event,
     ModelReplied,
     Recorded,
     TaskCreated,
     TaskEnded,
 )
-from noeta.core.extension import TaskView
-from noeta.core.loop.state import TaskState
-from noeta.core.types import Message, ModelResponse, Text, Usage
-from noeta.toolkit import usd_budget
+from memex_code.core.extension import TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.core.types import Message, ModelResponse, Text, Usage
+from memex_code.toolkit import usd_budget
 
 MODEL = "claude-opus-5-5"
 USED = Usage(uncached=1000, output=500)

@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from noeta.cli import home_dir, plugin_command, plugin_options, plugin_switches
-from noeta.cli.config import from_settings, load_settings
-from noeta.core.loop.state import PLUGINS_OFF
+from memex_code.cli import home_dir, plugin_command, plugin_options, plugin_switches
+from memex_code.cli.config import from_settings, load_settings
+from memex_code.core.loop.state import PLUGINS_OFF
 
 
 @pytest.fixture
@@ -36,7 +36,7 @@ def test_switches_are_kept_in_the_home_directory(home: Path) -> None:
 def test_install_and_remove_go_through_noeta_plugin(home: Path, tmp_path: Path,
                                                     monkeypatch: pytest.MonkeyPatch) -> None:
     source = tmp_path / "wave.py"
-    source.write_text("from noeta import Extension\nclass W(Extension):\n    name = 'wave'\n")
+    source.write_text("from memex_code import Extension\nclass W(Extension):\n    name = 'wave'\n")
     admin = plugin_switches.make_admin(str(tmp_path), [], lambda: ())
     assert admin.install is not None and admin.remove is not None and admin.market is not None
     assert admin.install(str(source), None, None) == "wave"
@@ -102,7 +102,7 @@ async def test_a_plugin_the_settings_keep_on_cannot_be_switched_off(
     machine's switch is ignored, and a request switching it off is refused."""
     import httpx
 
-    from noeta.host.http import create_app
+    from memex_code.host.http import create_app
 
     home.mkdir()
     (home / "config.toml").write_text(
@@ -142,14 +142,14 @@ class _Stop(BaseException):  # not an Exception: past main()'s crash report
     (["--no-token"], True), (["--host", "10.1.2.3"], False),
     (["--host", "10.1.2.3", "--allow-plugin-install"], True),
     # A reverse proxy in front of the loopback bind: not a local server.
-    (["--no-token", "--allow-host", "noeta.example.com"], False),
-    (["--no-token", "--allow-origin", "https://noeta.example.com"], False),
-    (["--no-token", "--allow-host", "noeta.example.com", "--allow-plugin-install"], True)])
+    (["--no-token", "--allow-host", "memex_code.example.com"], False),
+    (["--no-token", "--allow-origin", "https://memex_code.example.com"], False),
+    (["--no-token", "--allow-host", "memex_code.example.com", "--allow-plugin-install"], True)])
 def test_serve_installs_over_http_only_on_loopback_or_when_allowed(
         argv: list[str], allowed: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.cli import main as cli
-    from noeta.host import http
-    from noeta.host.plugins import PluginAdmin
+    from memex_code.cli import main as cli
+    from memex_code.host import http
+    from memex_code.host.plugins import PluginAdmin
 
     seen: dict[str, object] = {}
 

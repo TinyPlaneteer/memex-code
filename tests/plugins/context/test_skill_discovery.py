@@ -7,20 +7,20 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from noeta.core.agent import Agent
-from noeta.core.events import Recorded
-from noeta.core.extension import CommandContext
-from noeta.plugins.compaction import Compaction
-from noeta.plugins.compaction.extension import command_text
-from noeta.plugins.fs import FileTools
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.shell import Shell
-from noeta.plugins.skills import Skills
-from noeta.plugins.skills.listing import ROSTER_HEADER
-from noeta.plugins.skills.registry import body_description
-from noeta.plugins.skills.usage import skill_usage
-from noeta.plugins.subtasks import SubagentSpec, Subtasks
-from noeta.testing import reply
+from memex_code.core.agent import Agent
+from memex_code.core.events import Recorded
+from memex_code.core.extension import CommandContext
+from memex_code.plugins.compaction import Compaction
+from memex_code.plugins.compaction.extension import command_text
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.shell import Shell
+from memex_code.plugins.skills import Skills
+from memex_code.plugins.skills.listing import ROSTER_HEADER
+from memex_code.plugins.skills.registry import body_description
+from memex_code.plugins.skills.usage import skill_usage
+from memex_code.plugins.subtasks import SubagentSpec, Subtasks
+from memex_code.testing import reply
 from tests.plugins.context.conftest import Harness
 
 
@@ -98,7 +98,7 @@ async def test_skills_come_from_every_directory_up_to_the_repository(
     skill(managed / ".noeta" / "skills", "here", "description: The machine's.\n")
     skill(managed / ".noeta" / "skills", "policy", "description: Policy.\n")
     h.env_for = lambda _s: __import__(
-        "noeta.backends.execenvs.local", fromlist=["LocalExecEnv"]).LocalExecEnv(str(sub))
+        "memex_code.backends.execenvs.local", fromlist=["LocalExecEnv"]).LocalExecEnv(str(sub))
     h.provider.add(reply("ok"))
     await h.start(agent(additional_dirs=[extra], managed_dir=managed))
     text = listing(h)
@@ -161,7 +161,7 @@ async def test_a_skills_model_and_effort_last_the_rest_of_its_turn(h: Harness) -
 async def test_a_skills_model_ends_with_its_turn_whoever_opens_the_next(h: Harness) -> None:
     """A notice (a background agent's report, a timer) that opens the next
     turn gets the task's model and effort, not the skill's."""
-    from noeta.core.types import user
+    from memex_code.core.types import user
 
     skill(ws(h), "deep", "description: Think hard.\nmodel: sonnet\neffort: high\n")
     a = agent(model="claude-opus-5-5")
@@ -179,7 +179,7 @@ async def test_a_skills_model_ends_with_its_turn_whoever_opens_the_next(h: Harne
 async def test_a_skills_model_ends_with_its_turn_when_its_call_fails(h: Harness) -> None:
     """The skill's model is refused (a gateway's 404): the turn fails with
     no reply, and the next turn goes back to the task's model."""
-    from noeta.core.errors import Fatal
+    from memex_code.core.errors import Fatal
 
     skill(ws(h), "deep", "description: Think hard.\nmodel: sonnet\neffort: high\n")
     a = agent(model="claude-opus-5-5")
@@ -196,7 +196,7 @@ async def test_a_skills_model_ends_with_its_turn_when_its_call_fails(h: Harness)
 async def test_a_skills_model_ends_with_a_turn_stopped_before_its_call(h: Harness) -> None:
     """The turn is stopped right after the skill loads, before any call on
     its model: the next turn runs on the task's model."""
-    from noeta.core.tool import text_output
+    from memex_code.core.tool import text_output
 
     class Stop:
         name = "Stop"
@@ -224,7 +224,7 @@ async def test_a_skills_model_ends_with_a_turn_stopped_before_its_call(h: Harnes
 async def test_a_fork_does_not_take_the_sources_skill_model(h: Harness) -> None:
     """A task continuing the conversation (a fork, a resumed sub-agent)
     starts on its own model, whatever skill the source's turn loaded."""
-    from noeta.core.errors import Fatal
+    from memex_code.core.errors import Fatal
 
     skill(ws(h), "deep", "description: Think hard.\nmodel: sonnet\neffort: high\n")
     a = agent(model="claude-opus-5-5")
@@ -242,7 +242,7 @@ async def test_a_fork_does_not_take_the_sources_skill_model(h: Harness) -> None:
 async def test_a_skills_model_of_another_provider_is_ignored(h: Harness) -> None:
     """A Claude alias in a skill run by a task on another provider's model
     (or an unknown one) leaves the task's model: the request would fail."""
-    from noeta.core import models
+    from memex_code.core import models
 
     skill(ws(h), "deep", "description: Think hard.\nmodel: sonnet\neffort: high\n")
     skill(ws(h), "odd", "description: Odd.\nmodel: no-such-model\n")
@@ -400,7 +400,7 @@ async def test_a_listing_the_compaction_keeps_is_not_sent_again(h: Harness) -> N
 
 
 def _activation(at: float, name: str, task: str = "t") -> Recorded:
-    from noeta.core.events import ExtensionRecorded
+    from memex_code.core.events import ExtensionRecorded
     del task
     return Recorded(seq=1, at=at, event=ExtensionRecorded(
         extension="skills", kind="activated", data={"name": name, "source": "model"}))
@@ -415,8 +415,8 @@ def test_a_skill_counts_once_a_minute_across_tasks() -> None:
 
 def test_the_listing_settings_reach_the_plugin(tmp_path: Path,
                                                monkeypatch: Any) -> None:
-    from noeta.cli.config import SKILL_BUDGET_ENV, _skills_settings
-    from noeta.cli.settings_files import load
+    from memex_code.cli.config import SKILL_BUDGET_ENV, _skills_settings
+    from memex_code.cli.settings_files import load
 
     settings = tmp_path / "settings.json"
     settings.write_text('{"skillListingBudgetFraction": 0.02, "skillListingMaxDescChars": 99}')
@@ -432,9 +432,9 @@ async def test_the_noeta_command_reads_the_shared_agents_skills(tmp_path: Path,
                                                                  monkeypatch: Any) -> None:
     """``~/.agents/skills`` (the directory coding agents share) is a user
     tier of the ``noeta`` command's skills, below ``~/.noeta/skills``."""
-    from noeta.cli import home_dir
-    from noeta.cli.config import _skills_settings
-    from noeta.cli.settings_files import load
+    from memex_code.cli import home_dir
+    from memex_code.cli.config import _skills_settings
+    from memex_code.cli.settings_files import load
 
     shared = tmp_path / "agents" / "skills"
     (shared / "shared-one").mkdir(parents=True)
@@ -456,8 +456,8 @@ async def test_the_noeta_command_reads_the_shared_agents_skills(tmp_path: Path,
 def test_a_listing_cap_that_is_not_a_whole_number_is_ignored(tmp_path: Path) -> None:
     """``skillListingMaxDescChars`` is a positive whole number (Claude
     Code's): ``0.5`` is ignored, not cut to 0 (which the plugin refuses)."""
-    from noeta.cli.config import _skills_settings
-    from noeta.cli.settings_files import load
+    from memex_code.cli.config import _skills_settings
+    from memex_code.cli.settings_files import load
 
     settings = tmp_path / "settings.json"
     settings.write_text('{"skillListingMaxDescChars": 0.5}')
@@ -480,7 +480,7 @@ async def test_a_skill_whose_frontmatter_breaks_loads_without_it(h: Harness) -> 
 
 
 async def test_a_plugins_commands_are_skills_the_model_can_call(h: Harness) -> None:
-    from noeta.plugins.markdown_commands import MarkdownCommands
+    from memex_code.plugins.markdown_commands import MarkdownCommands
 
     commands = [{"name": "tools:review", "path": "/plug/commands/review.md",
                  "text": "---\ndescription: Review it.\n---\nReview $ARGUMENTS.\n"},
@@ -566,7 +566,7 @@ async def test_an_old_name_preload_loads_the_skill_and_says_its_name(
         h: Harness, caplog: Any) -> None:
     skill(ws(h), "deploy", "name: ship-it\ndescription: Ship.\n", body="Ship it.\n")
     h.provider.add(reply("ok"))
-    with caplog.at_level("WARNING", logger="noeta.plugins.skills.extension"):
+    with caplog.at_level("WARNING", logger="memex_code.plugins.skills.extension"):
         tid = await h.start(agent(preload=["ship-it"]))
     [activated] = await h.records(tid, "skills", "activated")
     assert activated.data["name"] == "deploy"
@@ -580,7 +580,7 @@ async def test_a_deeper_skill_file_is_not_a_skill_and_is_warned_about(
     skill(ws(h), "top", "description: Top.\n")
     skill(ws(h) / "top" / "examples", "sample", "description: Part of top.\n")
     h.provider.add(reply("ok"))
-    with caplog.at_level("WARNING", logger="noeta.plugins.skills.registry"):
+    with caplog.at_level("WARNING", logger="memex_code.plugins.skills.registry"):
         await h.start(agent())
     assert "inner" not in listing(h) and "- top: Top." in listing(h)
     warned = [r.getMessage() for r in caplog.records if "is not loaded" in r.getMessage()]
@@ -625,7 +625,7 @@ class _Remote:
         self.stats: list[str] = []
 
     async def run(self, argv: list[str], **_kw: Any) -> Any:
-        from noeta.core.execenv import RunResult
+        from memex_code.core.execenv import RunResult
 
         assert argv[:2] == ["sh", "-c"] and "HOME" in argv[2]
         return RunResult(exit_code=0, stdout=self.home.encode(), stderr=b"")
@@ -666,7 +666,7 @@ async def test_the_walk_up_on_this_machine_sees_a_later_repository_change(
     """On this machine the walk up is not remembered (a runner without an
     env makes a local one per call, and a cache by directory would neither
     see a ``.git`` removed later nor stay bounded by tasks)."""
-    from noeta.backends.execenvs.local import LocalExecEnv
+    from memex_code.backends.execenvs.local import LocalExecEnv
 
     ext = Skills()
     work = tmp_path / "repo" / "sub"
@@ -700,7 +700,7 @@ async def test_a_command_added_to_a_commands_directory_of_any_name_is_found(
 async def test_an_old_name_if_hook_still_blocks_the_skill(h: Harness) -> None:
     """A blocking ``PreToolUse`` hook with ``if: Skill(ship-it)``, written
     when the frontmatter ``name`` named the skill, still fires for it."""
-    from noeta.plugins.hooks import Hooks
+    from memex_code.plugins.hooks import Hooks
 
     skill(ws(h), "deploy", "name: ship-it\ndescription: Ship.\n")
     hooks = {"PreToolUse": [{"matcher": "Skill", "hooks": [

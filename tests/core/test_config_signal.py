@@ -10,14 +10,14 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import InputTaken, Waiting
-from noeta.core.loop.state import CONFIG_SIGNAL
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import InputTaken, Waiting
+from memex_code.core.loop.state import CONFIG_SIGNAL
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Noop:

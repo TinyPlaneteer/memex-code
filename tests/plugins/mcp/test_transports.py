@@ -16,12 +16,12 @@ from typing import Any
 import httpx
 import pytest
 
-from noeta.plugins.mcp.client import RequestContext
-from noeta.plugins.mcp.config import McpError, McpServer
-from noeta.plugins.mcp.http_client import PROTOCOL_HEADER, HttpClient
-from noeta.plugins.mcp.pool import McpPool, connect, helper_headers
-from noeta.plugins.mcp.sse_client import SseClient
-from noeta.plugins.mcp.ws_client import WsClient, accept_key, frame, read_frame
+from memex_code.plugins.mcp.client import RequestContext
+from memex_code.plugins.mcp.config import McpError, McpServer
+from memex_code.plugins.mcp.http_client import PROTOCOL_HEADER, HttpClient
+from memex_code.plugins.mcp.pool import McpPool, connect, helper_headers
+from memex_code.plugins.mcp.sse_client import SseClient
+from memex_code.plugins.mcp.ws_client import WsClient, accept_key, frame, read_frame
 
 
 def _result(method: str, params: dict[str, Any]) -> dict[str, Any]:
@@ -346,7 +346,7 @@ async def test_a_headers_helper_inherits_the_environment_but_noetas_credentials(
 
 
 async def test_a_slow_headers_helper_is_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("noeta.plugins.mcp.pool.HELPER_TIMEOUT_S", 0.2)
+    monkeypatch.setattr("memex_code.plugins.mcp.pool.HELPER_TIMEOUT_S", 0.2)
     assert await helper_headers(McpServer(alias="h", url="http://x",
                                           headers_helper="sleep 5")) == {}
 

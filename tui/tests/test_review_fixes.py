@@ -8,10 +8,17 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from noeta.plugins.permissions import Permissions
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui import render
-from noeta_tui.widgets import ApprovalCard, Completions, Picker, PromptInput, ToolCall, ToolGroup
+from memex_code.plugins.permissions import Permissions
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui import render
+from memex_code_tui.widgets import (
+    ApprovalCard,
+    Completions,
+    Picker,
+    PromptInput,
+    ToolCall,
+    ToolGroup,
+)
 
 from support import MODEL, make_app, open_detail, plain, ready, settle, shown, type_line
 

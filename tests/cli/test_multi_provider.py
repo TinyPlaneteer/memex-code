@@ -13,14 +13,14 @@ from typing import Any
 import httpx
 import pytest
 
-from noeta.backends.providers import listing
-from noeta.backends.providers.listing import ListedModel
-from noeta.cli import config, home_dir
-from noeta.cli.config import from_settings, load_settings
-from noeta.core import registry
-from noeta.core.events import ModelCalled
-from noeta.core.loop.state import CONFIG_SIGNAL, MODEL_ROUTE
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.providers import listing
+from memex_code.backends.providers.listing import ListedModel
+from memex_code.cli import config, home_dir
+from memex_code.cli.config import from_settings, load_settings
+from memex_code.core import registry
+from memex_code.core.events import ModelCalled
+from memex_code.core.loop.state import CONFIG_SIGNAL, MODEL_ROUTE
+from memex_code.testing import ScriptedProvider, reply
 
 
 def fresh(name: str) -> str:
@@ -216,7 +216,7 @@ async def test_one_provider_logs_no_route(tmp_path: Path,
 
 
 async def test_a_client_cannot_forge_a_route(tmp_path: Path) -> None:
-    from noeta.host._http_guard import GuardedClient, Refused
+    from memex_code.host._http_guard import GuardedClient, Refused
 
     class Recorder:
         async def signal(self, *a: Any, **kw: Any) -> int:
@@ -237,8 +237,8 @@ async def test_a_client_cannot_forge_a_route(tmp_path: Path) -> None:
 
 async def test_a_failed_child_route_leaves_the_child_unrouted(
         caplog: pytest.LogCaptureFixture) -> None:
-    from noeta.core.agent import Agent
-    from noeta.core.events import TaskCreated
+    from memex_code.core.agent import Agent
+    from memex_code.core.events import TaskCreated
 
     class Broken:
         def route_record(self, model: str) -> Any:

@@ -17,24 +17,24 @@ pytest.importorskip("starlette")
 
 import httpx
 
-from noeta import UnknownUiCall
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core import registry
-from noeta.core.agent import Agent
-from noeta.core.extension import CommandContext, Extension
-from noeta.core.loop.state import CONFIG_SIGNAL, PLUGINS_OFF
-from noeta.host.app import change_config
-from noeta.host.http import create_app
-from noeta.host.local import LocalApp
-from noeta.host.plugins import UI_API, MarketEntry, PluginAdmin, plugin_infos, switchable
-from noeta.host.remote import RemoteApp
-from noeta.plugins.title import Title
-from noeta.testing import ScriptedProvider, reply
+from memex_code import UnknownUiCall
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core import registry
+from memex_code.core.agent import Agent
+from memex_code.core.extension import CommandContext, Extension
+from memex_code.core.loop.state import CONFIG_SIGNAL, PLUGINS_OFF
+from memex_code.host.app import change_config
+from memex_code.host.http import create_app
+from memex_code.host.local import LocalApp
+from memex_code.host.plugins import UI_API, MarketEntry, PluginAdmin, plugin_infos, switchable
+from memex_code.host.remote import RemoteApp
+from memex_code.plugins.title import Title
+from memex_code.testing import ScriptedProvider, reply
 
 H = {"authorization": "Bearer secret"}
 
 PANEL = '''
-from noeta import Command, Extension, Notice, StatusItem, Widget
+from memex_code import Command, Extension, Notice, StatusItem, Widget
 
 
 class Panel(Extension):
@@ -155,7 +155,7 @@ async def test_the_listing_names_parts_switches_and_the_web_entry(
     admin.off.add("panel")
     title, panel = await app.plugins("main")
     assert title["builtin"] and title["switchable"] and title["enabled"]
-    assert title["source"] == "package noeta" and title["parts"] == ["backend"]
+    assert title["source"] == "package memex-code" and title["parts"] == ["backend"]
     assert panel["name"] == "panel" and not panel["builtin"] and panel["switchable"]
     assert not panel["enabled"]  # off for new tasks
     assert panel["version"] == "0.2.0" and panel["description"] == "A panel"
@@ -175,7 +175,7 @@ def test_plugins_in_no_agent_and_broken_files_are_listed(tmp_path: Path) -> None
     (tmp_path / "plugins").mkdir()
     (tmp_path / "plugins" / "bad.py").write_text("raise RuntimeError('nope')\n")
     (tmp_path / "plugins" / "lonely.py").write_text(
-        "from noeta import Extension\nclass L(Extension):\n    name = 'lonely'\n")
+        "from memex_code import Extension\nclass L(Extension):\n    name = 'lonely'\n")
     registry.load_plugin_files([tmp_path / "plugins"])
     admin = PluginAdmin(turned_off=lambda: {"lonely"}, others=lambda cwd: [{
         "name": "cc", "version": "1", "description": "", "source": cwd, "builtin": False,
@@ -350,7 +350,7 @@ async def test_an_app_without_an_admin_says_it_cannot(tmp_path: Path) -> None:
 
 async def test_an_api_only_server_lists_plugins_and_shows_no_ui(tmp_path: Path) -> None:
     store = SqliteStore(str(tmp_path / "t.db"))
-    from noeta.core.client import Client
+    from memex_code.core.client import Client
 
     client = Client(store)
     agents: dict[str, Agent] = {"main": Agent(name="main", model="m", extensions=[Title()])}
@@ -368,8 +368,8 @@ async def test_an_api_only_server_lists_plugins_and_shows_no_ui(tmp_path: Path) 
 
 async def test_an_api_only_server_offers_no_commands_of_a_plugin_a_task_runs_without(
         tmp_path: Path) -> None:
-    from noeta.core.client import Client
-    from noeta.core.extension import Command
+    from memex_code.core.client import Client
+    from memex_code.core.extension import Command
 
     class Panel(Extension):
         name = "panel"

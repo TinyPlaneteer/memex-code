@@ -1,4 +1,4 @@
-"""Retry with backoff around one provider call (:mod:`noeta.core.retry`).
+"""Retry with backoff around one provider call (:mod:`memex_code.core.retry`).
 
 ``backoff_delay`` is the pure policy (equal-jitter exponential backoff, the
 provider's ``Retry-After`` authoritative); ``complete_with_retries`` is the
@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from noeta.core.errors import (
+from memex_code.core.errors import (
     ContextOverflow,
     Fatal,
     MalformedToolArguments,
@@ -22,13 +22,13 @@ from noeta.core.errors import (
     TimedOut,
     Transient,
 )
-from noeta.core.provider import OnDelta
-from noeta.core.retry import (
+from memex_code.core.provider import OnDelta
+from memex_code.core.retry import (
     DEFAULT_MAX_ATTEMPTS,
     backoff_delay,
     complete_with_retries,
 )
-from noeta.core.types import Message, ModelRequest, ModelResponse, Text, user
+from memex_code.core.types import Message, ModelRequest, ModelResponse, Text, user
 
 REQUEST = ModelRequest(model="m", messages=[user("hi")])
 

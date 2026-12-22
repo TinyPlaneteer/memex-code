@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.core.tool import Tool, ToolContext, ToolOutput
-from noeta.core.types import Image, Text
-from noeta.plugins.fs.state import FS, FsState, reduce_fs
-from noeta.plugins.shell.state import SHELL, ShellState, reduce_shell, shell_state
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.core.tool import Tool, ToolContext, ToolOutput
+from memex_code.core.types import Image, Text
+from memex_code.plugins.fs.state import FS, FsState, reduce_fs
+from memex_code.plugins.shell.state import SHELL, ShellState, reduce_shell, shell_state
 
 
 @dataclass

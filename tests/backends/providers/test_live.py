@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from noeta.backends.providers import Provider, provider_for
-from noeta.core.retry import complete_with_retries
-from noeta.core.types import (
+from memex_code.backends.providers import Provider, provider_for
+from memex_code.core.retry import complete_with_retries
+from memex_code.core.types import (
     Delta,
     Message,
     ModelRequest,

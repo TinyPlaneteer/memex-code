@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from noeta.core.tool import ToolContext
-from noeta.plugins.findings import MAX_FINDINGS, SCHEMA, ReportFindingsTool
+from memex_code.core.tool import ToolContext
+from memex_code.plugins.findings import MAX_FINDINGS, SCHEMA, ReportFindingsTool
 
 
 def _ctx(records: list[tuple[str, str, Any]]) -> ToolContext:

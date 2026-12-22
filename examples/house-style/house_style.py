@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from noeta import ContextPart, Extension, Reminder, TaskView
+from memex_code import ContextPart, Extension, Reminder, TaskView
 
 FRONTMATTER = re.compile(r"\A---\n(?:.*?\n)?---[ \t]*(?:\n|\Z)", re.S)
 

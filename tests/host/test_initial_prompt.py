@@ -8,12 +8,12 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.types import Image, Message, Text
-from noeta.host.local import LocalApp
-from noeta.testing import ScriptedProvider
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.types import Image, Message, Text
+from memex_code.host.local import LocalApp
+from memex_code.testing import ScriptedProvider
 
 
 async def test_the_initial_prompt_opens_a_new_conversation(

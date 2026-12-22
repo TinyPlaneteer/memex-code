@@ -5,13 +5,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from noeta.agents import builtin_agent_files, default_agents
-from noeta.agents.agent_files import parse_agent_file
-from noeta.core.agent import Agent
-from noeta.core.extension import TaskView
-from noeta.core.loop.state import TaskState
-from noeta.plugins.mcp import Mcp
-from noeta.plugins.subtasks import Subtasks
+from memex_code.agents import builtin_agent_files, default_agents
+from memex_code.agents.agent_files import parse_agent_file
+from memex_code.core.agent import Agent
+from memex_code.core.extension import TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.plugins.mcp import Mcp
+from memex_code.plugins.subtasks import Subtasks
 
 
 def _agents(**kw: Any) -> dict[str, Agent]:
@@ -92,7 +92,7 @@ def test_main_kw_and_extra_files() -> None:
 def test_explore_runs_on_opus_under_a_fable_caller() -> None:
     """Claude Code's Explore ``inheritCap: "opus"``: a caller on a family
     above Opus (Fable) gets its Explore on Opus; only the built-in file."""
-    from noeta.plugins.subtasks.roster import MODEL_CAP_KEY, capped_model
+    from memex_code.plugins.subtasks.roster import MODEL_CAP_KEY, capped_model
 
     agents = _agents()
     assert agents["Explore"].extra["inheritCap"] == "opus"

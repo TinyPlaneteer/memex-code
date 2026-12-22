@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from noeta.cli import home_dir, main, serve_address, server_token
+from memex_code.cli import home_dir, main, serve_address, server_token
 
 
 @pytest.fixture
@@ -135,14 +135,14 @@ async def _done() -> None:
 
 
 def test_allowed_hosts_add_the_machines_names_off_loopback() -> None:
-    from noeta.host.http import LOOPBACK_HOSTS
+    from memex_code.host.http import LOOPBACK_HOSTS
 
     machine = ["box", "10.0.0.5"]
     assert serve_address.allowed_hosts("127.0.0.1", [], machine) == list(LOOPBACK_HOSTS)
-    assert serve_address.allowed_hosts("127.0.0.1", ["noeta.example"], machine) == [
-        *LOOPBACK_HOSTS, "noeta.example"]
-    assert serve_address.allowed_hosts("0.0.0.0", ["noeta.example", "box"], machine) == [
-        *LOOPBACK_HOSTS, "box", "10.0.0.5", "noeta.example"]
+    assert serve_address.allowed_hosts("127.0.0.1", ["memex_code.example"], machine) == [
+        *LOOPBACK_HOSTS, "memex_code.example"]
+    assert serve_address.allowed_hosts("0.0.0.0", ["memex_code.example", "box"], machine) == [
+        *LOOPBACK_HOSTS, "box", "10.0.0.5", "memex_code.example"]
     assert serve_address.addresses("10.0.0.5", 1, None, ["n.example"], machine) == [
         "http://10.0.0.5:1/", "http://n.example:1/"]
 

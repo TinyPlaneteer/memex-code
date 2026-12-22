@@ -5,15 +5,15 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.extension import Extension
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.plan_mode import PlanMode
-from noeta.testing import ScriptedProvider
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.extension import Extension
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.plan_mode import PlanMode
+from memex_code.testing import ScriptedProvider
 
 
 class Fake:

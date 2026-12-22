@@ -14,11 +14,19 @@ import random
 import sys
 from typing import Any
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import Message, ModelRequest, ModelResponse, Text, ToolResult, ToolUse, Usage
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import (
+    Message,
+    ModelRequest,
+    ModelResponse,
+    Text,
+    ToolResult,
+    ToolUse,
+    Usage,
+)
 
 STEPS = 3
 
@@ -76,7 +84,7 @@ async def main(db: str, journal: str, schema: str | None) -> None:
     if schema is None:
         store = SqliteStore(db)
     else:
-        from noeta.backends.stores.postgres import PostgresStore
+        from memex_code.backends.stores.postgres import PostgresStore
 
         store = PostgresStore(db, schema=schema)
     agent = Agent(name="a", model="m", tools=[Effect(journal)])

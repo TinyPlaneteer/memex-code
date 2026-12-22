@@ -7,19 +7,19 @@ from pathlib import Path
 
 import pytest
 
-from noeta import CommandContext, Runtime, parse_agent_file
-from noeta.agents.agent_files import build_agents
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.cli import home_dir
-from noeta.cli.config import from_settings, load_settings
-from noeta.core import registry
-from noeta.core.client import Client
-from noeta.core.commands import expand_command
-from noeta.core.events import ExtensionRecorded, ToolFinished
-from noeta.host.pending import pending
-from noeta.host.plugins import task_ui
-from noeta.host.questions import answer_question
-from noeta.testing import ScriptedProvider, reply
+from memex_code import CommandContext, Runtime, parse_agent_file
+from memex_code.agents.agent_files import build_agents
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.cli import home_dir
+from memex_code.cli.config import from_settings, load_settings
+from memex_code.core import registry
+from memex_code.core.client import Client
+from memex_code.core.commands import expand_command
+from memex_code.core.events import ExtensionRecorded, ToolFinished
+from memex_code.host.pending import pending
+from memex_code.host.plugins import task_ui
+from memex_code.host.questions import answer_question
+from memex_code.testing import ScriptedProvider, reply
 
 AGENT = """---
 name: greeter

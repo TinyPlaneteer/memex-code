@@ -11,13 +11,13 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.core.tool import ToolContext, tool_flags
-from noeta.plugins.shell import Shell
-from noeta.plugins.shell.state import ShellState, reduce_shell
-from noeta.plugins.shell.worktree import EnterWorktreeTool, ExitWorktreeTool
-from noeta.toolkit.tools import Workspace, path_within
-from noeta.toolkit.worktrees import job_runs_in
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.core.tool import ToolContext, tool_flags
+from memex_code.plugins.shell import Shell
+from memex_code.plugins.shell.state import ShellState, reduce_shell
+from memex_code.plugins.shell.worktree import EnterWorktreeTool, ExitWorktreeTool
+from memex_code.toolkit.tools import Workspace, path_within
+from memex_code.toolkit.worktrees import job_runs_in
 
 
 def _git(cwd: Path, *args: str) -> str:

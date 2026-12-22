@@ -12,16 +12,16 @@ from typing import Any
 
 import pytest
 
-import noeta.cli.main as cli
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.errors import Transient
-from noeta.core.events import ToolFinished
-from noeta.core.extension import Ask, Extension, TaskView
-from noeta.core.tool import Park, ToolContext, ToolOutput, text_output
-from noeta.core.types import Delta, ModelRequest, ModelResponse, ToolUse
-from noeta.host.local import LocalApp
-from noeta.testing import ScriptedProvider, reply
+import memex_code.cli.main as cli
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.errors import Transient
+from memex_code.core.events import ToolFinished
+from memex_code.core.extension import Ask, Extension, TaskView
+from memex_code.core.tool import Park, ToolContext, ToolOutput, text_output
+from memex_code.core.types import Delta, ModelRequest, ModelResponse, ToolUse
+from memex_code.host.local import LocalApp
+from memex_code.testing import ScriptedProvider, reply
 
 MODEL = "claude-sonnet-4-5"
 DB_QUESTION = {"questions": [{
@@ -156,7 +156,7 @@ def test_partial_messages_drop_a_failed_attempt(
 def test_print_mode_waits_for_background_agents(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from noeta.plugins.subtasks import SubagentSpec, Subtasks
+    from memex_code.plugins.subtasks import SubagentSpec, Subtasks
 
     roster = [SubagentSpec(name="general-purpose", description="Works.", agent="worker")]
     agents = [Agent(name="main", model=MODEL, extensions=[Subtasks(roster)]),

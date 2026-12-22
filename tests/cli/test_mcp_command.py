@@ -9,12 +9,12 @@ from typing import Any
 
 import pytest
 
-from noeta.cli import config, home_dir
-from noeta.cli.main import main
-from noeta.cli.trust import trust_project
-from noeta.plugins.mcp.config import McpServer
-from noeta.plugins.mcp.oauth import store_for
-from noeta.plugins.mcp.settings import read_servers
+from memex_code.cli import config, home_dir
+from memex_code.cli.main import main
+from memex_code.cli.trust import trust_project
+from memex_code.plugins.mcp.config import McpServer
+from memex_code.plugins.mcp.oauth import store_for
+from memex_code.plugins.mcp.settings import read_servers
 
 FAKE = str(Path(__file__).parents[1] / "plugins" / "mcp" / "fake_server.py")
 
@@ -179,7 +179,7 @@ def test_login_and_logout(places: tuple[Path, Path], monkeypatch: pytest.MonkeyP
         def submit(self, url: str) -> bool:
             return True
 
-    monkeypatch.setattr("noeta.plugins.mcp.admin.SignIn", FakeSignIn)
+    monkeypatch.setattr("memex_code.plugins.mcp.admin.SignIn", FakeSignIn)
     monkeypatch.setattr("sys.stdin.readline", lambda: "")
     assert mcp(project, "login", "--no-browser", "gh") == 0
     out = capsys.readouterr().out

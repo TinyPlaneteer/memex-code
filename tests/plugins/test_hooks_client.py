@@ -10,12 +10,12 @@ from typing import Any
 
 import pytest
 
-from noeta.core.agent import Agent
-from noeta.core.extension import Extension
-from noeta.plugins.hooks import HookCommand, Hooks
-from noeta.plugins.hooks.runners import run_callback
-from noeta.testing import reply
-from noeta.toolkit.hook_callbacks import HookCallbacks, parse_callbacks
+from memex_code.core.agent import Agent
+from memex_code.core.extension import Extension
+from memex_code.plugins.hooks import HookCommand, Hooks
+from memex_code.plugins.hooks.runners import run_callback
+from memex_code.testing import reply
+from memex_code.toolkit.hook_callbacks import HookCallbacks, parse_callbacks
 from tests.plugins.test_hooks_events import READ_A, AskAll, McpLike, Setup
 
 
@@ -157,7 +157,7 @@ async def test_a_worker_that_cannot_ask_the_client_refuses_what_its_hooks_would_
 
 
 async def test_a_child_task_carries_the_client_hooks_record() -> None:
-    from noeta.core.loop.state import TaskState
+    from memex_code.core.loop.state import TaskState
 
     record = {"client": "c", "events": {"PreToolUse": [""]}}
     state = TaskState(task_id="t", agent="a", config={"client_hooks": record})
@@ -213,8 +213,8 @@ async def test_a_reconnect_while_a_background_child_runs_lets_the_child_ask_the_
 
 
 async def test_following_a_task_clears_its_open_children_too() -> None:
-    from noeta.core.loop.state import CONFIG_SIGNAL
-    from noeta.toolkit.interactive import FOLLOWED_CONFIG, follow
+    from memex_code.core.loop.state import CONFIG_SIGNAL
+    from memex_code.toolkit.interactive import FOLLOWED_CONFIG, follow
 
     class Row:
         def __init__(self, task_id: str) -> None:

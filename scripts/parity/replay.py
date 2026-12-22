@@ -37,7 +37,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from noeta.plugins.compaction.estimate import text_tokens
+from memex_code.plugins.compaction.estimate import text_tokens
 from scripts.parity import compare, facts, wire
 from scripts.parity.distill import session_prompts, step_marker
 from scripts.parity.project import NOETA_PLACES, write_project
@@ -214,7 +214,7 @@ class Replayer:
                 if n == 1 and i not in self._labelled and self._step_name() in self.label_steps:
                     # Past the label's 30 s before the sub-agent's third call,
                     # where Claude Code's came (m1/0034).
-                    from noeta.plugins.subtasks.extension import PROGRESS_EVERY
+                    from memex_code.plugins.subtasks.extension import PROGRESS_EVERY
 
                     self._labelled.add(i)
                     self.clock_ahead += PROGRESS_EVERY + 1
@@ -420,7 +420,7 @@ class SessionReplay:
                               "{USER}": getpass.getuser()}
         # Claude Code was recording in a project its trust dialog accepted,
         # with the project's MCP server consented to for that project.
-        from noeta.cli.config import trust_project
+        from memex_code.cli.config import trust_project
         trust_project(str(self.proj))
         (self.proj / ".noeta").mkdir(exist_ok=True)
         (self.proj / ".noeta" / "settings.local.json").write_text(
@@ -434,11 +434,11 @@ class SessionReplay:
                 f.write("/.noeta/settings.local.json\n")
 
     async def drive(self, endpoint: Endpoint, task_id: str | None) -> str | None:
-        from noeta.cli.config import Settings, from_settings
-        from noeta.core.commands import expand_command
-        from noeta.core.extension import CommandContext
-        from noeta.toolkit.interactive import BASH_MODE_KEY
-        from noeta.toolkit.local_env import local_timezone
+        from memex_code.cli.config import Settings, from_settings
+        from memex_code.core.commands import expand_command
+        from memex_code.core.extension import CommandContext
+        from memex_code.toolkit.interactive import BASH_MODE_KEY
+        from memex_code.toolkit.local_env import local_timezone
 
         # The session's environment knobs (Claude Code's compaction window
         # and percentage) reach noeta's plugins under noeta's names.
@@ -451,12 +451,12 @@ class SessionReplay:
         for notice in app.notices:
             self.notes.append(f"noeta notice: {notice}")
         main = app.runtime.agents["main"]
-        from noeta.plugins.subtasks import extension as subtasks_ext
+        from memex_code.plugins.subtasks import extension as subtasks_ext
 
         subtasks_ext._now = lambda: time.time() + self.replayer.clock_ahead
         async with app:
             if task_id is not None:
-                from noeta.toolkit.signals import RESUMED_SIGNAL
+                from memex_code.toolkit.signals import RESUMED_SIGNAL
 
                 await app.adopt(task_id)
                 await app.client.signal(task_id, RESUMED_SIGNAL)
@@ -496,8 +496,8 @@ class SessionReplay:
         answered as the recording's driver answered Claude Code's cards (the
         step's ``cards`` keys in order: ``Escape`` denies, ``2`` allows
         always, anything else allows), questions get their first option."""
-        from noeta.core.events import InputTaken, Waiting
-        from noeta.host.pending import pending_tree
+        from memex_code.core.events import InputTaken, Waiting
+        from memex_code.host.pending import pending_tree
 
         deadline = time.monotonic() + STEP_TIMEOUT_S
         self.replayer.stalls.clear()
@@ -546,7 +546,7 @@ def _jobs_running(root_id: str) -> bool:
     """A background job of the tree still runs: a step with ``idle`` is one
     whose recording waited for the session to go quiet, its jobs' end notices
     included."""
-    from noeta.plugins.shell.jobs import REGISTRY
+    from memex_code.plugins.shell.jobs import REGISTRY
 
     return bool(REGISTRY.running(root_id))
 
@@ -554,7 +554,7 @@ def _jobs_running(root_id: str) -> bool:
 async def _agents_done(app: Any, task_id: str) -> bool:
     """Every background agent below the task has ended, as Claude Code's
     driver waited for the session to go quiet before the next step."""
-    from noeta.host.pending import tree_busy
+    from memex_code.host.pending import tree_busy
 
     return not await tree_busy(app.client, task_id)
 
@@ -588,8 +588,8 @@ EXAMPLE_PAGE = (
 def _serve_pages_offline() -> None:
     """Answer WebFetch from :data:`EXAMPLE_PAGE`: a network failure made the
     replay skip the digest request Claude Code's recording has."""
-    from noeta.plugins.web.fetch import HttpFetchTransport
-    from noeta.plugins.web.render import FetchedPage
+    from memex_code.plugins.web.fetch import HttpFetchTransport
+    from memex_code.plugins.web.render import FetchedPage
 
     async def fetch(self: HttpFetchTransport, url: str) -> FetchedPage:
         if url.rstrip("/") != "https://example.com":
@@ -614,7 +614,7 @@ def replay(version: str, sessions: list[str] | None, out: Path, keep: bool = Fal
     _serve_pages_offline()
     (scratch_root / "noeta-home").mkdir(mode=0o700)  # an open home draws a notice
     write_models_file(scratch_root / "models.json")
-    from noeta.cli.config import register_models_file
+    from memex_code.cli.config import register_models_file
     register_models_file(str(scratch_root / "models.json"))
     names = facts.load_names()
     out.mkdir(parents=True, exist_ok=True)
@@ -670,7 +670,7 @@ def replay(version: str, sessions: list[str] | None, out: Path, keep: bool = Fal
 
 
 def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(description="Replay Claude Code scenarios against noeta.")
+    ap = argparse.ArgumentParser(description="Replay Claude Code scenarios against memex_code.")
     ap.add_argument("--version", default="2.1.312")
     ap.add_argument("--session", action="append", help="only these sessions")
     ap.add_argument("--out", type=Path, default=ROOT / "parity" / "out")

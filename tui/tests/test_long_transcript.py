@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui import tail
-from noeta_tui.widgets import AssistantMessage
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui import tail
+from memex_code_tui.widgets import AssistantMessage
 
 from support import Lines, make_app, settle, shown, type_line
 
@@ -182,8 +182,8 @@ async def test_at_completion_lists_a_repositorys_files_off_the_event_loop(
     import shutil
     import subprocess
 
-    from noeta_tui import files
-    from noeta_tui.widgets import Completions
+    from memex_code_tui import files
+    from memex_code_tui.widgets import Completions
 
     if shutil.which("git") is None:
         pytest.skip("no git")
@@ -207,7 +207,7 @@ async def test_at_completion_lists_a_repositorys_files_off_the_event_loop(
 
 async def test_a_streamed_reply_is_appended_once_a_frame_not_once_a_fragment(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta_tui.widgets import LiveReply, ReplyStream
+    from memex_code_tui.widgets import LiveReply, ReplyStream
 
     app = make_app(tmp_path, ScriptedProvider([]))
     async with app.run_test(size=(100, 30)) as pilot:
@@ -234,7 +234,7 @@ async def test_a_streamed_reply_keeps_live_only_the_block_being_written(
         tmp_path: Path) -> None:
     from textual.containers import Vertical
 
-    from noeta_tui.widgets import LiveReply, ReplyStream, TableText
+    from memex_code_tui.widgets import LiveReply, ReplyStream, TableText
 
     app = make_app(tmp_path, ScriptedProvider([]))
     async with app.run_test(size=(100, 30)) as pilot:
@@ -265,7 +265,7 @@ async def test_a_streamed_reply_keeps_live_only_the_block_being_written(
     "one\rtwo\r\rThe last block.",
 ])
 def test_a_streamed_reply_splits_where_its_last_block_starts(text: str) -> None:
-    from noeta_tui.widgets import _settled
+    from memex_code_tui.widgets import _settled
 
     # Lines as markdown counts them, not as str.splitlines does.
     assert text[_settled(text):] == "The last block."

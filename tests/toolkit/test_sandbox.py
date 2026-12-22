@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 
 import pytest
 
-from noeta.toolkit.sandbox import (
+from memex_code.toolkit.sandbox import (
     SandboxSettings,
     address_refusal,
     domain_allowed,
@@ -164,7 +164,7 @@ def test_this_hosts_addresses_are_found_without_a_name_lookup(
     longer than a connection may take; the routing table answers at once."""
     import socket
 
-    from noeta.toolkit import sandbox
+    from memex_code.toolkit import sandbox
 
     def no_lookup(*_a: object, **_k: object) -> None:
         raise AssertionError("looked a name up")

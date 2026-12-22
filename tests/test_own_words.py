@@ -69,7 +69,7 @@ def test_a_deferred_tools_description_is_indexed() -> None:
 
 def test_a_shared_run_is_reported_and_never_fails(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    said = (ROOT / "noeta" / "plugins" / "subtasks" / "descriptions" / "agent.md").read_text(
+    said = (ROOT / "memex_code" / "plugins" / "subtasks" / "descriptions" / "agent.md").read_text(
         "utf-8")
     (tmp_path / "2.1.312" / "m1").mkdir(parents=True)
     (tmp_path / "2.1.312" / "m1" / "0001.json").write_text(json.dumps({"body": {

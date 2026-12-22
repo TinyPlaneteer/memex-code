@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.todos import Todos
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui.app import NoetaApp
-from noeta_tui.widgets import ApprovalCard, Choices, Completions, Picker, ToolCall
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.todos import Todos
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui.app import NoetaApp
+from memex_code_tui.widgets import ApprovalCard, Choices, Completions, Picker, ToolCall
 
 from support import Lines, make_app, plain, settle, shown, type_line
 
@@ -133,7 +133,7 @@ async def test_agents(tmp_path: Path, shots: Path) -> None:
     from test_agents import listed, script
     from test_agents import make_app as agents_app
 
-    from noeta_tui.agents import AgentsPanel, AgentView
+    from memex_code_tui.agents import AgentsPanel, AgentView
 
     provider = script(tmp_path)
     app = agents_app(tmp_path, provider)
@@ -154,7 +154,7 @@ async def test_agents(tmp_path: Path, shots: Path) -> None:
 async def test_plugins(tmp_path: Path, shots: Path) -> None:
     from collections.abc import Sequence
 
-    from noeta.core.extension import Extension, StatusItem, TaskView, UiItem, Widget
+    from memex_code.core.extension import Extension, StatusItem, TaskView, UiItem, Widget
 
     class Lint(Extension):
         """Shows the linter's state."""

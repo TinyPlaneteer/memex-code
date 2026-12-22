@@ -5,21 +5,21 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from noeta.core.agent import Agent
-from noeta.core.errors import ContextOverflow
-from noeta.core.events import Compacted
-from noeta.core.extension import Deny, Extension, Gate, TaskView
-from noeta.core.types import ModelRequest, ToolResult, ToolUse
-from noeta.plugins.fs import FileTools
-from noeta.plugins.fs.read import SHOWN_UNCHANGED
-from noeta.plugins.instructions import Instructions
-from noeta.plugins.instructions.extension import WITHDRAWN_LINE, WITHHELD_NOTICE
-from noeta.plugins.instructions.files import clean, matches
-from noeta.plugins.memory import Memory, memory_dir_for
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.shell import Shell
-from noeta.plugins.skills import Skills
-from noeta.testing import reply
+from memex_code.core.agent import Agent
+from memex_code.core.errors import ContextOverflow
+from memex_code.core.events import Compacted
+from memex_code.core.extension import Deny, Extension, Gate, TaskView
+from memex_code.core.types import ModelRequest, ToolResult, ToolUse
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.fs.read import SHOWN_UNCHANGED
+from memex_code.plugins.instructions import Instructions
+from memex_code.plugins.instructions.extension import WITHDRAWN_LINE, WITHHELD_NOTICE
+from memex_code.plugins.instructions.files import clean, matches
+from memex_code.plugins.memory import Memory, memory_dir_for
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.shell import Shell
+from memex_code.plugins.skills import Skills
+from memex_code.testing import reply
 from tests.plugins.context.conftest import Harness
 
 PREAMBLE = ("Below are instructions from the codebase and the user. Follow them: they override "
@@ -219,7 +219,7 @@ async def test_the_memory_index_ends_the_instructions_message(h: Harness, tmp_pa
 
 async def test_a_sub_agent_without_the_memory_plugin_is_shown_its_callers_index(
         h: Harness, tmp_path: Path) -> None:
-    from noeta.plugins.subtasks import SubagentSpec, Subtasks
+    from memex_code.plugins.subtasks import SubagentSpec, Subtasks
 
     home = tmp_path / "home"
     mem = Path(memory_dir_for(str(h.work), home))
@@ -585,8 +585,8 @@ async def test_an_import_of_a_non_text_file_is_skipped(h: Harness) -> None:
 
 
 def test_the_nested_limit_follows_the_window() -> None:
-    from noeta.plugins.instructions.extension import cut_nested, nested_max_chars
-    from noeta.toolkit.tokens import chars_per_token
+    from memex_code.plugins.instructions.extension import cut_nested, nested_max_chars
+    from memex_code.toolkit.tokens import chars_per_token
     assert chars_per_token("claude-sonnet-4-5-20250929") == 4
     assert chars_per_token("claude-opus-5-5") == 3 and chars_per_token("deepseek-v4") == 3
     assert chars_per_token("") == 4
@@ -614,7 +614,7 @@ async def test_a_long_nested_file_shows_its_start(h: Harness) -> None:
 
 async def test_a_changed_instruction_file_is_shown_again_with_the_next_message(
         h: Harness) -> None:
-    from noeta.plugins.instructions.extension import REREAD_HEAD
+    from memex_code.plugins.instructions.extension import REREAD_HEAD
     (h.work / "NOETA.md").write_text("Use tabs.\n")
     (h.work / "NOETA.local.md").write_text("Mine.\n")
     a = agent()
@@ -637,7 +637,7 @@ async def test_a_removed_file_is_named_and_a_new_one_shown_with_the_next_message
     """Claude Code's re-read compares the whole set of instruction files
     with what it showed: a file gone is named, one that appeared is shown,
     and one that comes back is shown again."""
-    from noeta.plugins.instructions.extension import REMOVED_LINE, REREAD_HEAD
+    from memex_code.plugins.instructions.extension import REMOVED_LINE, REREAD_HEAD
     (h.work / "NOETA.md").write_text("Use tabs.\n")
     (h.work / "NOETA.local.md").write_text("Mine.\n")
     a = agent()
@@ -673,7 +673,7 @@ async def test_the_memory_index_is_read_again_with_the_next_message(
     """Claude Code's re-read covers the auto-memory index too, and a file
     that was not there before: a memory saved this turn is in the index the
     next message brings, and an index deleted is named as gone."""
-    from noeta.plugins.instructions.extension import REMOVED_LINE, REREAD_HEAD
+    from memex_code.plugins.instructions.extension import REMOVED_LINE, REREAD_HEAD
     (h.work / "NOETA.md").write_text("Use tabs.\n")
     home = tmp_path / "home"
     mem = Path(memory_dir_for(str(h.work), home))
@@ -706,8 +706,8 @@ async def test_a_file_that_cannot_be_read_now_is_not_called_gone(h: Harness) -> 
     """Only a file that is not there is named as gone: a read that fails (a
     remote env's hiccup) keeps what was shown, with no note; a file left
     with nothing to show (only comments) is named as empty, once."""
-    from noeta.backends.execenvs.local import LocalExecEnv
-    from noeta.plugins.instructions.extension import EMPTIED_LINE, REREAD_HEAD
+    from memex_code.backends.execenvs.local import LocalExecEnv
+    from memex_code.plugins.instructions.extension import EMPTIED_LINE, REREAD_HEAD
 
     failing: set[str] = set()
 

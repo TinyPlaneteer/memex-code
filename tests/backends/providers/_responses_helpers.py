@@ -10,9 +10,9 @@ import httpx
 import pytest
 import respx
 
-from noeta.backends.providers.openai_responses import OpenAIResponsesProvider
-from noeta.core import models
-from noeta.core.types import Delta, Message, ModelRequest, Text
+from memex_code.backends.providers.openai_responses import OpenAIResponsesProvider
+from memex_code.core import models
+from memex_code.core.types import Delta, Message, ModelRequest, Text
 from tests.backends.providers.sse import responses_sse, sse_bytes, sse_response
 
 #: base_url IS the complete responses endpoint: the provider POSTs to it as is,

@@ -11,18 +11,18 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.errors import Transient
-from noeta.core.extension import Extension, StatusItem, TaskView, UiItem, Widget
-from noeta.core.extension import Notice as UiNotice
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import ToolUse
-from noeta.host.local import LocalApp
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui import render
-from noeta_tui.app import NoetaApp
-from noeta_tui.widgets import ApprovalCard, Notice
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.errors import Transient
+from memex_code.core.extension import Extension, StatusItem, TaskView, UiItem, Widget
+from memex_code.core.extension import Notice as UiNotice
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import ToolUse
+from memex_code.host.local import LocalApp
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui import render
+from memex_code_tui.app import NoetaApp
+from memex_code_tui.widgets import ApprovalCard, Notice
 
 from support import MODEL, AskBash, make_app, plain, ready, settle, shown, type_line
 

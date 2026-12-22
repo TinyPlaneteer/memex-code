@@ -8,20 +8,20 @@ import itertools
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ModelCalled
-from noeta.core.extension import TaskView
-from noeta.core.loop.request import build_request, request_hash
-from noeta.core.loop.state import fold
-from noeta.core.provider import OnDelta
-from noeta.core.runner import Runtime
-from noeta.core.runner.runtime import catalog_output_ceiling
-from noeta.core.tool import Tool, ToolContext, ToolOutput, text_output
-from noeta.core.types import Message, ModelRequest, ModelResponse, Text, ToolUse, Usage
-from noeta.plugins.compaction.estimate import messages_tokens, prefix_tokens
-from noeta.plugins.compaction.summary import SUMMARIZE_PROMPT
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ModelCalled
+from memex_code.core.extension import TaskView
+from memex_code.core.loop.request import build_request, request_hash
+from memex_code.core.loop.state import fold
+from memex_code.core.provider import OnDelta
+from memex_code.core.runner import Runtime
+from memex_code.core.runner.runtime import catalog_output_ceiling
+from memex_code.core.tool import Tool, ToolContext, ToolOutput, text_output
+from memex_code.core.types import Message, ModelRequest, ModelResponse, Text, ToolUse, Usage
+from memex_code.plugins.compaction.estimate import messages_tokens, prefix_tokens
+from memex_code.plugins.compaction.summary import SUMMARIZE_PROMPT
 
 NOTE = (
     "<analysis>\nWalked the conversation.\n</analysis>\n\n<summary>\n"

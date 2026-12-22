@@ -6,19 +6,19 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ModelReplied, TaskEnded, ToolFinished, ToolStarted, Waiting
-from noeta.core.extension import Ask, Deny, Extension, Gate, TaskView
-from noeta.core.runner import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ModelReplied, TaskEnded, ToolFinished, ToolStarted, Waiting
+from memex_code.core.extension import Ask, Deny, Extension, Gate, TaskView
+from memex_code.core.runner import (
     INTERRUPTED_CALL_ERROR,
     OUTPUT_LIMIT_RESUME_NUDGE,
     Runtime,
 )
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import ModelResponse, ToolUse
-from noeta.testing import ScriptedProvider, reply
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import ModelResponse, ToolUse
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Echo:
@@ -160,7 +160,7 @@ async def test_crash_after_tool_started_is_never_rerun(store: SqliteStore) -> No
 
     claim = await store.claim("dead", ["default"], -1)  # simulate the dead runner's writes
     assert claim is not None
-    from noeta.core.events import InputTaken, ModelCalled
+    from memex_code.core.events import InputTaken, ModelCalled
 
     items = await store.inbox(tid)
     resp = provider.steps.pop(0)
@@ -220,11 +220,11 @@ async def test_cancel_during_a_write_keeps_the_runner_in_step(store: SqliteStore
     tid = await client.create("a", "x")
     claim = await store.claim("w", ["default"], 30)
     assert claim is not None
-    from noeta.core.runner import TaskRun
+    from memex_code.core.runner import TaskRun
 
     run = TaskRun(rt, claim)
     await run.load()
-    from noeta.core.events import ExtensionRecorded
+    from memex_code.core.events import ExtensionRecorded
 
     task = asyncio.create_task(run.append([ExtensionRecorded(extension="x", kind="k")]))
     await asyncio.sleep(0)

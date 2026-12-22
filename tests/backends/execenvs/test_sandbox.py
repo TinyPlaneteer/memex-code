@@ -18,10 +18,10 @@ from pathlib import Path
 
 import pytest
 
-from noeta.backends.execenvs import sandbox as sb
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.execenvs.sandbox_proxy import FilterProxy
-from noeta.toolkit.sandbox import SandboxSettings
+from memex_code.backends.execenvs import sandbox as sb
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.execenvs.sandbox_proxy import FilterProxy
+from memex_code.toolkit.sandbox import SandboxSettings
 
 
 def _bwrap_works() -> bool:
@@ -143,7 +143,7 @@ async def test_proxy_checks_the_address_a_name_resolves_to(
         await proxy.close(ls)
     # The connection goes to the address that was checked, not to a second
     # lookup of the name.
-    from noeta.backends.execenvs import sandbox_proxy
+    from memex_code.backends.execenvs import sandbox_proxy
 
     async def pinned(host: str, port: int, *_a: object) -> str:
         assert host == "pinned.example"
@@ -722,7 +722,7 @@ def test_a_denied_directory_holding_the_working_one_stays_denied(tmp_path: Path,
 
 def test_the_bridges_python_in_a_denied_directory_is_shown_read_only(
         tmp_path: Path, home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.backends.execenvs import sandbox_plan
+    from memex_code.backends.execenvs import sandbox_plan
 
     user = tmp_path / "user"
     (user / "proj").mkdir(parents=True)
@@ -827,7 +827,7 @@ def _run_bpf(program: bytes, nr: int, arch: int, arg0: int = 0) -> int:
 
 
 def test_seccomp_filter_refuses_other_abis(monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.backends.execenvs import sandbox_bridge as bridge
+    from memex_code.backends.execenvs import sandbox_bridge as bridge
     monkeypatch.setattr(bridge.platform, "machine", lambda: "x86_64")
     program = bridge._filter(allow_unix=False, allow_userns=False)
     assert program is not None
@@ -865,7 +865,7 @@ async def test_an_i386_system_call_cannot_open_a_unix_socket(tmp_path: Path,
 
 def test_seccomp_filter_refuses_reaching_into_other_processes(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.backends.execenvs import sandbox_bridge as bridge
+    from memex_code.backends.execenvs import sandbox_bridge as bridge
     monkeypatch.setattr(bridge.platform, "machine", lambda: "x86_64")
     x86_64, eperm = 0xC000003E, 0x00050000 | 1
     # ptrace, process_vm_readv, process_vm_writev, pidfd_getfd: refused even
@@ -910,7 +910,7 @@ async def test_a_command_cannot_reach_into_the_relay(tmp_path: Path, home: Path)
 
 def test_seccomp_filter_refuses_io_uring_with_unix_sockets(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.backends.execenvs import sandbox_bridge as bridge
+    from memex_code.backends.execenvs import sandbox_bridge as bridge
     monkeypatch.setattr(bridge.platform, "machine", lambda: "aarch64")
     aarch64, eperm, allow = 0xC00000B7, 0x00050000 | 1, 0x7FFF0000
     strict = bridge._filter(allow_unix=False, allow_userns=True)
@@ -925,7 +925,7 @@ def test_seccomp_filter_refuses_io_uring_with_unix_sockets(
                          [("x86_64", 0xC000003E, 53), ("aarch64", 0xC00000B7, 199)])
 def test_seccomp_filter_refuses_a_unix_socketpair(monkeypatch: pytest.MonkeyPatch,
                                                   machine: str, audit: int, nr: int) -> None:
-    from noeta.backends.execenvs import sandbox_bridge as bridge
+    from memex_code.backends.execenvs import sandbox_bridge as bridge
     monkeypatch.setattr(bridge.platform, "machine", lambda: machine)
     eperm, allow = 0x00050000 | 1, 0x7FFF0000
     strict = bridge._filter(allow_unix=False, allow_userns=False)

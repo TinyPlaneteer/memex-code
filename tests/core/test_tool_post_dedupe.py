@@ -7,14 +7,14 @@ import types
 from pathlib import Path
 from typing import Any
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import External
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.plugins.workflow import _ToolView
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import External
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.plugins.workflow import _ToolView
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Poster:

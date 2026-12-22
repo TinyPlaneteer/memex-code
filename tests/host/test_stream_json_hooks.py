@@ -11,12 +11,12 @@ from typing import Any
 
 import pytest
 
-from noeta.cli.headless import FlagError, hooks_arguments
-from noeta.core.agent import Agent
-from noeta.host.stream_json import HeadlessOptions, StreamJson, drive
-from noeta.plugins.hooks import Hooks
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.hook_callbacks import HookCallbacks
+from memex_code.cli.headless import FlagError, hooks_arguments
+from memex_code.core.agent import Agent
+from memex_code.host.stream_json import HeadlessOptions, StreamJson, drive
+from memex_code.plugins.hooks import Hooks
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.hook_callbacks import HookCallbacks
 from tests.host.test_stream_json import MODEL, Client, Echo, local, results
 
 
@@ -61,7 +61,7 @@ async def test_client_hooks_are_asked_through_hook_callback(tmp_path: Path) -> N
 
 
 async def _client_hooks_signals(app: Any, task_id: str) -> list[Any]:
-    from noeta.core.events import External, InputTaken
+    from memex_code.core.events import External, InputTaken
 
     return [i.body.data["client_hooks"] for r in await app.client.events(task_id)
             if isinstance(r.event, InputTaken) for i in r.event.items
@@ -92,7 +92,7 @@ async def test_the_clients_hooks_are_recorded_in_the_task_and_end_with_it(
         tid = conv.task_id
         options = HeadlessOptions(model=MODEL, cwd=str(tmp_path), resume=tid,
                                   hook_callbacks=HookCallbacks())
-        from noeta.core.types import Message, Text
+        from memex_code.core.types import Message, Text
 
         await asyncio.wait_for(drive(StreamJson(app, options, Client().emit), prompt=Message(
             role="user", content=[Text(text="go on")], origin="human")), 10)

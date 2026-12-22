@@ -11,19 +11,19 @@ from typing import Any
 import httpx
 import pytest
 
-from noeta.backends.providers import listing as listing_module
-from noeta.backends.providers.listing import (
+from memex_code.backends.providers import listing as listing_module
+from memex_code.backends.providers.listing import (
     ListedModel,
     fetch_listing,
     listing_url,
     parse_listing,
 )
-from noeta.backends.providers.routing import Endpoint, ProviderRouter
-from noeta.core import models
-from noeta.core.errors import Fatal
-from noeta.core.loop.state import MODEL_ROUTE
-from noeta.core.types import ModelRequest
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.providers.routing import Endpoint, ProviderRouter
+from memex_code.core import models
+from memex_code.core.errors import Fatal
+from memex_code.core.loop.state import MODEL_ROUTE
+from memex_code.core.types import ModelRequest
+from memex_code.testing import ScriptedProvider, reply
 
 # The real one: the suite's autouse fixture stubs the module attribute.
 _FETCH = fetch_listing
@@ -320,15 +320,15 @@ def test_route_records() -> None:
 
 
 def _signed(family: str | None, text: str) -> Any:
-    from noeta.core.types import Message, Text, Thinking
+    from memex_code.core.types import Message, Text, Thinking
 
     return Message(role="assistant", content=[
         Thinking(text=text, signature="sig", family=family), Text(text="answer")])
 
 
 async def test_signed_reasoning_goes_back_only_to_the_provider_that_signed_it() -> None:
-    from noeta.backends.providers._anthropic_wire import messages_to_wire
-    from noeta.core.types import ModelResponse, Usage, user
+    from memex_code.backends.providers._anthropic_wire import messages_to_wire
+    from memex_code.core.types import ModelResponse, Usage, user
 
     def answer(_r: ModelRequest) -> ModelResponse:
         return ModelResponse(message=_signed("anthropic", "mine"), stop_reason="end_turn",
@@ -361,8 +361,8 @@ async def test_signed_reasoning_goes_back_only_to_the_provider_that_signed_it() 
 
 
 def test_tool_call_ids_another_provider_wrote_are_made_anthropics() -> None:
-    from noeta.backends.providers._anthropic_wire import messages_to_wire, wire_call_id
-    from noeta.core.types import Message, Text, ToolResult, ToolUse, user
+    from memex_code.backends.providers._anthropic_wire import messages_to_wire, wire_call_id
+    from memex_code.core.types import Message, Text, ToolResult, ToolUse, user
 
     odd = "call:0/fn.1"
     history = [user("q"),

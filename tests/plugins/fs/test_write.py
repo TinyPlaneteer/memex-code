@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from noeta.core.tool import ToolContext
-from noeta.plugins.fs import EditTool, ReadTool, WriteTool
-from noeta.plugins.fs.write import WRITE_FILE_MAX_BYTES
+from memex_code.core.tool import ToolContext
+from memex_code.plugins.fs import EditTool, ReadTool, WriteTool
+from memex_code.plugins.fs.write import WRITE_FILE_MAX_BYTES
 from tests.plugins.conftest import Harness, text_of
 
 

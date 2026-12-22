@@ -11,21 +11,21 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.providers.anthropic import AnthropicProvider
-from noeta.backends.providers.openai_compat import OpenAICompatProvider
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import Compacted, ToolFinished
-from noeta.core.extension import Extension, TaskView
-from noeta.core.loop.request import request_tools
-from noeta.core.loop.state import TaskState
-from noeta.core.runner import Runtime
-from noeta.core.tool import Tool, ToolContext, ToolFlags, ToolOutput, text_output
-from noeta.core.types import Message, ModelRequest, Text, ToolReference, ToolResult, ToolSpec
-from noeta.plugins.tool_search import PLACEHOLDER, ToolSearch, ToolSearchTool, loaded_tools
-from noeta.plugins.tool_search.search import search_hint
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.providers.anthropic import AnthropicProvider
+from memex_code.backends.providers.openai_compat import OpenAICompatProvider
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import Compacted, ToolFinished
+from memex_code.core.extension import Extension, TaskView
+from memex_code.core.loop.request import request_tools
+from memex_code.core.loop.state import TaskState
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import Tool, ToolContext, ToolFlags, ToolOutput, text_output
+from memex_code.core.types import Message, ModelRequest, Text, ToolReference, ToolResult, ToolSpec
+from memex_code.plugins.tool_search import PLACEHOLDER, ToolSearch, ToolSearchTool, loaded_tools
+from memex_code.plugins.tool_search.search import search_hint
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Fake:

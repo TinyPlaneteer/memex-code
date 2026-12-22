@@ -14,18 +14,18 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.errors import StoreUnavailable
-from noeta.core.events import ExtensionRecorded, External, TaskCreated, ToolFinished
-from noeta.core.loop.state import fold
-from noeta.core.runner import Runtime
-from noeta.core.store import NewTask, Post
-from noeta.plugins.fs import FileTools
-from noeta.plugins.shell import JOB_ENDED, Registry, Shell
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.notices import NOTICE_GUARD
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.errors import StoreUnavailable
+from memex_code.core.events import ExtensionRecorded, External, TaskCreated, ToolFinished
+from memex_code.core.loop.state import fold
+from memex_code.core.runner import Runtime
+from memex_code.core.store import NewTask, Post
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.shell import JOB_ENDED, Registry, Shell
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.notices import NOTICE_GUARD
 
 
 @pytest.fixture
@@ -271,13 +271,13 @@ class Delegate:
     clearable = False
 
     async def run(self, input: dict[str, Any], ctx: Any) -> Any:
-        from noeta.core.tool import Park, ToolOutput
+        from memex_code.core.tool import Park, ToolOutput
 
         child = ctx.spawn("worker", input["prompt"], config={"cwd": input["cwd"]})
         return ToolOutput(park=Park(on="children", keys=[child]))
 
     async def resume(self, input: dict[str, Any], ctx: Any, outcome: Any) -> Any:
-        from noeta.core.tool import text_output
+        from memex_code.core.tool import text_output
 
         [ended] = outcome.values()
         return text_output(ended.answer)

@@ -10,11 +10,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import Delta, Thinking, ToolUse
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui import render
-from noeta_tui.widgets import ApprovalCard, ThinkingBlock, ToolCall, ToolGroup
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import Delta, Thinking, ToolUse
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui import render
+from memex_code_tui.widgets import ApprovalCard, ThinkingBlock, ToolCall, ToolGroup
 
 from support import AskBash, Lines, make_app, open_detail, plain, settle, shown, type_line
 

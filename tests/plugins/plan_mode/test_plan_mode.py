@@ -9,15 +9,15 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.commands import expand_command
-from noeta.core.events import ExtensionRecorded, ToolFinished, Waiting
-from noeta.core.extension import CommandContext
-from noeta.host.pending import pending
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.plan_mode import plan as pl
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.commands import expand_command
+from memex_code.core.events import ExtensionRecorded, ToolFinished, Waiting
+from memex_code.core.extension import CommandContext
+from memex_code.host.pending import pending
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.plan_mode import plan as pl
+from memex_code.testing import ScriptedProvider, reply
 from tests.plugins.permissions.helpers import Fake, agent, events, runtime, with_plans
 
 
@@ -345,7 +345,7 @@ async def test_a_prompt_that_arrives_mid_turn_counts_toward_the_cadence_at_once(
         clearable = False
 
         async def run(self, input: dict[str, Any], ctx: Any) -> Any:
-            from noeta.core.tool import text_output
+            from memex_code.core.tool import text_output
             await client.send(ctx.task_id, "p6", when="now")
             return text_output("sent")
 
@@ -401,7 +401,7 @@ async def test_a_sub_agent_of_a_planning_task_plans_too(
         clearable = False
 
         async def run(self, input: dict[str, Any], ctx: Any) -> Any:
-            from noeta.core.tool import text_output
+            from memex_code.core.tool import text_output
             assert ctx.spawn is not None
             ctx.spawn("a", "look around", background=True)
             return text_output("started")
@@ -433,7 +433,7 @@ async def test_a_sub_agent_of_a_planning_task_plans_too(
 
 
 def test_a_task_keeps_the_first_plan_name() -> None:
-    from noeta.plugins.plan_mode.state import PlanState, fold
+    from memex_code.plugins.plan_mode.state import PlanState, fold
 
     st = fold(PlanState(), "plan_exit", {"mode": "default", "named": True})
     assert st.plan_named and st.plan_name is None
@@ -493,9 +493,9 @@ async def test_a_sub_agent_plans_as_its_parent_does(
         store: SqliteStore, tmp_path: Path, service: str, pre: str, classify: bool) -> None:
     """A planning task's sub-agent uses the auto-mode classifier when its
     parent's plan does, whatever the service's default mode."""
-    from noeta.core.loop.state import TaskState
-    from noeta.plugins.permissions.state import PermState
-    from noeta.plugins.plan_mode.state import AUTO_DURING_PLAN, PlanState
+    from memex_code.core.loop.state import TaskState
+    from memex_code.plugins.permissions.state import PermState
+    from memex_code.plugins.plan_mode.state import AUTO_DURING_PLAN, PlanState
 
     perms = Permissions(mode=service, plans_dir=str(tmp_path / "plans"))
     plan = {"path": str(tmp_path / "plans" / "p.md"), "pre_mode": pre, "entered_seq": 3,

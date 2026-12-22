@@ -11,15 +11,15 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.events import Event, ToolFinished, Waiting
-from noeta.core.extension import Ask, Extension, Gate, TaskView
-from noeta.core.runner import texts
-from noeta.core.store import Appended, Claim, NewTask, Patch, Post
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import ToolUse, user
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.events import Event, ToolFinished, Waiting
+from memex_code.core.extension import Ask, Extension, Gate, TaskView
+from memex_code.core.runner import texts
+from memex_code.core.store import Appended, Claim, NewTask, Patch, Post
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import ToolUse, user
+from memex_code.testing import ScriptedProvider, reply
 from tests.plugins.permissions.helpers import Fake, agent, events, runtime
 
 

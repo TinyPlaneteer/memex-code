@@ -18,14 +18,14 @@ websockets = pytest.importorskip("websockets")
 
 import httpx  # noqa: E402
 
-from noeta.backends.stores.sqlite import SqliteStore  # noqa: E402
-from noeta.core.agent import Agent  # noqa: E402
-from noeta.core.extension import Ask, Command, CommandContext, Extension, TaskView  # noqa: E402
-from noeta.core.tool import ToolContext, ToolOutput, text_output  # noqa: E402
-from noeta.core.types import ToolUse  # noqa: E402
-from noeta.host.http import LOOPBACK_HOSTS, create_app  # noqa: E402
-from noeta.host.local import LocalApp  # noqa: E402
-from noeta.testing import ScriptedProvider, reply  # noqa: E402
+from memex_code.backends.stores.sqlite import SqliteStore  # noqa: E402
+from memex_code.core.agent import Agent  # noqa: E402
+from memex_code.core.extension import Ask, Command, CommandContext, Extension, TaskView  # noqa: E402
+from memex_code.core.tool import ToolContext, ToolOutput, text_output  # noqa: E402
+from memex_code.core.types import ToolUse  # noqa: E402
+from memex_code.host.http import LOOPBACK_HOSTS, create_app  # noqa: E402
+from memex_code.host.local import LocalApp  # noqa: E402
+from memex_code.testing import ScriptedProvider, reply  # noqa: E402
 
 MODEL = "claude-opus-5-5"
 
@@ -304,7 +304,7 @@ async def test_requests_post_only_the_signals_front_ends_send(
 
 async def test_a_relative_cwd_is_the_servers_and_any_directory_is_allowed(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.core.client import Client
+    from memex_code.core.client import Client
 
     served, other = tmp_path / "served", tmp_path / "other"
     (served / "sub").mkdir(parents=True)
@@ -333,7 +333,7 @@ async def test_the_query_token_never_reaches_uvicorns_logs(
         tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     import logging
 
-    from noeta.host.http import redact_token_logs
+    from memex_code.host.http import redact_token_logs
 
     store = SqliteStore(str(tmp_path / "t.db"))
     local = LocalApp(store, [Agent(name="main", model=MODEL)], ScriptedProvider(),

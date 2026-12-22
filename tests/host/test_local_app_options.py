@@ -5,10 +5,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.host.local import LocalApp
-from noeta.testing import ScriptedProvider
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.host.local import LocalApp
+from memex_code.testing import ScriptedProvider
 
 
 async def test_the_callers_poll_interval_wins(tmp_path: Path) -> None:

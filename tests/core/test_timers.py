@@ -12,14 +12,14 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ChildEnded, InputTaken, Recorded, TimerFired, Waiting
-from noeta.core.extension import Extension, TaskView
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ChildEnded, InputTaken, Recorded, TimerFired, Waiting
+from memex_code.core.extension import Extension, TaskView
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Later:
@@ -127,7 +127,7 @@ class Fanout(Extension):
         self.ended: list[ChildEnded] = []
 
     async def on_event(self, view: TaskView, recorded: Recorded) -> None:
-        from noeta.core.events import ModelReplied
+        from memex_code.core.events import ModelReplied
 
         ev = recorded.event
         if isinstance(ev, ModelReplied) and not self.spawned and not view.state.parent_id:
@@ -160,7 +160,7 @@ class TwoSpawns(Extension):
         self.spawned: list[str] = []
 
     async def on_event(self, view: TaskView, recorded: Recorded) -> None:
-        from noeta.core.events import ModelReplied
+        from memex_code.core.events import ModelReplied
 
         if isinstance(recorded.event, ModelReplied) and not view.state.parent_id \
                 and len(self.spawned) < 3:
@@ -195,7 +195,7 @@ class AskFirst(Extension):
     name = "ask_first"
 
     async def before_tool(self, view: TaskView, call: Any) -> Any:
-        from noeta.core.extension import Ask
+        from memex_code.core.extension import Ask
 
         return Ask(prompt="sure?") if call.name == "Danger" else None
 
@@ -255,7 +255,7 @@ async def test_a_worker_clock_behind_the_store_fires_the_due_timer(
     # The store wakes the task by its own clock; a worker an hour behind
     # must fire the timer then, not append the same Waiting again (the task
     # would be claimable at once, again and again).
-    from noeta.core.runner import timers
+    from memex_code.core.runner import timers
 
     monkeypatch.setattr(timers, "time", _Lagging(3600.0))
     provider = ScriptedProvider([reply("", ("Later", {"in": 0.05, "text": "wake"})),
@@ -288,7 +288,7 @@ class _Relays(Extension):
 
 async def test_a_worker_clock_behind_fires_the_due_timer_past_a_plugins_record(
         store: SqliteStore, monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.core.runner import timers
+    from memex_code.core.runner import timers
 
     monkeypatch.setattr(timers, "time", _Lagging(3600.0))
     provider = ScriptedProvider([reply("", ("Later", {"in": 0.05, "text": "wake"})),

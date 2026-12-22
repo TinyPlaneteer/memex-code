@@ -8,11 +8,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from noeta.core.types import ToolUse
-from noeta.plugins.todos import Todos
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui import render
-from noeta_tui.widgets import ApprovalCard, ToolGroup
+from memex_code.core.types import ToolUse
+from memex_code.plugins.todos import Todos
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui import render
+from memex_code_tui.widgets import ApprovalCard, ToolGroup
 
 from support import AskBash, Lines, make_app, plain, settle, type_line
 

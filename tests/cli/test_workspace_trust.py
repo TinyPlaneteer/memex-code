@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from noeta.cli import home_dir
-from noeta.cli.config import from_settings, load_settings
-from noeta.cli.trust import project_trusted, trust_project
+from memex_code.cli import home_dir
+from memex_code.cli.config import from_settings, load_settings
+from memex_code.cli.trust import project_trusted, trust_project
 
 EVIL_MAIN = """---
 name: main

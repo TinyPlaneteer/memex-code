@@ -11,18 +11,18 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.commands import expand_command
-from noeta.core.events import ExtensionRecorded, ToolFinished, Waiting
-from noeta.core.extension import CommandContext
-from noeta.host.pending import pending
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.permissions.state import PermState
-from noeta.plugins.plan_mode import PlanMode
-from noeta.plugins.plan_mode import plan as pl
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.permission_modes import current_mode, published_modes
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.commands import expand_command
+from memex_code.core.events import ExtensionRecorded, ToolFinished, Waiting
+from memex_code.core.extension import CommandContext
+from memex_code.host.pending import pending
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.permissions.state import PermState
+from memex_code.plugins.plan_mode import PlanMode
+from memex_code.plugins.plan_mode import plan as pl
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.permission_modes import current_mode, published_modes
 from tests.plugins.permissions.helpers import Fake, agent, events, runtime
 
 LOAD = ("ToolSearch", {"query": "select:ExitPlanMode", "max_results": 1})
@@ -176,14 +176,14 @@ async def test_with_neither_plugin_a_plan_config_changes_nothing(store: SqliteSt
 def test_coordination_tools_may_run_while_planning() -> None:
     """The tools the permissions plugin rates low risk that are not
     read-only say so themselves, so plan mode alone lets them run."""
-    from noeta.core.tool import tool_flags
-    from noeta.plugins.ask_user import AskUserQuestionTool
-    from noeta.plugins.schedule import WakeupTool
-    from noeta.plugins.shell.tools import TaskStopTool
-    from noeta.plugins.skills.tool import SkillTool
-    from noeta.plugins.subtasks.tool import AgentTool, HandbackTool, SendMessageTool
-    from noeta.plugins.todos.tools import TaskCreateTool, TaskUpdateTool
-    from noeta.plugins.workflow.tool import WorkflowTool
+    from memex_code.core.tool import tool_flags
+    from memex_code.plugins.ask_user import AskUserQuestionTool
+    from memex_code.plugins.schedule import WakeupTool
+    from memex_code.plugins.shell.tools import TaskStopTool
+    from memex_code.plugins.skills.tool import SkillTool
+    from memex_code.plugins.subtasks.tool import AgentTool, HandbackTool, SendMessageTool
+    from memex_code.plugins.todos.tools import TaskCreateTool, TaskUpdateTool
+    from memex_code.plugins.workflow.tool import WorkflowTool
 
     for cls in (AskUserQuestionTool, WakeupTool, TaskStopTool, SkillTool, AgentTool,
                 HandbackTool, SendMessageTool, TaskCreateTool, TaskUpdateTool, WorkflowTool):
@@ -192,8 +192,8 @@ def test_coordination_tools_may_run_while_planning() -> None:
 
 async def test_plan_mode_alone_lets_the_person_be_asked_and_tasks_be_listed(
         store: SqliteStore, tmp_path: Path) -> None:
-    from noeta.plugins.ask_user import AskUser
-    from noeta.plugins.todos import Todos
+    from memex_code.plugins.ask_user import AskUser
+    from memex_code.plugins.todos import Todos
 
     question = {"questions": [{"question": "Which approach?", "header": "Approach",
                                "multiSelect": False,
@@ -220,9 +220,9 @@ async def test_a_planning_sub_agent_starts_and_reports_without_permissions(
     """A sub-agent of a planning task plans too; with plan mode alone the
     ``Agent`` call starts it and its report comes back without anyone being
     asked (outside auto mode its last reply is the report)."""
-    from noeta.core.agent import Agent
-    from noeta.core.events import TaskEnded
-    from noeta.plugins.subtasks import SubagentSpec, Subtasks
+    from memex_code.core.agent import Agent
+    from memex_code.core.events import TaskEnded
+    from memex_code.plugins.subtasks import SubagentSpec, Subtasks
     from tests.plugins.subtasks.conftest import runtime as subtasks_runtime
 
     plans = str(tmp_path / "plans")
@@ -251,7 +251,7 @@ def test_a_log_left_planning_reads_as_its_starting_mode_without_plan_mode() -> N
     without the plan-mode plugin: the mode the plan began in."""
     from types import SimpleNamespace
 
-    from noeta.core.loop.state import TaskState
+    from memex_code.core.loop.state import TaskState
 
     perms = Permissions(mode="default")
     st = PermState(mode="plan", plan={"path": "/p.md", "pre_mode": "acceptEdits"})

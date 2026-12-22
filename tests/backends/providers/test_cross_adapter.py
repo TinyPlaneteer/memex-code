@@ -6,12 +6,12 @@ from __future__ import annotations
 
 import pytest
 
-from noeta.backends.providers import provider_for
-from noeta.backends.providers._common import neutralize_reserved_tags
-from noeta.backends.providers.anthropic import AnthropicProvider, _wrap_system_reminder
-from noeta.backends.providers.openai_compat import OpenAICompatProvider
-from noeta.backends.providers.openai_responses import OpenAIResponsesProvider
-from noeta.core.types import Message, ModelRequest, Text, Thinking, ToolResult, ToolUse, user
+from memex_code.backends.providers import provider_for
+from memex_code.backends.providers._common import neutralize_reserved_tags
+from memex_code.backends.providers.anthropic import AnthropicProvider, _wrap_system_reminder
+from memex_code.backends.providers.openai_compat import OpenAICompatProvider
+from memex_code.backends.providers.openai_responses import OpenAIResponsesProvider
+from memex_code.core.types import Message, ModelRequest, Text, Thinking, ToolResult, ToolUse, user
 
 _DEEPSEEK = Thinking(text="ds reasoning", family="openai_compat")
 _CLAUDE = Thinking(text="claude reasoning", signature="claude-sig", family="anthropic")
@@ -168,8 +168,8 @@ def test_anthropic_key_falls_back_to_env(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_openai_wires_shorten_a_long_tool_name_and_map_it_back() -> None:
-    from noeta.backends.providers._common import restore_tool_names, wire_tool_name
-    from noeta.core.types import ModelResponse, ToolSpec
+    from memex_code.backends.providers._common import restore_tool_names, wire_tool_name
+    from memex_code.core.types import ModelResponse, ToolSpec
 
     long = "mcp__server__" + "x" * 100
     short = wire_tool_name(long)
@@ -196,9 +196,9 @@ def test_openai_wires_write_a_long_tool_name_one_way_in_text_too() -> None:
     """The deferred-tool list, a ToolSearch result and an error naming a
     tool carry the name the function list carries, every request alike;
     a ToolSearch ``select:`` by that name loads the tool."""
-    from noeta.backends.providers._common import wire_tool_name
-    from noeta.core.types import ToolReference, ToolSpec
-    from noeta.plugins.tool_search import ToolSearchTool
+    from memex_code.backends.providers._common import wire_tool_name
+    from memex_code.core.types import ToolReference, ToolSpec
+    from memex_code.plugins.tool_search import ToolSearchTool
 
     long = "mcp__server__" + "x" * 100
     short = wire_tool_name(long)
@@ -228,8 +228,8 @@ def test_openai_wires_leave_long_mcp_text_that_is_no_offered_tool() -> None:
     """Only the request's own long tool names are rewritten: an ``mcp__``
     string in a file the model read, or in an edit's old string, reaches
     the model as written (a rewrite would make the edit miss)."""
-    from noeta.backends.providers._common import wire_tool_name
-    from noeta.core.types import ToolSpec
+    from memex_code.backends.providers._common import wire_tool_name
+    from memex_code.core.types import ToolSpec
 
     offered = "mcp__server__" + "x" * 100
     other = "mcp__server__" + "y" * 100

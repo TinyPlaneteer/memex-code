@@ -10,8 +10,8 @@ from rich._wrap import divide_line
 from textual import events
 from textual.content import Content
 
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui.widgets import AssistantMessage, PromptInput
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui.widgets import AssistantMessage, PromptInput
 
 from support import make_app, plain, ready, settle, type_line
 
@@ -58,7 +58,7 @@ async def test_a_reply_starts_beside_its_bullet(tmp_path: Path) -> None:
 
 
 def test_cjk_text_breaks_between_characters() -> None:
-    import noeta_tui.app  # noqa: F401 — installs the CJK line breaks
+    import memex_code_tui.app  # noqa: F401 — installs the CJK line breaks
 
     text = "一句话总结：这是个纯词汇表 + 事件读取工具模块，本身不做权限裁决，只负责让插件达成一致。"
     lines = [line.plain for line in Content(text).wrap(30)]

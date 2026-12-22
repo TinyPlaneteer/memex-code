@@ -14,11 +14,11 @@ from pathlib import Path
 
 import pytest
 
-from noeta.core import models
-from noeta.plugins.project_status import ProjectStatus
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui import plugin_ui
-from noeta_tui.widgets import Picker
+from memex_code.core import models
+from memex_code.plugins.project_status import ProjectStatus
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui import plugin_ui
+from memex_code_tui.widgets import Picker
 
 from support import MODEL, make_app, plain, ready, settle, shown, type_line
 

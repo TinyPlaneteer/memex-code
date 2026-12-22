@@ -4,11 +4,11 @@ only as a string runs with the converted value (``"false"`` is ``False``,
 
 from __future__ import annotations
 
-from noeta.core.agent import Agent
-from noeta.core.events import ToolStarted
-from noeta.plugins.fs import FileTools
-from noeta.plugins.shell import Shell
-from noeta.testing import reply
+from memex_code.core.agent import Agent
+from memex_code.core.events import ToolStarted
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.shell import Shell
+from memex_code.testing import reply
 from tests.plugins.context.conftest import Harness
 
 

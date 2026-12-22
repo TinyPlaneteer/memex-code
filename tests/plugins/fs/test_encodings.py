@@ -12,9 +12,9 @@ from typing import Any
 
 import pytest
 
-from noeta.core.tool import Tool
-from noeta.plugins.fs import EditTool, NotebookEditTool, ReadTool, WriteTool
-from noeta.plugins.fs._encoding import (
+from memex_code.core.tool import Tool
+from memex_code.plugins.fs import EditTool, NotebookEditTool, ReadTool, WriteTool
+from memex_code.plugins.fs._encoding import (
     NUL_PROBE_BYTES,
     NotText,
     decode,
@@ -23,7 +23,7 @@ from noeta.plugins.fs._encoding import (
     read_note,
     refusal,
 )
-from noeta.plugins.fs.state import FS, KIND_READ, reduce_fs
+from memex_code.plugins.fs.state import FS, KIND_READ, reduce_fs
 from tests.plugins.conftest import Harness, text_of
 
 UTF16 = b"\xff\xfe" + "first line\r\nzweite Zeile ü\r\n".encode("utf-16-le")

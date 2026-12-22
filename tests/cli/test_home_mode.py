@@ -1,4 +1,4 @@
-"""noeta's home holds the store, tokens and settings: made owner-only when
+"""memex_code's home holds the store, tokens and settings: made owner-only when
 noeta creates it; an existing one keeps its mode, with a notice when it is
 open to other users."""
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from noeta.cli import home_dir, trust
+from memex_code.cli import home_dir, trust
 
 
 @pytest.fixture(autouse=True)

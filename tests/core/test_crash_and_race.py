@@ -11,15 +11,23 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.errors import StoreUnavailable
-from noeta.core.events import Event, TaskCreated, ToolFinished, ToolStarted
-from noeta.core.runner import INTERRUPTED_CALL_ERROR, Runtime
-from noeta.core.store import Appended, Claim, NewTask, Patch, Post
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import Message, ModelRequest, ModelResponse, Text, ToolResult, ToolUse, Usage
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.errors import StoreUnavailable
+from memex_code.core.events import Event, TaskCreated, ToolFinished, ToolStarted
+from memex_code.core.runner import INTERRUPTED_CALL_ERROR, Runtime
+from memex_code.core.store import Appended, Claim, NewTask, Patch, Post
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import (
+    Message,
+    ModelRequest,
+    ModelResponse,
+    Text,
+    ToolResult,
+    ToolUse,
+    Usage,
+)
 
 
 class Crash(BaseException):
@@ -191,7 +199,7 @@ async def test_a_lease_that_cannot_be_renewed_is_given_up_by_the_local_clock(
         tmp_path: Path) -> None:
     """``lease_until`` is the store's clock: a store clock running ahead must
     not keep a runner going past its lease when it cannot renew it."""
-    from noeta.core.runner.task import TaskRun
+    from memex_code.core.runner.task import TaskRun
 
     store = RenewFails(str(tmp_path / "t.db"))
     rt = Runtime(store=store, agents={}, provider_for=lambda _m: None,  # type: ignore[arg-type,return-value]
@@ -215,7 +223,7 @@ async def test_a_claims_local_deadline_counts_from_before_it_was_asked_for(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The store starts the lease when it takes the claim; the runner's own
     clock must not start it later, when the answer came back."""
-    from noeta.core.runner.task import TaskRun
+    from memex_code.core.runner.task import TaskRun
 
     deadlines: list[float] = []
 
@@ -245,7 +253,7 @@ class ClaimCommitUnknown(SqliteStore):
         claim = await super().claim(*args, **kw)
         if self.fail:
             self.fail -= 1
-            from noeta.core.errors import CommitUnknown
+            from memex_code.core.errors import CommitUnknown
 
             raise CommitUnknown("connection lost during COMMIT")
         return claim
@@ -254,7 +262,7 @@ class ClaimCommitUnknown(SqliteStore):
 async def test_a_claim_whose_commit_landed_unseen_is_adopted(tmp_path: Path) -> None:
     """The task is this worker's in the store: it runs now, not after its
     lease ran out. A task this worker already runs is not adopted twice."""
-    from noeta.testing import ScriptedProvider, reply
+    from memex_code.testing import ScriptedProvider, reply
 
     store = ClaimCommitUnknown(str(tmp_path / "t.db"))
     provider = ScriptedProvider([reply("done")])
@@ -284,8 +292,8 @@ async def test_a_task_whose_log_cannot_be_read_ends_failed_after_a_few_claims(
     its children are cancelled."""
     import sqlite3
 
-    from noeta.core.events import Cancel, ChildEnded
-    from noeta.core.runner.task import LOAD_ATTEMPTS
+    from memex_code.core.events import Cancel, ChildEnded
+    from memex_code.core.runner.task import LOAD_ATTEMPTS
 
     path = str(tmp_path / "t.db")
     store = SqliteStore(path)
@@ -321,7 +329,7 @@ async def test_a_workers_count_of_unreadable_logs_is_bounded(
     worker is never loaded here again: its count must not stay forever."""
     import sqlite3
 
-    from noeta.core.runner import task
+    from memex_code.core.runner import task
 
     monkeypatch.setattr(task, "UNREADABLE_KEEP", 2)
     path = str(tmp_path / "t.db")
@@ -355,7 +363,7 @@ async def test_a_log_written_by_a_newer_version_is_left_to_it(tmp_path: Path,
     lease run out (a newer worker claims it) however often that happens."""
     import sqlite3
 
-    from noeta.core.runner.task import LOAD_ATTEMPTS
+    from memex_code.core.runner.task import LOAD_ATTEMPTS
 
     path = str(tmp_path / "t.db")
     store = SqliteStore(path)
@@ -385,8 +393,8 @@ async def test_a_failure_after_the_log_loaded_is_not_an_unreadable_log(
     hook); the log read fine, so the task is not ended ``unreadable_log``
     however often that happens (with no restart limit: with one, such a
     loop ends ``restart_limit``)."""
-    from noeta.core.runner import closing
-    from noeta.core.runner.task import LOAD_ATTEMPTS, TaskRun
+    from memex_code.core.runner import closing
+    from memex_code.core.runner.task import LOAD_ATTEMPTS, TaskRun
 
     async def broken_step(self: TaskRun) -> bool:
         raise RuntimeError("a bug in a step")
@@ -428,9 +436,9 @@ async def test_an_inbox_item_this_version_cannot_read(
     worker, nothing written, however often the task is claimed; a malformed
     one ends the task failed after ``LOAD_ATTEMPTS`` claims. Neither fails a
     turn on every lease."""
-    from noeta.core.events import Say, TaskEnded
-    from noeta.core.runner.task import LOAD_ATTEMPTS
-    from noeta.core.types import user
+    from memex_code.core.events import Say, TaskEnded
+    from memex_code.core.runner.task import LOAD_ATTEMPTS
+    from memex_code.core.types import user
 
     path = str(tmp_path / "t.db")
     pg = request.getfixturevalue("pg") if store_kind == "postgres" else None
@@ -488,8 +496,8 @@ async def test_an_inbox_item_this_version_cannot_read(
 async def test_a_failing_read_only_call_cancels_its_siblings(tmp_path: Path) -> None:
     """Concurrent read-only calls: when one's result cannot be written (the
     claim is lost), the others are stopped instead of running on."""
-    from noeta.core.errors import Conflict
-    from noeta.testing import ScriptedProvider, reply
+    from memex_code.core.errors import Conflict
+    from memex_code.testing import ScriptedProvider, reply
 
     cancelled: list[str] = []
 

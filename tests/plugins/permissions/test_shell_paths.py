@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from noeta.plugins.permissions.shell_paths import command_paths
-from noeta.toolkit.shell_syntax import parse
+from memex_code.plugins.permissions.shell_paths import command_paths
+from memex_code.toolkit.shell_syntax import parse
 
 
 def paths(command: str) -> tuple[list[str], list[str]]:
@@ -88,7 +88,7 @@ def test_trees_and_env_chdir() -> None:
 async def test_resolve_paths_expands_globs_and_links_in_one_call(tmp_path: Path) -> None:
     from types import SimpleNamespace
 
-    from noeta.plugins.permissions.shell_check import resolve_paths
+    from memex_code.plugins.permissions.shell_check import resolve_paths
 
     (tmp_path / "a.toml").write_text("")
     (tmp_path / "b.toml").write_text("")

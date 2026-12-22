@@ -12,23 +12,23 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core import records
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.errors import Fatal, Transient
-from noeta.core.events import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core import records
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.errors import Fatal, Transient
+from memex_code.core.events import (
     ExtensionRecorded,
     ModelReplied,
     TaskEnded,
     ToolFinished,
     Waiting,
 )
-from noeta.core.extension import Extension, TaskView
-from noeta.core.runner import OUTPUT_LIMIT_THINKING_NUDGE, Runtime, texts
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import Message, ModelResponse, Thinking, user
-from noeta.testing import ScriptedProvider, reply
+from memex_code.core.extension import Extension, TaskView
+from memex_code.core.runner import OUTPUT_LIMIT_THINKING_NUDGE, Runtime, texts
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import Message, ModelResponse, Thinking, user
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Probe:
@@ -131,7 +131,7 @@ async def test_without_an_extension_an_empty_reply_ends_the_turn_quietly(
 
 async def test_without_an_extension_a_one_shot_task_ends_done_with_no_answer(
         store: SqliteStore) -> None:
-    from noeta.host.usage import tree_usage
+    from memex_code.host.usage import tree_usage
 
     probe = Probe()
     provider = ScriptedProvider([reply("Looking.", ("Probe", {})), reply("")])
@@ -177,8 +177,8 @@ async def test_an_extension_continues_the_turn_after_an_empty_reply(store: Sqlit
 def _old_empty_reply_log() -> list[Any]:
     """A log as the core wrote it while it asked again itself: an empty
     reply, its nudge, another empty reply, then a prompt."""
-    from noeta.core.events import InboxItem, InputTaken, Recorded, Say, TaskCreated
-    from noeta.core.types import Usage
+    from memex_code.core.events import InboxItem, InputTaken, Recorded, Say, TaskCreated
+    from memex_code.core.types import Usage
 
     nudge = ("[Your previous response had no visible output. Please continue and "
              "produce a user-visible response.]")
@@ -193,8 +193,8 @@ def _old_empty_reply_log() -> list[Any]:
 
 
 def test_an_old_empty_reply_log_replays_to_the_same_state() -> None:
-    from noeta.core.loop.state import TaskState, apply
-    from noeta.core.types import Usage
+    from memex_code.core.loop.state import TaskState, apply
+    from memex_code.core.types import Usage
 
     log = _old_empty_reply_log()
     state = TaskState(task_id="t")

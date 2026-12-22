@@ -11,20 +11,20 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ExtensionRecorded, ToolFinished, Waiting
-from noeta.core.extension import Ask, Deny, Extension, Gate, TaskView
-from noeta.core.loop.state import TaskState
-from noeta.core.runner import Runtime
-from noeta.core.tool import tool_flags
-from noeta.core.types import Image, ModelRequest, ToolUse
-from noeta.plugins.mcp import Mcp, McpPool, McpServer
-from noeta.plugins.mcp.config import describe_tool, make_tool_name, map_server_names
-from noeta.plugins.mcp.tools import McpTool
-from noeta.plugins.tool_search import ToolSearch
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ExtensionRecorded, ToolFinished, Waiting
+from memex_code.core.extension import Ask, Deny, Extension, Gate, TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import tool_flags
+from memex_code.core.types import Image, ModelRequest, ToolUse
+from memex_code.plugins.mcp import Mcp, McpPool, McpServer
+from memex_code.plugins.mcp.config import describe_tool, make_tool_name, map_server_names
+from memex_code.plugins.mcp.tools import McpTool
+from memex_code.plugins.tool_search import ToolSearch
+from memex_code.testing import ScriptedProvider, reply
 
 FAKE = str(Path(__file__).with_name("fake_server.py"))
 
@@ -282,7 +282,7 @@ async def test_a_dead_server_is_dropped_and_reported_once(
     assert len(downs) == 1 and downs[0].data["alias"] == "dead"
     assert "spawn failed" in downs[0].data["reason"]
     # The model is told up front, once (Claude Code's deferred-tools delta).
-    from noeta.plugins.mcp.instructions import STATUS_DOWN
+    from memex_code.plugins.mcp.instructions import STATUS_DOWN
     told = [m.text for m in provider.requests[1].messages if STATUS_DOWN in m.text]
     assert len(told) == 1 and "dead: " in told[0] and "spawn failed" in told[0]
     [status] = records(await events(client, tid), "status")
@@ -320,8 +320,8 @@ def test_tool_names_keep_case_and_length() -> None:
 
 def test_a_tool_name_over_128_characters_is_not_offered(
         caplog: pytest.LogCaptureFixture) -> None:
-    from noeta.plugins.mcp.config import McpServer
-    from noeta.plugins.mcp.extension import _server_entry
+    from memex_code.plugins.mcp.config import McpServer
+    from memex_code.plugins.mcp.extension import _server_entry
     fits = "x" * (128 - len("mcp__s__"))
     entry = _server_entry(McpServer(alias="s", command=["x"]),
                           [{"name": fits}, {"name": fits + "y"}, {"name": "ok"}])
@@ -336,8 +336,8 @@ def test_a_long_server_name_that_drops_every_tool_is_named_to_the_model(
     # A server name so long that every tool name passes 128: the server's
     # tools all go, the log says so once, and a fruitless ToolSearch names
     # the server, so the model does not take it for a missing capability.
-    from noeta.plugins.mcp.extension import _server_entry
-    from noeta.plugins.tool_search.search import no_match_text
+    from memex_code.plugins.mcp.extension import _server_entry
+    from memex_code.plugins.tool_search.search import no_match_text
     alias = "S" * 130
     entry = _server_entry(McpServer(alias=alias, command=["x"]),
                           [{"name": "a"}, {"name": "b"}])
@@ -364,8 +364,8 @@ def test_descriptions_are_the_servers_own_capped(monkeypatch: pytest.MonkeyPatch
 
 
 def test_a_long_description_is_recorded_in_both_forms() -> None:
-    from noeta.plugins.mcp.config import McpServer
-    from noeta.plugins.mcp.extension import _server_entry
+    from memex_code.plugins.mcp.config import McpServer
+    from memex_code.plugins.mcp.extension import _server_entry
     entry = _server_entry(McpServer(alias="s", command=["x"]),
                           [{"name": "big", "description": "d" * 5000},
                            {"name": "small", "description": "Echo."}])
@@ -398,7 +398,7 @@ def test_a_tool_named_in_the_terminal_list_needs_no_reply(
 async def test_a_remote_http_server_works_end_to_end(store: SqliteStore) -> None:
     import httpx
 
-    from noeta.plugins.mcp.pool import connect
+    from memex_code.plugins.mcp.pool import connect
 
     seen: list[str | None] = []
 
@@ -439,7 +439,7 @@ async def test_a_remote_http_server_works_end_to_end(store: SqliteStore) -> None
 
 async def test_permissions_ask_about_server_tools_not_toolsearch(
         store: SqliteStore, pool: McpPool) -> None:
-    from noeta.plugins.permissions import Permissions
+    from memex_code.plugins.permissions import Permissions
 
     provider = ScriptedProvider([
         reply("", ("ToolSearch", {"query": "select:mcp__fake__echo", "max_results": 1})),
@@ -465,7 +465,7 @@ async def test_permissions_ask_about_server_tools_not_toolsearch(
 async def test_tasks_that_never_come_back_are_forgotten(monkeypatch: pytest.MonkeyPatch) -> None:
     # A task the runner never lets go of here (taken by another worker, a
     # crash) leaves no event: its entries go once newer tasks crowd it out.
-    monkeypatch.setattr("noeta.plugins.mcp.extension.TASKS_KEEP", 2)
+    monkeypatch.setattr("memex_code.plugins.mcp.extension.TASKS_KEEP", 2)
     ext = Mcp([McpServer(alias="s", command=["true"])])
     for n in range(5):
         assert await ext._resolve(TaskView(state=TaskState(task_id=f"t{n}", config={"cwd": "/w"})))
@@ -476,7 +476,7 @@ async def test_a_failed_resolution_leaves_no_entries(monkeypatch: pytest.MonkeyP
     def broken(*_a: object) -> list[McpServer]:
         raise OSError("unreadable settings")
 
-    monkeypatch.setattr("noeta.plugins.mcp.extension.read_servers", broken)
+    monkeypatch.setattr("memex_code.plugins.mcp.extension.read_servers", broken)
     ext = Mcp([McpServer(alias="s", command=["true"])], settings_files=["/nowhere.json"])
     for n in range(5):
         view = TaskView(state=TaskState(task_id=f"t{n}", config={"cwd": "/w"}))
@@ -487,7 +487,7 @@ async def test_a_failed_resolution_leaves_no_entries(monkeypatch: pytest.MonkeyP
 def test_the_resource_tools_run_again_after_a_crash() -> None:
     """Reading resources changes nothing: each is retried, not answered
     "outcome unknown", when a crash cut it off."""
-    from noeta.plugins.mcp.tools import (
+    from memex_code.plugins.mcp.tools import (
         ListMcpResourcesTool,
         ReadMcpResourceDirTool,
         ReadMcpResourceTool,
@@ -548,7 +548,7 @@ async def test_server_instructions_are_told_and_withdrawn(
 
 
 def test_long_server_instructions_are_cut() -> None:
-    from noeta.plugins.mcp.instructions import cap_instructions
+    from memex_code.plugins.mcp.instructions import cap_instructions
     assert cap_instructions("short") == "short"
     cut = cap_instructions("x" * 5000)
     assert cut == "x" * 4096 + "… [truncated]"
@@ -557,10 +557,10 @@ def test_long_server_instructions_are_cut() -> None:
 def test_server_instructions_follow_the_agent_list_and_precede_the_skills() -> None:
     # Claude Code's order in the joined system turn: deferred tools, agent
     # types, MCP server instructions, skills.
-    from noeta.plugins.environment import ORDER_DEFERRED
-    from noeta.plugins.mcp.extension import INSTRUCTIONS_ORDER
-    from noeta.plugins.skills.extension import LISTING_ORDER
-    from noeta.plugins.subtasks.extension import AGENT_LIST_ORDER
+    from memex_code.plugins.environment import ORDER_DEFERRED
+    from memex_code.plugins.mcp.extension import INSTRUCTIONS_ORDER
+    from memex_code.plugins.skills.extension import LISTING_ORDER
+    from memex_code.plugins.subtasks.extension import AGENT_LIST_ORDER
 
     assert ORDER_DEFERRED < AGENT_LIST_ORDER < INSTRUCTIONS_ORDER < LISTING_ORDER
 
@@ -569,7 +569,7 @@ def test_server_instructions_follow_the_agent_list_and_precede_the_skills() -> N
 
 
 def test_tool_meta_always_load_hint_and_visibility() -> None:
-    from noeta.plugins.mcp.extension import _server_entry
+    from memex_code.plugins.mcp.extension import _server_entry
     raw = [{"name": "loud", "_meta": {"anthropic/alwaysLoad": True,
                                       "anthropic/searchHint": "  post a\nmessage "}},
            {"name": "app_only", "_meta": {"ui": {"visibility": ["app"]}}},
@@ -634,14 +634,14 @@ async def test_a_fruitless_search_lists_a_down_server_again(
 
 
 def test_an_empty_directory_listing() -> None:
-    from noeta.plugins.mcp.tools import directory_listing
+    from memex_code.plugins.mcp.tools import directory_listing
     assert directory_listing([]) == 'Directory is empty.\n{"resources":[]}'
     assert directory_listing([{"uri": "u", "name": "n"}]) == (
         'Directory listing (1 entry):\nn\n{"resources":[{"uri":"u","name":"n"}]}')
 
 
 def test_instruction_notes_order_by_name_and_keep_connected_servers() -> None:
-    from noeta.plugins.mcp.instructions import INSTRUCTIONS_GONE, instructions_delta
+    from memex_code.plugins.mcp.instructions import INSTRUCTIONS_GONE, instructions_delta
     text = instructions_delta({}, {"zeta": "z", "alpha": "a"})
     assert text.index("## alpha") < text.index("## zeta")
     # Still connected, its instructions gone: not said to have disconnected.
@@ -650,7 +650,7 @@ def test_instruction_notes_order_by_name_and_keep_connected_servers() -> None:
 
 
 def test_the_status_note_names_down_and_sign_in_servers() -> None:
-    from noeta.plugins.mcp.instructions import STATUS_AUTH, STATUS_DOWN, status_note
+    from memex_code.plugins.mcp.instructions import STATUS_AUTH, STATUS_DOWN, status_note
     assert status_note({}, []) == ""
     text = status_note({"b": "timed out", "a": "refused"}, ["gh"])
     assert text.index(STATUS_DOWN) < text.index("a: 'refused'") < text.index("b: 'timed out'")

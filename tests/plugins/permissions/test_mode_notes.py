@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.permissions import wording as w
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.permissions import wording as w
+from memex_code.testing import ScriptedProvider, reply
 from tests.plugins.permissions.helpers import Fake, agent, runtime, with_plans
 
 GUIDANCE = "Auto mode is on"
@@ -170,8 +170,8 @@ async def test_an_agent_without_a_writing_tool_gets_no_auto_mode_note(
 
 async def test_a_compaction_while_planning_brings_the_note_back_at_plan_exit(
         store: SqliteStore, tmp_path: Path) -> None:
-    from noeta.plugins.compaction import Compaction
-    from noeta.plugins.compaction.extension import command_text
+    from memex_code.plugins.compaction import Compaction
+    from memex_code.plugins.compaction.extension import command_text
 
     client, tid, provider, rt = await _start(store, tmp_path, "auto", extra=(Compaction(),))
     await _prompt(client, tid, rt, "p2", "plan")

@@ -15,18 +15,18 @@ from typing import Any
 
 import pytest
 
-import noeta.cli.main as cli
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.extension import Ask, Extension, TaskView
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import ToolUse, Usage
-from noeta.host.local import LocalApp
-from noeta.host.stream_json import HeadlessOptions, StreamJson, drive
-from noeta.plugins.ask_user import AskUser
-from noeta.plugins.structured_output import StructuredOutput
-from noeta.plugins.title import Title
-from noeta.testing import ScriptedProvider, reply
+import memex_code.cli.main as cli
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.extension import Ask, Extension, TaskView
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import ToolUse, Usage
+from memex_code.host.local import LocalApp
+from memex_code.host.stream_json import HeadlessOptions, StreamJson, drive
+from memex_code.plugins.ask_user import AskUser
+from memex_code.plugins.structured_output import StructuredOutput
+from memex_code.plugins.title import Title
+from memex_code.testing import ScriptedProvider, reply
 
 MODEL = "claude-opus-5-5"
 
@@ -158,7 +158,7 @@ def test_print_mode_text_and_json(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
 
 
 def test_flags_become_permission_rules() -> None:
-    from noeta.cli.headless import permission_arguments
+    from memex_code.cli.headless import permission_arguments
 
     args = cli._front_parser().parse_args([
         "-p", "--allowedTools", "Bash(git *) Edit,Read", "--disallowedTools", "WebFetch",
@@ -274,7 +274,7 @@ async def test_permission_prompts_go_to_the_client(tmp_path: Path) -> None:
 
 
 async def test_an_approval_with_updated_input_runs_the_updated_call(tmp_path: Path) -> None:
-    from noeta.plugins.permissions import Permissions
+    from memex_code.plugins.permissions import Permissions
 
     echo = Echo()
     provider = ScriptedProvider([reply("", ("Echo", {"x": 1})), reply("echo done")])
@@ -306,7 +306,7 @@ async def test_without_a_prompt_host_asks_are_refused_and_the_turn_goes_on(
     c = Client()
     async with app:
         conv = StreamJson(app, HeadlessOptions(model=MODEL, cwd=str(tmp_path)), c.emit)
-        from noeta.core.types import Message, Text
+        from memex_code.core.types import Message, Text
         result = await asyncio.wait_for(drive(conv, prompt=Message(
             role="user", content=[Text(text="go")], origin="human")), 10)
     assert result is not None and result["result"] == "could not echo"
@@ -315,7 +315,7 @@ async def test_without_a_prompt_host_asks_are_refused_and_the_turn_goes_on(
 
 async def test_a_lost_event_stream_reports_no_raw_error_text(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    import noeta.host.stream_json as sj
+    import memex_code.host.stream_json as sj
 
     async def broken(*_a: Any, **_k: Any) -> AsyncIterator[Any]:
         json.loads("{")  # a library's error, naming nothing of noeta's
@@ -326,7 +326,7 @@ async def test_a_lost_event_stream_reports_no_raw_error_text(
     c = Client()
     async with app:
         conv = StreamJson(app, HeadlessOptions(model=MODEL, cwd=str(tmp_path)), c.emit)
-        from noeta.core.types import Message, Text
+        from memex_code.core.types import Message, Text
         result = await asyncio.wait_for(drive(conv, prompt=Message(
             role="user", content=[Text(text="go")], origin="human")), 10)
     assert result is not None and result["subtype"] == "error_during_execution"
@@ -337,7 +337,7 @@ async def test_a_result_slow_to_put_together_is_still_reported(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # Its usage is read from the store after the turn closes; a read slower
     # than ``settled``'s poll once ended the run with no result (exit 1).
-    import noeta.host.stream_json as sj
+    import memex_code.host.stream_json as sj
 
     real = sj.tree_usage
 
@@ -350,7 +350,7 @@ async def test_a_result_slow_to_put_together_is_still_reported(
     c = Client()
     async with app:
         conv = StreamJson(app, HeadlessOptions(model=MODEL, cwd=str(tmp_path)), c.emit)
-        from noeta.core.types import Message, Text
+        from memex_code.core.types import Message, Text
         result = await asyncio.wait_for(drive(conv, prompt=Message(
             role="user", content=[Text(text="go")], origin="human")), 10)
     assert result is not None and result["result"] == "all done"
@@ -359,7 +359,7 @@ async def test_a_result_slow_to_put_together_is_still_reported(
 
 async def test_a_prompt_sent_while_a_result_is_put_together_waits_for_it(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    import noeta.host.stream_json as sj
+    import memex_code.host.stream_json as sj
 
     real = sj.tree_usage
 
@@ -475,7 +475,7 @@ def _tool_names(request: Any) -> list[str]:
 async def test_a_headless_task_is_not_interactive(tmp_path: Path) -> None:
     """As Claude Code's print and SDK sessions: no title side request, and
     ``AskUserQuestion`` only when the client answers prompts."""
-    from noeta.core.types import Message, Text
+    from memex_code.core.types import Message, Text
 
     provider = ScriptedProvider([reply("first"), reply("second")])
     agent = Agent(name="main", model=MODEL, extensions=[AskUser(), Title()])
@@ -498,7 +498,7 @@ async def test_a_headless_task_is_not_interactive(tmp_path: Path) -> None:
 
 
 async def test_resuming_headless_sets_this_runs_config(tmp_path: Path) -> None:
-    from noeta.core.types import Message, Text
+    from memex_code.core.types import Message, Text
 
     provider = ScriptedProvider([reply("in the terminal"),
                                  reply("", ("StructuredOutput", {"a": 1})), reply("plain")])
@@ -561,8 +561,8 @@ async def test_structured_output_over_the_protocol(tmp_path: Path) -> None:
 
 
 async def test_init_names_the_mode_the_task_runs_in(tmp_path: Path) -> None:
-    from noeta.cli.config import permission_start_mode
-    from noeta.plugins.permissions import Permissions
+    from memex_code.cli.config import permission_start_mode
+    from memex_code.plugins.permissions import Permissions
 
     # Settings with bypass disabled and another default mode.
     args = {"disable_bypass_mode": True, "mode": "acceptEdits"}

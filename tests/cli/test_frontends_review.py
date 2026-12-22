@@ -17,22 +17,22 @@ pytest.importorskip("starlette")
 import httpx
 from acp import schema
 
-import noeta.cli.main as cli
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.errors import NoetaError, Transient
-from noeta.core.events import (
+import memex_code.cli.main as cli
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.errors import NoetaError, Transient
+from memex_code.core.events import (
     Recorded,
     TaskCreated,
     Waiting,
 )
-from noeta.core.runner import Runtime
-from noeta.core.tool import Park, ToolContext, ToolOutput, text_output
-from noeta.core.types import Delta, ModelRequest, ModelResponse
-from noeta.host.http import create_app
-from noeta.host.local import LocalApp
-from noeta.host.remote import RemoteClient
-from noeta.testing import ScriptedProvider, reply
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import Park, ToolContext, ToolOutput, text_output
+from memex_code.core.types import Delta, ModelRequest, ModelResponse
+from memex_code.host.http import create_app
+from memex_code.host.local import LocalApp
+from memex_code.host.remote import RemoteClient
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def _no_sleep(_: float) -> None:

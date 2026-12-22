@@ -18,16 +18,16 @@ pytest.importorskip("starlette")
 
 import httpx
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.extension import CommandContext
-from noeta.host.files import file_matches
-from noeta.host.http import WEB_HEADERS, WEB_IMPORT_MAP_SHA256, create_app
-from noeta.host.local import LocalApp
-from noeta.host.pending import Pending, pending_tree
-from noeta.host.remote import RemoteApp
-from noeta.plugins.title import Title
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.extension import CommandContext
+from memex_code.host.files import file_matches
+from memex_code.host.http import WEB_HEADERS, WEB_IMPORT_MAP_SHA256, create_app
+from memex_code.host.local import LocalApp
+from memex_code.host.pending import Pending, pending_tree
+from memex_code.host.remote import RemoteApp
+from memex_code.plugins.title import Title
+from memex_code.testing import ScriptedProvider, reply
 
 H = {"authorization": "Bearer secret"}
 

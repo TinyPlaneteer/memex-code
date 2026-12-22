@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from noeta.cli import config, home_dir
-from noeta.cli.config import load_settings
-from noeta.cli.settings_files import load, save_effort, save_model
+from memex_code.cli import config, home_dir
+from memex_code.cli.config import load_settings
+from memex_code.cli.settings_files import load, save_effort, save_model
 
 
 @pytest.fixture

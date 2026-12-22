@@ -8,14 +8,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.events import ToolFinished
-from noeta.core.tool import ToolContext, ToolFlags, ToolOutput, text_output
-from noeta.core.types import ToolResult
-from noeta.host.local import LocalApp
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.events import ToolFinished
+from memex_code.core.tool import ToolContext, ToolFlags, ToolOutput, text_output
+from memex_code.core.types import ToolResult
+from memex_code.host.local import LocalApp
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Big:
@@ -79,7 +79,7 @@ class SelfSpilling(Big):
     name = "SelfSpilling"
 
     async def run(self, input: dict[str, Any], ctx: ToolContext) -> ToolOutput:
-        from noeta.toolkit.tools import limit_output
+        from memex_code.toolkit.tools import limit_output
 
         full = "".join(f"line {i}\n" for i in range(20_000))
         return text_output(await limit_output(full, 30_000, ctx))

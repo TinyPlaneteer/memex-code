@@ -9,7 +9,7 @@ import shlex
 from collections.abc import Sequence
 from typing import Annotated, Any
 
-from noeta import (
+from memex_code import (
     Extension,
     Reminder,
     TaskView,
@@ -19,7 +19,7 @@ from noeta import (
     ToolUse,
     function_tool,
 )
-from noeta import text_output as output
+from memex_code import text_output as output
 
 
 class RunTests(Extension):

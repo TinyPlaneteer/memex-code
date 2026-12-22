@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.events import TaskCreated
-from noeta.core.store import NewTask
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.events import TaskCreated
+from memex_code.core.store import NewTask
 
 
 @pytest.fixture(autouse=True)

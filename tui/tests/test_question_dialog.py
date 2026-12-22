@@ -10,15 +10,15 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.events import Answer, ToolFinished
-from noeta.core.types import ToolResult
-from noeta.host.local import LocalApp
-from noeta.plugins.ask_user import AskUser
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui.app import NoetaApp
-from noeta_tui.widgets import QuestionCard, ToolCall
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.events import Answer, ToolFinished
+from memex_code.core.types import ToolResult
+from memex_code.host.local import LocalApp
+from memex_code.plugins.ask_user import AskUser
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui.app import NoetaApp
+from memex_code_tui.widgets import QuestionCard, ToolCall
 
 from support import settle, shown
 

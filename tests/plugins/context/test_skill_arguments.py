@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from noeta.plugins.skills.registry import argument_names
-from noeta.toolkit.arguments import substitute_arguments
+from memex_code.plugins.skills.registry import argument_names
+from memex_code.toolkit.arguments import substitute_arguments
 
 
 @pytest.mark.parametrize(("body", "args", "out"), [

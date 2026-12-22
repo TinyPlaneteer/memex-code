@@ -40,7 +40,7 @@ keyring = ["keyring>=24"]
 # The Workflow tool's embedded JavaScript engine (V8, about 80 MB installed).
 workflow = ["mini-racer>=0.14,<0.15"]
 # Released together, at the same version (docs/releasing.md).
-tui = ["memex-code-tui==2.1.102"]
+tui = ["memex-code-tui==2.1.103"]
 
 [project.urls]
 Homepage = "https://github.com/TinyPlaneteer/memex-code"
@@ -49,52 +49,52 @@ Source = "https://github.com/TinyPlaneteer/memex-code"
 Issues = "https://github.com/TinyPlaneteer/memex-code/issues"
 
 [project.scripts]
-memex = "noeta.cli.main:main"
+memex = "memex_code.cli.main:main"
 
 # Built-in plugins and backends register exactly as a third-party package
-# would (noeta/core/registry.py).
-[project.entry-points."noeta.plugins"]
-ask_user = "noeta.plugins.ask_user:AskUser"
-checkpoints = "noeta.plugins.checkpoints:Checkpoints"
-compaction = "noeta.plugins.compaction:Compaction"
-empty_reply = "noeta.plugins.empty_reply:EmptyReply"
-environment = "noeta.plugins.environment:Environment"
-findings = "noeta.plugins.findings:Findings"
-fs = "noeta.plugins.fs:FileTools"
-hooks = "noeta.plugins.hooks:Hooks"
-instructions = "noeta.plugins.instructions:Instructions"
-markdown_commands = "noeta.plugins.markdown_commands:MarkdownCommands"
-mcp = "noeta.plugins.mcp:Mcp"
-memory = "noeta.plugins.memory:Memory"
-permissions = "noeta.plugins.permissions:Permissions"
-plan_mode = "noeta.plugins.plan_mode:PlanMode"
-project_status = "noeta.plugins.project_status:ProjectStatus"
-budget = "noeta.plugins.budget:BudgetCaps"
-quiet_nudge = "noeta.plugins.quiet_nudge:QuietNudge"
-schedule = "noeta.plugins.schedule:Schedule"
-shell = "noeta.plugins.shell:Shell"
-skills = "noeta.plugins.skills:Skills"
-structured_output = "noeta.plugins.structured_output:StructuredOutput"
-title = "noeta.plugins.title:Title"
-todos = "noeta.plugins.todos:Todos"
-tool_search = "noeta.plugins.tool_search:ToolSearch"
-subtasks = "noeta.plugins.subtasks:Subtasks"
-web = "noeta.plugins.web:Web"
-workflow = "noeta.plugins.workflow:Orchestration"
+# would (memex_code/core/registry.py).
+[project.entry-points."memex_code.plugins"]
+ask_user = "memex_code.plugins.ask_user:AskUser"
+checkpoints = "memex_code.plugins.checkpoints:Checkpoints"
+compaction = "memex_code.plugins.compaction:Compaction"
+empty_reply = "memex_code.plugins.empty_reply:EmptyReply"
+environment = "memex_code.plugins.environment:Environment"
+findings = "memex_code.plugins.findings:Findings"
+fs = "memex_code.plugins.fs:FileTools"
+hooks = "memex_code.plugins.hooks:Hooks"
+instructions = "memex_code.plugins.instructions:Instructions"
+markdown_commands = "memex_code.plugins.markdown_commands:MarkdownCommands"
+mcp = "memex_code.plugins.mcp:Mcp"
+memory = "memex_code.plugins.memory:Memory"
+permissions = "memex_code.plugins.permissions:Permissions"
+plan_mode = "memex_code.plugins.plan_mode:PlanMode"
+project_status = "memex_code.plugins.project_status:ProjectStatus"
+budget = "memex_code.plugins.budget:BudgetCaps"
+quiet_nudge = "memex_code.plugins.quiet_nudge:QuietNudge"
+schedule = "memex_code.plugins.schedule:Schedule"
+shell = "memex_code.plugins.shell:Shell"
+skills = "memex_code.plugins.skills:Skills"
+structured_output = "memex_code.plugins.structured_output:StructuredOutput"
+title = "memex_code.plugins.title:Title"
+todos = "memex_code.plugins.todos:Todos"
+tool_search = "memex_code.plugins.tool_search:ToolSearch"
+subtasks = "memex_code.plugins.subtasks:Subtasks"
+web = "memex_code.plugins.web:Web"
+workflow = "memex_code.plugins.workflow:Orchestration"
 
-[project.entry-points."noeta.providers"]
-anthropic = "noeta.backends.providers:anthropic_provider"
-openai_compat = "noeta.backends.providers:openai_compat_provider"
-openai_responses = "noeta.backends.providers:openai_responses_provider"
+[project.entry-points."memex_code.providers"]
+anthropic = "memex_code.backends.providers:anthropic_provider"
+openai_compat = "memex_code.backends.providers:openai_compat_provider"
+openai_responses = "memex_code.backends.providers:openai_responses_provider"
 
-[project.entry-points."noeta.execenvs"]
-local = "noeta.backends.execenvs.local:LocalExecEnv"
-container = "noeta.backends.execenvs.container:open_env"
+[project.entry-points."memex_code.execenvs"]
+local = "memex_code.backends.execenvs.local:LocalExecEnv"
+container = "memex_code.backends.execenvs.container:open_env"
 
-[project.entry-points."noeta.stores"]
-sqlite = "noeta.backends.stores.sqlite:open_url"
-postgres = "noeta.backends.stores.postgres:open_url"
-postgresql = "noeta.backends.stores.postgres:open_url"
+[project.entry-points."memex_code.stores"]
+sqlite = "memex_code.backends.stores.sqlite:open_url"
+postgres = "memex_code.backends.stores.postgres:open_url"
+postgresql = "memex_code.backends.stores.postgres:open_url"
 
 [dependency-groups]
 dev = [
@@ -127,10 +127,10 @@ build-backend = "hatchling.build"
 # The built web app (make web-bundle) is not in the repository but goes in
 # both distributions, so a wheel built from the sdist carries it too.
 [tool.hatch.build]
-artifacts = ["/noeta/host/web_dist/"]
+artifacts = ["/memex_code/host/web_dist/"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["noeta"]
+packages = ["memex_code"]
 
 # A local coding tool's settings are not part of the source distribution.
 [tool.hatch.build.targets.sdist]
@@ -138,7 +138,7 @@ exclude = ["/.claude"]
 
 [tool.mypy]
 strict = true
-files = ["noeta", "evals", "tui/src"]
+files = ["memex_code", "evals", "tui/src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -155,7 +155,7 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["noeta"]
+source = ["memex_code"]
 branch = true
 
 [tool.ruff]
@@ -169,12 +169,12 @@ select = ["E", "F", "W", "I", "B", "UP", "RUF", "BLE"]
 ignore = ["RUF012", "UP007"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["noeta", "noeta_tui"]
+known-first-party = ["memex_code", "memex_code_tui"]
 # tui/tests' shared helpers, on its pytest pythonpath.
 known-local-folder = ["support"]
 
 [tool.ruff.lint.flake8-bugbear]
-extend-immutable-calls = ["noeta.core.store.Patch", "Patch"]
+extend-immutable-calls = ["memex_code.core.store.Patch", "Patch"]
 
 [tool.ruff.lint.per-file-ignores]
 "{tests,tui/tests}/**" = ["B008", "E501"]
@@ -184,49 +184,49 @@ extend-immutable-calls = ["noeta.core.store.Patch", "Patch"]
 "{evals,bench,scripts}/**" = ["E501", "RUF002", "RUF003", "B905"]
 
 [tool.importlinter]
-root_packages = ["noeta", "noeta_tui"]
+root_packages = ["memex_code", "memex_code_tui"]
 
 # The layers, top to bottom; a module may import only from layers below it.
 [[tool.importlinter.contracts]]
 name = "layers: cli > agents > plugins | backends | host > toolkit > core"
 type = "layers"
 layers = [
-    "noeta.cli",
-    "noeta.agents",
-    "noeta.plugins | noeta.backends | noeta.host",
-    "noeta.toolkit",
-    "noeta.core",
+    "memex_code.cli",
+    "memex_code.agents",
+    "memex_code.plugins | memex_code.backends | memex_code.host",
+    "memex_code.toolkit",
+    "memex_code.core",
 ]
 
 # A plugin is written against the kernel only, so any one can be removed.
 [[tool.importlinter.contracts]]
 name = "plugins do not import each other"
 type = "independence"
-modules = ["noeta.plugins.*"]
+modules = ["memex_code.plugins.*"]
 
 # Front ends and protocol adapters reach plugins only through the kernel (settings by name, the
 # question form, commands), so any plugin can be removed or replaced.
 [[tool.importlinter.contracts]]
 name = "front ends do not import plugins"
 type = "forbidden"
-source_modules = ["noeta.cli", "noeta.host"]
-forbidden_modules = ["noeta.plugins"]
+source_modules = ["memex_code.cli", "memex_code.host"]
+forbidden_modules = ["memex_code.plugins"]
 
-# The terminal UI (tui/) is a front end on noeta's host API: no plugin, no
-# backend, nothing of the noeta command (which hands it what it needs).
+# The terminal UI (tui/) is a front end on memex_code's host API: no plugin, no
+# backend, nothing of the memex_code command (which hands it what it needs).
 [[tool.importlinter.contracts]]
-name = "the terminal UI imports no plugin, backend, agent or the noeta command"
+name = "the terminal UI imports no plugin, backend, agent or the memex_code command"
 type = "forbidden"
-source_modules = ["noeta_tui"]
-forbidden_modules = ["noeta.plugins", "noeta.backends", "noeta.agents", "noeta.cli"]
+source_modules = ["memex_code_tui"]
+forbidden_modules = ["memex_code.plugins", "memex_code.backends", "memex_code.agents", "memex_code.cli"]
 
 [[tool.importlinter.contracts]]
 name = "backends do not import each other"
 type = "independence"
-modules = ["noeta.backends.*"]
+modules = ["memex_code.backends.*"]
 
 [[tool.importlinter.contracts]]
 name = "the loop is pure: no runner, store or provider"
 type = "forbidden"
-source_modules = ["noeta.core.loop"]
-forbidden_modules = ["noeta.core.runner", "noeta.core.store", "noeta.core.provider"]
+source_modules = ["memex_code.core.loop"]
+forbidden_modules = ["memex_code.core.runner", "memex_code.core.store", "memex_code.core.provider"]

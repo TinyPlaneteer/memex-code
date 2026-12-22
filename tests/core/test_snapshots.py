@@ -14,20 +14,20 @@ from typing import Any
 import msgspec
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core import snapshots
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import Recorded
-from noeta.core.extension import Extension, TaskView
-from noeta.core.loop.state import TaskState, fold, new_state
-from noeta.core.runner import Runtime
-from noeta.core.runner.snapshotting import SNAPSHOT_GROWTH
-from noeta.core.runner.task import TaskRun
-from noeta.core.store import Claim, Snapshot
-from noeta.core.tool import Tool, ToolContext, ToolOutput, text_output
-from noeta.plugins.shell.state import ShellState
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core import snapshots
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import Recorded
+from memex_code.core.extension import Extension, TaskView
+from memex_code.core.loop.state import TaskState, fold, new_state
+from memex_code.core.runner import Runtime
+from memex_code.core.runner.snapshotting import SNAPSHOT_GROWTH
+from memex_code.core.runner.task import TaskRun
+from memex_code.core.store import Claim, Snapshot
+from memex_code.core.tool import Tool, ToolContext, ToolOutput, text_output
+from memex_code.plugins.shell.state import ShellState
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Counting(SqliteStore):
@@ -185,7 +185,7 @@ def test_values_come_back_with_their_types() -> None:
 
 
 _PLUGIN_INIT = '''
-from noeta.core.extension import Extension
+from memex_code.core.extension import Extension
 
 
 class Counter(Extension):
@@ -257,9 +257,9 @@ def test_the_version_stays_that_of_the_code_the_runtime_started_with(
 
 
 @pytest.mark.parametrize("extension, helper", [
-    ("noeta.plugins.fs:FileTools", "noeta.plugins.fs.state"),
-    ("noeta.plugins.shell:Shell", "noeta.plugins.shell.state"),
-    ("noeta.plugins.subtasks.extension:Subtasks", "noeta.plugins.subtasks.idle"),
+    ("memex_code.plugins.fs:FileTools", "memex_code.plugins.fs.state"),
+    ("memex_code.plugins.shell:Shell", "memex_code.plugins.shell.state"),
+    ("memex_code.plugins.subtasks.extension:Subtasks", "memex_code.plugins.subtasks.idle"),
 ])
 def test_the_version_follows_the_builtin_reducer_helpers(
         extension: str, helper: str, monkeypatch: pytest.MonkeyPatch) -> None:

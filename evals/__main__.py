@@ -28,7 +28,7 @@ from evals import engine
 from evals import live_env as _live_env
 from evals.core import EvalConfig, time_trial
 from evals.scenarios import SCENARIOS
-from noeta.cli import stderr_log
+from memex_code.cli import stderr_log
 
 _HERE = Path(__file__).resolve().parent
 BASELINE = _HERE / "baseline.json"

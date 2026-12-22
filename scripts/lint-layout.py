@@ -4,10 +4,10 @@
 ``lint-imports`` checks which way imports go; this checks where code lands
 (CONTEXT.md: Where code goes):
 
-* ``noeta/`` holds only the known top-level packages;
-* every module of ``noeta/core`` is used by the kernel itself (imported by
-  another ``noeta/core`` module) or is kernel surface listed below with its
-  reason. Code only plugins share belongs in ``noeta/toolkit``.
+* ``memex_code/`` holds only the known top-level packages;
+* every module of ``memex_code/core`` is used by the kernel itself (imported by
+  another ``memex_code/core`` module) or is kernel surface listed below with its
+  reason. Code only plugins share belongs in ``memex_code/toolkit``.
 
 Exit code:
     0 — clean
@@ -32,9 +32,9 @@ TOP_LEVEL = {
 
 #: Kernel modules no other kernel module imports, and why they belong to it.
 KERNEL_SURFACE = {
-    "noeta.core.client": "the one API hosts and front ends create, drive and read tasks through",
-    "noeta.core.commands": "front ends list and expand the slash commands plugins offer",
-    "noeta.core.questions": "the question form plugins ask with (ask, read_answer)",
+    "memex_code.core.client": "the one API hosts and front ends create, drive and read tasks through",
+    "memex_code.core.commands": "front ends list and expand the slash commands plugins offer",
+    "memex_code.core.questions": "the question form plugins ask with (ask, read_answer)",
 }
 
 
@@ -71,11 +71,11 @@ def imported(root: Path, path: Path, modules: set[str]) -> set[str]:
 
 def check(root: Path) -> list[str]:
     problems = []
-    pkg = root / "noeta"
+    pkg = root / "memex_code"
     for entry in sorted(pkg.iterdir()):
         if entry.name == "__pycache__" or entry.name in TOP_LEVEL:
             continue
-        problems.append(f"noeta/{entry.name}: not a known top-level package "
+        problems.append(f"memex_code/{entry.name}: not a known top-level package "
                         f"({', '.join(sorted(TOP_LEVEL - {'__init__.py', 'py.typed'}))}); "
                         "see CONTEXT.md: Where code goes")
     core_files = [p for p in sorted((pkg / "core").rglob("*.py")) if "__pycache__" not in p.parts]
@@ -86,7 +86,7 @@ def check(root: Path) -> list[str]:
     for name, path in modules.items():
         if name not in used and name not in KERNEL_SURFACE:
             problems.append(f"{path.relative_to(root)}: the kernel does not use it; move it to "
-                            "noeta/toolkit (shared by plugins) or a plugin, or list it in "
+                            "memex_code/toolkit (shared by plugins) or a plugin, or list it in "
                             "scripts/lint-layout.py KERNEL_SURFACE with the reason")
     return problems
 
@@ -96,8 +96,8 @@ def main(argv: list[str]) -> int:
         print(__doc__, file=sys.stderr)
         return 2
     root = Path(argv[1] if len(argv) == 2 else Path(__file__).resolve().parents[1])
-    if not (root / "noeta" / "core").is_dir():
-        print(f"lint-layout: {root} has no noeta/core", file=sys.stderr)
+    if not (root / "memex_code" / "core").is_dir():
+        print(f"lint-layout: {root} has no memex_code/core", file=sys.stderr)
         return 2
     problems = check(root)
     for line in problems:

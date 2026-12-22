@@ -6,14 +6,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ToolFinished, Waiting
-from noeta.core.runner import Runtime
-from noeta.host.questions import next_question, typed_answer
-from noeta.plugins.ask_user import AskUser, normalize_answer, validate_questions
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ToolFinished, Waiting
+from memex_code.core.runner import Runtime
+from memex_code.host.questions import next_question, typed_answer
+from memex_code.plugins.ask_user import AskUser, normalize_answer, validate_questions
+from memex_code.testing import ScriptedProvider, reply
 
 
 def question(text: str, *labels: str, multi: bool = False) -> dict[str, Any]:

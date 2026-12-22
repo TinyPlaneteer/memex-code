@@ -13,16 +13,16 @@ from typing import Any, Literal
 import msgspec
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core import records
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.errors import ContextOverflow, Transient
-from noeta.core.events import Compacted, ExtensionRecorded, ModelReplied, Waiting
-from noeta.core.extension import Deny, Extension, Reminder, TaskView
-from noeta.core.loop.state import fold
-from noeta.core.types import (
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core import records
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.errors import ContextOverflow, Transient
+from memex_code.core.events import Compacted, ExtensionRecorded, ModelReplied, Waiting
+from memex_code.core.extension import Deny, Extension, Reminder, TaskView
+from memex_code.core.loop.state import fold
+from memex_code.core.types import (
     Message,
     ModelRequest,
     ModelResponse,
@@ -31,10 +31,10 @@ from noeta.core.types import (
     ToolUse,
     Usage,
 )
-from noeta.host.usage import TreeUsage, add_events
-from noeta.plugins.compaction import Compaction
-from noeta.plugins.compaction.extension import command_text
-from noeta.plugins.compaction.summary import (
+from memex_code.host.usage import TreeUsage, add_events
+from memex_code.plugins.compaction import Compaction
+from memex_code.plugins.compaction.extension import command_text
+from memex_code.plugins.compaction.summary import (
     CONTINUE_NOTE,
     FALLBACK_SYSTEM,
     HEAD_DROPPED_NOTE,
@@ -42,10 +42,10 @@ from noeta.plugins.compaction.summary import (
     SUMMARIZE_PROMPT,
     SUMMARY_PREAMBLE,
 )
-from noeta.plugins.fs import FileTools
-from noeta.plugins.fs.read import ReadTool
-from noeta.plugins.instructions import Instructions
-from noeta.toolkit import plugin_records as pr
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.fs.read import ReadTool
+from memex_code.plugins.instructions import Instructions
+from memex_code.toolkit import plugin_records as pr
 
 from ._harness import FORMATTED, Model, Probe, answer, call, note_reply, rebuilt, run, runtime
 
@@ -476,7 +476,7 @@ async def test_a_transcript_stays_in_the_project_directory_whatever_the_task_id(
     picks."""
     from types import SimpleNamespace
 
-    from noeta.core.loop.state import TaskState
+    from memex_code.core.loop.state import TaskState
 
     work = tmp_path / "w"
     work.mkdir()
@@ -487,7 +487,7 @@ async def test_a_transcript_stays_in_the_project_directory_whatever_the_task_id(
     view = SimpleNamespace(env=LocalExecEnv(str(work)), task_id=task_id, read_log=read_log)
     written = await ext._transcript(view, TaskState(task_id=task_id))  # type: ignore[arg-type]
     assert written is not None
-    from noeta.toolkit.paths import project_slug
+    from memex_code.toolkit.paths import project_slug
 
     project = tmp_path / "home" / "projects" / project_slug(str(work))
     assert Path(written).parent == project and Path(written).resolve().parent == project
@@ -500,9 +500,9 @@ async def test_the_plan_file_is_given_again_after_a_compaction(
     mode), after the files read again and ahead of the skills."""
     import re
 
-    from noeta.plugins.permissions import Permissions
-    from noeta.plugins.plan_mode import PlanMode
-    from noeta.plugins.plan_mode.plan import plan_file_text
+    from memex_code.plugins.permissions import Permissions
+    from memex_code.plugins.plan_mode import PlanMode
+    from memex_code.plugins.plan_mode.plan import plan_file_text
 
     plans = tmp_path / "plans"
     written: list[str] = []
@@ -574,7 +574,7 @@ async def test_a_long_tasks_snapshot_stays_bounded_across_compactions(
     """The fold keeps the compacted conversation, not every message ever
     added: the snapshot after the last of many compactions is about the size
     of the one after the first, while the log grows with every call."""
-    from noeta.core import snapshots
+    from memex_code.core import snapshots
 
     a = agent()
     model = Model([*(call() for _ in range(120)), answer("done")])
@@ -627,7 +627,7 @@ async def test_a_log_read_that_fails_leaves_no_transcript_and_no_failure(
     costs the file, not the compaction."""
     from types import SimpleNamespace
 
-    from noeta.core.loop.state import TaskState
+    from memex_code.core.loop.state import TaskState
 
     work = tmp_path / "w"
     work.mkdir()

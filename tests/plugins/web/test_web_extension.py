@@ -12,17 +12,17 @@ from typing import Any
 import httpx
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ToolFinished
-from noeta.core.extension import Extension
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput
-from noeta.core.types import ModelRequest, ModelResponse, Text
-from noeta.plugins.web import Web
-from noeta.plugins.web.fetch import (
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ToolFinished
+from memex_code.core.extension import Extension
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput
+from memex_code.core.types import ModelRequest, ModelResponse, Text
+from memex_code.plugins.web import Web
+from memex_code.plugins.web.fetch import (
     DOCS_DIGEST_INSTRUCTIONS,
     CrossHostRedirect,
     HttpFetchTransport,
@@ -31,9 +31,9 @@ from noeta.plugins.web.fetch import (
     preapproved,
     upgrade_to_https,
 )
-from noeta.plugins.web.render import FetchedPage, html_to_markdown
-from noeta.plugins.web.search import HttpSearchTransport, SearchResult, WebSearchTool
-from noeta.testing import ScriptedProvider, reply
+from memex_code.plugins.web.render import FetchedPage, html_to_markdown
+from memex_code.plugins.web.search import HttpSearchTransport, SearchResult, WebSearchTool
+from memex_code.testing import ScriptedProvider, reply
 
 #: WebFetch is deferred: the scripted model loads it first.
 LOAD = reply("", ("ToolSearch", {"query": "select:WebFetch", "max_results": 1}))
@@ -569,8 +569,8 @@ async def test_a_documentation_site_gets_the_looser_digest_rules(tmp_path: Path)
 
 
 def test_per_task_bindings_are_bounded() -> None:
-    from noeta.core.tool import ToolContext
-    from noeta.plugins.web import TASKS_KEPT
+    from memex_code.core.tool import ToolContext
+    from memex_code.plugins.web import TASKS_KEPT
 
     web = Web(fetch_transport=FakeFetch())
     for i in range(TASKS_KEPT + 10):

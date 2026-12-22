@@ -12,14 +12,14 @@ pytest.importorskip("acp")
 
 from acp import schema
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.extension import Ask, Extension, TaskView
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import ToolUse
-from noeta.host.acp import NoetaAcpAgent
-from noeta.host.local import LocalApp
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.extension import Ask, Extension, TaskView
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import ToolUse
+from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.local import LocalApp
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Echo:
@@ -122,8 +122,8 @@ async def test_permission_options_name_the_remembered_rule(
 
 
 async def test_sessions_start_with_the_command_lines_mode_and_effort(tmp_path: Path) -> None:
-    from noeta.core.loop.state import fold
-    from noeta.plugins.permissions import Permissions
+    from memex_code.core.loop.state import fold
+    from memex_code.plugins.permissions import Permissions
 
     agent = Agent(name="main", model="m", extensions=[Permissions(mode="default")])
     app = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], ScriptedProvider([]),
@@ -141,7 +141,7 @@ async def test_sessions_start_with_the_command_lines_mode_and_effort(tmp_path: P
 
 
 async def test_permission_modes_are_session_modes(tmp_path: Path) -> None:
-    from noeta.plugins.permissions import Permissions
+    from memex_code.plugins.permissions import Permissions
 
     provider = ScriptedProvider([reply("", ("Write", {"file_path": "x"})), reply("done")])
     write = Echo()

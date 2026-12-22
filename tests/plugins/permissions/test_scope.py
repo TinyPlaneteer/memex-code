@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from noeta.plugins.permissions.scope import (
+from memex_code.plugins.permissions.scope import (
     Scope,
     file_command_paths,
     is_protected,

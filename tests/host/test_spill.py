@@ -8,16 +8,16 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.cli import home_dir
-from noeta.cli.config import from_settings, load_settings
-from noeta.core.agent import Agent
-from noeta.core.events import ToolFinished
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.host.local import LocalApp, default_spill_root
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.tools import limit_output
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.cli import home_dir
+from memex_code.cli.config import from_settings, load_settings
+from memex_code.core.agent import Agent
+from memex_code.core.events import ToolFinished
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.host.local import LocalApp, default_spill_root
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.tools import limit_output
 
 
 class Loud:
@@ -50,8 +50,8 @@ async def test_local_app_saves_long_output(tmp_path: Path) -> None:
 async def test_the_model_reads_a_saved_output_without_asking(tmp_path: Path) -> None:
     """Claude Code reads its tool-result files without a prompt; so does a
     task here, outside its working directory, in default mode."""
-    from noeta.plugins.fs import FileTools
-    from noeta.plugins.permissions import Permissions
+    from memex_code.plugins.fs import FileTools
+    from memex_code.plugins.permissions import Permissions
 
     work = tmp_path / "w"
     work.mkdir()
@@ -99,10 +99,10 @@ async def test_an_ended_tasks_old_saved_outputs_are_swept(tmp_path: Path) -> Non
     import os
     import time
 
-    from noeta.core.client import Client
-    from noeta.core.large_output import SPILL_MARKER, task_spill_dir
-    from noeta.core.runner import Runtime
-    from noeta.host.spill_sweep import SPILL_KEEP_DAYS, sweep_spills
+    from memex_code.core.client import Client
+    from memex_code.core.large_output import SPILL_MARKER, task_spill_dir
+    from memex_code.core.runner import Runtime
+    from memex_code.host.spill_sweep import SPILL_KEEP_DAYS, sweep_spills
 
     store = SqliteStore(str(tmp_path / "t.db"))
     provider = ScriptedProvider([reply("a"), reply("b"), reply("c"), reply("d")])
@@ -144,6 +144,6 @@ async def test_a_saved_output_marks_its_tasks_directory(tmp_path: Path) -> None:
                         spill_root=str(tmp_path / "spill")) as app:
         tid = await app.client.create("main", "go", task_id="chat:room1")
         await app.client.wait(tid, timeout=10)
-    from noeta.core.large_output import SPILL_MARKER, task_spill_dir
+    from memex_code.core.large_output import SPILL_MARKER, task_spill_dir
 
     assert (Path(task_spill_dir(str(tmp_path / "spill"), tid)) / SPILL_MARKER).read_text() == tid

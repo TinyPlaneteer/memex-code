@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.core.images import image_dimensions
-from noeta.plugins.fs import read as read_module
-from noeta.plugins.fs.read import ReadTool
-from noeta.plugins.fs.state import FS
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.core.images import image_dimensions
+from memex_code.plugins.fs import read as read_module
+from memex_code.plugins.fs.read import ReadTool
+from memex_code.plugins.fs.state import FS
 from tests.images import png
 from tests.plugins.conftest import Harness, images_of, text_of
 
@@ -406,7 +406,7 @@ async def test_a_page_of_one_long_line_is_cut_by_characters(h: Harness, ws: Path
 
 
 async def test_a_cut_read_does_not_count_as_read_for_an_edit(h: Harness, ws: Path) -> None:
-    from noeta.plugins.fs import EditTool
+    from memex_code.plugins.fs import EditTool
     h.approved = True  # asked about: the read-first check holds
     (ws / "wide.txt").write_text("".join("y" * 150 + "\n" for _ in range(1700)))
     await h.call(ReadTool(), file_path="wide.txt")
@@ -510,7 +510,7 @@ async def test_an_unchanged_notebook_is_not_sent_twice(h: Harness, ws: Path) -> 
 
 
 def test_a_compaction_forgets_read_ranges() -> None:
-    from noeta.plugins.fs.state import reduce_fs
+    from memex_code.plugins.fs.state import reduce_fs
     st = reduce_fs(None, "read", {"path": "/a", "digest": "d", "mtime": 1.0, "range": [1, 9]})
     assert st.reads["/a"].range == [1, 9]
     st = reduce_fs(st, "forget_ranges", {})

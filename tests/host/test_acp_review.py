@@ -19,24 +19,24 @@ pytest.importorskip("starlette")
 import acp
 from acp import schema
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.errors import Transient
-from noeta.core.events import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.errors import Transient
+from memex_code.core.events import (
     Answer,
     ChildEnded,
     InputTaken,
     ToolFinished,
     Waiting,
 )
-from noeta.core.extension import Ask, Extension, TaskView
-from noeta.core.store import Post
-from noeta.core.tool import Park, ToolContext, ToolOutput, text_output
-from noeta.core.types import Delta, ModelRequest, ModelResponse, ToolUse
-from noeta.host.acp import NoetaAcpAgent
-from noeta.host.local import LocalApp
-from noeta.plugins.ask_user import AskUser
-from noeta.testing import ScriptedProvider, reply
+from memex_code.core.extension import Ask, Extension, TaskView
+from memex_code.core.store import Post
+from memex_code.core.tool import Park, ToolContext, ToolOutput, text_output
+from memex_code.core.types import Delta, ModelRequest, ModelResponse, ToolUse
+from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.local import LocalApp
+from memex_code.plugins.ask_user import AskUser
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def _no_sleep(_: float) -> None:
@@ -262,7 +262,7 @@ async def test_acp_shows_and_answers_a_sub_agents_question(tmp_path: Path) -> No
 async def test_acp_load_session_reports_a_missing_agent(tmp_path: Path) -> None:
     app = local(tmp_path, ScriptedProvider([]), Agent(name="main", model="m"),
                 own_tasks_only=True)
-    from noeta.core.client import Client
+    from memex_code.core.client import Client
 
     theirs = await Client(app.store).create("host-agent", "made by a host")  # not served here
     agent, _editor, _sid = await acp_session(app, tmp_path)
@@ -302,8 +302,8 @@ async def test_acp_sets_a_retry_apart_from_the_failed_attempt(tmp_path: Path) ->
 
 
 def test_a_running_calls_progress_updates_its_tool_call() -> None:
-    from noeta.core.types import Delta
-    from noeta.host._acp_updates import PromptTurn
+    from memex_code.core.types import Delta
+    from memex_code.host._acp_updates import PromptTurn
 
     turn = PromptTurn("s1")
     turn.on_delta("s1", Delta(kind="tool", text="line 1\nline 2", call_id="c1", tool="Bash"))

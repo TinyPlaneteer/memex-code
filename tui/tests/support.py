@@ -12,16 +12,16 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.extension import Ask, Command, CommandContext, Extension, TaskView
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import ToolUse
-from noeta.host.app import FrontEndStart
-from noeta.host.local import LocalApp
-from noeta.plugins.fs import FileTools
-from noeta_tui.app import NoetaApp
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.extension import Ask, Command, CommandContext, Extension, TaskView
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import ToolUse
+from memex_code.host.app import FrontEndStart
+from memex_code.host.local import LocalApp
+from memex_code.plugins.fs import FileTools
+from memex_code_tui.app import NoetaApp
 
 
 def png(width: int = 2, height: int = 2) -> bytes:
@@ -53,7 +53,7 @@ async def settle(pilot: Any, cond: Any, timeout: float = 20.0) -> None:
 
 def ready(app: Any) -> bool:
     """The app shows its first screen (a new task's: no task yet)."""
-    from noeta_tui.widgets import Welcome
+    from memex_code_tui.widgets import Welcome
 
     return bool(app.query(Welcome))
 
@@ -77,7 +77,7 @@ def shown(app: Any) -> str:
 
 def detail(app: Any) -> Any:
     """The detailed transcript (ctrl+o) when it is shown, else ``None``."""
-    from noeta_tui.agents import AgentView
+    from memex_code_tui.agents import AgentView
 
     return next((v for v in app.query(AgentView) if v.detail), None)
 

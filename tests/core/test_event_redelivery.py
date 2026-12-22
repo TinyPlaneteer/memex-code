@@ -12,11 +12,11 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.events import ExtensionRecorded, Recorded, Waiting
-from noeta.core.extension import Extension, TaskView
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.events import ExtensionRecorded, Recorded, Waiting
+from memex_code.core.extension import Extension, TaskView
+from memex_code.testing import ScriptedProvider, reply
 from tests.plugins.permissions.helpers import agent, events, runtime
 
 

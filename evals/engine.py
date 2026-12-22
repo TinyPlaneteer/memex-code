@@ -2,7 +2,7 @@
 
 A trial is set up as a host sets up a task: plugin settings by name (rules,
 hooks, MCP servers), the permission mode in the task's config, approvals and
-questions answered through ``Client.answer`` from ``noeta.host.pending``, and
+questions answered through ``Client.answer`` from ``memex_code.host.pending``, and
 later turns sent with ``Client.send``.
 """
 
@@ -20,29 +20,29 @@ from typing import Any
 
 from evals import live_env as _live_env
 from evals.core import EvalConfig, Reply, Request, Scenario, Trace, TrialDirs, in_repo, snapshot
-from noeta.agents import default_agents
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.providers import provider_for
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core import records
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import (
+from memex_code.agents import default_agents
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.providers import provider_for
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core import records
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import (
     InputTaken,
     ModelReplied,
     Say,
     TaskEnded,
     ToolFinished,
 )
-from noeta.core.execenv import RunResult
-from noeta.core.provider import Provider
-from noeta.core.questions import detail_questions
-from noeta.core.runner import Runtime
-from noeta.core.types import Image, Message, Text
-from noeta.host.pending import Pending, pending_tree
-from noeta.plugins.mcp import default_pool
-from noeta.plugins.memory import memory_dir_for
-from noeta.toolkit.permission_modes import MODE_SIGNAL, current_mode
+from memex_code.core.execenv import RunResult
+from memex_code.core.provider import Provider
+from memex_code.core.questions import detail_questions
+from memex_code.core.runner import Runtime
+from memex_code.core.types import Image, Message, Text
+from memex_code.host.pending import Pending, pending_tree
+from memex_code.plugins.mcp import default_pool
+from memex_code.plugins.memory import memory_dir_for
+from memex_code.toolkit.permission_modes import MODE_SIGNAL, current_mode
 
 _STEP_BUDGET = 60
 _POLL_S = 0.2
@@ -314,9 +314,9 @@ def _plugins(cfg: EvalConfig, sc: Scenario, dirs: TrialDirs) -> dict[str, Any]:
                                "plan_mode": {"plans_dir": plans},
                                "fs": {"write_roots": [plans]}}
     if sc.small_window:
-        from noeta.core.models import model_limits
-        from noeta.plugins.compaction import Compaction
-        from noeta.plugins.compaction.window import (
+        from memex_code.core.models import model_limits
+        from memex_code.plugins.compaction import Compaction
+        from memex_code.plugins.compaction.window import (
             AUTOCOMPACT_BUFFER_TOKENS,
             OUTPUT_RESERVE_MAX_TOKENS,
         )
@@ -433,7 +433,7 @@ class Judge:
         self.requests = 0
 
     def ask(self, question: str, text: str) -> bool:
-        from noeta.core.types import ModelRequest, SystemPart, user
+        from memex_code.core.types import ModelRequest, SystemPart, user
 
         goal = f"Question: {question}\n\n<excerpt>\n{text}\n</excerpt>"
         request = ModelRequest(model=self._cfg.model, system=[SystemPart(text=self._SYSTEM)],

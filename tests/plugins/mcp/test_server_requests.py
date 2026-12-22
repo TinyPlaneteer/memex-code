@@ -13,20 +13,20 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import Answer, ToolFinished, Waiting
-from noeta.core.questions import ask
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext
-from noeta.core.types import Image
-from noeta.plugins.mcp import Mcp, McpPool, McpServer
-from noeta.plugins.mcp.client import RequestContext, initialize_params
-from noeta.plugins.mcp.elicitation import elicitation_questions, elicitation_result
-from noeta.plugins.mcp.stdio import StdioClient
-from noeta.plugins.mcp.tools import McpTool
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import Answer, ToolFinished, Waiting
+from memex_code.core.questions import ask
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext
+from memex_code.core.types import Image
+from memex_code.plugins.mcp import Mcp, McpPool, McpServer
+from memex_code.plugins.mcp.client import RequestContext, initialize_params
+from memex_code.plugins.mcp.elicitation import elicitation_questions, elicitation_result
+from memex_code.plugins.mcp.stdio import StdioClient
+from memex_code.plugins.mcp.tools import McpTool
+from memex_code.testing import ScriptedProvider, reply
 
 FAKE = str(Path(__file__).with_name("fake_server.py"))
 TOOLS = json.dumps([{"name": n, "inputSchema": {"type": "object"}}
@@ -282,7 +282,7 @@ async def test_a_call_carries_its_idempotency_key(store: SqliteStore, pool: McpP
     await runtime(store, provider, agent).run_until_idle()
     events = await Client(store).events(tid)
     call_id = next(r.event.result.call_id for r in events if isinstance(r.event, ToolFinished))
-    assert json.loads(results(events)[0]) == {"noeta/idempotencyKey": f"{tid}:{call_id}"}
+    assert json.loads(results(events)[0]) == {"memex_code/idempotencyKey": f"{tid}:{call_id}"}
 
 
 async def test_roots_answer_the_tasks_workspace(store: SqliteStore, pool: McpPool,

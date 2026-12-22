@@ -14,11 +14,11 @@ def _project(path: Path) -> dict:
 
 
 def test_both_packages_carry_one_version_and_pin_each_other() -> None:
-    noeta = _project(ROOT / "pyproject.toml")
+    memex_code = _project(ROOT / "pyproject.toml")
     tui = _project(ROOT / "tui" / "pyproject.toml")
-    version = noeta["version"]
+    version = memex_code["version"]
     assert tui["version"] == version
-    assert noeta["optional-dependencies"]["tui"] == [f"memex-code-tui=={version}"]
+    assert memex_code["optional-dependencies"]["tui"] == [f"memex-code-tui=={version}"]
     assert f"memex-code=={version}" in tui["dependencies"]
 
 

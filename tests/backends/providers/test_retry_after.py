@@ -1,4 +1,4 @@
-"""Shared ``Retry-After`` parsing (``noeta.backends.providers._common.parse_retry_after``).
+"""Shared ``Retry-After`` parsing (``memex_code.backends.providers._common.parse_retry_after``).
 
 All three adapters translate a 429 into ``RateLimited(retry_after=...)``. The
 header has two RFC 7231 wire forms — delta-seconds and HTTP-date — and this
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from noeta.backends.providers._common import parse_retry_after
+from memex_code.backends.providers._common import parse_retry_after
 
 
 def test_integer_seconds() -> None:

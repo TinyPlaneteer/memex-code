@@ -11,10 +11,10 @@ import pytest
 
 pytest.importorskip("textual")
 
-import noeta_tui
-from noeta.host.app import FrontEndStart
-from noeta.testing import ScriptedProvider
-from noeta_tui.app import NoetaApp
+import memex_code_tui
+from memex_code.host.app import FrontEndStart
+from memex_code.testing import ScriptedProvider
+from memex_code_tui.app import NoetaApp
 
 from support import make_app
 
@@ -41,4 +41,4 @@ def test_run_raises_the_error_after_the_app_exits(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(NoetaApp, "run", crashed_run)
     monkeypatch.setattr(NoetaApp, "__init__", lambda self, *_a, **_kw: None)
     with pytest.raises(ValueError, match="broken"):
-        noeta_tui.run(object(), FrontEndStart(agent="main", cwd="/", model="m"))
+        memex_code_tui.run(object(), FrontEndStart(agent="main", cwd="/", model="m"))

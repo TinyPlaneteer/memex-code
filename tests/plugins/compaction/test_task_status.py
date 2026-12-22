@@ -6,14 +6,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from noeta.core.events import ChildEnded
-from noeta.core.extension import TaskView
-from noeta.core.loop.state import TaskState
-from noeta.plugins.shell import Shell
-from noeta.plugins.shell.state import ShellState
-from noeta.plugins.subtasks import Subtasks
-from noeta.plugins.subtasks.roster import SubagentSpec
-from noeta.toolkit.notices import STATUS_ORDER
+from memex_code.core.events import ChildEnded
+from memex_code.core.extension import TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.plugins.shell import Shell
+from memex_code.plugins.shell.state import ShellState
+from memex_code.plugins.subtasks import Subtasks
+from memex_code.plugins.subtasks.roster import SubagentSpec
+from memex_code.toolkit.notices import STATUS_ORDER
 
 
 async def _status(ext: Any, state: TaskState) -> list[str]:

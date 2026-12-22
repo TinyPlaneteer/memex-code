@@ -11,19 +11,19 @@ from typing import Any
 
 import pytest
 
-from noeta.agents import DEFAULT_PLUGINS, builtin_agent_files, main_agent
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core import records
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ExtensionRecorded, ModelReplied, TaskEnded, Waiting
-from noeta.core.loop.state import TaskState, apply
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolFlags, ToolOutput, text_output
-from noeta.core.types import Message, ModelResponse, Thinking, user
-from noeta.plugins.empty_reply import EmptyReply
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.empty_reply import EMPTY_REPLY_NUDGE
+from memex_code.agents import DEFAULT_PLUGINS, builtin_agent_files, main_agent
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core import records
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ExtensionRecorded, ModelReplied, TaskEnded, Waiting
+from memex_code.core.loop.state import TaskState, apply
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolFlags, ToolOutput, text_output
+from memex_code.core.types import Message, ModelResponse, Thinking, user
+from memex_code.plugins.empty_reply import EmptyReply
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.empty_reply import EMPTY_REPLY_NUDGE
 
 
 class Probe:
@@ -180,7 +180,7 @@ async def test_quiet_end_then_a_prompt_then_empty_again(store: SqliteStore) -> N
 
 
 async def test_dropped_replies_count_in_the_usage(store: SqliteStore) -> None:
-    from noeta.host.usage import tree_usage
+    from memex_code.host.usage import tree_usage
 
     probe = Probe()
     provider = ScriptedProvider([reply("", ("Probe", {})), reply(""), reply("")])
@@ -239,7 +239,7 @@ async def test_switched_off_the_first_empty_reply_ends_the_turn(store: SqliteSto
 
 
 def _fold(evs: list[Any]) -> TaskState:
-    from noeta.core.events import Recorded
+    from memex_code.core.events import Recorded
 
     state = TaskState(task_id="t")
     for i, ev in enumerate(evs):
@@ -250,8 +250,8 @@ def _fold(evs: list[Any]) -> TaskState:
 async def test_its_log_is_the_one_the_core_wrote_before(store: SqliteStore) -> None:
     # The core records the plugin's continuation as it recorded its own
     # nudge: an old log and a new one fold to the same conversation.
-    from noeta.core.events import InboxItem, InputTaken, Say, TaskCreated
-    from noeta.core.types import Usage
+    from memex_code.core.events import InboxItem, InputTaken, Say, TaskCreated
+    from memex_code.core.types import Usage
 
     provider = ScriptedProvider([reply(""), reply("")])
     client, tid = await run(store, provider, _agent())
@@ -277,8 +277,8 @@ async def test_the_kernel_ends_the_turn_after_too_many_empty_replies(
         store: SqliteStore) -> None:
     """An extension that always goes on cannot keep the turn alive: the
     kernel stops at ``MAX_EMPTY_REPLIES`` in a row."""
-    from noeta.core.extension import Extension
-    from noeta.core.runner.closing import MAX_EMPTY_REPLIES
+    from memex_code.core.extension import Extension
+    from memex_code.core.runner.closing import MAX_EMPTY_REPLIES
 
     class Always(Extension):
         name = "always"
@@ -294,7 +294,7 @@ async def test_the_kernel_ends_the_turn_after_too_many_empty_replies(
 
 
 async def test_a_failing_extension_has_no_opinion(store: SqliteStore) -> None:
-    from noeta.core.extension import Extension
+    from memex_code.core.extension import Extension
 
     class Broken(Extension):
         name = "broken"

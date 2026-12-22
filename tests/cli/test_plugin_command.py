@@ -11,14 +11,14 @@ from pathlib import Path
 
 import pytest
 
-from noeta.cli import home_dir, main, plugin_command
-from noeta.cli.config import from_settings, load_settings
-from noeta.cli.plugin_command import PluginInstallError, install
-from noeta.core import registry
+from memex_code.cli import home_dir, main, plugin_command
+from memex_code.cli.config import from_settings, load_settings
+from memex_code.cli.plugin_command import PluginInstallError, install
+from memex_code.core import registry
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
 
-PLUGIN = '''from noeta import Extension
+PLUGIN = '''from memex_code import Extension
 
 
 class Pinned(Extension):
@@ -221,7 +221,7 @@ def test_market_entries_read_every_marketplace(home: Path, tmp_path: Path) -> No
     market = tmp_path / "market"
     commit = _market(market, [
         {"name": "local-one", "source": "local-one", "description": "d",
-         "noeta": {"ui_api": 1, "parts": ["backend", "web", 3]}},
+         "memex_code": {"ui_api": 1, "parts": ["backend", "web", 3]}},
         {"name": "formatter", "source": {"source": "git-subdir", "url": f"file://{other}",
                                          "path": "sub", "sha": sha.upper()}},
         {"name": "npm-one", "source": {"source": "npm", "package": "x"}},

@@ -10,11 +10,11 @@ from typing import Any
 import httpx
 import msgspec
 
-from noeta.backends.stores.postgres_feed import ChangeFeed
-from noeta.core.events import Recorded, TaskEnded
-from noeta.core.types import Delta
-from noeta.host._acp_updates import PromptTurn
-from noeta.host.remote import RemoteClient
+from memex_code.backends.stores.postgres_feed import ChangeFeed
+from memex_code.core.events import Recorded, TaskEnded
+from memex_code.core.types import Delta
+from memex_code.host._acp_updates import PromptTurn
+from memex_code.host.remote import RemoteClient
 
 
 def _future(text: str) -> dict[str, Any]:
@@ -41,7 +41,7 @@ async def test_a_remote_watch_skips_a_delta_kind_it_does_not_know() -> None:
 
 
 def test_a_postgres_feed_keeps_the_kinds_it_knows_of_a_batch() -> None:
-    feed = ChangeFeed("postgresql://unused", "noeta", connect_timeout=1,
+    feed = ChangeFeed("postgresql://unused", "memex_code", connect_timeout=1,
                       listen_check_interval=1)
     seen: list[tuple[str, Delta]] = []
     feed._delta_listeners.append(lambda t, d: seen.append((t, d)))

@@ -1,4 +1,4 @@
-"""Wire translation for :class:`noeta.backends.providers.openai_compat.OpenAICompatProvider`.
+"""Wire translation for :class:`memex_code.backends.providers.openai_compat.OpenAICompatProvider`.
 
 Every rule that maps the neutral message types onto the Chat Completions wire
 — and every failure the adapter must translate into the neutral error
@@ -17,16 +17,16 @@ import httpx
 import pytest
 import respx
 
-from noeta.backends.providers.openai_compat import OpenAICompatProvider
-from noeta.core import models
-from noeta.core.errors import (
+from memex_code.backends.providers.openai_compat import OpenAICompatProvider
+from memex_code.core import models
+from memex_code.core.errors import (
     ContextOverflow,
     Fatal,
     MalformedToolArguments,
     RateLimited,
     Transient,
 )
-from noeta.core.types import (
+from memex_code.core.types import (
     Effort,
     Message,
     ModelRequest,

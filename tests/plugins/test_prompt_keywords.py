@@ -10,22 +10,22 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.loop.state import CONFIG_SIGNAL
-from noeta.core.runner import Runtime
-from noeta.plugins.environment import Environment
-from noeta.plugins.workflow import Orchestration
-from noeta.plugins.workflow.opt_in import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.loop.state import CONFIG_SIGNAL
+from memex_code.core.runner import Runtime
+from memex_code.plugins.environment import Environment
+from memex_code.plugins.workflow import Orchestration
+from memex_code.plugins.workflow.opt_in import (
     KEYWORD_NOTE,
     ULTRACODE_EVERY,
     ULTRACODE_OFF,
     ULTRACODE_ON,
     ULTRACODE_STILL,
 )
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.ultrathink import ULTRATHINK_NOTE
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.ultrathink import ULTRATHINK_NOTE
 
 
 @pytest.fixture
@@ -47,7 +47,7 @@ class Probe:
     clearable = True
 
     async def run(self, input: dict[str, Any], ctx: Any) -> Any:
-        from noeta.core.tool import text_output
+        from memex_code.core.tool import text_output
 
         return text_output("seen")
 
@@ -88,7 +88,7 @@ async def test_ultrathink_adds_a_note_and_raises_the_turns_effort(store: SqliteS
 async def test_the_ultrathink_note_is_made_once_per_prompt(store: SqliteStore) -> None:
     """Not again when the call is made again (an empty reply asked to go
     on), nor with the next prompt after a turn that ended without a reply."""
-    from noeta.plugins.empty_reply import EmptyReply
+    from memex_code.plugins.empty_reply import EmptyReply
 
     agent = Agent(name="a", model="m",
                   extensions=[Environment(today=lambda: "2026-11-01"), EmptyReply()])
@@ -161,8 +161,8 @@ async def test_the_ultracode_switch_is_told_on_again_and_off(store: SqliteStore)
 async def test_a_usd_budget_is_told_before_every_call(store: SqliteStore) -> None:
     """Claude Code's ``--max-budget-usd`` note: the conversation's cost so
     far, the budget and what is left, before each model call."""
-    from noeta.core.types import Usage
-    from noeta.toolkit.usd_budget import budget_text
+    from memex_code.core.types import Usage
+    from memex_code.toolkit.usd_budget import budget_text
 
     agent = Agent(name="a", model="claude-opus-5-5", tools=[Probe()],
                   extensions=[Environment(today=lambda: "2026-11-01")])

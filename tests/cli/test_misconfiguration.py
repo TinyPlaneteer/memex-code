@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from noeta.cli.server_token import server_problem
+from memex_code.cli.server_token import server_problem
 
 
 def _env(tmp_path: Path, **more: str) -> dict[str, str]:
@@ -34,7 +34,7 @@ def _env(tmp_path: Path, **more: str) -> dict[str, str]:
 def test_no_api_key_names_the_variables_to_set(
         tmp_path: Path, provider: dict[str, str], also: str) -> None:
     done = subprocess.run(
-        [sys.executable, "-m", "noeta.cli.main", "-p", "hi", "--cwd", str(tmp_path)],
+        [sys.executable, "-m", "memex_code.cli.main", "-p", "hi", "--cwd", str(tmp_path)],
         capture_output=True, text=True, timeout=120, check=False,
         env=_env(tmp_path, NOETA_MODEL="sonnet", **provider))
     assert done.returncode == 1, done.stderr
@@ -45,7 +45,7 @@ def test_no_api_key_names_the_variables_to_set(
 
 def test_no_model_names_a_model_a_key_and_the_quickstart(tmp_path: Path) -> None:
     done = subprocess.run(
-        [sys.executable, "-m", "noeta.cli.main", "-p", "hi", "--cwd", str(tmp_path)],
+        [sys.executable, "-m", "memex_code.cli.main", "-p", "hi", "--cwd", str(tmp_path)],
         capture_output=True, text=True, timeout=120, check=False, env=_env(tmp_path))
     assert done.returncode == 1, done.stderr
     assert "Traceback" not in done.stderr, done.stderr
@@ -66,7 +66,7 @@ def test_a_setting_noeta_cannot_use_ends_with_one_line(
     env = {**_env(tmp_path, NOETA_MODEL="sonnet", NOETA_API_KEY="k"), **env}
     (tmp_path / "home" / "config.toml").write_text(config)
     done = subprocess.run(
-        [sys.executable, "-m", "noeta.cli.main", "-p", "hi", "--cwd", str(tmp_path)],
+        [sys.executable, "-m", "memex_code.cli.main", "-p", "hi", "--cwd", str(tmp_path)],
         capture_output=True, text=True, timeout=120, check=False, env=env)
     assert done.returncode == 1, done.stderr
     assert "Traceback" not in done.stderr, done.stderr
@@ -79,9 +79,9 @@ def test_a_missing_key_stops_the_start_before_any_request(
     """No model listing is read without a key (it would only answer 401),
     and a model that is not Claude's on the default provider gets the way to
     an OpenAI-compatible endpoint."""
-    from noeta.backends.providers import listing
-    from noeta.cli import home_dir
-    from noeta.cli.config import MissingAPIKey, from_settings, load_settings
+    from memex_code.backends.providers import listing
+    from memex_code.cli import home_dir
+    from memex_code.cli.config import MissingAPIKey, from_settings, load_settings
 
     monkeypatch.setattr(home_dir, "HOME", tmp_path / "home")
     for var in ("NOETA_API_KEY", "ANTHROPIC_API_KEY", "NOETA_PROVIDER", "NOETA_BASE_URL"):
@@ -133,7 +133,7 @@ def test_a_front_end_on_a_server_without_its_token_names_the_variable(
         tmp_path: Path, server: str, token: str | None, command: list[str]) -> None:
     more = {"NOETA_SERVER_TOKEN": token} if token else {}
     done = subprocess.run(
-        [sys.executable, "-m", "noeta.cli.main", *command, "--server", server],
+        [sys.executable, "-m", "memex_code.cli.main", *command, "--server", server],
         stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60, check=False,
         env=_env(tmp_path, **more))
     assert done.returncode == 1, done.stderr

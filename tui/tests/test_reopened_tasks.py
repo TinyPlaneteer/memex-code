@@ -14,8 +14,8 @@ from textual.containers import VerticalScroll
 from textual.widgets import Markdown, Static
 from textual.widgets.markdown import MarkdownBlock
 
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui.widgets import AssistantMessage
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui.widgets import AssistantMessage
 
 from support import Lines, make_app, plain, settle, type_line
 
@@ -103,8 +103,8 @@ async def test_a_reopened_turn_says_how_long_it_worked_from_its_log(tmp_path: Pa
 
 async def test_a_reply_streamed_while_the_log_is_behind_comes_after_the_calls_before_it(
         tmp_path: Path) -> None:
-    from noeta.core.events import ModelReplied
-    from noeta_tui.widgets import ToolGroup
+    from memex_code.core.events import ModelReplied
+    from memex_code_tui.widgets import ToolGroup
 
     provider = ScriptedProvider([
         reply("Looking.", ("Read", {"file_path": "a.txt"}), ("Bash", {"command": "ls", "n": 2})),

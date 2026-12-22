@@ -1,4 +1,4 @@
-# noeta — developer convenience wrapper.
+# memex_code — developer convenience wrapper.
 #
 #   make install    first time: uv sync with every extra
 #   make check      the local CI gate (mirrors .github/workflows/ci.yml)
@@ -12,7 +12,7 @@
 #   make docs       build the docs site (docs/, VitePress); make docs-dev serves it live
 #   make e2e        live tests: real LLM / real container (needs credentials)
 #   make eval       prompt-regression eval vs evals/baseline.json (needs credentials)
-#   make parity     replay Claude Code's recorded scenarios against noeta, report every difference
+#   make parity     replay Claude Code's recorded scenarios against memex_code, report every difference
 #   make cluster    worker processes on Postgres under random kills (needs docker or a DSN)
 #   make build      wheel + sdist into dist/, with the built web app (when npm is there)
 
@@ -21,7 +21,7 @@
 	parity cluster build web-bundle version-check
 
 help:
-	@echo "noeta"
+	@echo "memex_code"
 	@echo ""
 	@echo "  make install    first time: uv sync with every extra"
 	@echo "  make check      the local CI gate: lint + tests with coverage + doc hygiene"
@@ -30,7 +30,7 @@ help:
 	@echo "  make example    install examples/hello-plugin as a package and run its tests"
 	@echo "  make tui        the terminal UI's tests (tui/), with coverage"
 	@echo "  make tui-screenshots  rewrite tui/screenshots/*.svg"
-	@echo "  make web        web/: install, typecheck, unit tests, e2e against a real noeta serve"
+	@echo "  make web        web/: install, typecheck, unit tests, e2e against a real memex_code serve"
 	@echo "  make desktop    desktop/: install, typecheck, unit tests, e2e of the built app (xvfb-run)"
 	@echo "  make frontends  every front end's tests (tui/, web/, desktop/)"
 	@echo "  make docs       build the docs site into docs/.vitepress/dist (docs-dev: live preview)"
@@ -45,10 +45,10 @@ install:
 	uv sync --all-extras
 
 test:
-	uv run pytest -n auto --cov=noeta --cov-report=term
+	uv run pytest -n auto --cov=memex_code --cov-report=term
 
 lint:
-	uv run ruff check noeta tests evals bench scripts examples tui
+	uv run ruff check memex_code tests evals bench scripts examples tui
 	uv run mypy
 	uv run python scripts/lint-naming.py
 	uv run python scripts/lint-layout.py
@@ -64,11 +64,11 @@ example:
 
 ## the terminal UI, its own package (tui/, a uv workspace member): Textual pilot tests
 tui:
-	cd tui && uv run pytest -n auto -q --cov=noeta_tui --cov-report=term:skip-covered --cov-fail-under=85
+	cd tui && uv run pytest -n auto -q --cov=memex_code_tui --cov-report=term:skip-covered --cov-fail-under=85
 
 ## the screenshots tui/screenshots/README.md compares with Claude Code's
 tui-screenshots:
-	cd tui && rm -rf /tmp/noeta-demo && NOETA_TUI_SCREENSHOTS=1 uv run pytest -q --basetemp=/tmp/noeta-demo tests/test_screenshots.py
+	cd tui && rm -rf /tmp/memex_code-demo && NOETA_TUI_SCREENSHOTS=1 uv run pytest -q --basetemp=/tmp/memex_code-demo tests/test_screenshots.py
 
 ## every front end's own tests
 frontends: tui web desktop
@@ -80,12 +80,12 @@ docs:
 docs-dev:
 	cd docs && npm ci && npm run dev
 
-## the web app: typecheck, unit tests, Playwright against a real noeta serve
+## the web app: typecheck, unit tests, Playwright against a real memex_code serve
 web:
 	cd web && npm ci && npm run typecheck && npm test && npm run e2e
 
 ## the desktop app over the web build: typecheck, unit tests, Playwright's Electron
-## driver under xvfb-run against the noeta serve it starts
+## driver under xvfb-run against the memex_code serve it starts
 desktop:
 	cd web && npm ci && npm run build
 	cd desktop && npm ci && npm run typecheck && npm test && npm run e2e
@@ -105,7 +105,7 @@ eval:
 eval-baseline:
 	uv run python -m evals $(if $(EVAL_MODEL),--model $(EVAL_MODEL)) --trials 9 --write-baseline
 
-## noeta replayed through Claude Code's recorded scenarios (scripts/parity/README.md),
+## memex_code replayed through Claude Code's recorded scenarios (scripts/parity/README.md),
 ## offline; writes parity/report.md and exits 1 while any mismatch is left (never in check).
 ## First, an advisory report of model-visible texts that repeat Claude Code's
 ## recorded text (scripts/parity/own_words.py; never fails, ADR-020)
@@ -121,23 +121,23 @@ parity:
 cluster:
 	NOETA_CLUSTER_REQUIRED=1 uv run --all-extras --with-editable ./tests/cluster/scripted python -m pytest -m cluster -p no:cacheprovider -s -v tests/cluster
 
-## the built web app copied into the package (noeta/host/web_dist, kept out of the
-## repository), so the wheel carries it and noeta serve serves it;
+## the built web app copied into the package (memex_code/host/web_dist, kept out of the
+## repository), so the wheel carries it and memex_code serve serves it;
 ## without npm the wheel has none and says so
-WEB_BUNDLE = noeta/host/web_dist
+WEB_BUNDLE = memex_code/host/web_dist
 web-bundle:
 	@if command -v npm >/dev/null 2>&1; then \
 		cd web && npm ci && npm run build && cd .. && \
 		rm -rf $(WEB_BUNDLE) && cp -R web/dist $(WEB_BUNDLE); \
 	else \
-		echo "make: npm not found; the wheel carries no web app (noeta serve serves it)"; \
+		echo "make: npm not found; the wheel carries no web app (memex_code serve serves it)"; \
 	fi
 
 build: web-bundle
 	uv build
 
 ## the front ends, each its own project with its own test command (never in check:
-## it needs node and a browser). web/: the e2e test runs a real noeta serve on the
+## it needs node and a browser). web/: the e2e test runs a real memex_code serve on the
 ## offline scripted provider in web/e2e/provider
 
 ## every automated gate — CI's test job runs this same target. CI-only on top:
@@ -146,7 +146,7 @@ build: web-bundle
 check:
 	uv sync -q --all-extras
 	$(MAKE) --no-print-directory lint
-	uv run pytest -n auto -q --cov=noeta --cov-report=term:skip-covered --cov-fail-under=85
+	uv run pytest -n auto -q --cov=memex_code --cov-report=term:skip-covered --cov-fail-under=85
 	$(MAKE) --no-print-directory example
 	$(MAKE) --no-print-directory tui
 	bash scripts/check-docs.sh

@@ -61,10 +61,10 @@ import shlex
 import time
 from typing import Any
 
-from noeta.core.events import External, InputTaken, Recorded, Say
-from noeta.core.extension import Extension, TaskView
-from noeta.core.tool import Tool, ToolContext, ToolFlags, ToolOutput, text_output
-from noeta.core.types import Message, ModelRequest, ModelResponse, Text, ToolUse, Usage
+from memex_code.core.events import External, InputTaken, Recorded, Say
+from memex_code.core.extension import Extension, TaskView
+from memex_code.core.tool import Tool, ToolContext, ToolFlags, ToolOutput, text_output
+from memex_code.core.types import Message, ModelRequest, ModelResponse, Text, ToolUse, Usage
 
 ROOT = "CLUSTER-ROOT "
 CHILD = "CLUSTER-CHILD "
@@ -189,7 +189,7 @@ def fast_schedule(*, fire_after: float = 2.0) -> Extension:
     """The ``schedule`` plugin whose clock is ``60 - fire_after`` seconds
     behind: its shortest wake-up (60 s) is due ``fire_after`` real seconds
     after it is set."""
-    from noeta.plugins.schedule import Schedule
+    from memex_code.plugins.schedule import Schedule
 
     skew = 60.0 - fire_after
     return Schedule(clock=lambda: time.time() - skew)
@@ -397,5 +397,5 @@ class ScriptedProvider:
 
 
 def provider(**_kw: Any) -> ScriptedProvider:
-    """The ``noeta.providers`` factory (base URL, key and headers ignored)."""
+    """The ``memex_code.providers`` factory (base URL, key and headers ignored)."""
     return ScriptedProvider()

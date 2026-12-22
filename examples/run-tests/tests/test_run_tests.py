@@ -7,14 +7,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from noeta import Agent, Runtime, ToolContext, function_tool
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core import registry
-from noeta.core.client import Client
-from noeta.core.events import ToolFinished
-from noeta.core.extension import ToolSet
-from noeta.testing import ScriptedProvider, reply
+from memex_code import Agent, Runtime, ToolContext, function_tool
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core import registry
+from memex_code.core.client import Client
+from memex_code.core.events import ToolFinished
+from memex_code.core.extension import ToolSet
+from memex_code.testing import ScriptedProvider, reply
 
 HERE = Path(__file__).parents[1]
 

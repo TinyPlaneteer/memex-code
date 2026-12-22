@@ -12,26 +12,26 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ExtensionRecorded, ToolFinished, Waiting
-from noeta.core.extension import Ask, Extension, Gate, TaskView
-from noeta.core.tool import Park, ToolContext, ToolOutput, text_output
-from noeta.core.types import ToolUse, user
-from noeta.host.pending import pending, pending_tree
-from noeta.plugins.fs import FileTools
-from noeta.plugins.permissions import (
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ExtensionRecorded, ToolFinished, Waiting
+from memex_code.core.extension import Ask, Extension, Gate, TaskView
+from memex_code.core.tool import Park, ToolContext, ToolOutput, text_output
+from memex_code.core.types import ToolUse, user
+from memex_code.host.pending import pending, pending_tree
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.permissions import (
     MODE_SIGNAL,
     MatchArg,
     Permissions,
     PreToolUseRule,
     next_mode,
 )
-from noeta.plugins.subtasks import Subtasks
-from noeta.plugins.subtasks.extension import SubagentSpec
-from noeta.testing import ScriptedProvider, reply
+from memex_code.plugins.subtasks import Subtasks
+from memex_code.plugins.subtasks.extension import SubagentSpec
+from memex_code.testing import ScriptedProvider, reply
 from tests.plugins.permissions.helpers import Fake, agent, events, runtime
 
 
@@ -445,7 +445,7 @@ async def test_a_write_to_a_protected_path_asks_in_bypass_and_goes_to_the_classi
         store: SqliteStore, tmp_path: Path, mode: str, call: tuple[str, dict[str, Any]]) -> None:
     """As Claude Code's safety check: bypass mode does not skip it, and in
     auto mode the classifier may approve it (``classifierApprovable``)."""
-    from noeta.plugins.permissions.decision import Decision, in_mode
+    from memex_code.plugins.permissions.decision import Decision, in_mode
 
     tool = Fake(call[0])
     perms = Permissions(mode="bypassPermissions" if mode == "bypassPermissions" else "default")
@@ -604,8 +604,8 @@ async def test_the_shells_directory_resolves_relative_paths(tmp_path: Path) -> N
     """A ``cd .git`` in one call moves where the next call's paths land."""
     from types import SimpleNamespace
 
-    from noeta.plugins.permissions import scope as sc
-    from noeta.plugins.permissions.shell_check import shell_scope
+    from memex_code.plugins.permissions import scope as sc
+    from memex_code.plugins.permissions.shell_check import shell_scope
 
     scope = sc.Scope(dirs=(str(tmp_path),), home="/home/u")
     shell = SimpleNamespace(cwd=str(tmp_path / ".git"))
@@ -651,7 +651,7 @@ async def test_a_fork_of_a_bypass_task_does_not_bypass_where_bypass_is_disabled(
 
 
 def test_settings_files_can_disable_bypass_mode(tmp_path: Path) -> None:
-    from noeta.cli.settings_files import load, permission_arguments
+    from memex_code.cli.settings_files import load, permission_arguments
 
     user, project = tmp_path / "user.json", tmp_path / "project.json"
     user.write_text(json.dumps({"permissions": {"disableBypassPermissionsMode": "disable"}}))
@@ -679,8 +679,8 @@ async def test_tasks_start_in_bypass_mode_by_default_and_deny_rules_still_hold(
 def test_settings_files_can_keep_plan_mode_off_the_classifier(tmp_path: Path) -> None:
     """Claude Code's top-level ``useAutoModeDuringPlan``: any file that turns
     it off turns it off."""
-    from noeta.cli.settings_files import load, plan_mode_arguments
-    from noeta.plugins.plan_mode import PlanMode
+    from memex_code.cli.settings_files import load, plan_mode_arguments
+    from memex_code.plugins.plan_mode import PlanMode
 
     user, project = tmp_path / "user.json", tmp_path / "project.json"
     user.write_text(json.dumps({"useAutoModeDuringPlan": False}))
@@ -700,8 +700,8 @@ def test_settings_files_can_keep_plan_mode_off_the_classifier(tmp_path: Path) ->
     ("npm run build", "Bash(npm run *)"),
 ])
 def test_always_remembers_no_more_than_the_command_shows(command: str, rule: str) -> None:
-    from noeta.plugins.permissions import scope as sc
-    from noeta.plugins.permissions.shell_check import shell_always as _shell_always
+    from memex_code.plugins.permissions import scope as sc
+    from memex_code.plugins.permissions.shell_check import shell_always as _shell_always
 
     scope = sc.Scope(dirs=("/proj",), home="/home/u")
     always, _label = _shell_always(sc.parts(command, scope) or [], scope)
@@ -1076,9 +1076,9 @@ def test_disallowing_bash_removes_its_companions() -> None:
 
 
 async def test_a_disallowed_mcp_tool_by_its_old_name_is_still_refused() -> None:
-    from noeta.core.extension import Deny, TaskView
-    from noeta.core.loop.state import TaskState
-    from noeta.core.types import ToolUse
+    from memex_code.core.extension import Deny, TaskView
+    from memex_code.core.loop.state import TaskState
+    from memex_code.core.types import ToolUse
 
     perms = Permissions(disallowed_tools=["mcp__github__delete_repo"])
     call = ToolUse(id="c", name="mcp__GitHub__delete_repo", input={})
@@ -1094,9 +1094,9 @@ async def test_an_old_mcp_name_never_lets_a_second_servers_tool_through() -> Non
     allow rule names ``github`` only: ``GitHub``'s tool is asked about, not
     run. So for a wildcard, a server cut to the old 32 characters, and an
     allowed-tools list; a deny rule by the old name still refuses both."""
-    from noeta.core.extension import Allow, Ask, Deny, TaskView
-    from noeta.core.loop.state import TaskState
-    from noeta.core.types import ToolUse
+    from memex_code.core.extension import Allow, Ask, Deny, TaskView
+    from memex_code.core.loop.state import TaskState
+    from memex_code.core.types import ToolUse
 
     view = TaskView(state=TaskState())
     long = "s" * 32
@@ -1208,9 +1208,9 @@ async def test_a_quoted_bracket_names_a_file_and_is_checked_as_one(
 
 
 def test_the_working_directories_are_the_cwd_then_the_additional_ones() -> None:
-    from noeta.core.extension import TaskView
-    from noeta.core.loop.state import TaskState
-    from noeta.plugins.permissions import Permissions
+    from memex_code.core.extension import TaskView
+    from memex_code.core.loop.state import TaskState
+    from memex_code.plugins.permissions import Permissions
 
     ext = Permissions(additional_directories=["../shared", "/srv/docs", "/srv/docs"])
     view = TaskView(state=TaskState(task_id="t", config={"cwd": "/w/proj"}))

@@ -9,10 +9,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from noeta.core.events import TaskCreated
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui.slash import RESUME_HEAD
-from noeta_tui.widgets import AssistantMessage, Choices, Picker, UserMessage
+from memex_code.core.events import TaskCreated
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui.slash import RESUME_HEAD
+from memex_code_tui.widgets import AssistantMessage, Choices, Picker, UserMessage
 
 from support import make_app, settle, shown, type_line
 

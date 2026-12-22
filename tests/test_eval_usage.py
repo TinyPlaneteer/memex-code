@@ -8,13 +8,13 @@ from types import SimpleNamespace
 from typing import Any
 
 from evals.engine import subtask_events, trial_usage
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.runner import Runtime
-from noeta.core.types import Message, ModelResponse, Thinking, Usage
-from noeta.plugins.empty_reply import EmptyReply
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.runner import Runtime
+from memex_code.core.types import Message, ModelResponse, Thinking, Usage
+from memex_code.plugins.empty_reply import EmptyReply
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def _no_sleep(_: float) -> None:

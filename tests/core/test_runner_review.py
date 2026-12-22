@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.errors import Fatal
-from noeta.core.events import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.errors import Fatal
+from memex_code.core.events import (
     Answer,
     Cancel,
     ExtensionRecorded,
@@ -30,13 +30,13 @@ from noeta.core.events import (
     ToolStarted,
     Waiting,
 )
-from noeta.core.extension import Ask, Deny, Extension, Rewrite, TaskView
-from noeta.core.loop import decide
-from noeta.core.loop.state import fold
-from noeta.core.records import CORE, TurnStopped
-from noeta.core.runner import Runtime
-from noeta.core.tool import Park, ToolContext, ToolOutput, text_output
-from noeta.core.types import (
+from memex_code.core.extension import Ask, Deny, Extension, Rewrite, TaskView
+from memex_code.core.loop import decide
+from memex_code.core.loop.state import fold
+from memex_code.core.records import CORE, TurnStopped
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import Park, ToolContext, ToolOutput, text_output
+from memex_code.core.types import (
     Delta,
     Message,
     ModelRequest,
@@ -48,7 +48,7 @@ from noeta.core.types import (
     Usage,
     user,
 )
-from noeta.testing import ScriptedProvider, reply
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def _no_sleep(_: float) -> None:
@@ -650,7 +650,7 @@ def test_host_text_right_after_a_reply_stays_in_the_user_turn() -> None:
     # for a message held behind calls whose results never came: host text
     # taken there would be a system turn right after the reply, so it rides
     # in a user turn instead, and the Anthropic wire alternates.
-    from noeta.backends.providers._anthropic_wire import messages_to_wire
+    from memex_code.backends.providers._anthropic_wire import messages_to_wire
 
     notice = Say(message=user("job ended", origin="system"), when="now")
     cut = fold([_rec(1, TaskCreated(agent="a")),
@@ -707,7 +707,7 @@ class _Stalls:
         self.requests.append(request)
         if len(self.requests) > 1:
             return await self.after.complete(request, on_delta)
-        from noeta.core.types import Delta
+        from memex_code.core.types import Delta
         on_delta(Delta(kind="text", text="Floating point "))
         on_delta(Delta(kind="text", text="division"))
         self.stalled.set()
@@ -717,7 +717,7 @@ class _Stalls:
 
 async def test_a_reply_stopped_mid_stream_keeps_its_text_and_marks_the_next_turn(
         store: SqliteStore) -> None:
-    from noeta.backends.providers.anthropic import AnthropicProvider
+    from memex_code.backends.providers.anthropic import AnthropicProvider
 
     provider = _Stalls(ScriptedProvider([reply("3 functions")]))
     rt = runtime(store, provider, Agent(name="a", model="m"))
@@ -762,7 +762,7 @@ class _StallsAfterThinking(_Stalls):
 
 async def test_a_reply_stopped_mid_stream_keeps_the_thinking_it_finished(
         store: SqliteStore) -> None:
-    from noeta.backends.providers.anthropic import AnthropicProvider
+    from memex_code.backends.providers.anthropic import AnthropicProvider
 
     provider = _StallsAfterThinking(ScriptedProvider([reply("3 functions")]))
     seen: list[str] = []
@@ -799,7 +799,7 @@ def test_a_reply_stopped_after_only_whitespace_leaves_no_assistant_turn() -> Non
     """Only whitespace streamed (a model opening with "\\n\\n" before a long
     tool call): no empty assistant turn, which every later request would
     send and the provider refuse. A log that recorded one folds the same."""
-    from noeta.backends.providers.anthropic import AnthropicProvider
+    from memex_code.backends.providers.anthropic import AnthropicProvider
 
     recs, _ = _running_call()
     stopped = TurnStopped(partial="\n\n", marker="[stopped]\n",

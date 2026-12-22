@@ -12,20 +12,20 @@ import pytest
 
 pytest.importorskip("textual")
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.events import External, TaskCreated
-from noeta.core.extension import Command, CommandContext, Extension
-from noeta.core.store import NewTask
-from noeta.core.types import Image, Message, Text
-from noeta.host.local import LocalApp
-from noeta.plugins.checkpoints import Checkpoints
-from noeta.plugins.fs import FileTools
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.signals import RESUMED_SIGNAL
-from noeta_tui.app import NoetaApp
-from noeta_tui.widgets import Choices, Picker, PromptInput, UserMessage
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.events import External, TaskCreated
+from memex_code.core.extension import Command, CommandContext, Extension
+from memex_code.core.store import NewTask
+from memex_code.core.types import Image, Message, Text
+from memex_code.host.local import LocalApp
+from memex_code.plugins.checkpoints import Checkpoints
+from memex_code.plugins.fs import FileTools
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.signals import RESUMED_SIGNAL
+from memex_code_tui.app import NoetaApp
+from memex_code_tui.widgets import Choices, Picker, PromptInput, UserMessage
 
 from support import png as a_png
 from support import settle, shown, type_line
@@ -136,8 +136,8 @@ async def test_rewind_on_a_server(tmp_path: Path) -> None:
 
     pytest.importorskip("starlette")
     uvicorn = pytest.importorskip("uvicorn")
-    from noeta.host.http import create_app
-    from noeta.host.remote import RemoteApp
+    from memex_code.host.http import create_app
+    from memex_code.host.remote import RemoteApp
 
     work = tmp_path / "w"
     work.mkdir()
@@ -252,8 +252,8 @@ async def test_a_task_a_headless_run_resumed_is_interactive_again_in_the_tui(
     """``noeta -p --resume`` marks the task not interactive for its run; the
     terminal reopening it takes that back, so ``AskUserQuestion`` is offered
     again (Claude Code decides per process)."""
-    from noeta.host.stream_json import HeadlessOptions, StreamJson, drive
-    from noeta.plugins.ask_user import AskUser
+    from memex_code.host.stream_json import HeadlessOptions, StreamJson, drive
+    from memex_code.plugins.ask_user import AskUser
 
     provider = ScriptedProvider([reply("first"), reply("headless"), reply("in the terminal")])
     agent = Agent(name="main", model=MODEL, extensions=[AskUser()])

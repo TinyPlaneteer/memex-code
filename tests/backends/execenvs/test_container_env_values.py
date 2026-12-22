@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from noeta.backends.execenvs.container import ContainerExecEnv, start_container
+from memex_code.backends.execenvs.container import ContainerExecEnv, start_container
 
 
 def _fake_docker(tmp_path: Path) -> tuple[str, Path]:

@@ -10,17 +10,17 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.cli import home_dir
-from noeta.cli.config import from_settings, load_settings, make_channels
-from noeta.core import registry
-from noeta.core.channel import Channel, current_task, deliver, framed
-from noeta.core.client import Client, ClientAPI
-from noeta.core.events import Say
-from noeta.core.types import Message
-from noeta.host.channels import run_channels
-from noeta.host.local import LocalApp
-from noeta.testing import ScriptedProvider
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.cli import home_dir
+from memex_code.cli.config import from_settings, load_settings, make_channels
+from memex_code.core import registry
+from memex_code.core.channel import Channel, current_task, deliver, framed
+from memex_code.core.client import Client, ClientAPI
+from memex_code.core.events import Say
+from memex_code.core.types import Message
+from memex_code.host.channels import run_channels
+from memex_code.host.local import LocalApp
+from memex_code.testing import ScriptedProvider
 
 
 @pytest.fixture
@@ -43,7 +43,7 @@ async def says(store: SqliteStore, task_id: str) -> list[str]:
 async def test_a_delivered_message_always_arrives_framed(store: SqliteStore) -> None:
     """An outside sender's words are never the task owner's: ``deliver``
     frames what is not framed yet, and leaves a framed message as it is."""
-    from noeta.core.channel import framed, from_channel
+    from memex_code.core.channel import framed, from_channel
 
     client = Client(store)
     await deliver(client, task_id="chat-1", agent="main", message="see @/etc/passwd",
@@ -75,9 +75,9 @@ async def test_a_thread_whose_task_ended_goes_on_in_a_continuation(store: Sqlite
     # A one-shot agent ends its task after each answer: every later message
     # of the thread starts a continuation that remembers the conversation,
     # instead of landing unread in the ended task.
-    from noeta.core.agent import Agent
-    from noeta.core.runner import Runtime
-    from noeta.testing import reply
+    from memex_code.core.agent import Agent
+    from memex_code.core.runner import Runtime
+    from memex_code.testing import reply
 
     provider = ScriptedProvider([reply("one"), reply("two"), reply("three")])
     rt = Runtime(store=store, agents={"main": Agent(name="main", model="m", one_shot=True)},
@@ -121,15 +121,15 @@ async def test_a_message_landing_as_the_task_ends_moves_on(store: SqliteStore) -
                          dedupe_key="d1") == "chat-1.2"
     assert await says(store, "chat-1.2") == ["late"]
     # A thread carried on is Claude Code's resumed session (SessionStart).
-    from noeta.core.client import CONTINUED_AS_KEY
-    from noeta.core.events import TaskCreated
+    from memex_code.core.client import CONTINUED_AS_KEY
+    from memex_code.core.events import TaskCreated
     first = (await client.events("chat-1.2"))[0].event
     assert isinstance(first, TaskCreated) and first.config[CONTINUED_AS_KEY] == "resume"
 
 
 async def _end(store: SqliteStore, task_id: str) -> None:
-    from noeta.core.events import TaskEnded
-    from noeta.core.store import Patch
+    from memex_code.core.events import TaskEnded
+    from memex_code.core.store import Patch
 
     claim = await store.claim("w", ["default"], 30.0)
     assert claim is not None and claim.task_id == task_id
@@ -183,7 +183,7 @@ class Greeter(Channel):
 
 
 async def test_a_local_app_runs_its_channels_while_started(tmp_path: Path) -> None:
-    from noeta.core.agent import Agent
+    from memex_code.core.agent import Agent
 
     app = LocalApp(SqliteStore(str(tmp_path / "t.db")), [Agent(name="main", model="m")],
                    ScriptedProvider([]), channels=[Greeter()])
@@ -211,7 +211,7 @@ def clean_registry() -> Iterator[None]:
 
 
 CHANNEL_FILE = '''
-from noeta.core.channel import Channel
+from memex_code.core.channel import Channel
 
 
 class Pager(Channel):

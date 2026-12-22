@@ -1,4 +1,4 @@
-"""MCP tools' old names (``noeta.core.mcp_names``): settings written under
+"""MCP tools' old names (``memex_code.core.mcp_names``): settings written under
 noeta's earlier naming (alias lower-cased and cut to 32 characters, names
 cut to 64 with a hash) keep reaching the tool they named."""
 
@@ -9,10 +9,10 @@ from typing import Any
 
 import pytest
 
-from noeta.core import mcp_names
-from noeta.core.extension import Extension, TaskView, offer_tools
-from noeta.core.loop.state import TaskState
-from noeta.core.mcp_names import (
+from memex_code.core import mcp_names
+from memex_code.core.extension import Extension, TaskView, offer_tools
+from memex_code.core.loop.state import TaskState
+from memex_code.core.mcp_names import (
     allowed_in,
     legacy_index,
     legacy_names,
@@ -21,8 +21,8 @@ from noeta.core.mcp_names import (
     remember,
     short_name,
 )
-from noeta.plugins.mcp.config import McpServer
-from noeta.plugins.mcp.extension import _server_entry
+from memex_code.plugins.mcp.config import McpServer
+from memex_code.plugins.mcp.extension import _server_entry
 
 
 def _sha(text: str) -> str:
@@ -129,7 +129,7 @@ def test_an_agents_tool_lists_by_an_old_name_refuse_never_offer() -> None:
 
 
 def test_a_terminal_mcp_tool_named_the_old_way(monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.plugins.mcp.tools import McpTool
+    from memex_code.plugins.mcp.tools import McpTool
 
     async def invoke(*_a: Any) -> Any:
         raise AssertionError
@@ -141,8 +141,8 @@ def test_a_terminal_mcp_tool_named_the_old_way(monkeypatch: pytest.MonkeyPatch) 
 
 
 def test_a_skills_allowed_tools_grant_takes_the_current_name_only() -> None:
-    from noeta.core.extension import Deny
-    from noeta.plugins.skills.gates import allowed_tools_gate
+    from memex_code.core.extension import Deny
+    from memex_code.plugins.skills.gates import allowed_tools_gate
 
     active = {"s": {"allowed_tools": ["mcp__github"]}}
     assert allowed_tools_gate("mcp__github__x", active, "deny") is None

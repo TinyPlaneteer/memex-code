@@ -13,10 +13,10 @@ from typing import Any
 import httpx
 import pytest
 
-from noeta.plugins.mcp.config import McpError, McpServer
-from noeta.plugins.mcp.http_client import CONNECTION_ID_HEADER, HttpClient
-from noeta.plugins.mcp.pool import McpPool
-from noeta.plugins.mcp.stdio import MAX_LIST_PAGES, StdioClient, collect_pages
+from memex_code.plugins.mcp.config import McpError, McpServer
+from memex_code.plugins.mcp.http_client import CONNECTION_ID_HEADER, HttpClient
+from memex_code.plugins.mcp.pool import McpPool
+from memex_code.plugins.mcp.stdio import MAX_LIST_PAGES, StdioClient, collect_pages
 
 FAKE = str(Path(__file__).with_name("fake_server.py"))
 
@@ -446,7 +446,7 @@ async def test_a_failed_connect_leaves_nothing_behind() -> None:
 
 
 def test_server_spec_validation() -> None:
-    from noeta.plugins.mcp.config import McpConfigError
+    from memex_code.plugins.mcp.config import McpConfigError
 
     with pytest.raises(McpConfigError):
         McpServer(alias="Bad Alias", command=["x"])

@@ -13,9 +13,9 @@ import httpx
 import pytest
 import respx
 
-from noeta.backends.providers.anthropic import AnthropicProvider
-from noeta.core import models
-from noeta.core.errors import (
+from memex_code.backends.providers.anthropic import AnthropicProvider
+from memex_code.core import models
+from memex_code.core.errors import (
     ContextOverflow,
     Fatal,
     MalformedToolArguments,
@@ -23,7 +23,7 @@ from noeta.core.errors import (
     StreamBroken,
     Transient,
 )
-from noeta.core.types import (
+from memex_code.core.types import (
     Message,
     SystemPart,
     Text,

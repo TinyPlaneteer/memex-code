@@ -9,11 +9,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from noeta.core.events import ChildEnded
-from noeta.core.types import Delta, Thinking, ToolUse
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui import render
-from noeta_tui.widgets import (
+from memex_code.core.events import ChildEnded
+from memex_code.core.types import Delta, Thinking, ToolUse
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui import render
+from memex_code_tui.widgets import (
     AssistantMessage,
     Completions,
     ThinkingBlock,

@@ -14,12 +14,12 @@ pytest.importorskip("acp")
 import acp
 from acp import schema
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.host.acp import NoetaAcpAgent
-from noeta.host.local import LocalApp
-from noeta.plugins.permissions import Permissions
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.local import LocalApp
+from memex_code.plugins.permissions import Permissions
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Editor:
@@ -110,8 +110,8 @@ async def test_loading_a_session_a_headless_run_had_makes_it_interactive_again(
         tmp_path: Path) -> None:
     """A task ``noeta -p --resume`` marked not interactive (no
     ``AskUserQuestion``) offers it again once an editor loads it."""
-    from noeta.core.loop.state import CONFIG_SIGNAL
-    from noeta.plugins.ask_user import AskUser
+    from memex_code.core.loop.state import CONFIG_SIGNAL
+    from memex_code.plugins.ask_user import AskUser
 
     provider = ScriptedProvider([reply("ok")])
     agent = Agent(name="main", model="m", extensions=[AskUser()])

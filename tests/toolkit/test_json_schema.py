@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from noeta.toolkit.json_schema import schema_errors, schema_problem
+from memex_code.toolkit.json_schema import schema_errors, schema_problem
 
 PERSON = {
     "type": "object",

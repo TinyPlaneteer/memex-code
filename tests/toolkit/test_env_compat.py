@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from noeta.toolkit.env_compat import (
+from memex_code.toolkit.env_compat import (
     default_home,
     env_get,
     project_config_dir,

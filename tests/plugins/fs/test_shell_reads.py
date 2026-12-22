@@ -8,18 +8,18 @@ import os
 from pathlib import Path
 from typing import Any
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ExtensionRecorded, ToolFinished
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import ModelRequest, ToolResult
-from noeta.plugins.fs import FileTools
-from noeta.plugins.fs.read import FILE_UNCHANGED
-from noeta.plugins.shell import Shell
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ExtensionRecorded, ToolFinished
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import ModelRequest, ToolResult
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.fs.read import FILE_UNCHANGED
+from memex_code.plugins.shell import Shell
+from memex_code.testing import ScriptedProvider, reply
 
 Step = tuple[str, dict[str, Any]]
 

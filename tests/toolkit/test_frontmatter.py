@@ -5,10 +5,10 @@ from __future__ import annotations
 
 import pytest
 
-from noeta.agents.agent_files import parse_agent_file
-from noeta.plugins.instructions.files import clean
-from noeta.plugins.skills import _frontmatter as skill_frontmatter
-from noeta.toolkit import frontmatter
+from memex_code.agents.agent_files import parse_agent_file
+from memex_code.plugins.instructions.files import clean
+from memex_code.plugins.skills import _frontmatter as skill_frontmatter
+from memex_code.toolkit import frontmatter
 
 RULE = "---\npaths: ['src/**/*.py']\n---\npython rule\n"
 

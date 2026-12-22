@@ -12,9 +12,9 @@ from typing import Any
 
 import pytest
 
-from noeta.core.errors import CommitUnknown, StoreUnavailable
-from noeta.core.events import Cancel, TaskCreated, Waiting
-from noeta.core.store import NewTask, Patch, Post
+from memex_code.core.errors import CommitUnknown, StoreUnavailable
+from memex_code.core.events import Cancel, TaskCreated, Waiting
+from memex_code.core.store import NewTask, Patch, Post
 
 pytestmark = pytest.mark.usefixtures("pg")
 
@@ -47,9 +47,9 @@ async def test_on_change_sees_commits_from_another_process(pg: Any) -> None:
     unsubscribe = store.on_change(lambda t, k: seen.append((t, k)))
     script = textwrap.dedent(f"""
         import asyncio
-        from noeta.core.events import Cancel
-        from noeta.core.store import Post
-        from noeta.backends.stores.postgres import PostgresStore
+        from memex_code.core.events import Cancel
+        from memex_code.core.store import Post
+        from memex_code.backends.stores.postgres import PostgresStore
 
         async def main():
             s = PostgresStore({pg.dsn!r}, schema={pg.schema!r})
@@ -162,7 +162,7 @@ async def test_drop_during_commit_raises_and_leaves_nothing(pg: Any, monkeypatch
 async def test_concurrent_schema_setup_from_many_processes(pg: Any) -> None:
     script = textwrap.dedent(f"""
         import asyncio
-        from noeta.backends.stores.postgres import PostgresStore
+        from memex_code.backends.stores.postgres import PostgresStore
 
         async def main():
             s = PostgresStore({pg.dsn!r}, schema={pg.schema!r})
@@ -178,7 +178,7 @@ async def test_concurrent_schema_setup_from_many_processes(pg: Any) -> None:
 async def test_a_schema_from_a_newer_noeta_is_refused(pg: Any) -> None:
     import psycopg
 
-    from noeta.backends.stores._rows import SCHEMA_VERSION
+    from memex_code.backends.stores._rows import SCHEMA_VERSION
 
     store = pg.store()
     await store.create(new())
@@ -197,7 +197,7 @@ async def test_a_version_1_schema_is_upgraded_in_place(pg: Any) -> None:
     claim index over every unended task: both go, the tasks stay."""
     import psycopg
 
-    from noeta.backends.stores._rows import SCHEMA_VERSION
+    from memex_code.backends.stores._rows import SCHEMA_VERSION
 
     store = pg.store()
     await store.create(new())
@@ -231,7 +231,7 @@ async def test_the_claim_index_holds_only_claimable_rows_and_the_claim_uses_it(
     claim's scan goes through it."""
     import psycopg
 
-    from noeta.backends.stores.postgres import _CLAIMABLE
+    from memex_code.backends.stores.postgres import _CLAIMABLE
 
     store = pg.store()
     for i in range(3):

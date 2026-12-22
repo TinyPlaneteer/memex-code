@@ -5,9 +5,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.host.stream_json import find_latest_task
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.host.stream_json import find_latest_task
 
 
 async def test_continue_finds_a_task_behind_many_newer_ones(tmp_path: Path) -> None:

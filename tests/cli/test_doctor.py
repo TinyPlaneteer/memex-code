@@ -19,7 +19,7 @@
 
 from __future__ import annotations
 
-from noeta.cli import doctor_command
+from memex_code.cli import doctor_command
 
 
 def test_doctor_report_has_key_lines() -> None:

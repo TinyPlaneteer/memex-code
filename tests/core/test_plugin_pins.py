@@ -11,15 +11,15 @@ from typing import Any
 
 import pytest
 
-from noeta.agents.agent_files import build_agents, parse_agent_file
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core import records, registry
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import TaskEnded
-from noeta.core.extension import Extension
-from noeta.core.runner import Runtime
-from noeta.testing import ScriptedProvider, reply
+from memex_code.agents.agent_files import build_agents, parse_agent_file
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core import records, registry
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import TaskEnded
+from memex_code.core.extension import Extension
+from memex_code.core.runner import Runtime
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Marker(Extension):
@@ -54,7 +54,7 @@ async def test_a_task_records_its_plugins_when_it_starts(store: SqliteStore) -> 
     tid = await client.create("a", "go")
     await runtime(store, agent, provider).run_until_idle()
     [[title, marker]] = await pins(client, tid)
-    assert title["name"] == "title" and title["source"] == "package noeta"
+    assert title["name"] == "title" and title["source"] == "package memex-code"
     assert title["version"] and len(title["arguments"]) == 16
     assert marker == {"name": "marker", "source": f"class {__name__}.Marker", "version": "",
                       "arguments": ""}
@@ -87,7 +87,7 @@ async def test_a_worker_without_a_pinned_plugin_leaves_the_task_to_one_with_it(
 
 async def test_a_worker_without_a_pinned_plugin_fails_the_task_after_a_few_claims(
         store: SqliteStore) -> None:
-    from noeta.core.runner.task import LOAD_ATTEMPTS
+    from memex_code.core.runner.task import LOAD_ATTEMPTS
 
     client = Client(store)
     tid = await client.create("a", "go")

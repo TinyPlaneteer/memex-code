@@ -19,10 +19,10 @@ from textual.selection import Selection
 from textual.widget import Widget
 from textual.widgets import Static
 
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui import clipboard, render, selection
-from noeta_tui.app import SHORTCUTS, NoetaApp
-from noeta_tui.widgets import AssistantMessage, PromptInput
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui import clipboard, render, selection
+from memex_code_tui.app import SHORTCUTS, NoetaApp
+from memex_code_tui.widgets import AssistantMessage, PromptInput
 
 from support import Lines, make_app, plain, settle, shown, type_line
 

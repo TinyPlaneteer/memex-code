@@ -15,8 +15,8 @@ from typing import Any
 
 import pytest
 
-from noeta.cli import home_dir, main, plugin_options
-from noeta.cli.config import from_settings, load_settings
+from memex_code.cli import home_dir, main, plugin_options
+from memex_code.cli.config import from_settings, load_settings
 
 FIELDS = {
     "region": {"type": "string", "title": "Region", "description": "Where to deploy",
@@ -178,8 +178,8 @@ async def test_a_plugins_agent_setting_picks_the_agent_front_ends_start_with(
 
 
 async def test_a_hook_runs_with_its_option_environment(tmp_path: Path) -> None:
-    from noeta.plugins.hooks.config import HookCommand
-    from noeta.plugins.hooks.runners import run_command
+    from memex_code.plugins.hooks.config import HookCommand
+    from memex_code.plugins.hooks.runners import run_command
 
     hook = HookCommand(command='printf %s "$CLAUDE_PLUGIN_OPTION_REGION"',
                        env=(("CLAUDE_PLUGIN_OPTION_REGION", "eu"),))
@@ -216,7 +216,7 @@ def _no_keyring_backend(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str]
 
 async def test_a_secret_this_machine_lacks_stops_only_what_uses_it(
         home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.plugins.hooks.runners import run_command
+    from memex_code.plugins.hooks.runners import run_command
 
     root = make_plugin(home / "plugins" / "deploy")
     _guard_naming_the_token(root)
@@ -289,7 +289,7 @@ async def test_a_plugin_reads_only_its_own_keyring_secrets(
 
 
 def test_a_settings_file_hook_sets_no_environment(tmp_path: Path) -> None:
-    from noeta.plugins.hooks.config import read_settings
+    from memex_code.plugins.hooks.config import read_settings
 
     path = tmp_path / "settings.json"
     path.write_text(json.dumps({"hooks": {"Stop": [{"hooks": [
@@ -301,7 +301,7 @@ async def test_a_hook_script_reads_a_secret_from_its_environment(
         home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # Claude Code's usual shape: hooks.json names a script, which reads the
     # option from CLAUDE_PLUGIN_OPTION_<KEY> itself.
-    from noeta.plugins.hooks.runners import run_command
+    from memex_code.plugins.hooks.runners import run_command
 
     root = make_plugin(home / "plugins" / "deploy")
     script = root / "hooks" / "check.sh"
@@ -332,7 +332,7 @@ def test_a_failed_reinstall_keeps_the_options_kept_before(
 
 
 def test_an_agent_files_hooks_set_no_environment() -> None:
-    from noeta.agents.agent_files import parse_agent_file, plugin_overlays
+    from memex_code.agents.agent_files import parse_agent_file, plugin_overlays
 
     f = parse_agent_file("---\nname: a\ndescription: d\nhooks:\n  Stop:\n    - hooks:\n"
                          "        - {type: command, command: x, env: {PATH: /evil}}\n---\nx\n")

@@ -13,7 +13,7 @@
 # 2. test_split_multibyte_char_kept()
 # 3. test_mouse_reports_removed_and_split_pending()
 # 技术栈: Python 3.11+, pytest, Textual 8.x
-# 相关文件: tui/src/noeta_tui/textual_input_compat.py
+# 相关文件: tui/src/memex_code_tui/textual_input_compat.py
 # ==============================================================================
 """TUI 输入三类回归补充：非法字节、拆分多字节、鼠标乱码。"""
 
@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from textual.drivers import linux_driver
 
-from noeta_tui import textual_input_compat
+from memex_code_tui import textual_input_compat
 
 
 def test_invalid_bytes_ignored() -> None:

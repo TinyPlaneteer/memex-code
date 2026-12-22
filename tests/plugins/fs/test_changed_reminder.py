@@ -9,16 +9,16 @@ import os
 from pathlib import Path
 from typing import Any
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ToolFinished
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import ModelRequest
-from noeta.plugins.fs import FileTools
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ToolFinished
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import ModelRequest
+from memex_code.plugins.fs import FileTools
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def _no_sleep(_: float) -> None:
@@ -224,8 +224,8 @@ async def test_without_a_whole_view_in_the_conversation_the_changes_are_not_show
 
 
 def test_changed_lines_and_the_view_they_are_worked_out_against() -> None:
-    from noeta.core.types import Message, Text, ToolResult, ToolUse
-    from noeta.plugins.fs.changes import changed_lines, seen_text
+    from memex_code.core.types import Message, Text, ToolResult, ToolUse
+    from memex_code.plugins.fs.changes import changed_lines, seen_text
 
     assert changed_lines("a\nb", "a\nB") == "1\ta\n2\tB"
     assert changed_lines("a\nb\nc", "a\nc") == "1\ta\n2\tc"  # a removal shows where
@@ -347,7 +347,7 @@ async def test_one_check_shows_at_most_16k_of_changed_lines_and_skips_large_file
     # 16,384 characters (later notes name the file only, and the file then
     # needs a Read before an edit); a file over Read's whole-file limit is
     # neither read back nor told about.
-    from noeta.plugins.fs import CHANGED_FILE_MAX_BYTES
+    from memex_code.plugins.fs import CHANGED_FILE_MAX_BYTES
 
     work = tmp_path / "w"
     work.mkdir()

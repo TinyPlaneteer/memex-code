@@ -10,16 +10,16 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ToolFinished
-from noeta.core.extension import TaskView
-from noeta.core.loop.state import TaskState
-from noeta.core.records import CORE
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ToolFinished
+from memex_code.core.extension import TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.core.records import CORE
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.testing import ScriptedProvider, reply
 
 
 class BogusRecord:
@@ -70,9 +70,9 @@ async def test_a_tool_writing_an_unknown_core_kind_fails_and_the_task_goes_on(
 
 
 def test_continue_and_turn_done_decode_old_and_new_entries() -> None:
-    from noeta.core import records
-    from noeta.core.events import ExtensionRecorded
-    from noeta.core.types import Usage
+    from memex_code.core import records
+    from memex_code.core.events import ExtensionRecorded
+    from memex_code.core.types import Usage
 
     def decode(kind: str, data: Any) -> Any:
         return records.decode(ExtensionRecorded(extension=CORE, kind=kind, data=data))
@@ -92,11 +92,11 @@ def test_continue_and_turn_done_decode_old_and_new_entries() -> None:
 
 def test_the_nudge_is_folded_from_the_log() -> None:
     # Whichever worker folds the log knows the model was asked already.
-    from noeta.core import records
-    from noeta.core.events import ModelReplied, Recorded
-    from noeta.core.loop.state import apply
-    from noeta.core.types import user
-    from noeta.toolkit.empty_reply import EMPTY_REPLY_NUDGE
+    from memex_code.core import records
+    from memex_code.core.events import ModelReplied, Recorded
+    from memex_code.core.loop.state import apply
+    from memex_code.core.types import user
+    from memex_code.toolkit.empty_reply import EMPTY_REPLY_NUDGE
 
     state = TaskState()
     nudge = records.event(records.Continue(reason=records.EMPTY_REPLY),

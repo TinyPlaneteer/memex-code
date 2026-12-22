@@ -6,12 +6,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from noeta import Agent, Runtime, function_tool
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core import registry
-from noeta.core.client import Client
-from noeta.core.extension import ToolSet
-from noeta.testing import ScriptedProvider, reply
+from memex_code import Agent, Runtime, function_tool
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core import registry
+from memex_code.core.client import Client
+from memex_code.core.extension import ToolSet
+from memex_code.testing import ScriptedProvider, reply
 
 HERE = Path(__file__).parents[1]
 

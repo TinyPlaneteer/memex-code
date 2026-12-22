@@ -15,12 +15,19 @@ from typing import Any
 import httpx
 import pytest
 
-from noeta.core.extension import TaskView
-from noeta.core.loop.state import TaskState
-from noeta.core.types import Message, ModelRequest, ModelResponse, Text, ToolUse
-from noeta.plugins.hooks import HookCommand, Hooks, parse_hooks, run_command, run_http, run_prompt
-from noeta.plugins.hooks.config import COMMAND_TIMEOUT_S, PROMPT_TIMEOUT_S, Matcher
-from noeta.plugins.hooks.runners import header_value
+from memex_code.core.extension import TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.core.types import Message, ModelRequest, ModelResponse, Text, ToolUse
+from memex_code.plugins.hooks import (
+    HookCommand,
+    Hooks,
+    parse_hooks,
+    run_command,
+    run_http,
+    run_prompt,
+)
+from memex_code.plugins.hooks.config import COMMAND_TIMEOUT_S, PROMPT_TIMEOUT_S, Matcher
+from memex_code.plugins.hooks.runners import header_value
 
 
 def _one(event: str, hook: dict[str, Any], matcher: str = "") -> HookCommand:
@@ -31,7 +38,7 @@ def _one(event: str, hook: dict[str, Any], matcher: str = "") -> HookCommand:
 
 def test_unknown_and_unsupported_events_and_types_are_skipped(
         caplog: pytest.LogCaptureFixture) -> None:
-    caplog.set_level(logging.WARNING, "noeta.hooks")
+    caplog.set_level(logging.WARNING, "memex_code.hooks")
     parsed = parse_hooks({
         "Bogus": [{"hooks": [{"type": "command", "command": "x"}]}],
         "PreModelSwitch": [{"hooks": [{"type": "command", "command": "x"}]}],
@@ -250,7 +257,7 @@ async def test_prompt_hook_asks_the_model() -> None:
 
 
 async def test_prompt_and_agent_hooks_switch_thinking_off_on_a_known_model() -> None:
-    from noeta.plugins.hooks.runners import VERDICT_TOOL, run_agent
+    from memex_code.plugins.hooks.runners import VERDICT_TOOL, run_agent
 
     asked, complete = _model('{"ok": true}')
     hook = HookCommand(type="prompt", prompt="ok?", model="claude-haiku-4-5")
@@ -300,9 +307,9 @@ def test_a_matcher_with_an_mcp_tools_old_name_still_fires(
 def test_an_mcp_tool_hook_finds_the_tool_by_its_old_name() -> None:
     """``--permission-prompt-tool mcp__approver__ok`` and an ``mcp_tool``
     hook written before MCP names kept their case still reach the tool."""
-    from noeta.core.extension import Extension
-    from noeta.core.tool import ToolContext, ToolOutput, text_output
-    from noeta.plugins.hooks.dispatch import _mcp_tool
+    from memex_code.core.extension import Extension
+    from memex_code.core.tool import ToolContext, ToolOutput, text_output
+    from memex_code.plugins.hooks.dispatch import _mcp_tool
 
     class Approve:
         name = "mcp__Approver__ok"
@@ -334,7 +341,7 @@ def test_an_mcp_tool_hook_finds_the_tool_by_its_old_name() -> None:
 
 
 def _answering(answer: dict[str, Any]) -> Any:
-    from noeta.plugins.hooks.runners import HookResult
+    from memex_code.plugins.hooks.runners import HookResult
 
     async def runner(hook: HookCommand, payload: dict[str, Any], cwd: str | None) -> Any:
         return HookResult(exit_code=0, stdout=json.dumps(answer))
@@ -348,8 +355,8 @@ def _pre(decision: str) -> dict[str, Any]:
 
 
 async def _gate(hooks: Hooks, name: str, input: dict[str, Any], *tools: Any) -> Any:
-    from noeta.core.extension import Extension
-    from noeta.core.types import ToolUse
+    from memex_code.core.extension import Extension
+    from memex_code.core.types import ToolUse
 
     class Tools(Extension):
         name = "tools"
@@ -365,7 +372,7 @@ async def test_a_hook_reached_by_an_mcp_tools_old_name_may_block_not_allow() -> 
     """A PreToolUse matcher written as ``mcp__github__.*`` reaches a server
     ``GitHub``'s tools by the old naming: its deny holds, its allow is not
     taken (it may have been written for the user's own ``github``)."""
-    from noeta.core.extension import Allow, Deny
+    from memex_code.core.extension import Allow, Deny
 
     hook = {"matcher": "mcp__github__.*", "hooks": [{"type": "command", "command": "x"}]}
     old = Hooks(hooks={"PreToolUse": [hook]}, runner=_answering(_pre("allow")))
@@ -379,7 +386,7 @@ async def test_a_hook_if_by_a_former_skill_name_allows_only_when_unambiguous() -
     """``if: Skill(dup)``: met through a skill's former name. When another
     skill had that name too (the tool says an allow may not match), the
     hook may still block but its allow is not taken."""
-    from noeta.core.extension import Allow, Deny
+    from memex_code.core.extension import Allow, Deny
 
     class Skill:
         name = "Skill"
@@ -408,8 +415,8 @@ async def test_a_hook_if_by_a_former_skill_name_allows_only_when_unambiguous() -
 def test_an_mcp_tool_hook_by_an_old_name_two_tools_share_finds_neither() -> None:
     """``mcp_tool`` hooks and ``--permission-prompt-tool`` by an old name:
     found (and marked as found so) only when one tool had it."""
-    from noeta.core.extension import Extension
-    from noeta.plugins.hooks.dispatch import _find_mcp_tool
+    from memex_code.core.extension import Extension
+    from memex_code.plugins.hooks.dispatch import _find_mcp_tool
 
     def named(name: str) -> Any:
         return type("T", (), {"name": name, "description": "d", "input_schema": {}})()
@@ -433,7 +440,7 @@ def test_an_mcp_tool_hook_by_an_old_name_two_tools_share_finds_neither() -> None
     # Such a hook fails closed: the two owners are named, and the dispatch
     # answers it with a block (exit 2) instead of a failure that lets the
     # event through.
-    from noeta.plugins.hooks.dispatch import shared_old_name
+    from memex_code.plugins.hooks.dispatch import shared_old_name
     assert shared_old_name(view(one, named("mcp__APPROVER__ok")), hook) == [
         "mcp__APPROVER__ok", "mcp__Approver__ok"]
     assert shared_old_name(view(one), hook) == []
@@ -441,7 +448,7 @@ def test_an_mcp_tool_hook_by_an_old_name_two_tools_share_finds_neither() -> None
 
 
 def test_a_narrowed_answer_keeps_its_deny_and_drops_its_allow() -> None:
-    from noeta.plugins.hooks.dispatch import Read, narrowed
+    from memex_code.plugins.hooks.dispatch import Read, narrowed
 
     allow = Read(specific={"permissionDecision": "allow", "additionalContext": "c"})
     assert narrowed("PreToolUse", allow).specific == {"additionalContext": "c"}
@@ -455,8 +462,8 @@ def test_a_narrowed_answer_keeps_its_deny_and_drops_its_allow() -> None:
 
 
 async def test_slash_hooks_lists_the_hooks_by_event_read_only() -> None:
-    from noeta.core.commands import Typed, run_typed
-    from noeta.core.extension import CommandContext
+    from memex_code.core.commands import Typed, run_typed
+    from memex_code.core.extension import CommandContext
 
     ctx = CommandContext(cwd="/w")
     hooks = Hooks(hooks={

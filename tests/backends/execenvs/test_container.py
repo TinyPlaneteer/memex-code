@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.container import (
+from memex_code.backends.execenvs.container import (
     ContainerError,
     ContainerExecEnv,
     container_state,
@@ -26,12 +26,12 @@ from noeta.backends.execenvs.container import (
     start_container,
     stop_container,
 )
-from noeta.core.execenv import ExecEnv
-from noeta.core.tool import ToolContext
-from noeta.core.types import Text
-from noeta.plugins.fs import EditTool, ReadTool, WriteTool
-from noeta.plugins.fs.state import FS, reduce_fs
-from noeta.plugins.shell import BashTool
+from memex_code.core.execenv import ExecEnv
+from memex_code.core.tool import ToolContext
+from memex_code.core.types import Text
+from memex_code.plugins.fs import EditTool, ReadTool, WriteTool
+from memex_code.plugins.fs.state import FS, reduce_fs
+from memex_code.plugins.shell import BashTool
 
 CANDIDATES = ("python:3.12-slim", "debian:bookworm-slim", "postgres:16")
 
@@ -215,7 +215,7 @@ async def test_stat_and_realpath(env: ContainerExecEnv) -> None:
 
 async def test_stat_many_is_one_command_per_batch(env: ContainerExecEnv,
                                                   monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.backends.execenvs import container as container_mod
+    from memex_code.backends.execenvs import container as container_mod
 
     await env.write_bytes("a b.txt", b"hello")
     await env.run(["mkdir", "sub"])

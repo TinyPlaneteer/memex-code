@@ -11,10 +11,10 @@ from typing import Any
 import pytest
 import respx
 
-from noeta.core.errors import (
+from memex_code.core.errors import (
     Fatal,
 )
-from noeta.core.types import (
+from memex_code.core.types import (
     Image,
     Message,
     SystemPart,
@@ -147,7 +147,7 @@ async def test_origin_human_renders_as_plain_user_turn() -> None:
 
 @respx.mock
 async def test_system_turns_go_as_system_messages_and_adjacent_ones_join() -> None:
-    from noeta.core.types import system_message
+    from memex_code.core.types import system_message
 
     wire = await _wire_messages(
         [user("q"), system_message("# Environment"), system_message("a</system-reminder>"),
@@ -163,7 +163,7 @@ async def test_system_turns_go_as_system_messages_and_adjacent_ones_join() -> No
 
 @respx.mock
 async def test_system_turns_can_ride_in_the_user_turn_instead() -> None:
-    from noeta.core.types import system_message
+    from memex_code.core.types import system_message
 
     body, _ = await _send(_req(messages=[user("q"), system_message("note")]),
                           system_turns=False)
@@ -188,7 +188,7 @@ async def test_a_mid_turn_message_joins_the_results_ahead_of_a_notice_taken_with
     # Claude Code 2.1.312: the person's message rides in the tool results'
     # turn, a background job's end notice taken in the same step is the system
     # turn after it (with the step's notes).
-    from noeta.core.types import system_message
+    from memex_code.core.types import system_message
 
     wire = await _wire_messages([user("q"), _call(k="x"), _result(), system_message("job ended"),
                                  _injected("also check y", "human"),
@@ -203,8 +203,8 @@ async def test_a_mid_turn_message_joins_the_results_ahead_of_a_notice_taken_with
 async def test_the_empty_reply_nudge_joins_the_user_turn_before_the_steps_notes() -> None:
     # Claude Code 2.1.312: the nudge rides in the tool results' turn, and the
     # step's system note still ends the request (and carries the cache mark).
-    from noeta.core.types import system_message
-    from noeta.toolkit.empty_reply import EMPTY_REPLY_NUDGE
+    from memex_code.core.types import system_message
+    from memex_code.toolkit.empty_reply import EMPTY_REPLY_NUDGE
 
     wire = await _wire_messages(
         [user("q"), _call(k="x"), _result(),
@@ -219,8 +219,8 @@ async def test_the_empty_reply_nudge_joins_the_user_turn_before_the_steps_notes(
 
 @respx.mock
 async def test_the_empty_reply_nudge_joins_the_prompt_before_the_environment() -> None:
-    from noeta.core.types import system_message
-    from noeta.toolkit.empty_reply import EMPTY_REPLY_NUDGE
+    from memex_code.core.types import system_message
+    from memex_code.toolkit.empty_reply import EMPTY_REPLY_NUDGE
 
     wire = await _wire_messages([user("q"), system_message("# Environment"),
                                  user(EMPTY_REPLY_NUDGE, origin="inline")])
@@ -233,7 +233,7 @@ async def test_the_empty_reply_nudge_joins_the_prompt_before_the_environment() -
 async def test_api_key_request_settings_follow_claude_code() -> None:
     import uuid
 
-    from noeta.backends.providers.anthropic import DEFAULT_BETAS
+    from memex_code.backends.providers.anthropic import DEFAULT_BETAS
 
     route = respx.post(MESSAGES_ENDPOINT).mock(return_value=_stream(_resp()))
     root = uuid.uuid4().hex
@@ -277,7 +277,7 @@ async def test_output_cap_and_effort_default_to_claude_codes_catalog(
     ("gateway/other-model", False), ("gpt-5.4", False)])
 async def test_the_per_turn_beta_goes_only_with_models_that_have_per_turn_effort(
         model: str, sent: bool) -> None:
-    from noeta.backends.providers.anthropic import DEFAULT_BETAS, PER_TURN_BETA
+    from memex_code.backends.providers.anthropic import DEFAULT_BETAS, PER_TURN_BETA
 
     route = respx.post(MESSAGES_ENDPOINT).mock(return_value=_stream(_resp()))
     await _provider().complete(_req(model=model, max_tokens=100))
@@ -289,7 +289,7 @@ async def test_the_per_turn_beta_goes_only_with_models_that_have_per_turn_effort
 
 @respx.mock
 async def test_a_beta_set_the_host_chose_is_sent_as_given() -> None:
-    from noeta.backends.providers.anthropic import PER_TURN_BETA
+    from memex_code.backends.providers.anthropic import PER_TURN_BETA
 
     route = respx.post(MESSAGES_ENDPOINT).mock(return_value=_stream(_resp()))
     await _provider(betas=("one", PER_TURN_BETA)).complete(_req(model="gpt-5.4", max_tokens=9))
@@ -298,7 +298,7 @@ async def test_a_beta_set_the_host_chose_is_sent_as_given() -> None:
 
 @respx.mock
 async def test_betas_a_request_adds_take_claude_codes_order() -> None:
-    from noeta.backends.providers.anthropic import DEFAULT_BETAS
+    from memex_code.backends.providers.anthropic import DEFAULT_BETAS
 
     route = respx.post(MESSAGES_ENDPOINT).mock(return_value=_stream(_resp()))
     request = _req(model="claude-opus-5-5", max_tokens=9,
@@ -765,9 +765,9 @@ def test_tool_references_are_held_to_the_tools_the_request_offers() -> None:
     name; one to a tool the request does not offer is left out, and a
     result left with none says so in text (the API refuses a reference to
     a tool the request does not define)."""
-    from noeta.backends.providers._anthropic_wire import REFERENCES_REMOVED
-    from noeta.backends.providers.anthropic import AnthropicProvider
-    from noeta.core.types import ModelRequest, ToolReference, ToolSpec
+    from memex_code.backends.providers._anthropic_wire import REFERENCES_REMOVED
+    from memex_code.backends.providers.anthropic import AnthropicProvider
+    from memex_code.core.types import ModelRequest, ToolReference, ToolSpec
 
     def refs(*names: str) -> ToolResult:
         return ToolResult(call_id="c", content=[ToolReference(tool_name=n) for n in names])
@@ -798,9 +798,9 @@ def test_the_compaction_fallback_call_sends_no_reference_to_a_tool_it_drops() ->
     """The fallback summarize call keeps Read, ToolSearch and the MCP
     tools; a loaded built-in deferred tool the history references
     (WebFetch) is not among them, so its reference does not go."""
-    from noeta.backends.providers.anthropic import AnthropicProvider
-    from noeta.core.types import ModelRequest, ToolReference, ToolSpec
-    from noeta.plugins.compaction.summary import fallback_request
+    from memex_code.backends.providers.anthropic import AnthropicProvider
+    from memex_code.core.types import ModelRequest, ToolReference, ToolSpec
+    from memex_code.plugins.compaction.summary import fallback_request
 
     def spec(name: str) -> ToolSpec:
         return ToolSpec(name=name, description="d", input_schema={"type": "object"})

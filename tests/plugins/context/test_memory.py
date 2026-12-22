@@ -10,20 +10,20 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.core.agent import Agent
-from noeta.core.types import ModelRequest, ModelResponse
-from noeta.plugins.fs import FileTools
-from noeta.plugins.hooks import Hooks
-from noeta.plugins.memory import INDEX_FILE, Memory, load_index, memory_dir_for
-from noeta.plugins.memory.extension import (
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.core.agent import Agent
+from memex_code.core.types import ModelRequest, ModelResponse
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.hooks import Hooks
+from memex_code.plugins.memory import INDEX_FILE, Memory, load_index, memory_dir_for
+from memex_code.plugins.memory.extension import (
     INDEX_MAX_CHARS,
     INDEX_MAX_LINES,
     RECALL_HEAD,
     RECALL_MAX_FILES,
 )
-from noeta.testing import reply
-from noeta.toolkit.paths import project_slug
+from memex_code.testing import reply
+from memex_code.toolkit.paths import project_slug
 from tests.plugins.context.conftest import Harness
 
 
@@ -59,7 +59,7 @@ async def test_the_model_saves_a_memory_without_asking(
     """Claude Code's auto-memory carve-out: the memory directory lies
     outside the working directory, yet its markdown files are written
     without a prompt, in every mode (and the file tools' fence lets them)."""
-    from noeta.plugins.permissions import Permissions
+    from memex_code.plugins.permissions import Permissions
 
     home = tmp_path / "home"
     directory = memory_dir_for(str(h.work), home)
@@ -83,7 +83,7 @@ async def test_a_link_in_the_memory_directory_carries_no_write_or_read_past_the_
     link ``.noeta/agent-memory/a -> ..`` would turn a memory write into a
     write of ``.noeta/agents/evil.md`` (an agent file, which can carry hooks)
     (a read through a link is the next test)."""
-    from noeta.plugins.permissions import Permissions
+    from memex_code.plugins.permissions import Permissions
 
     memory = h.work / ".noeta" / "agent-memory"
     memory.mkdir(parents=True)
@@ -103,7 +103,7 @@ async def test_a_link_in_the_memory_directory_carries_no_write_or_read_past_the_
 
 async def test_a_memory_file_read_through_a_link_out_of_it_asks(
         h: Harness, tmp_path: Path) -> None:
-    from noeta.plugins.permissions import Permissions
+    from memex_code.plugins.permissions import Permissions
 
     home = tmp_path / "home"
     directory = Path(memory_dir_for(str(h.work), home))
@@ -282,7 +282,7 @@ async def test_the_recall_budget_counts_characters(h: Harness, tmp_path: Path) -
 
 
 def test_a_selector_reply_that_is_not_json_still_picks_listed_files() -> None:
-    from noeta.plugins.memory.extension import selected_names
+    from memex_code.plugins.memory.extension import selected_names
 
     names = {"tabs.md", "deploy.md"}
     assert selected_names('{"selected_memories": ["tabs.md"]}', names) == ["tabs.md"]
@@ -309,7 +309,7 @@ async def test_the_selector_sends_no_thinking_field_to_an_uncatalogued_model(
 
 async def test_a_failing_selector_warns_once(h: Harness, tmp_path: Path,
                                              caplog: pytest.LogCaptureFixture) -> None:
-    from noeta.core.errors import Fatal
+    from memex_code.core.errors import Fatal
 
     home = tmp_path / "home"
     directory = Path(memory_dir_for(str(h.work), home))
@@ -431,7 +431,7 @@ async def test_a_blocked_prompts_recall_is_dropped_whatever_the_plugin_order(
 
 
 def test_the_selector_is_sparing_with_broad_memories() -> None:
-    from noeta.plugins.memory.extension import RECALL_PROMPT
+    from memex_code.plugins.memory.extension import RECALL_PROMPT
     # Claude Code's selector rule: match the subject, not shared words, and
     # be most careful with the user-profile and project-overview memories.
     assert "[user]" in RECALL_PROMPT and "[project]" in RECALL_PROMPT
@@ -439,7 +439,7 @@ def test_the_selector_is_sparing_with_broad_memories() -> None:
 
 
 def test_a_recalled_file_shows_its_start_and_says_where_the_rest_is() -> None:
-    from noeta.plugins.memory.extension import (
+    from memex_code.plugins.memory.extension import (
         RECALL_FILE_MAX_BYTES,
         RECALL_FILE_MAX_LINES,
         recalled_text,
@@ -530,9 +530,9 @@ async def test_a_memory_the_task_read_is_not_recalled(h: Harness, tmp_path: Path
 
 
 async def test_a_sub_agent_recalls_nothing(tmp_path: Path) -> None:
-    from noeta.core.extension import TaskView
-    from noeta.core.loop.state import TaskState
-    from noeta.core.types import user
+    from memex_code.core.extension import TaskView
+    from memex_code.core.loop.state import TaskState
+    from memex_code.core.types import user
 
     async def complete(_r: ModelRequest) -> ModelResponse:
         raise AssertionError("a sub-agent asked the selector")
@@ -561,7 +561,7 @@ def test_a_recall_logged_with_its_former_bytes_key_still_counts() -> None:
 def test_a_continued_task_recalls_for_its_own_prompts(tmp_path: Path) -> None:
     """``through`` and the recalls' keys are seqs of the source's log; a task
     continuing the conversation starts them over."""
-    from noeta.plugins.memory import Memory
+    from memex_code.plugins.memory import Memory
     st = {"dir": "/m", "surfaced": ["a.md"], "chars": 10, "through": 40,
           "recent": [{"through": 40, "paths": ["a.md"], "chars": 10}], "voided": [12]}
     out = Memory(home=str(tmp_path)).continue_state(st)
@@ -573,12 +573,12 @@ async def test_a_memory_read_is_recorded_once_and_outlives_a_compaction(
     """Recorded with the ``Read`` call's result, in the plugin's state: a
     compaction that summarizes the call still leaves the file skipped; a
     file outside the memory directory is not recorded."""
-    from noeta.core.events import Compacted
-    from noeta.core.extension import TaskView
-    from noeta.core.loop.state import TaskState, fold_on_copy
-    from noeta.core.tool import ToolOutput
-    from noeta.core.types import ToolUse
-    from noeta.plugins.memory.extension import _read_files
+    from memex_code.core.events import Compacted
+    from memex_code.core.extension import TaskView
+    from memex_code.core.loop.state import TaskState, fold_on_copy
+    from memex_code.core.tool import ToolOutput
+    from memex_code.core.types import ToolUse
+    from memex_code.plugins.memory.extension import _read_files
 
     ext = Memory()
     directory = str(tmp_path / "memory") + "/"

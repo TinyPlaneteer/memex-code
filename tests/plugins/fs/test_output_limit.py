@@ -8,9 +8,9 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
-from noeta.plugins.fs import EditTool, ReadTool, WriteTool
-from noeta.plugins.shell import BashTool
-from noeta.toolkit.tools import large_output_message, limit_output, spill_path
+from memex_code.plugins.fs import EditTool, ReadTool, WriteTool
+from memex_code.plugins.shell import BashTool
+from memex_code.toolkit.tools import large_output_message, limit_output, spill_path
 from tests.plugins.conftest import Harness
 
 # ---------------------------------------------------------------------------
@@ -137,7 +137,7 @@ def test_schemas_are_claude_codes_shape() -> None:
 
 def test_descriptions_are_the_md_files_minus_trailing_newlines() -> None:
     for name, (tool, md) in _TOOLS.items():
-        package = "noeta.plugins.shell" if name == "Bash" else "noeta.plugins.fs"
+        package = "memex_code.plugins.shell" if name == "Bash" else "memex_code.plugins.fs"
         raw = (
             resources.files(package)
             .joinpath("descriptions", f"{md}.md")

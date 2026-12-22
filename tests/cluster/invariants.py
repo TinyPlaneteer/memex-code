@@ -18,7 +18,7 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from noeta.core.events import (
+from memex_code.core.events import (
     ChildEnded,
     ExtensionRecorded,
     InputTaken,
@@ -32,8 +32,8 @@ from noeta.core.events import (
     ToolFinished,
     ToolStarted,
 )
-from noeta.core.store import TaskRow
-from noeta.core.tool import MAX_ATTEMPTS
+from memex_code.core.store import TaskRow
+from memex_code.core.tool import MAX_ATTEMPTS
 
 SHELL = "shell"
 #: The tools the scripts call that are ``retry_safe`` (``ToolSearch`` loads the

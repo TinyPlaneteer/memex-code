@@ -17,7 +17,7 @@
 # 6. test_mode_report_reply_split_chunks_stripped() - 跨 chunk 的 DECRPM 应答被过滤
 # 7. test_exit_restore_writes_sequences() - 正常返回与异常路径都会恢复终端
 # 技术栈: Python 3.11+, pytest, Textual 8.2.8
-# 相关文件: tui/src/noeta_tui/textual_input_compat.py
+# 相关文件: tui/src/memex_code_tui/textual_input_compat.py
 # 变更日志:
 #   v1.0.0-20261219165230 (2026-12-19 16:52:30 UTC+8) 新增 4 个驱动解码兼容回归用例
 #   v1.0.3-20261221084150 (2026-12-21 08:51:08 UTC+8) 新增 DECRPM 过滤与退出恢复回归用例
@@ -33,9 +33,9 @@ import pytest
 from textual._xterm_parser import XTermParser
 from textual.drivers import linux_driver
 
-import noeta_tui
-from noeta.host.app import FrontEndStart
-from noeta_tui import textual_input_compat
+import memex_code_tui
+from memex_code.host.app import FrontEndStart
+from memex_code_tui import textual_input_compat
 
 
 def test_utf8_invalid_bytes_ignored() -> None:
@@ -100,7 +100,7 @@ def test_mode_report_reply_split_chunks_stripped() -> None:
 def test_exit_restore_writes_sequences(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from noeta_tui import app as app_module
+    from memex_code_tui import app as app_module
 
     restore_sequence = (
         "\x1b[?1000l\x1b[?1003l\x1b[?1015l\x1b[?1006l"
@@ -132,7 +132,7 @@ def test_exit_restore_writes_sequences(
     monkeypatch.setattr(app_module, "NoetaApp", _FakeNoetaApp)
     start = FrontEndStart(agent="test", cwd=".", model="test")
 
-    noeta_tui.run(object(), start)
+    memex_code_tui.run(object(), start)
     out = capsys.readouterr().out
     assert restore_sequence in out
     assert len(flush_calls) == 1
@@ -140,7 +140,7 @@ def test_exit_restore_writes_sequences(
     run_behaviors.append("raise")
     flush_calls.clear()
     with pytest.raises(_Boom):
-        noeta_tui.run(object(), start)
+        memex_code_tui.run(object(), start)
     out = capsys.readouterr().out
     assert restore_sequence in out
     assert len(flush_calls) == 1
@@ -164,7 +164,7 @@ def test_exit_restore_writes_sequences(
 # 6. test_mode_report_reply_split_chunks_stripped() - 跨 chunk 的 DECRPM 应答被过滤
 # 7. test_exit_restore_writes_sequences() - 正常返回与异常路径都会恢复终端
 # 技术栈: Python 3.11+, pytest, Textual 8.2.8
-# 相关文件: tui/src/noeta_tui/textual_input_compat.py
+# 相关文件: tui/src/memex_code_tui/textual_input_compat.py
 # 变更日志:
 #   v1.0.0-20261219165230 (2026-12-19 16:52:30 UTC+8) 新增 4 个驱动解码兼容回归用例
 #   v1.0.3-20261221084150 (2026-12-21 08:51:08 UTC+8) 新增 DECRPM 过滤与退出恢复回归用例
@@ -172,7 +172,7 @@ def test_exit_restore_writes_sequences(
 
 
 def test_mouse_reports_stripped() -> None:
-    from noeta_tui import textual_input_compat as compat
+    from memex_code_tui import textual_input_compat as compat
     clean, pending = compat.strip_mouse_reports("a\x1b[<0;10;20Mb")
     assert clean == "ab" and pending == ""
     clean, pending = compat.strip_mouse_reports("a\x1b[M !xb")
@@ -180,13 +180,13 @@ def test_mouse_reports_stripped() -> None:
 
 
 def test_mouse_report_split_chunk_pending() -> None:
-    from noeta_tui import textual_input_compat as compat
+    from memex_code_tui import textual_input_compat as compat
     clean, pending = compat.strip_mouse_reports("hi\x1b[M !")
     assert clean == "hi" and pending == "\x1b[M !"
 
 
 def test_mouse_report_mode_env(monkeypatch) -> None:
-    from noeta_tui import textual_input_compat as compat
+    from memex_code_tui import textual_input_compat as compat
     monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
     monkeypatch.delenv("NOETA_MOUSE_REPORT", raising=False)
     assert compat.mouse_report_mode() == "auto"
@@ -221,7 +221,7 @@ def test_mouse_shutdown_wrapper_installed(monkeypatch) -> None:
 
 
 def test_restore_terminal_disables_mouse_first(monkeypatch) -> None:
-    import noeta_tui as tui_pkg
+    import memex_code_tui as tui_pkg
     calls = []
     monkeypatch.setattr(textual_input_compat, "disable_mouse_now", lambda: calls.append("disable"))
     monkeypatch.setattr(tui_pkg.sys, "stdout", type("S", (), {"write": lambda self, s: 1, "flush": lambda self: None})())

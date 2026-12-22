@@ -13,10 +13,10 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.core.execenv import RunResult
-from noeta.core.images import image_dimensions
-from noeta.plugins.fs.read import ReadTool
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.core.execenv import RunResult
+from memex_code.core.images import image_dimensions
+from memex_code.plugins.fs.read import ReadTool
 from tests.plugins.conftest import Harness, images_of, text_of
 
 
@@ -303,7 +303,7 @@ async def test_an_over_large_notebook_is_refused_by_tokens(h: Harness, ws: Path)
 
 async def test_a_notebook_over_the_cap_is_refused_before_it_is_read(
         h: Harness, ws: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.plugins.fs._read_formats import NOTEBOOK_MAX_BYTES
+    from memex_code.plugins.fs._read_formats import NOTEBOOK_MAX_BYTES
 
     with (ws / "huge.ipynb").open("wb") as fh:
         fh.truncate(NOTEBOOK_MAX_BYTES + 1)  # sparse: nothing written

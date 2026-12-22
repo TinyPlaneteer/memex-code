@@ -8,8 +8,8 @@ from __future__ import annotations
 import uuid
 from pathlib import Path
 
-from noeta.core import models
-from noeta.testing import ScriptedProvider, reply
+from memex_code.core import models
+from memex_code.testing import ScriptedProvider, reply
 
 from support import MODEL, make_app, plain, ready, settle, shown, type_line
 

@@ -138,7 +138,7 @@ while IFS= read -r f; do
     [ -n "$p" ] || continue
     [ -e "$(dirname "$f")/$p" ] || red "$f: links '$p', which does not exist"
   done < <(grep -oE '\]\([^) ]+' "$f" | cut -c3- | sort -u)
-done < <(files '*.md' | grep -vE '^(docs/specs/archive|noeta|tests|parity)/')
+done < <(files '*.md' | grep -vE '^(docs/specs/archive|memex_code|tests|parity)/')
 
 [ $due = 1 ] && echo "gc due: tell the user and offer a scoped gc per docs/gc.md — never inside a feature diff"
 if [ $fail != 0 ]; then

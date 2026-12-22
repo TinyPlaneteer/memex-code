@@ -370,7 +370,7 @@ def diff_layout(cc: Mapping[str, Any], no: Mapping[str, Any]) -> list[tuple[str,
 def _shape_line(line: str) -> str:
     """A layout line as its shape: cache marks are counted elsewhere, and
     whether a tool call failed depends on the machine the replay runs on
-    (a command Claude Code's machine lacked), not on noeta."""
+    (a command Claude Code's machine lacked), not on memex_code."""
     return re.sub(r"\*(1h)?", "", line).replace("tool_result:error", "tool_result")
 
 

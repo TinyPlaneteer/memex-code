@@ -1,5 +1,5 @@
 """Each record a plugin publishes for others, written by that plugin's own
-fold and read back through its reader in ``noeta.toolkit.plugin_records``:
+fold and read back through its reader in ``memex_code.toolkit.plugin_records``:
 a writer that changes its record's shape fails here, not silently in the
 plugin that reads it."""
 
@@ -7,25 +7,25 @@ from __future__ import annotations
 
 import asyncio
 
-from noeta.core.events import Recorded
-from noeta.core.extension import Extension, TaskView
-from noeta.core.loop.state import TaskState
-from noeta.core.types import ModelRequest
-from noeta.plugins.checkpoints import Checkpoints
-from noeta.plugins.compaction import Compaction
-from noeta.plugins.compaction.window import derive_window
-from noeta.plugins.fs import FileTools
-from noeta.plugins.hooks import Hooks
-from noeta.plugins.instructions import Instructions
-from noeta.plugins.mcp import Mcp
-from noeta.plugins.mcp.config import McpServer
-from noeta.plugins.mcp.extension import _server_entry
-from noeta.plugins.memory import Memory
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.plan_mode import PlanMode
-from noeta.plugins.shell import Shell
-from noeta.plugins.title import Title
-from noeta.toolkit import plugin_records as pr
+from memex_code.core.events import Recorded
+from memex_code.core.extension import Extension, TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.core.types import ModelRequest
+from memex_code.plugins.checkpoints import Checkpoints
+from memex_code.plugins.compaction import Compaction
+from memex_code.plugins.compaction.window import derive_window
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.hooks import Hooks
+from memex_code.plugins.instructions import Instructions
+from memex_code.plugins.mcp import Mcp
+from memex_code.plugins.mcp.config import McpServer
+from memex_code.plugins.mcp.extension import _server_entry
+from memex_code.plugins.memory import Memory
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.plan_mode import PlanMode
+from memex_code.plugins.shell import Shell
+from memex_code.plugins.title import Title
+from memex_code.toolkit import plugin_records as pr
 
 
 def _folded(plugins: list[Extension], *records: tuple[str, str, dict[str, object]]) -> TaskView:

@@ -13,16 +13,16 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import Event, ExtensionRecorded, InputTaken, TimerFired, ToolFinished
-from noeta.core.loop.state import CONFIG_SIGNAL, PLUGINS_OFF
-from noeta.core.runner import Runtime
-from noeta.core.store import Appended, Claim, NewTask, Patch, Post
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.plugins.schedule import JOB_TIMER, WAKEUP_TIMER, Schedule, cron, texts
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import Event, ExtensionRecorded, InputTaken, TimerFired, ToolFinished
+from memex_code.core.loop.state import CONFIG_SIGNAL, PLUGINS_OFF
+from memex_code.core.runner import Runtime
+from memex_code.core.store import Appended, Claim, NewTask, Patch, Post
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.plugins.schedule import JOB_TIMER, WAKEUP_TIMER, Schedule, cron, texts
+from memex_code.testing import ScriptedProvider, reply
 
 # ------------------------------------------------------------ cron
 
@@ -260,8 +260,8 @@ async def _state(client: Client, tid: str, ext: Schedule) -> dict[str, object]:
 
 
 async def test_loop_is_a_command_front_ends_list() -> None:
-    from noeta.core.commands import expand_command, list_commands
-    from noeta.core.extension import CommandContext
+    from memex_code.core.commands import expand_command, list_commands
+    from memex_code.core.extension import CommandContext
 
     agent = Agent(name="a", model="m", extensions=[Schedule()])
     ctx = CommandContext(cwd="/tmp")

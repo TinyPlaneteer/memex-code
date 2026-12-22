@@ -1,7 +1,7 @@
 """Worker processes on one store, faults, and the run's outcome.
 
 The test drives noeta only from outside: worker processes started as
-``noeta worker --lease``, a :class:`~noeta.core.client.Client` on the same
+``noeta worker --lease``, a :class:`~memex_code.core.client.Client` on the same
 store to create tasks, send messages and read logs, and signals.
 """
 
@@ -22,11 +22,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from noeta.core import registry
-from noeta.core.client import Client
-from noeta.core.events import InputTaken, Recorded, TimerFired, ToolFinished, ToolStarted
-from noeta.core.store import TaskRow
-from noeta.core.tool import MAX_ATTEMPTS
+from memex_code.core import registry
+from memex_code.core.client import Client
+from memex_code.core.events import InputTaken, Recorded, TimerFired, ToolFinished, ToolStarted
+from memex_code.core.store import TaskRow
+from memex_code.core.tool import MAX_ATTEMPTS
 from tests.cluster.invariants import (
     EpochWatch,
     check_journal,
@@ -42,7 +42,7 @@ from tests.cluster.invariants import (
 )
 
 #: The ``noeta`` command of the environment the test runs in.
-NOETA = str(Path(sys.executable).parent / "noeta")
+NOETA = str(Path(sys.executable).parent / "memex_code")
 MODEL = "cluster-scripted"
 ROOT_AGENT = "cluster"
 CHILD_AGENT = "cluster-child"

@@ -12,15 +12,15 @@ from typing import Any
 
 import pytest
 
-from noeta.agents import default_agents
-from noeta.core import registry
-from noeta.core.extension import StatusItem, TaskView
-from noeta.core.loop.state import TaskState
-from noeta.host.plugins import PluginAdmin, plugin_infos, switchable
-from noeta.plugins import project_status
-from noeta.plugins.project_status import ProjectStatus
-from noeta.plugins.shell.state import SHELL, ShellState
-from noeta.toolkit.shell import GIT_READ_FLAGS
+from memex_code.agents import default_agents
+from memex_code.core import registry
+from memex_code.core.extension import StatusItem, TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.host.plugins import PluginAdmin, plugin_infos, switchable
+from memex_code.plugins import project_status
+from memex_code.plugins.project_status import ProjectStatus
+from memex_code.plugins.shell.state import SHELL, ShellState
+from memex_code.toolkit.shell import GIT_READ_FLAGS
 
 needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
 
@@ -54,10 +54,10 @@ def _repo(path: Path, branch: str = "trunk") -> Any:
 @needs_git
 async def test_the_project_is_the_checkouts_top_folder_and_the_branch_follows(
         tmp_path: Path) -> None:
-    _repo(tmp_path / "noeta")
-    (tmp_path / "noeta" / "src").mkdir()
-    assert await _shown(tmp_path / "noeta") == ["noeta", "⎇ trunk"]
-    assert await _shown(tmp_path / "noeta" / "src") == ["noeta", "⎇ trunk"]
+    _repo(tmp_path / "memex_code")
+    (tmp_path / "memex_code" / "src").mkdir()
+    assert await _shown(tmp_path / "memex_code") == ["memex_code", "⎇ trunk"]
+    assert await _shown(tmp_path / "memex_code" / "src") == ["memex_code", "⎇ trunk"]
 
 
 @needs_git
@@ -232,7 +232,7 @@ async def test_without_git_the_branch_comes_from_head(tmp_path: Path,
 
 
 def test_shipped_on_in_main_and_switchable() -> None:
-    assert registry.sources(registry.PLUGINS).get("project_status") == "package noeta"
+    assert registry.sources(registry.PLUGINS).get("project_status") == "package memex-code"
     main = next(a for a in default_agents("m") if a.name == "main")
     plugin = next(e for e in main.extensions if e.name == "project_status")
     assert isinstance(plugin, ProjectStatus) and switchable("project_status")

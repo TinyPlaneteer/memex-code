@@ -11,17 +11,17 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.providers.anthropic import AnthropicProvider
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.events import Event, InputTaken, Say, ToolFinished, ToolStarted, Waiting
-from noeta.core.extension import Ask, Deny, Extension, Gate, TaskView
-from noeta.core.runner import texts
-from noeta.core.store import Appended, Claim, NewTask, Patch, Post
-from noeta.core.tool import Park, ToolContext, ToolOutput, text_output
-from noeta.core.types import ModelRequest, ToolResult, ToolUse
-from noeta.host.pending import answer_choice, pending_tree
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.providers.anthropic import AnthropicProvider
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.events import Event, InputTaken, Say, ToolFinished, ToolStarted, Waiting
+from memex_code.core.extension import Ask, Deny, Extension, Gate, TaskView
+from memex_code.core.runner import texts
+from memex_code.core.store import Appended, Claim, NewTask, Patch, Post
+from memex_code.core.tool import Park, ToolContext, ToolOutput, text_output
+from memex_code.core.types import ModelRequest, ToolResult, ToolUse
+from memex_code.host.pending import answer_choice, pending_tree
+from memex_code.testing import ScriptedProvider, reply
 from tests.plugins.permissions.helpers import Fake, agent, events, runtime
 
 

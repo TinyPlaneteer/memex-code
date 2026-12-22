@@ -1,4 +1,4 @@
-"""Request-body translation for :class:`noeta.backends.providers.openai_compat.OpenAICompatProvider`:
+"""Request-body translation for :class:`memex_code.backends.providers.openai_compat.OpenAICompatProvider`:
 outbound messages, origin framing, knobs, images and the output-cap key.
 Split from ``test_openai_compat.py`` (responses and errors)."""
 
@@ -12,14 +12,14 @@ import httpx
 import pytest
 import respx
 
-from noeta.backends.providers._common import HOST_INJECTED_PREAMBLE
-from noeta.backends.providers.openai_compat import OpenAICompatProvider
-from noeta.core import models
-from noeta.core.errors import (
+from memex_code.backends.providers._common import HOST_INJECTED_PREAMBLE
+from memex_code.backends.providers.openai_compat import OpenAICompatProvider
+from memex_code.core import models
+from memex_code.core.errors import (
     Fatal,
 )
-from noeta.core.models import ModelSpec, register_models
-from noeta.core.types import (
+from memex_code.core.models import ModelSpec, register_models
+from memex_code.core.types import (
     Effort,
     Image,
     Message,

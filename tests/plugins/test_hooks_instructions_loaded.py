@@ -6,10 +6,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from noeta.plugins.compaction import Compaction
-from noeta.plugins.compaction.extension import command_text
-from noeta.plugins.instructions import Instructions
-from noeta.testing import reply
+from memex_code.plugins.compaction import Compaction
+from memex_code.plugins.compaction.extension import command_text
+from memex_code.plugins.instructions import Instructions
+from memex_code.testing import reply
 from tests.plugins.test_hooks_events import Setup, hook
 
 

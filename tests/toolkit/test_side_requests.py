@@ -3,9 +3,9 @@ request's default output, the task's effort, no thinking field on Anthropic mode
 
 from __future__ import annotations
 
-from noeta.core import models
-from noeta.core.types import user
-from noeta.toolkit.side_requests import side_request
+from memex_code.core import models
+from memex_code.core.types import user
+from memex_code.toolkit.side_requests import side_request
 
 
 def test_an_anthropic_reasoning_model_gets_claude_codes_shape() -> None:

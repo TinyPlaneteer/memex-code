@@ -7,7 +7,7 @@ import importlib
 
 import pytest
 
-from noeta.core import registry
+from memex_code.core import registry
 
 
 @pytest.mark.parametrize("group", [registry.PLUGINS, registry.PROVIDERS, registry.EXECENVS,
@@ -21,7 +21,7 @@ def test_every_entry_point_loads_a_callable(group: str) -> None:
 def test_a_provider_twice() -> None:
     first = registry.provider("anthropic", api_key="k")
     for family in ("anthropic", "openai_compat", "openai_responses"):
-        importlib.import_module(f"noeta.backends.providers.{family}")
+        importlib.import_module(f"memex_code.backends.providers.{family}")
     assert type(registry.provider("anthropic", api_key="k")) is type(first)
 
 

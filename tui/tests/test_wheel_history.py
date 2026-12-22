@@ -14,14 +14,14 @@
 # 3. test_can_step_history_blocks_draft() - 有草稿不被覆盖
 # 4. test_mouse_off_patch_only_in_off_mode() - auto 不置 _memexcode_mouse_off
 # 技术栈: Python 3.11+, pytest
-# 相关文件: tui/src/noeta_tui/textual_input_compat.py, tui/src/noeta_tui/app.py
+# 相关文件: tui/src/memex_code_tui/textual_input_compat.py, tui/src/memex_code_tui/app.py
 # 变更日志:
 #   v1.0.1-20261221193606 (2026-12-21 19:36:06 UTC+8) 新建
 # ==============================================================================
 
 from __future__ import annotations
 
-from noeta_tui import textual_input_compat as compat
+from memex_code_tui import textual_input_compat as compat
 
 
 def test_history_key_by_mouse_mode(monkeypatch) -> None:

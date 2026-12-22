@@ -25,7 +25,7 @@ IMAGE = "postgres:16"
 
 
 def _scripted_installed() -> bool:
-    return any(ep.name == "cluster_scripted" for ep in entry_points(group="noeta.providers"))
+    return any(ep.name == "cluster_scripted" for ep in entry_points(group="memex_code.providers"))
 
 
 def _wait_ready(dsn: str, timeout: float = 60.0) -> None:

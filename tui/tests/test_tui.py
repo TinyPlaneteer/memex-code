@@ -10,15 +10,15 @@ import pytest
 
 pytest.importorskip("textual")
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.extension import Ask, Extension, TaskView
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import ToolUse
-from noeta.host.local import LocalApp
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui.app import NoetaApp
-from noeta_tui.widgets import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.extension import Ask, Extension, TaskView
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import ToolUse
+from memex_code.host.local import LocalApp
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui.app import NoetaApp
+from memex_code_tui.widgets import (
     ApprovalCard,
     AssistantMessage,
     Choices,
@@ -83,7 +83,7 @@ async def test_a_new_task_asks_only_for_its_task_config(tmp_path: Path,
                                                        monkeypatch: pytest.MonkeyPatch) -> None:
     """Attached to a server, a new task names no directory or model of its
     own: the server picks them. It names the person's time zone."""
-    from noeta.core.events import TaskCreated
+    from memex_code.core.events import TaskCreated
 
     monkeypatch.setenv("TZ", "Asia/Shanghai")
 
@@ -106,8 +106,8 @@ async def test_only_a_task_the_ui_runs_bang_commands_for_says_so(tmp_path: Path)
     API takes the key from a client that does run them."""
     httpx = pytest.importorskip("httpx")
     pytest.importorskip("starlette")
-    from noeta.host.http import create_app
-    from noeta.host.remote import RemoteApp
+    from memex_code.host.http import create_app
+    from memex_code.host.remote import RemoteApp
 
     agent = Agent(name="main", model="claude-sonnet-4-5", tools=[Look()])
     local = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], ScriptedProvider([]),
@@ -128,8 +128,8 @@ async def test_only_a_task_the_ui_runs_bang_commands_for_says_so(tmp_path: Path)
 
 
 async def test_shift_tab_cycles_the_permission_mode(tmp_path: Path) -> None:
-    from noeta.core.events import External
-    from noeta.plugins.permissions import Permissions
+    from memex_code.core.events import External
+    from memex_code.plugins.permissions import Permissions
 
     app = make_app(tmp_path, ScriptedProvider([]), Permissions(mode="default"))
     async with app.run_test(size=(140, 30)) as pilot:
@@ -149,9 +149,9 @@ async def test_shift_tab_before_the_mode_is_shown_steps_from_the_tasks_mode(
     ``bypassPermissions``)."""
     import asyncio
 
-    from noeta.core.events import External
-    from noeta.plugins.permissions import Permissions
-    from noeta.toolkit.permission_modes import current_mode
+    from memex_code.core.events import External
+    from memex_code.plugins.permissions import Permissions
+    from memex_code.toolkit.permission_modes import current_mode
 
     app = make_app(tmp_path, ScriptedProvider([]), Permissions(mode="default"))
     client = app.local.client
@@ -182,7 +182,7 @@ async def test_shift_tab_steps_only_through_the_modes_the_plugin_offers(
         tmp_path: Path) -> None:
     """A plugin that refuses bypassPermissions publishes a cycle without it,
     so the mode key never steps into it."""
-    from noeta.plugins.permissions import Permissions
+    from memex_code.plugins.permissions import Permissions
 
     app = make_app(tmp_path, ScriptedProvider([]),
                    Permissions(mode="auto", disable_bypass_mode=True))
@@ -228,8 +228,8 @@ async def test_on_a_server_the_welcome_shows_the_tasks_directory_and_no_file_is_
     """Attached to a server, the task runs in the server's directory: the
     welcome box shows the one its task is asked to run in, and an ``@``
     mention is sent as typed, for the task to attach from its own files."""
-    from noeta.core.types import Text
-    from noeta_tui.widgets import Welcome
+    from memex_code.core.types import Text
+    from memex_code_tui.widgets import Welcome
 
     (tmp_path / "calc.py").write_text("def add(a, b):\n    return a - b\n")
     provider = ScriptedProvider([reply("seen")])
@@ -252,7 +252,7 @@ async def test_on_a_server_the_welcome_shows_the_tasks_directory_and_no_file_is_
 
 async def test_on_a_server_with_no_directory_asked_the_welcome_names_the_servers(
         tmp_path: Path) -> None:
-    from noeta_tui.widgets import Welcome
+    from memex_code_tui.widgets import Welcome
 
     agent = Agent(name="main", model="claude-sonnet-4-5", tools=[Look()])
     local = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], ScriptedProvider([]),

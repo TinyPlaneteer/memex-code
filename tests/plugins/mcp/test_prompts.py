@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from noeta.plugins.mcp import (
+from memex_code.plugins.mcp import (
     McpPool,
     McpServer,
     expand_prompt,
@@ -15,8 +15,8 @@ from noeta.plugins.mcp import (
     list_resources,
     read_resource,
 )
-from noeta.plugins.mcp.config import McpError
-from noeta.plugins.mcp.prompts import INJECTION_MAX_BYTES, flatten_prompt, flatten_resource
+from memex_code.plugins.mcp.config import McpError
+from memex_code.plugins.mcp.prompts import INJECTION_MAX_BYTES, flatten_prompt, flatten_resource
 
 FAKE = str(Path(__file__).with_name("fake_server.py"))
 SERVER = McpServer(alias="fake", command=[sys.executable, FAKE])

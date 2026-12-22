@@ -11,22 +11,22 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ChildEnded
-from noeta.core.extension import Extension, Gate, Rewrite, TaskView
-from noeta.core.runner import Runtime
-from noeta.core.runner.texts import STEP_LIMIT_HEAD
-from noeta.core.types import ToolUse, Usage
-from noeta.plugins.shell import Registry, Shell
-from noeta.plugins.shell.tools import TaskStopTool
-from noeta.plugins.subtasks import texts
-from noeta.plugins.subtasks.extension import _outcome, subagent_tokens, task_notification
-from noeta.plugins.subtasks.tool import agent_message, handback_flagged, handback_sender
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.notices import HANDBACK_REVIEW_KEY, STOPPED_BY_CALLER
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ChildEnded
+from memex_code.core.extension import Extension, Gate, Rewrite, TaskView
+from memex_code.core.runner import Runtime
+from memex_code.core.runner.texts import STEP_LIMIT_HEAD
+from memex_code.core.types import ToolUse, Usage
+from memex_code.plugins.shell import Registry, Shell
+from memex_code.plugins.shell.tools import TaskStopTool
+from memex_code.plugins.subtasks import texts
+from memex_code.plugins.subtasks.extension import _outcome, subagent_tokens, task_notification
+from memex_code.plugins.subtasks.tool import agent_message, handback_flagged, handback_sender
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.notices import HANDBACK_REVIEW_KEY, STOPPED_BY_CALLER
 from tests.plugins.subtasks.test_agent_tool import (
     DefaultMode,
     agent,
@@ -161,9 +161,9 @@ async def test_an_unreviewed_note_the_agent_wrote_itself_still_warns(
     """A sub-agent that writes auto mode's unreviewed note into its own
     hand-back, when the classifier is down: the permission layer's note
     still reaches the caller (the agent's equal text does not cancel it)."""
-    from noeta.core.errors import Fatal
-    from noeta.plugins.permissions import Permissions
-    from noeta.plugins.permissions import wording as w
+    from memex_code.core.errors import Fatal
+    from memex_code.plugins.permissions import Permissions
+    from memex_code.plugins.permissions import wording as w
 
     p = ScriptedProvider([reply("", agent("dig")), reply("launched"), reply("ok")])
     c = ScriptedProvider([reply("", ("SubagentHandback", {

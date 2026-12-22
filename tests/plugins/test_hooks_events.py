@@ -13,23 +13,23 @@ from typing import Any
 import httpx
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ExtensionRecorded, TaskEnded, ToolFinished, Waiting
-from noeta.core.extension import Ask, Deny, Extension, Gate, TaskView
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolOutput
-from noeta.core.types import Text, ToolResult, ToolUse
-from noeta.plugins.compaction import Compaction
-from noeta.plugins.compaction.extension import command_text
-from noeta.plugins.fs import FileTools
-from noeta.plugins.hooks import HookCommand, HookResult, Hooks
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.subtasks import SubagentSpec, Subtasks
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.signals import RESUMED_SIGNAL
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ExtensionRecorded, TaskEnded, ToolFinished, Waiting
+from memex_code.core.extension import Ask, Deny, Extension, Gate, TaskView
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolOutput
+from memex_code.core.types import Text, ToolResult, ToolUse
+from memex_code.plugins.compaction import Compaction
+from memex_code.plugins.compaction.extension import command_text
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.hooks import HookCommand, HookResult, Hooks
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.subtasks import SubagentSpec, Subtasks
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.signals import RESUMED_SIGNAL
 
 Answer = HookResult | Callable[[dict[str, Any]], HookResult]
 
@@ -422,7 +422,7 @@ async def test_a_continued_conversation_fires_session_start_as_claude_code_does(
     Claude Code's source: ``fork`` by default (a new branch, as
     ``--fork-session``), ``resume`` for a channel thread carried on, none
     for a rewind. What the hook says reaches the model as at startup."""
-    from noeta.core.client import CONTINUED_AS_KEY
+    from memex_code.core.client import CONTINUED_AS_KEY
     config = {"SessionStart": hook("start", "startup|resume|fork")}
     s = await Setup(tmp_path, config, [reply(f"r{i}") for i in range(8)],
                     answers={"start": lambda p: ok(f"source was {p['source']}")}).start()
@@ -520,7 +520,7 @@ async def test_session_end_and_notification(tmp_path: Path) -> None:
 async def test_stop_runs_when_a_turn_ends_on_an_empty_reply(tmp_path: Path) -> None:
     # Claude Code 2.1.312 runs Stop once the asked-again reply is empty too,
     # with no last_assistant_message.
-    from noeta.plugins.empty_reply import EmptyReply
+    from memex_code.plugins.empty_reply import EmptyReply
 
     s = await Setup(tmp_path, {"Stop": hook("stop")}, [reply(""), reply("")],
                     answers={"stop": HookResult(0)}, extensions=(EmptyReply(),)).start()
@@ -772,7 +772,7 @@ async def test_post_tool_batch_once_per_reply_with_every_result(tmp_path: Path) 
 
 
 async def test_stop_failure_on_a_failed_model_call_only(tmp_path: Path) -> None:
-    from noeta.core.errors import Fatal
+    from memex_code.core.errors import Fatal
 
     s = await Setup(tmp_path, {"StopFailure": hook("failed", "rate_limit|authentication_failed")},
                     [Fatal("bad key", status=401, body="invalid x-api-key")]).start()
@@ -813,7 +813,7 @@ async def test_cwd_changed_when_the_shell_moves(tmp_path: Path) -> None:
 
 
 async def test_post_model_switch_adds_context_for_the_new_model(tmp_path: Path) -> None:
-    from noeta.core.loop.state import CONFIG_SIGNAL
+    from memex_code.core.loop.state import CONFIG_SIGNAL
 
     answers = {"switch": specific("PostModelSwitch", additionalContext="Now on m2.")}
     s = await Setup(tmp_path, {"PostModelSwitch": hook("switch", "m2")},
@@ -1062,7 +1062,7 @@ async def test_a_failing_background_hook_is_logged(
     async def broken() -> None:
         raise RuntimeError("post failed")
 
-    with caplog.at_level(logging.ERROR, logger="noeta.hooks"):
+    with caplog.at_level(logging.ERROR, logger="memex_code.hooks"):
         s.hooks._d.spawn(broken())
         await asyncio.sleep(0.01)
     assert "a background hook failed" in caplog.text
@@ -1072,7 +1072,7 @@ async def test_a_failing_background_hook_is_logged(
 async def test_saved_hook_output_is_named_when_marking_its_directory_fails() -> None:
     from types import SimpleNamespace
 
-    from noeta.plugins.hooks.dispatch import capped
+    from memex_code.plugins.hooks.dispatch import capped
 
     written: dict[str, bytes] = {}
 
@@ -1160,11 +1160,11 @@ async def test_a_continuation_that_already_replied_fires_no_session_start(
 
 async def test_an_unknown_continued_as_is_taken_as_fork(
         tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
-    from noeta.core.client import CONTINUED_AS_KEY
+    from memex_code.core.client import CONTINUED_AS_KEY
     config = {"SessionStart": hook("start", "startup|resume|fork")}
     s = await Setup(tmp_path, config, [reply("a"), reply("b")],
                     answers={"start": lambda p: ok(f"source was {p['source']}")}).start()
-    with caplog.at_level(logging.WARNING, logger="noeta.hooks"):
+    with caplog.at_level(logging.WARNING, logger="memex_code.hooks"):
         await s.client.create("a", "go on", config={"cwd": str(s.work),
                                                      CONTINUED_AS_KEY: "sideways"},
                               history_from=s.tid)

@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from noeta.plugins.mcp import sign_ins
-from noeta.plugins.mcp.config import McpError
+from memex_code.plugins.mcp import sign_ins
+from memex_code.plugins.mcp.config import McpError
 
 
 class _FakeSignIn:

@@ -14,7 +14,7 @@ and writes, under ``--out``:
   so a later recording shows what changed.
 * ``script/<session>.json`` — the model's side of the session (text and tool
   calls per main-loop step, per sub-agent, per compaction), which replay
-  plays back to noeta. Recorded paths become ``{PROJECT}`` / ``{HOME}``.
+  plays back to memex_code. Recorded paths become ``{PROJECT}`` / ``{HOME}``.
 """
 
 from __future__ import annotations

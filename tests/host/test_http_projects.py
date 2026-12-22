@@ -14,12 +14,12 @@ pytest.importorskip("starlette")
 
 import httpx
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.host.http import create_app
-from noeta.host.local import LocalApp
-from noeta.host.projects import SavedProjects, list_dirs, projects
-from noeta.testing import ScriptedProvider
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.host.http import create_app
+from memex_code.host.local import LocalApp
+from memex_code.host.projects import SavedProjects, list_dirs, projects
+from memex_code.testing import ScriptedProvider
 
 H = {"authorization": "Bearer secret"}
 
@@ -196,7 +196,7 @@ def test_an_unreadable_directory_is_a_value_error(tmp_path: Path) -> None:
 
 def test_the_saved_list_lives_beside_a_sqlite_store_else_in_noetas_home(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.cli import home_dir
+    from memex_code.cli import home_dir
 
     monkeypatch.setattr(home_dir, "HOME", tmp_path / "home")
     assert home_dir.projects_file(f"sqlite:///{tmp_path}/s/t.db") == tmp_path / "s" / "projects.json"

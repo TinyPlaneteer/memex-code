@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.core.tool import ToolContext
-from noeta.core.types import Image
-from noeta.plugins.mcp.results import max_output_tokens, render_result
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.core.tool import ToolContext
+from memex_code.core.types import Image
+from memex_code.plugins.mcp.results import max_output_tokens, render_result
 from tests.images import png
 
 
@@ -152,8 +152,8 @@ async def test_the_budget_follows_max_mcp_output_tokens(tmp_path: Path,
 async def test_a_binary_resource_is_saved_and_its_place_named(tmp_path: Path) -> None:
     import json
 
-    from noeta.plugins.mcp.config import McpServer
-    from noeta.plugins.mcp.tools import ReadMcpResourceTool
+    from memex_code.plugins.mcp.config import McpServer
+    from memex_code.plugins.mcp.tools import ReadMcpResourceTool
 
     blob = base64.b64encode(b"%PDF-1.4 hi").decode()
     result = {"contents": [{"uri": "file:///a.pdf", "mimeType": "application/pdf", "blob": blob},
@@ -191,7 +191,7 @@ async def test_a_server_image_is_decoded_off_the_event_loop(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import threading
 
-    from noeta.plugins.mcp import results
+    from memex_code.plugins.mcp import results
 
     seen: list[bool] = []
     real = results.fit_image

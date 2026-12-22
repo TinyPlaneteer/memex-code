@@ -11,20 +11,20 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.runner import Runtime
-from noeta.plugins.mcp import Mcp, McpPool, McpServer
-from noeta.plugins.mcp.config import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.runner import Runtime
+from memex_code.plugins.mcp import Mcp, McpPool, McpServer
+from memex_code.plugins.mcp.config import (
     MAX_TIMEOUT_S,
     OAuthSettings,
     request_timeout_s,
     tool_timeout_s,
 )
-from noeta.plugins.mcp.settings import alias_for, read_servers
-from noeta.plugins.tool_search import ToolSearch
-from noeta.testing import ScriptedProvider, reply
+from memex_code.plugins.mcp.settings import alias_for, read_servers
+from memex_code.plugins.tool_search import ToolSearch
+from memex_code.testing import ScriptedProvider, reply
 
 FAKE = str(Path(__file__).with_name("fake_server.py"))
 

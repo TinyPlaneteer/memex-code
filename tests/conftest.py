@@ -16,7 +16,7 @@ PG_DSN = os.environ.get("NOETA_TEST_POSTGRES_DSN", "")
 
 # The tests' own HTTP clients reach their servers on this machine directly,
 # past a proxy the environment or macOS's system settings name (noeta's own
-# clients do: noeta.toolkit.http).
+# clients do: memex_code.toolkit.http).
 os.environ["NO_PROXY"] = ",".join(
     x for x in ("localhost,127.0.0.1,::1", os.environ.get("NO_PROXY", "")) if x)
 
@@ -27,7 +27,7 @@ class Pg:
         self.schema = schema
 
     def store(self, **kw: Any) -> Any:
-        from noeta.backends.stores.postgres import PostgresStore
+        from memex_code.backends.stores.postgres import PostgresStore
 
         return PostgresStore(self.dsn, schema=self.schema, **kw)
 
@@ -97,11 +97,11 @@ def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None) -> 
 @pytest.fixture(autouse=True)
 def noeta_home_in_tmp(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory
                       ) -> None:
-    """noeta's home is a fresh directory for each test, so what a task keeps
+    """memex_code's home is a fresh directory for each test, so what a task keeps
     there (plans, pasted images, transcripts, the server token) never lands
     in the user's: the variable for subprocesses, ``home_dir.HOME`` (read
     once at import) for this one."""
-    from noeta.cli import home_dir
+    from memex_code.cli import home_dir
 
     home = tmp_path_factory.mktemp("noeta-home")
     monkeypatch.setenv("NOETA_HOME", str(home))
@@ -113,7 +113,7 @@ def no_shared_agents_skills(monkeypatch: pytest.MonkeyPatch,
                             tmp_path_factory: pytest.TempPathFactory) -> None:
     """The ``noeta`` command reads ``~/.agents/skills``; a test never sees
     the user's."""
-    from noeta.cli import home_dir
+    from memex_code.cli import home_dir
 
     monkeypatch.setattr(home_dir, "AGENTS_SKILLS",
                         tmp_path_factory.mktemp("agents") / "skills")
@@ -124,7 +124,7 @@ def no_stderr_lines_left() -> Iterator[None]:
     """The ``noeta`` command puts logged warnings on stderr (a handler on the
     root logger); a test that ran it leaves none behind for the next."""
     yield
-    from noeta.cli import stderr_log
+    from memex_code.cli import stderr_log
 
     stderr_log.uninstall()
 
@@ -134,7 +134,7 @@ def no_model_listings(monkeypatch: pytest.MonkeyPatch) -> None:
     """No test reads a provider's model listing over the network (a front
     end built from settings would, for a model the catalog does not know);
     a test of listings passes its own transport or listing."""
-    from noeta.backends.providers import listing
+    from memex_code.backends.providers import listing
 
     monkeypatch.setattr(listing, "fetch_listing", lambda *a, **kw: [])
 
@@ -147,7 +147,7 @@ def fold_snapshots_both_ways(monkeypatch: pytest.MonkeyPatch) -> None:
     ``NOETA_TEST_NO_SNAPSHOT_CHECK=1``."""
     if os.environ.get("NOETA_TEST_NO_SNAPSHOT_CHECK"):
         return
-    from noeta.core.runner.task import TaskRun
+    from memex_code.core.runner.task import TaskRun
     from tests.snapshot_check import check_both_ways
 
     original = TaskRun.load

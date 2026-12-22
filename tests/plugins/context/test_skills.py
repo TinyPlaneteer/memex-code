@@ -10,35 +10,35 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import Waiting
-from noeta.core.extension import Ask, Extension, Gate, TaskView
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import ToolUse
-from noeta.plugins.fs import FileTools
-from noeta.plugins.permissions import Permissions
-from noeta.plugins.shell import Shell
-from noeta.plugins.skills import Skills, UsageRank
-from noeta.plugins.skills.extension import _typed_command
-from noeta.plugins.skills.listing import (
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import Waiting
+from memex_code.core.extension import Ask, Extension, Gate, TaskView
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import ToolUse
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.permissions import Permissions
+from memex_code.plugins.shell import Shell
+from memex_code.plugins.skills import Skills, UsageRank
+from memex_code.plugins.skills.extension import _typed_command
+from memex_code.plugins.skills.listing import (
     ROSTER_HEADER,
     fit_menu_to_budget,
     listing_lines,
     short_summary,
 )
-from noeta.plugins.skills.registry import (
+from memex_code.plugins.skills.registry import (
     SkillDescription,
     SkillRegistry,
     load_registry,
     path_patterns,
 )
-from noeta.plugins.subtasks import SubagentSpec, Subtasks
-from noeta.testing import reply
-from noeta.toolkit.allowed_tools import allow_rule_texts, granted_tools
-from noeta.toolkit.inline_commands import DISABLED_MARKER
-from noeta.toolkit.tokens import estimate_tokens, listing_budget_chars
+from memex_code.plugins.subtasks import SubagentSpec, Subtasks
+from memex_code.testing import reply
+from memex_code.toolkit.allowed_tools import allow_rule_texts, granted_tools
+from memex_code.toolkit.inline_commands import DISABLED_MARKER
+from memex_code.toolkit.tokens import estimate_tokens, listing_budget_chars
 from tests.plugins.context.conftest import Harness
 
 
@@ -231,7 +231,7 @@ async def test_skill_may_share_a_reply_with_other_calls(h: Harness) -> None:
 
 
 def test_skill_schema() -> None:
-    from noeta.plugins.skills.extension import SkillTool
+    from memex_code.plugins.skills.extension import SkillTool
     schema = SkillTool(Skills()).input_schema
     assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
     assert schema["additionalProperties"] is False and schema["required"] == ["skill"]
@@ -255,7 +255,7 @@ async def test_the_skills_are_loaded_once_until_their_files_change(
         h: Harness, monkeypatch: pytest.MonkeyPatch) -> None:
     """A new message looks at the skill files, not loads them all again; a
     skill installed between turns is still there for the typed command."""
-    from noeta.plugins.skills import extension
+    from memex_code.plugins.skills import extension
 
     loads = 0
     real = extension.load_registry
@@ -281,7 +281,7 @@ async def test_the_skills_are_loaded_once_until_their_files_change(
 async def test_a_skill_installed_into_an_empty_task_is_announced(h: Harness) -> None:
     """Installed mid-turn, listed with its description before the next model
     call, as Claude Code lists a skill its watcher found."""
-    from noeta.core.tool import text_output
+    from memex_code.core.tool import text_output
 
     class Install:
         name = "Install"
@@ -318,9 +318,9 @@ async def test_slash_command_activates_even_a_user_only_skill(h: Harness) -> Non
 
 
 async def test_a_command_in_its_tags_puts_the_body_in_the_persons_turn(h: Harness) -> None:
-    from noeta.backends.providers.anthropic import AnthropicProvider
-    from noeta.core.commands import expand_with
-    from noeta.core.extension import CommandContext
+    from memex_code.backends.providers.anthropic import AnthropicProvider
+    from memex_code.core.commands import expand_with
+    from memex_code.core.extension import CommandContext
 
     d = write_skill(skills_dir(h), "notes", "Release notes.", body="Notes for $ARGUMENTS.\n")
     skills = Skills()
@@ -705,7 +705,7 @@ async def test_a_skill_with_paths_is_offered_once_a_matching_file_is_touched(
 
 async def test_the_skill_directories_are_scanned_once_a_turn_not_after_every_read(
         h: Harness, monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.plugins.skills import extension as skills_extension
+    from memex_code.plugins.skills import extension as skills_extension
 
     write_skill(skills_dir(h), "pyfix", "Python fixes.", paths="[\"src/**\"]")
     (h.work / "a.txt").write_text("hi\n")
@@ -811,7 +811,7 @@ def test_an_untrusted_workspace_is_warned_about_once(
         tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     (tmp_path / ".noeta" / "skills").mkdir(parents=True)
     every_agent = [Skills(trusted=lambda _cwd: False) for _ in range(3)]
-    with caplog.at_level("WARNING", logger="noeta.plugins.skills.extension"):
+    with caplog.at_level("WARNING", logger="memex_code.plugins.skills.extension"):
         for skills in every_agent:
             skills.tiers(str(tmp_path))
             skills.tiers(str(tmp_path))
@@ -824,13 +824,13 @@ def test_an_untrusted_workspace_is_warned_about_once(
 
 def test_an_untrusted_workspace_without_skill_directories_is_not_warned_about(
         tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level("WARNING", logger="noeta.plugins.skills.extension"):
+    with caplog.at_level("WARNING", logger="memex_code.plugins.skills.extension"):
         Skills(trusted=lambda _cwd: False).tiers(str(tmp_path / "plain"))
     assert not [r for r in caplog.records if "is not trusted" in r.getMessage()]
 
 
 def test_the_untrusted_warnings_remembered_are_bounded(tmp_path: Path) -> None:
-    from noeta.plugins.skills import extension
+    from memex_code.plugins.skills import extension
 
     skills = Skills(trusted=lambda _cwd: False)
     for n in range(extension.WARNED_KEEP + 50):
@@ -858,8 +858,8 @@ def test_the_typed_and_forked_entries_kept_are_bounded() -> None:
 
 
 def test_priority_is_no_skill_key() -> None:
-    from noeta.plugins.skills.listing import menu_keep_order
-    from noeta.plugins.skills.registry import parse_skill
+    from memex_code.plugins.skills.listing import menu_keep_order
+    from memex_code.plugins.skills.registry import parse_skill
     # Claude Code has no ``priority:``; it is kept as plain metadata and
     # orders nothing.
     desc = parse_skill("/s/zed/SKILL.md", "---\nname: zed\ndescription: Z.\npriority: 1\n---\n",
@@ -871,7 +871,7 @@ def test_priority_is_no_skill_key() -> None:
 
 
 def test_the_loaded_text_has_one_blank_line_before_the_body() -> None:
-    from noeta.plugins.skills.registry import parse_skill, render_command_body
+    from memex_code.plugins.skills.registry import parse_skill, render_command_body
     desc = parse_skill("/s/notes/SKILL.md",
                        "---\nname: notes\ndescription: N.\n---\n\nRun it.\n", name="notes")
     assert desc is not None
@@ -921,7 +921,7 @@ async def test_a_skill_whose_description_changed_is_listed_again(h: Harness) -> 
 
 
 def test_mentions_are_slash_words_after_the_leading_command() -> None:
-    from noeta.plugins.skills.extension import mentioned_skills
+    from memex_code.plugins.skills.extension import mentioned_skills
     assert mentioned_skills("please run /deploy now") == ["deploy"]
     assert mentioned_skills("/notes v1 then /deploy") == ["deploy"]
     assert mentioned_skills("/notes") == []
@@ -1132,7 +1132,7 @@ async def test_a_nested_command_whose_name_is_taken_is_warned_about_once(
         (d / "sp" / "brain.md").write_text("---\ndescription: Think.\n---\nThink.\n")
     env = LocalExecEnv(str(tmp_path))
     tiers = [(str(user_dir), 1), (str(project_dir), 2)]
-    with caplog.at_level(logging.WARNING, logger="noeta.plugins.skills.registry"):
+    with caplog.at_level(logging.WARNING, logger="memex_code.plugins.skills.registry"):
         for _ in range(2):
             reg = await load_registry(env, tiers, commands={d for d, _ in tiers})
             assert reg.get("sp:brain") is not None
@@ -1143,7 +1143,7 @@ async def test_an_unknown_slash_command_gets_claude_codes_note(h: Harness) -> No
     # A front end with no person at it passes ``/name`` on as typed; nothing
     # answers to it, so the model is told it did not run (Claude Code's
     # ``unknown_command_fallback``), with the nearest command.
-    from noeta.plugins.skills.extension import UNKNOWN_COMMAND, UNKNOWN_COMMAND_RULE
+    from memex_code.plugins.skills.extension import UNKNOWN_COMMAND, UNKNOWN_COMMAND_RULE
     write_skill(skills_dir(h), "deploy", "Ships it.")
     h.provider.add(reply("ok"), reply("again"))
     tid = await h.start(agent(), goal="/deplyo the app")
@@ -1231,7 +1231,7 @@ async def test_a_skill_edited_mid_turn_is_seen_on_this_machine_and_through_the_e
 
 def test_the_local_fingerprint_follows_skill_files_and_ends_at_a_cycle(
         tmp_path: Path) -> None:
-    from noeta.plugins.skills.extension import local_fingerprint
+    from memex_code.plugins.skills.extension import local_fingerprint
 
     root = tmp_path / "skills"
     write_skill(root, "deploy", "Ship.")
@@ -1256,7 +1256,7 @@ def test_the_local_fingerprint_sees_a_file_anywhere_below_a_skill(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """As the remote look (``find`` over the whole tree) does; a directory
     listed before and not changed since is not listed again."""
-    import noeta.plugins.skills.extension as skills
+    import memex_code.plugins.skills.extension as skills
 
     root = tmp_path / "skills"
     write_skill(root, "deploy", "Ship.")

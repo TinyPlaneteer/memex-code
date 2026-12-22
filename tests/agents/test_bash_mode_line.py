@@ -12,13 +12,13 @@ from typing import Any
 
 import pytest
 
-from noeta.agents import default_agents
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.runner import Runtime
-from noeta.core.types import Message, ModelRequest, ModelResponse, Text, ToolUse, Usage
-from noeta.toolkit.interactive import BASH_MODE_KEY
+from memex_code.agents import default_agents
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.runner import Runtime
+from memex_code.core.types import Message, ModelRequest, ModelResponse, Text, ToolUse, Usage
+from memex_code.toolkit.interactive import BASH_MODE_KEY
 
 BANG = "suggest they type `! <command>` in the prompt"
 HEADING = "# Session-specific guidance"

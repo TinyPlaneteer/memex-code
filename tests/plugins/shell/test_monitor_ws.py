@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from noeta.core.tool import ToolContext
-from noeta.plugins.shell import Registry, Shell
-from noeta.plugins.shell.websocket import parse_ws, run_ws
+from memex_code.core.tool import ToolContext
+from memex_code.plugins.shell import Registry, Shell
+from memex_code.plugins.shell.websocket import parse_ws, run_ws
 from tests.plugins.shell.test_background_tools import Harness, text
 
 GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
@@ -147,7 +147,7 @@ async def test_monitor_streams_a_websocket(tmp_path: Path,
 
 async def test_monitor_keeps_to_the_sandbox_network_rules(
         tmp_path: Path, server: Callable[[Script], Awaitable[str]]) -> None:
-    from noeta.toolkit.sandbox import SandboxSettings
+    from memex_code.toolkit.sandbox import SandboxSettings
     from tests.plugins.shell.test_sandbox import FakeSandbox
 
     connected: list[bool] = []

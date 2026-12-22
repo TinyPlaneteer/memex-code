@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from noeta.plugins.permissions import Permissions
-from noeta.toolkit.permission_rules import (
+from memex_code.plugins.permissions import Permissions
+from memex_code.toolkit.permission_rules import (
     RuleContext,
     format_rule,
     match,
@@ -158,7 +158,7 @@ def test_a_lookup_is_not_a_run() -> None:
 
 
 def test_auto_mode_ignores_rules_that_run_project_scripts() -> None:
-    from noeta.plugins.permissions.policy import bypasses_classifier
+    from memex_code.plugins.permissions.policy import bypasses_classifier
 
     def drops(text: str) -> bool:
         return bypasses_classifier(parse_rule(text))

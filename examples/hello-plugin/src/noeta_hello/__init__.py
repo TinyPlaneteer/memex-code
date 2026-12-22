@@ -15,7 +15,7 @@ It shows the parts most plugins use:
 * arguments, from an agent file (``- hello: {greeting: Hi}``) or
   ``config.toml`` (``[plugins.hello] greeting = "Hi"``).
 
-``pyproject.toml`` registers it under the ``noeta.plugins`` entry point
+``pyproject.toml`` registers it under the ``memex_code.plugins`` entry point
 group as ``hello``; that is all noeta needs to find it. (Copied into
 ``~/.noeta/plugins/hello/`` it works too, without packaging; it joins an
 agent through ``add_plugins``, as it sets no ``add_to``.)
@@ -26,7 +26,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from noeta import (
+from memex_code import (
     Command,
     CommandContext,
     Extension,

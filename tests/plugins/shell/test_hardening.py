@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import pytest
 
-from noeta.plugins.shell.hardening import DEFAULT_SHELL_RULES, HardeningRule, matching_rule
-from noeta.toolkit.shell import parse_argv
+from memex_code.plugins.shell.hardening import DEFAULT_SHELL_RULES, HardeningRule, matching_rule
+from memex_code.toolkit.shell import parse_argv
 
 _RULES = DEFAULT_SHELL_RULES
 

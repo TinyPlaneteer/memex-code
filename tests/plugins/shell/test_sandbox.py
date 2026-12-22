@@ -15,17 +15,17 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs import sandbox as sb
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.core.events import ExtensionRecorded, Say
-from noeta.core.extension import TaskView
-from noeta.core.loop.state import TaskState
-from noeta.core.tool import ToolContext
-from noeta.plugins.shell import Registry, Shell
-from noeta.plugins.shell.bash import BashTool
-from noeta.plugins.shell.sandbox import SANDBOX_OFF
-from noeta.plugins.shell.state import SANDBOX_KIND, ShellState, reduce_shell
-from noeta.toolkit.sandbox import SandboxSettings
+from memex_code.backends.execenvs import sandbox as sb
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.core.events import ExtensionRecorded, Say
+from memex_code.core.extension import TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.core.tool import ToolContext
+from memex_code.plugins.shell import Registry, Shell
+from memex_code.plugins.shell.bash import BashTool
+from memex_code.plugins.shell.sandbox import SANDBOX_OFF
+from memex_code.plugins.shell.state import SANDBOX_KIND, ShellState, reduce_shell
+from memex_code.toolkit.sandbox import SandboxSettings
 from tests.plugins.conftest import Harness, text_of
 
 

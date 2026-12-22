@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from noeta.plugins.fs import NotebookEditTool, ReadTool, WriteTool
+from memex_code.plugins.fs import NotebookEditTool, ReadTool, WriteTool
 from tests.plugins.conftest import Harness, text_of
 
 

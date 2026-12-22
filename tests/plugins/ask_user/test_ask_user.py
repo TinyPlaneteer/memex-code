@@ -10,12 +10,12 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.events import ToolFinished
-from noeta.host.pending import pending
-from noeta.host.questions import answer_question, answer_text, clarify_message, typed_one
-from noeta.plugins.ask_user import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.events import ToolFinished
+from memex_code.host.pending import pending
+from memex_code.host.questions import answer_question, answer_text, clarify_message, typed_one
+from memex_code.plugins.ask_user import (
     DECLINED_WITH_MESSAGE,
     INPUT_SCHEMA,
     SINGLE_OPTION_ERROR,
@@ -23,8 +23,8 @@ from noeta.plugins.ask_user import (
     AskUser,
     validate_questions,
 )
-from noeta.plugins.permissions import Permissions
-from noeta.testing import ScriptedProvider, reply
+from memex_code.plugins.permissions import Permissions
+from memex_code.testing import ScriptedProvider, reply
 from tests.plugins.permissions.helpers import Fake, agent, events, runtime
 
 
@@ -230,9 +230,9 @@ async def test_an_answer_with_nothing_in_it_says_so(store: SqliteStore) -> None:
 def test_offered_only_where_a_question_can_be_answered() -> None:
     """Claude Code's ``isEnabled``: off in a non-interactive session unless a
     permission prompt tool answers; children inherit the say."""
-    from noeta.core.extension import TaskView
-    from noeta.core.loop.state import TaskState
-    from noeta.plugins.ask_user import AskUser
+    from memex_code.core.extension import TaskView
+    from memex_code.core.loop.state import TaskState
+    from memex_code.plugins.ask_user import AskUser
 
     plugin = AskUser()
 
@@ -255,7 +255,7 @@ async def test_a_question_asked_before_the_task_stopped_asking_still_takes_its_a
     """A task parked on a question, then resumed by a headless run that
     answers no prompts (``AskUserQuestion`` no longer offered): the answer
     still reaches the call, and the tool is not offered afterwards."""
-    from noeta.core.loop.state import CONFIG_SIGNAL
+    from memex_code.core.loop.state import CONFIG_SIGNAL
 
     provider = ScriptedProvider([reply("", ("AskUserQuestion", {"questions": [q()]})),
                                  reply("thanks")])

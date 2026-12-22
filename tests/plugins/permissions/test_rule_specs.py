@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from noeta.plugins.permissions.rule_specs import rule_spec_from_command, rule_spec_text
-from noeta.toolkit.permission_rules import shell_rule_matches
+from memex_code.plugins.permissions.rule_specs import rule_spec_from_command, rule_spec_text
+from memex_code.toolkit.permission_rules import shell_rule_matches
 
 
 @pytest.mark.parametrize(("command", "rule"), [

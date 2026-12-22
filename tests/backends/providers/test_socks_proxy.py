@@ -9,9 +9,9 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.providers.anthropic import AnthropicProvider
-from noeta.backends.providers.openai_compat import OpenAICompatProvider
-from noeta.backends.providers.openai_responses import OpenAIResponsesProvider
+from memex_code.backends.providers.anthropic import AnthropicProvider
+from memex_code.backends.providers.openai_compat import OpenAICompatProvider
+from memex_code.backends.providers.openai_responses import OpenAIResponsesProvider
 
 URL = "https://models.example.com"
 ADAPTERS: list[Callable[[], Any]] = [

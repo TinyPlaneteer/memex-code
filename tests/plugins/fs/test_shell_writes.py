@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from noeta.plugins.fs.shell_writes import WRITE_MARKERS
+from memex_code.plugins.fs.shell_writes import WRITE_MARKERS
 from tests.plugins.fs.test_shell_reads import Formatter, Scenario, Step, _bash, _edit, _notes
 
 

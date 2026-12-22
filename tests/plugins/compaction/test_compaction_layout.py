@@ -12,13 +12,13 @@ from pathlib import Path
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.events import Compacted
-from noeta.core.types import Message, ModelRequest, ModelResponse
-from noeta.plugins.compaction import Compaction
-from noeta.plugins.environment import Environment, date_line
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.events import Compacted
+from memex_code.core.types import Message, ModelRequest, ModelResponse
+from memex_code.plugins.compaction import Compaction
+from memex_code.plugins.environment import Environment, date_line
 
 from ._harness import Model, Probe, answer, call, run, runtime
 from .test_compaction_runtime import SMALL, big_call
@@ -132,7 +132,7 @@ class _Write(Probe):
 
 async def test_the_auto_mode_note_waits_for_new_input_after_a_compaction(
         store: SqliteStore) -> None:
-    from noeta.plugins.permissions import Permissions
+    from memex_code.plugins.permissions import Permissions
 
     a = Agent(name="a", model="claude-opus-5-5", tools=[_Safe(), _Shell(), _Write()],
               extensions=(Permissions(mode="auto"), Compaction(auto_compact_window=SMALL)))

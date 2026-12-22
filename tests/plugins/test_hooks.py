@@ -12,24 +12,24 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.errors import ContextOverflow
-from noeta.core.events import Compacted, ExtensionRecorded, ToolFinished, Waiting
-from noeta.core.extension import Extension, TaskView
-from noeta.core.loop.state import fold
-from noeta.core.runner import Runtime
-from noeta.core.tool import Tool, ToolContext, ToolOutput, text_output
-from noeta.plugins.compaction.transcript import full_conversation
-from noeta.plugins.fs import FileTools
-from noeta.plugins.hooks import Hooks, parse_hooks
-from noeta.plugins.hooks.config import HookCommand
-from noeta.plugins.hooks.runners import OUTPUT_CAP, run_command
-from noeta.plugins.markdown_commands import MarkdownCommands
-from noeta.plugins.skills import Skills
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.errors import ContextOverflow
+from memex_code.core.events import Compacted, ExtensionRecorded, ToolFinished, Waiting
+from memex_code.core.extension import Extension, TaskView
+from memex_code.core.loop.state import fold
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import Tool, ToolContext, ToolOutput, text_output
+from memex_code.plugins.compaction.transcript import full_conversation
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.hooks import Hooks, parse_hooks
+from memex_code.plugins.hooks.config import HookCommand
+from memex_code.plugins.hooks.runners import OUTPUT_CAP, run_command
+from memex_code.plugins.markdown_commands import MarkdownCommands
+from memex_code.plugins.skills import Skills
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def _no_sleep(_: float) -> None:

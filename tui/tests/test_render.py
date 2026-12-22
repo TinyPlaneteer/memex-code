@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from noeta.core.types import ToolUse
-from noeta_tui import render
+from memex_code.core.types import ToolUse
+from memex_code_tui import render
 
 DIFF = """--- a/calc.py
 +++ b/calc.py
@@ -107,7 +107,7 @@ def test_context_left_warns_only_near_the_point_it_counts_to() -> None:
 
 
 def _inline_text(markdown: str) -> str:
-    from noeta_tui.widgets import _markdown_parser
+    from memex_code_tui.widgets import _markdown_parser
 
     return "".join(child.content for block in _markdown_parser().parse(markdown)
                    if block.type == "inline" for child in block.children or ()
@@ -128,7 +128,7 @@ def test_a_link_shows_its_address() -> None:
 
 
 def test_a_finished_reply_reads_as_text_and_tables_keep_their_styles() -> None:
-    from noeta_tui import reply
+    from memex_code_tui import reply
 
     found = reply.parts("# Plan\n\nDo **this** with `x`.\n\n- one\n- two\n\n"
                         "| a | b |\n|---|---|\n| **bold** | `code` |\n\n```py\nx = 1\n```")

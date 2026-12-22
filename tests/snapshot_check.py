@@ -1,5 +1,5 @@
 """Fold a loaded task's log both ways and compare: from the start, and from
-a snapshot (``noeta.core.snapshots``) taken at several seqs plus the events
+a snapshot (``memex_code.core.snapshots``) taken at several seqs plus the events
 after it. Run on every load in the test suite (``tests/conftest.py``)."""
 
 from __future__ import annotations
@@ -7,8 +7,8 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
-from noeta.core import snapshots
-from noeta.core.loop.state import TaskState, fold, new_state
+from memex_code.core import snapshots
+from memex_code.core.loop.state import TaskState, fold, new_state
 
 #: Split points tried per loaded log (spread over it, ends included).
 SPLITS = 6

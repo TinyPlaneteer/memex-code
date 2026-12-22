@@ -8,12 +8,12 @@ from typing import Annotated, Literal
 
 import pytest
 
-from noeta import Agent, Runtime, ToolContext, function_tool
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.events import ToolFinished
-from noeta.core.extension import ToolSet
-from noeta.testing import ScriptedProvider, reply
+from memex_code import Agent, Runtime, ToolContext, function_tool
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.events import ToolFinished
+from memex_code.core.extension import ToolSet
+from memex_code.testing import ScriptedProvider, reply
 
 
 @function_tool(read_only=True)

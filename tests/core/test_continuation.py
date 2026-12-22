@@ -9,16 +9,16 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import TaskEnded, Waiting
-from noeta.core.loop.state import CONTINUED_CALL, STARTED_CALL, Call, TaskState, continued
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.core.types import Message, Text, ToolResult, ToolUse, user
-from noeta.plugins.compaction.transcript import full_conversation
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import TaskEnded, Waiting
+from memex_code.core.loop.state import CONTINUED_CALL, STARTED_CALL, Call, TaskState, continued
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.core.types import Message, Text, ToolResult, ToolUse, user
+from memex_code.plugins.compaction.transcript import full_conversation
+from memex_code.testing import ScriptedProvider, reply
 
 
 @pytest.fixture
@@ -232,7 +232,7 @@ def test_the_persons_prompt_is_named_after_a_compaction_and_not_carried() -> Non
     """``prompt_seq``: the person's newest message (not a tool result, not
     a notice), kept when a compaction summarizes it (a checkpoint keys its
     saves by it); a continued task starts at 0, its carried messages at 0."""
-    from noeta.core.events import (
+    from memex_code.core.events import (
         Compacted,
         InboxItem,
         InputTaken,
@@ -241,8 +241,8 @@ def test_the_persons_prompt_is_named_after_a_compaction_and_not_carried() -> Non
         Say,
         ToolFinished,
     )
-    from noeta.core.loop.state import fold
-    from noeta.core.types import ModelResponse
+    from memex_code.core.loop.state import fold
+    from memex_code.core.types import ModelResponse
 
     def rec(seq: int, event: Any) -> Recorded:
         return Recorded(seq=seq, at=0.0, event=event)

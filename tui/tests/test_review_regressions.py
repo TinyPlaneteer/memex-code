@@ -14,19 +14,19 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.errors import Transient
-from noeta.core.events import Answer, Say, ToolFinished
-from noeta.core.extension import Ask, Command, CommandContext, Extension, TaskView
-from noeta.core.questions import ask, read_answer
-from noeta.core.tool import Park, Tool, ToolContext, ToolOutput, text_output
-from noeta.core.types import Delta, ModelRequest, ModelResponse, ToolUse
-from noeta.host.local import LocalApp, UnknownAgent
-from noeta.plugins.ask_user import AskUser
-from noeta.testing import ScriptedProvider, reply
-from noeta_tui.app import NoetaApp
-from noeta_tui.widgets import ApprovalCard, AssistantMessage, Notice, QuestionCard, UserMessage
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.errors import Transient
+from memex_code.core.events import Answer, Say, ToolFinished
+from memex_code.core.extension import Ask, Command, CommandContext, Extension, TaskView
+from memex_code.core.questions import ask, read_answer
+from memex_code.core.tool import Park, Tool, ToolContext, ToolOutput, text_output
+from memex_code.core.types import Delta, ModelRequest, ModelResponse, ToolUse
+from memex_code.host.local import LocalApp, UnknownAgent
+from memex_code.plugins.ask_user import AskUser
+from memex_code.testing import ScriptedProvider, reply
+from memex_code_tui.app import NoetaApp
+from memex_code_tui.widgets import ApprovalCard, AssistantMessage, Notice, QuestionCard, UserMessage
 
 from support import settle, shown
 
@@ -250,7 +250,7 @@ async def test_tui_is_not_left_busy_when_the_turn_ends_before_the_send_returns(
 async def test_tui_shows_only_the_cores_retries(tmp_path: Path) -> None:
     """A plugin's record named like a core one (the hooks plugin's
     ``retry``) is not shown as the model being retried."""
-    from noeta.core.extension import Extension
+    from memex_code.core.extension import Extension
 
     class Recorder(Extension):
         name = "hooks"
@@ -339,8 +339,8 @@ async def test_tui_status_cost_counts_the_whole_tree(tmp_path: Path) -> None:
     """The status bar's cost is ``/cost``'s: sub-agents' calls count too."""
     from textual.widgets import Static
 
-    from noeta.core.types import Usage
-    from noeta.host.usage import tree_usage
+    from memex_code.core.types import Usage
+    from memex_code.host.usage import tree_usage
 
     million = Usage(uncached=1_000_000, output=0)
     provider = ScriptedProvider([reply("", ("Task", {}), usage=million),

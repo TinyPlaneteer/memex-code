@@ -16,15 +16,15 @@ pytest.importorskip("acp")
 import acp
 from acp import schema
 
-from noeta.backends.providers.listing import ListedModel
-from noeta.backends.providers.routing import Endpoint, ProviderRouter
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core import models
-from noeta.core.agent import Agent
-from noeta.host.acp import NoetaAcpAgent
-from noeta.host.local import LocalApp
-from noeta.host.stream_json import HeadlessOptions, StreamJson, drive
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.providers.listing import ListedModel
+from memex_code.backends.providers.routing import Endpoint, ProviderRouter
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core import models
+from memex_code.core.agent import Agent
+from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.local import LocalApp
+from memex_code.host.stream_json import HeadlessOptions, StreamJson, drive
+from memex_code.testing import ScriptedProvider, reply
 from tests.host.test_stream_json import Client
 
 GATEWAY_MODEL = "deepseek-chat"

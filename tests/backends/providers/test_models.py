@@ -1,4 +1,4 @@
-"""The provider-neutral model catalog (:mod:`noeta.core.models`): shipped rows,
+"""The provider-neutral model catalog (:mod:`memex_code.core.models`): shipped rows,
 aliases, pricing, the operator extension overlay and the conservative limits
 an unknown model gets."""
 
@@ -11,8 +11,8 @@ from typing import Any
 
 import pytest
 
-from noeta.core import models
-from noeta.core.models import (
+from memex_code.core import models
+from memex_code.core.models import (
     ALIASES,
     CATALOG,
     UNKNOWN_MODEL_CONTEXT_WINDOW,
@@ -26,7 +26,7 @@ from noeta.core.models import (
     register_models,
     resolve_alias,
 )
-from noeta.core.types import Usage
+from memex_code.core.types import Usage
 
 #: A neutral stand-in for an internal gateway routing name — carries no vendor
 #: prefix, so nothing about it is inferable from the id.
@@ -337,7 +337,7 @@ def test_find_spec_unknown_model_is_none() -> None:
 def _price_warnings(caplog: pytest.LogCaptureFixture, model: str, usage: Usage, *,
                     budgeted: bool = False) -> list[tuple[int, str]]:
     caplog.clear()
-    with caplog.at_level(logging.INFO, logger="noeta.core.models"):
+    with caplog.at_level(logging.INFO, logger="memex_code.core.models"):
         price(model, usage, budgeted=budgeted)
         price(model, usage, budgeted=budgeted)
     return [(r.levelno, r.getMessage()) for r in caplog.records if model in r.getMessage()]
@@ -397,8 +397,8 @@ def test_models_module_import_diet() -> None:
     src = inspect.getsource(models)
     for line in src.splitlines():
         line = line.strip()
-        if line.startswith(("from noeta", "import noeta")):
-            assert line == "from noeta.core.types import Usage", line
+        if line.startswith(("from memex_code", "import memex_code")):
+            assert line == "from memex_code.core.types import Usage", line
 
 
 # ---------------------------------------------------------------------------
@@ -418,7 +418,7 @@ def test_model_limits_resolves_alias() -> None:
 def test_model_limits_unknown_model_is_conservative_and_warns_once(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    with caplog.at_level(logging.WARNING, logger="noeta.core.models"):
+    with caplog.at_level(logging.WARNING, logger="memex_code.core.models"):
         first = model_limits("no-such-model")
         second = model_limits("no-such-model")
     assert first == second == (128_000, 16_384)
@@ -429,7 +429,7 @@ def test_model_limits_unknown_model_is_conservative_and_warns_once(
 
 def test_model_limits_registered_row_does_not_warn(caplog: pytest.LogCaptureFixture) -> None:
     register_models({GATEWAY_ID: _gateway_spec()})
-    with caplog.at_level(logging.WARNING, logger="noeta.core.models"):
+    with caplog.at_level(logging.WARNING, logger="memex_code.core.models"):
         assert model_limits(GATEWAY_ID) == (1_000_000, 128_000)
     assert not caplog.records
 
@@ -466,7 +466,7 @@ def test_unpriced_extension_row_says_so_once_and_charges_zero(
 ) -> None:
     register_models({GATEWAY_ID: _gateway_spec()})
     usage = Usage(uncached=1_000_000)
-    with caplog.at_level(logging.INFO, logger="noeta.core.models"):
+    with caplog.at_level(logging.INFO, logger="memex_code.core.models"):
         assert price(GATEWAY_ID, usage) == 0.0
         assert price(GATEWAY_ID, usage) == 0.0
     unpriced = [r for r in caplog.records if "no price is known" in r.getMessage()]
@@ -576,8 +576,8 @@ def test_unknown_family_refuses() -> None:
 
 
 def test_a_third_party_family_registers_with_no_anthropic_or_openai_conventions() -> None:
-    from noeta.backends.providers.openai_compat import _output_cap_key
-    from noeta.plugins.environment import render_attribution
+    from memex_code.backends.providers.openai_compat import _output_cap_key
+    from memex_code.plugins.environment import render_attribution
 
     register_models({GATEWAY_ID: _gateway_spec(vendor="gemini", display_name="Gemini X")})
     assert model_family(GATEWAY_ID) == "gemini"

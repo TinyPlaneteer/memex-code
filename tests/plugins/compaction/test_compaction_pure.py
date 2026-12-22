@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import pytest
 
-from noeta.core.errors import ContextOverflow, Fatal
-from noeta.core.types import (
+from memex_code.core.errors import ContextOverflow, Fatal
+from memex_code.core.types import (
     Image,
     Message,
     ModelRequest,
@@ -17,10 +17,10 @@ from noeta.core.types import (
     Usage,
     user,
 )
-from noeta.plugins.compaction import summary
-from noeta.plugins.compaction.estimate import IMAGE_TOKENS, messages_tokens, text_tokens
-from noeta.plugins.compaction.extension import Compaction, command_text
-from noeta.plugins.compaction.window import PERCENT_ENV, WINDOW_ENV, derive_window
+from memex_code.plugins.compaction import summary
+from memex_code.plugins.compaction.estimate import IMAGE_TOKENS, messages_tokens, text_tokens
+from memex_code.plugins.compaction.extension import Compaction, command_text
+from memex_code.plugins.compaction.window import PERCENT_ENV, WINDOW_ENV, derive_window
 
 # ------------------------------------------------------------------ window
 
@@ -116,7 +116,7 @@ def test_instruction_goes_into_the_last_user_message() -> None:
 
 
 def test_a_trailing_system_turn_stays_after_the_instruction() -> None:
-    from noeta.core.types import system_message
+    from memex_code.core.types import system_message
 
     history = [user("read it", origin="human"), system_message("<total_tokens>9</total_tokens>")]
     req = summary.summary_request(_main(), history, "SUMMARIZE")
@@ -238,7 +238,7 @@ def test_the_context_is_the_last_usage_plus_what_came_after() -> None:
     """Claude Code's estimate: the newest reply's reported usage anchors it;
     the character estimate (which over-counts CJK text) is used only while
     no reply has reported usage."""
-    from noeta.core.loop.state import TaskState
+    from memex_code.core.loop.state import TaskState
 
     cjk = "压缩" * 5_000  # 10,000 estimated tokens
     messages = [user(cjk), Message(role="assistant", content=[Text(text="ok")]), user("more")]
@@ -262,7 +262,7 @@ def test_restore_candidates_follow_the_read_state_a_compaction_resets() -> None:
     """Claude Code clears its read-file state at a compaction and refills
     it with the files restored in full: a file touched before the previous
     compaction comes back only if that compaction restored it."""
-    from noeta.plugins.compaction.restore import recent_files
+    from memex_code.plugins.compaction.restore import recent_files
 
     history = [user("go"), *_read("a", "/w/old.txt"), *_read("b", "/w/big.txt"),
                *_read("c", "/w/kept.txt"), *_read("d", "/w/new.txt"), user("next")]
@@ -280,8 +280,8 @@ def test_files_the_conversation_carries_anyway_are_not_restored() -> None:
     resident gives again (start and nested), the memory index and the plan
     file stay out; a nested ``NOETA.md`` that was never shown is restored like
     any file."""
-    from noeta.plugins.compaction.extension import _carried_files
-    from noeta.plugins.compaction.restore import recent_files
+    from memex_code.plugins.compaction.extension import _carried_files
+    from memex_code.plugins.compaction.restore import recent_files
 
     class Plan:
         plan = {"path": "/home/p/plans/plan.md"}
@@ -316,8 +316,8 @@ def test_files_a_shell_command_showed_are_restored_too() -> None:
     printed of a file (``cat``, ``head``, ``sed -n`` ...), so a compaction
     restores it like a ``Read``; relative paths are taken from the task's
     directory."""
-    from noeta.plugins.compaction.restore import recent_files
-    from noeta.toolkit.shell import NO_OUTPUT
+    from memex_code.plugins.compaction.restore import recent_files
+    from memex_code.toolkit.shell import NO_OUTPUT
 
     history = [user("go"), *_read("a", "/w/read.txt"),
                *_shell("b", "cat skills/x/SKILL.md"),
@@ -335,7 +335,7 @@ def test_a_relative_path_a_command_showed_is_taken_from_where_it_ran() -> None:
     """``cd frontend`` then ``cat package.json``: the restore reads
     ``frontend/package.json`` (from the file tools' record of the call, else
     the shell's directory), never the one in the task's directory."""
-    from noeta.plugins.compaction.restore import recent_files
+    from memex_code.plugins.compaction.restore import recent_files
 
     history = [user("go"), *_shell("a", "cd frontend", ""),
                *_shell("b", "cat package.json"), user("next")]
@@ -348,9 +348,9 @@ def test_a_relative_path_a_command_showed_is_taken_from_where_it_ran() -> None:
 
 
 def test_the_restore_finds_the_shell_directory_and_the_calls_by_name() -> None:
-    from noeta.plugins.fs.state import FileRead, FsState
-    from noeta.plugins.shell.state import ShellState
-    from noeta.toolkit.plugin_records import files_shown_by_commands, shell_cwd
+    from memex_code.plugins.fs.state import FileRead, FsState
+    from memex_code.plugins.shell.state import ShellState
+    from memex_code.toolkit.plugin_records import files_shown_by_commands, shell_cwd
 
     ext = {"shell": ShellState(cwd="/w/frontend"),
            "fs": FsState(reads={"/w/a": FileRead(digest="d"),
@@ -365,7 +365,7 @@ def test_the_fallback_summarize_request() -> None:
     """Claude Code's fallback call: its own plain system prompt, only
     ``Read``, images as ``[image]`` (in tool results too), no cache marks;
     the conversation and the rest of the request as the first call's."""
-    from noeta.core.types import SystemPart, ToolSpec
+    from memex_code.core.types import SystemPart, ToolSpec
     pic = Image(media_type="image/png", data=b"x")
     first = ModelRequest(
         model="m", system=[SystemPart(text="main", cache=True)],
@@ -389,7 +389,7 @@ def test_the_fallback_summarize_request() -> None:
 def test_the_fallback_call_offers_tool_search_and_mcp_tools_when_searching() -> None:
     """Claude Code's fallback offers ToolSearch and every MCP tool besides
     Read when tool search is on, and only Read otherwise."""
-    from noeta.core.types import ToolSpec
+    from memex_code.core.types import ToolSpec
 
     def spec(name: str) -> ToolSpec:
         return ToolSpec(name=name, description="", input_schema={})

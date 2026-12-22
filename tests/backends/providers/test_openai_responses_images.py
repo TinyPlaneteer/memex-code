@@ -10,8 +10,8 @@ import base64
 import pytest
 import respx
 
-from noeta.core.errors import Fatal
-from noeta.core.types import Image, Message, Text, ToolResult
+from memex_code.core.errors import Fatal
+from memex_code.core.types import Image, Message, Text, ToolResult
 from tests.backends.providers._responses_helpers import (
     JPEG_BYTES,
     PNG_BYTES,

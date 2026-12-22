@@ -9,15 +9,15 @@ from pathlib import Path
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.errors import RequestStale
-from noeta.core.events import Compacted, ExtensionRecorded, ModelCalled, ModelReplied
-from noeta.core.extension import Extension, TaskView
-from noeta.core.runner import Runtime
-from noeta.core.types import ModelRequest
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.errors import RequestStale
+from memex_code.core.events import Compacted, ExtensionRecorded, ModelCalled, ModelReplied
+from memex_code.core.extension import Extension, TaskView
+from memex_code.core.runner import Runtime
+from memex_code.core.types import ModelRequest
+from memex_code.testing import ScriptedProvider, reply
 
 
 class CompactMidStep(Extension):

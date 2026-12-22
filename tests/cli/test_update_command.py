@@ -14,9 +14,9 @@ import httpx
 import pytest
 import respx
 
-import noeta.cli.main as cli
-import noeta.host.stream_json as stream_json
-from noeta.cli import service_command, update_command
+import memex_code.cli.main as cli
+import memex_code.host.stream_json as stream_json
+from memex_code.cli import service_command, update_command
 
 RECEIPT = """\
 [tool]
@@ -77,7 +77,7 @@ def test_a_uv_tool_install_is_reinstalled_with_its_extras_and_with(
         "--with", "socksio", "--with", "rich[jupyter]>=13",
         "--with", "mytool @ git+https://example.com/mytool.git",
         "--python", "3.12", "--default-index", "https://pypi.org/simple"]
-    assert ran.commands[1] == [sys.executable, "-m", "noeta.cli.main", "--version"]
+    assert ran.commands[1] == [sys.executable, "-m", "memex_code.cli.main", "--version"]
     out = capsys.readouterr().out
     assert "memex update: 1.1.0 -> 1.2.0" in out and "memex update: now at 1.2.0" in out
 

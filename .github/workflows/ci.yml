@@ -58,7 +58,7 @@ jobs:
         run: make check
 
   docker:
-    # deploy/Dockerfile builds and its noeta starts; the image is never pushed.
+    # deploy/Dockerfile builds and its memex_code starts; the image is never pushed.
     name: docker image (build only)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -66,13 +66,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build deploy/Dockerfile
-        run: docker build -f deploy/Dockerfile -t noeta:ci .
+        run: docker build -f deploy/Dockerfile -t memex_code:ci .
 
       - name: Smoke test
         run: |
-          docker run --rm noeta:ci --version
-          docker run --rm noeta:ci worker --help
-          docker run --rm noeta:ci serve --help
+          docker run --rm memex_code:ci --version
+          docker run --rm memex_code:ci worker --help
+          docker run --rm memex_code:ci serve --help
 
       - name: Compose file is valid
         run: |

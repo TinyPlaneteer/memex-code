@@ -13,14 +13,14 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.images import MAX_BASE64_BYTES, MAX_HEIGHT, MAX_WIDTH, base64_size
-from noeta.core.types import Image, Message, Text
-from noeta.host.local import LocalApp
-from noeta.host.stream_json import HeadlessOptions, StreamJson, drive
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.images import MAX_BASE64_BYTES, MAX_HEIGHT, MAX_WIDTH, base64_size
+from memex_code.core.types import Image, Message, Text
+from memex_code.host.local import LocalApp
+from memex_code.host.stream_json import HeadlessOptions, StreamJson, drive
+from memex_code.testing import ScriptedProvider, reply
 from tests.images import png
 
 PIL = pytest.importorskip("PIL.Image")
@@ -58,8 +58,8 @@ def local(tmp_path: Path, provider: ScriptedProvider) -> LocalApp:
 async def test_an_oversized_image_over_http_is_fitted(tmp_path: Path) -> None:
     pytest.importorskip("starlette")
     uvicorn = pytest.importorskip("uvicorn")
-    from noeta.host.http import create_app
-    from noeta.host.remote import RemoteClient
+    from memex_code.host.http import create_app
+    from memex_code.host.remote import RemoteClient
 
     big = noisy_png(2600, 1100)
     assert base64_size(len(big)) > MAX_BASE64_BYTES

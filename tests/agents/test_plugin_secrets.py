@@ -9,9 +9,9 @@ from typing import Any
 
 import pytest
 
-from noeta.agents.agent_files import build_agents, parse_agent_file, resolve_secrets
-from noeta.core import registry
-from noeta.core.extension import Extension
+from memex_code.agents.agent_files import build_agents, parse_agent_file, resolve_secrets
+from memex_code.core import registry
+from memex_code.core.extension import Extension
 
 
 class Holder(Extension):

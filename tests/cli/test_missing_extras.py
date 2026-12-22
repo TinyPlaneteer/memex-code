@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from noeta.cli import main as cli
+from memex_code.cli import main as cli
 
 
 def _hide(monkeypatch: pytest.MonkeyPatch, *modules: str) -> None:
@@ -16,7 +16,7 @@ def _hide(monkeypatch: pytest.MonkeyPatch, *modules: str) -> None:
     the cached noeta modules that import it, so they import again."""
     for name in list(sys.modules):
         if name.startswith(tuple(f"{m}." for m in modules)) or name.startswith(
-                ("noeta.host.", "noeta.backends.stores.postgres")):
+                ("memex_code.host.", "memex_code.backends.stores.postgres")):
             module = sys.modules[name]
             parent, _, child = name.rpartition(".")
             if parent in sys.modules and getattr(sys.modules[parent], child, None) is module:
@@ -82,7 +82,7 @@ def test_another_missing_module_is_not_hidden(tmp_path: Path, monkeypatch: pytes
                                               capsys: pytest.CaptureFixture[str]) -> None:
     """Only the extras' own modules are translated; a bug importing
     something else is reported as the unexpected error it is."""
-    from noeta.cli import home_dir
+    from memex_code.cli import home_dir
 
     def broken(_argv: list[str]) -> None:
         raise ModuleNotFoundError("No module named 'nowhere'", name="nowhere")
@@ -96,14 +96,14 @@ def test_another_missing_module_is_not_hidden(tmp_path: Path, monkeypatch: pytes
 
 
 def test_the_terminal_ui_is_found_by_its_entry_point() -> None:
-    import noeta_tui
+    import memex_code_tui
 
-    assert cli.front_end("tui") is noeta_tui.run
+    assert cli.front_end("tui") is memex_code_tui.run
 
 
 def test_a_missing_terminal_ui_names_its_package(tmp_path: Path,
                                                  monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.core import registry
+    from memex_code.core import registry
 
     def missing(group: str, name: str) -> None:
         raise registry.UnknownName(f"no {group} entry point named {name!r}")

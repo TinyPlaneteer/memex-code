@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 dependencies = ["memex-code"]
 
 # Registered as a third-party provider would be, so `noeta serve` finds it by name.
-[project.entry-points."noeta.providers"]
+[project.entry-points."memex_code.providers"]
 web_e2e = "noeta_web_e2e:provider"
 
 [build-system]
@@ -17,4 +17,4 @@ build-backend = "hatchling.build"
 packages = ["src/noeta_web_e2e"]
 
 [tool.uv.sources]
-noeta = { path = "../../..", editable = true }
+memex-code = { path = "../../..", editable = true }

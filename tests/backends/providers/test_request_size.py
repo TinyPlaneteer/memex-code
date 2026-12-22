@@ -1,5 +1,5 @@
 """Requests stay under the provider's size limit
-(:mod:`noeta.backends.providers._request_size`): the oldest images give way
+(:mod:`memex_code.backends.providers._request_size`): the oldest images give way
 to a placeholder, a body still over the limit is never sent, and the failures
 name the sizes. The regression data is a real request's image sizes
 (``request_size_incident.json``): one letter per message (user, assistant,
@@ -15,7 +15,7 @@ from typing import Any
 import httpx
 import pytest
 
-from noeta.backends.providers._request_size import (
+from memex_code.backends.providers._request_size import (
     DEFAULT_MAX_REQUEST_BYTES,
     SEEN_PLACEHOLDER,
     UNSEEN_PLACEHOLDER,
@@ -24,11 +24,11 @@ from noeta.backends.providers._request_size import (
     fit_request,
     media_budget,
 )
-from noeta.backends.providers.anthropic import AnthropicProvider
-from noeta.backends.providers.openai_compat import OpenAICompatProvider
-from noeta.backends.providers.openai_responses import OpenAIResponsesProvider
-from noeta.core.errors import ContextOverflow, RequestTooLarge, Transient
-from noeta.core.types import (
+from memex_code.backends.providers.anthropic import AnthropicProvider
+from memex_code.backends.providers.openai_compat import OpenAICompatProvider
+from memex_code.backends.providers.openai_responses import OpenAIResponsesProvider
+from memex_code.core.errors import ContextOverflow, RequestTooLarge, Transient
+from memex_code.core.types import (
     Image,
     Message,
     ModelRequest,

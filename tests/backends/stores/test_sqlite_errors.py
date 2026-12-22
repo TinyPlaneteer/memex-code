@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from noeta.backends.stores._rows import SCHEMA_VERSION
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.errors import StoreUnavailable
-from noeta.core.events import TaskCreated
-from noeta.core.store import NewTask, Snapshot
+from memex_code.backends.stores._rows import SCHEMA_VERSION
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.errors import StoreUnavailable
+from memex_code.core.events import TaskCreated
+from memex_code.core.store import NewTask, Snapshot
 
 
 async def test_a_locked_database_is_store_unavailable(tmp_path: Path) -> None:

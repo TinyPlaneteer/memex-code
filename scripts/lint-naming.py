@@ -84,22 +84,22 @@ _SESSION_TOKEN = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
 #: Where the ban applies: the shipped package. ``tests/`` is deliberately out —
 #: a test harness stands in for a host, and a host may own the concept.
 SESSION_RULE_REL_DIRS: tuple[tuple[str, ...], ...] = (
-    ("noeta",),
+    ("memex_code",),
 )
-#: Wire names a protocol spells with the word, allowed only where noeta
+#: Wire names a protocol spells with the word, allowed only where memex_code
 #: speaks that protocol: Claude Code's hook events and their input field
 #: (the root task's id goes out as ``session_id``; InstructionsLoaded's
 #: ``load_reason`` value ``session_start``).
 SESSION_ALLOWED_IN: tuple[tuple[tuple[str, ...], frozenset[str]], ...] = (
-    (("noeta", "plugins", "hooks"),
+    (("memex_code", "plugins", "hooks"),
      frozenset({"SessionStart", "SessionEnd", "session_id", "session_start"})),
     # Claude Code's headless protocol: its messages' field and a control request.
-    (("noeta", "host", "stream_json.py"),
+    (("memex_code", "host", "stream_json.py"),
      frozenset({"session_id", "get_session_cost", "_on_get_session_cost"})),
-    (("noeta", "host", "_stream_json_control.py"),
+    (("memex_code", "host", "_stream_json_control.py"),
      frozenset({"get_session_cost", "_on_get_session_cost"})),
     # Claude Code's skill variable for the conversation's id (the root task's).
-    (("noeta", "plugins", "skills", "registry.py"), frozenset({"CLAUDE_SESSION_ID"})),
+    (("memex_code", "plugins", "skills", "registry.py"), frozenset({"CLAUDE_SESSION_ID"})),
 )
 
 

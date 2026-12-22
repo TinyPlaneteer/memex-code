@@ -17,10 +17,10 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs import local as local_mod
-from noeta.backends.execenvs.local import LocalExecEnv, send_group_signal
-from noeta.core.execenv import ExecEnv, FileStat, RunResult, stat_many
-from noeta.toolkit.local_env import OWN_SECRETS, child_env
+from memex_code.backends.execenvs import local as local_mod
+from memex_code.backends.execenvs.local import LocalExecEnv, send_group_signal
+from memex_code.core.execenv import ExecEnv, FileStat, RunResult, stat_many
+from memex_code.toolkit.local_env import OWN_SECRETS, child_env
 
 
 def _alive(pid: int) -> bool:
@@ -253,8 +253,8 @@ def test_child_env_drops_only_noetas_credentials(monkeypatch: pytest.MonkeyPatch
 def test_libpq_credentials_are_withheld_once_noetas_store_is_postgres(
         monkeypatch: pytest.MonkeyPatch) -> None:
     pytest.importorskip("psycopg")
-    from noeta.backends.stores.postgres import PostgresStore
-    from noeta.toolkit import local_env
+    from memex_code.backends.stores.postgres import PostgresStore
+    from memex_code.toolkit import local_env
 
     monkeypatch.setattr(local_env, "_withheld", set())
     monkeypatch.setenv("PGPASSWORD", "pw")

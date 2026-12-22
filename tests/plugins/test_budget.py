@@ -9,13 +9,13 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.events import ExtensionRecorded, ToolFinished
-from noeta.core.extension import Extension
-from noeta.plugins.budget import BudgetCaps
-from noeta.plugins.permissions import Permissions
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.events import ExtensionRecorded, ToolFinished
+from memex_code.core.extension import Extension
+from memex_code.plugins.budget import BudgetCaps
+from memex_code.plugins.permissions import Permissions
+from memex_code.testing import ScriptedProvider, reply
 from tests.plugins.permissions.helpers import Fake, agent, events, runtime
 
 
@@ -56,8 +56,8 @@ async def test_budget_caps_tool_calls_and_iterations(store: SqliteStore,
 async def test_the_usd_cap_counts_calls_outside_the_conversation(store: SqliteStore) -> None:
     """``max_cost_usd`` counts what ``/cost`` counts: a compaction's
     summarize calls (``spent`` records) too, not only the replies."""
-    from noeta.core import records as core_records
-    from noeta.core.types import Usage
+    from memex_code.core import records as core_records
+    from memex_code.core.types import Usage
 
     class Summarize(Extension):
         name = "summarize"

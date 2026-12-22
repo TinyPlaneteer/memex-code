@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from noeta.core.events import ExtensionRecorded
-from noeta.core.extension import TaskView
-from noeta.core.loop.state import TaskState
-from noeta.core.records import CORE
+from memex_code.core.events import ExtensionRecorded
+from memex_code.core.extension import TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.core.records import CORE
 
 
 async def _no_compaction(*_a: Any, **_k: Any) -> Any:

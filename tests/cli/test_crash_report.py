@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-import noeta.cli.main as cli
-from noeta.cli import home_dir
+import memex_code.cli.main as cli
+from memex_code.cli import home_dir
 
 
 @pytest.fixture(autouse=True)

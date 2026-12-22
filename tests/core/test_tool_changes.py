@@ -9,11 +9,11 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ToolFinished, ToolStarted
-from noeta.core.extension import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ToolFinished, ToolStarted
+from memex_code.core.extension import (
     Deny,
     Extension,
     Gate,
@@ -22,11 +22,11 @@ from noeta.core.extension import (
     ToolEntry,
     offer_tools,
 )
-from noeta.core.loop.state import TaskState
-from noeta.core.runner import Runtime
-from noeta.core.tool import Tool, ToolContext, ToolFlags, ToolOutput, text_output, tool_flags
-from noeta.core.types import ToolSpec, ToolUse
-from noeta.testing import ScriptedProvider, reply
+from memex_code.core.loop.state import TaskState
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import Tool, ToolContext, ToolFlags, ToolOutput, text_output, tool_flags
+from memex_code.core.types import ToolSpec, ToolUse
+from memex_code.testing import ScriptedProvider, reply
 
 
 class Fake:
@@ -220,7 +220,7 @@ def test_a_tool_name_two_plugins_offer_is_logged_and_the_first_wins(
 
     first, second = Fake("Clash"), Fake("Clash")
     view = TaskView(state=TaskState(), extensions=[Offers([first]), Other([second, Fake("Own")])])
-    with caplog.at_level("WARNING", logger="noeta.plugins"):
+    with caplog.at_level("WARNING", logger="memex_code.plugins"):
         assert view.find_tool("Clash") is first
         offer = offer_tools(view.extensions, view, None, ())
         offer_tools(view.extensions, view, None, ())

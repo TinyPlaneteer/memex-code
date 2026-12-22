@@ -10,10 +10,10 @@ from typing import Any
 
 import pytest
 
-from noeta.cli import config, home_dir, trust
-from noeta.cli.config import from_settings, load_settings, merge_plugin_settings
-from noeta.cli.settings_files import permission_arguments
-from noeta.plugins.web import Web
+from memex_code.cli import config, home_dir, trust
+from memex_code.cli.config import from_settings, load_settings, merge_plugin_settings
+from memex_code.cli.settings_files import permission_arguments
+from memex_code.plugins.web import Web
 
 
 @pytest.fixture
@@ -53,7 +53,7 @@ def test_an_unknown_top_level_key_warns_and_is_ignored(
         home: Path, caplog: pytest.LogCaptureFixture) -> None:
     (home / "config.toml").write_text(
         'model = "m"\napikey = "k"\n[agents.main]\nadd_plugins = []\n[plugins.web]\n')
-    with caplog.at_level("WARNING", logger="noeta.cli"):
+    with caplog.at_level("WARNING", logger="memex_code.cli"):
         s = load_settings()
     assert s.model == "m" and s.api_key != "k"
     assert [r.getMessage() for r in caplog.records] == [
@@ -145,7 +145,7 @@ def test_settings_files_layer_in_claude_codes_precedence(
 
 def test_trusting_a_project_applies_its_settings_files_at_once(
         home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.cli.main import trust_here
+    from memex_code.cli.main import trust_here
 
     project = home / "proj"
     (project / ".noeta").mkdir(parents=True)
@@ -175,7 +175,7 @@ def test_claude_codes_own_places_are_never_read(
     """noeta reads only its own places: a trusted project's ``.claude/``,
     ``CLAUDE.md`` and ``.mcp.json`` and the user's ``~/.claude/`` are left
     alone, even with consent to every project MCP server."""
-    from noeta.plugins.mcp.settings import read_servers
+    from memex_code.plugins.mcp.settings import read_servers
 
     user_home = tmp_path_factory.mktemp("user")
     monkeypatch.setenv("HOME", str(user_home))
@@ -217,8 +217,8 @@ def test_claude_codes_own_places_are_never_read(
 def test_sandbox_settings_merge_and_reach_the_env(home: Path) -> None:
     """``sandbox`` lists add up; a project may tighten the sandbox, never
     loosen it; the front end's tasks get a local env with it."""
-    from noeta.cli.settings_files import merge_sandbox
-    from noeta.core.loop.state import TaskState
+    from memex_code.cli.settings_files import merge_sandbox
+    from memex_code.core.loop.state import TaskState
 
     merged = merge_sandbox([
         ({"enabled": True, "allowUnsandboxedCommands": True, "bwrapPath": "/u/bwrap",
@@ -279,7 +279,7 @@ def test_serve_refuses_bypass_in_the_plugin_itself(
 
     import uvicorn
 
-    from noeta.cli import main
+    from memex_code.cli import main
 
     (home / "settings.json").write_text(json.dumps(
         {"permissions": {"defaultMode": "bypassPermissions"}}))
@@ -319,7 +319,7 @@ def test_secrets_noetas_config_hands_its_plugins_stay_out_of_commands(
         home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # A chat channel's shared secret in a command's environment would let an
     # injected command forge the chat app's requests.
-    from noeta.toolkit import local_env
+    from memex_code.toolkit import local_env
 
     monkeypatch.setattr(local_env, "_withheld", set())
     for name in ("CHAT_HOOK_TOKEN", "SEARCH_KEY", "HOOK_SECRET", "AGENT_SECRET", "GITHUB_TOKEN"):
@@ -368,7 +368,7 @@ def test_language_and_attribution_settings_reach_the_environment(home: Path) -> 
 
 
 def test_one_provider_config_is_unchanged(home: Path) -> None:
-    from noeta.backends.providers.anthropic import AnthropicProvider
+    from memex_code.backends.providers.anthropic import AnthropicProvider
 
     (home / "config.toml").write_text('model = "m"\nprovider = "anthropic"\napi_key = "k"\n')
     s = load_settings()
@@ -383,9 +383,9 @@ def test_one_provider_config_is_unchanged(home: Path) -> None:
 
 
 def test_provider_tables_route_models(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.backends.providers.anthropic import AnthropicProvider
-    from noeta.backends.providers.openai_compat import OpenAICompatProvider
-    from noeta.core import models
+    from memex_code.backends.providers.anthropic import AnthropicProvider
+    from memex_code.backends.providers.openai_compat import OpenAICompatProvider
+    from memex_code.core import models
 
     monkeypatch.setenv("DS_KEY", "sk-ds")
     big = f"ds-big-{os.getpid()}"
@@ -428,7 +428,7 @@ def test_provider_tables_route_models(home: Path, monkeypatch: pytest.MonkeyPatc
 
 def test_a_table_can_be_the_default_provider(home: Path,
                                              monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.cli.config import MissingAPIKey
+    from memex_code.cli.config import MissingAPIKey
 
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     (home / "config.toml").write_text(
@@ -446,8 +446,8 @@ def test_a_table_can_be_the_default_provider(home: Path,
 
 async def test_a_tables_missing_secret_fails_only_its_calls(
         home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.core.errors import Fatal
-    from noeta.core.types import ModelRequest
+    from memex_code.core.errors import Fatal
+    from memex_code.core.types import ModelRequest
 
     monkeypatch.delenv("NOT_SET_ANYWHERE", raising=False)
     (home / "config.toml").write_text(
@@ -462,8 +462,8 @@ async def test_a_tables_missing_secret_fails_only_its_calls(
 
 def test_the_top_level_key_reads_secret_references(home: Path,
                                                   monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.backends.providers.openai_compat import OpenAICompatProvider
-    from noeta.toolkit import local_env
+    from memex_code.backends.providers.openai_compat import OpenAICompatProvider
+    from memex_code.toolkit import local_env
 
     monkeypatch.setattr(local_env, "_withheld", set())
     monkeypatch.delenv("NOETA_API_KEY", raising=False)
@@ -566,7 +566,7 @@ def test_bad_provider_tables(home: Path, text: str, match: str) -> None:
 def test_a_row_without_supports_vision_still_sends_images(home: Path) -> None:
     """Leaving the field out means "unknown", not "text-only": a table of
     gateway models that only gives limits must not strip every image."""
-    from noeta.backends.providers._common import model_admits_images
+    from memex_code.backends.providers._common import model_admits_images
 
     unsaid, text_only = f"gw-unsaid-{os.getpid()}", f"gw-text-{os.getpid()}"
     (home / "config.toml").write_text(

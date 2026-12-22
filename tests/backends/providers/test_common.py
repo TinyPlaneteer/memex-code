@@ -1,4 +1,4 @@
-"""The pieces every adapter shares (:mod:`noeta.backends.providers._common`): context
+"""The pieces every adapter shares (:mod:`memex_code.backends.providers._common`): context
 overflow detection, HTTP error translation and its message text, the
 tool-argument codec, reserved-tag neutralization and the host preamble."""
 
@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 import pytest
 
-from noeta.backends.providers._common import (
+from memex_code.backends.providers._common import (
     HOST_INJECTED_PREAMBLE,
     decode_tool_arguments,
     describe_http_error,
@@ -21,14 +21,14 @@ from noeta.backends.providers._common import (
     tool_result_text,
     translate_http_error,
 )
-from noeta.core.errors import (
+from memex_code.core.errors import (
     ContextOverflow,
     Fatal,
     MalformedToolArguments,
     RateLimited,
     Transient,
 )
-from noeta.core.types import Message, Text, ToolResult
+from memex_code.core.types import Message, Text, ToolResult
 
 _REQUEST = httpx.Request("POST", "https://x.test/v1/chat/completions")
 

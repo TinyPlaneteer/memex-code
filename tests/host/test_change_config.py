@@ -5,11 +5,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.host.app import change_config
-from noeta.host.local import LocalApp
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.host.app import change_config
+from memex_code.host.local import LocalApp
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def test_the_next_request_runs_at_the_changed_effort(tmp_path: Path) -> None:

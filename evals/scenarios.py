@@ -25,9 +25,9 @@ from evals.core import (
     mentions,
     path_arg,
 )
-from noeta.core.events import ExtensionRecorded, ModelReplied
-from noeta.plugins.fs.state import FS, KIND_CHANGED
-from noeta.plugins.todos.state import TodoState, reduce_todos
+from memex_code.core.events import ExtensionRecorded, ModelReplied
+from memex_code.plugins.fs.state import FS, KIND_CHANGED
+from memex_code.plugins.todos.state import TodoState, reduce_todos
 
 Result = tuple[float, dict[str, Any]]
 

@@ -15,23 +15,23 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.errors import Fatal
-from noeta.core.events import Recorded, TaskCreated, TaskEnded, ToolFinished
-from noeta.core.extension import Ask, Extension, Gate, TaskView
-from noeta.core.loop.state import STARTED_CALL, TaskState
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolFlags
-from noeta.core.types import Message, ModelRequest, ToolResult, ToolUse, Usage
-from noeta.host.pending import pending_tree
-from noeta.host.usage import tree_usage
-from noeta.plugins.shell import Registry, Shell
-from noeta.plugins.subtasks import SubagentSpec, Subtasks, texts
-from noeta.plugins.subtasks import extension as subtasks_extension
-from noeta.plugins.subtasks.tool import (
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.errors import Fatal
+from memex_code.core.events import Recorded, TaskCreated, TaskEnded, ToolFinished
+from memex_code.core.extension import Ask, Extension, Gate, TaskView
+from memex_code.core.loop.state import STARTED_CALL, TaskState
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolFlags
+from memex_code.core.types import Message, ModelRequest, ToolResult, ToolUse, Usage
+from memex_code.host.pending import pending_tree
+from memex_code.host.usage import tree_usage
+from memex_code.plugins.shell import Registry, Shell
+from memex_code.plugins.subtasks import SubagentSpec, Subtasks, texts
+from memex_code.plugins.subtasks import extension as subtasks_extension
+from memex_code.plugins.subtasks.tool import (
     LIST_WINDOW,
     TRANSCRIPT_KEY,
     AgentTool,
@@ -41,10 +41,10 @@ from noeta.plugins.subtasks.tool import (
     agent_schema,
     handback_sender,
 )
-from noeta.plugins.subtasks.worktree import make_agent_worktree
-from noeta.plugins.tool_search import ToolSearch
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.notices import NOTICE_GUARD
+from memex_code.plugins.subtasks.worktree import make_agent_worktree
+from memex_code.plugins.tool_search import ToolSearch
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.notices import NOTICE_GUARD
 from tests.plugins.subtasks.conftest import Probe, events, runtime
 
 ROSTER = [
@@ -375,7 +375,7 @@ async def test_list_agents_says_when_it_looked_at_the_newest_tasks_only(
 
 async def test_an_agent_mention_asks_the_model_to_start_that_agent(
         store: SqliteStore) -> None:
-    from noeta.plugins.subtasks.mentions import AGENT_MENTION
+    from memex_code.plugins.subtasks.mentions import AGENT_MENTION
 
     p = ScriptedProvider([reply("on it"), reply("ok")])
     rt = runtime(store, {"p": p}, parent(), worker())
@@ -393,8 +393,8 @@ async def test_an_agent_mention_asks_the_model_to_start_that_agent(
 async def test_an_agent_mention_is_noted_once_per_prompt(store: SqliteStore) -> None:
     """Not again when the call is made again (an empty reply asked to go
     on), nor after a turn that ended without a reply."""
-    from noeta.plugins.empty_reply import EmptyReply
-    from noeta.plugins.subtasks.mentions import AGENT_MENTION
+    from memex_code.plugins.empty_reply import EmptyReply
+    from memex_code.plugins.subtasks.mentions import AGENT_MENTION
 
     p = ScriptedProvider([reply(""), reply(""), reply("ok")])
     rt = runtime(store, {"p": p}, parent(EmptyReply()), worker())
@@ -410,7 +410,7 @@ async def test_an_agent_mention_is_noted_once_per_prompt(store: SqliteStore) -> 
 async def test_an_agent_mention_in_a_forks_prompt_is_noted(store: SqliteStore) -> None:
     """A task continuing another's conversation counts its own prompts: the
     source's count is a seq of the source's log."""
-    from noeta.plugins.subtasks.mentions import AGENT_MENTION
+    from memex_code.plugins.subtasks.mentions import AGENT_MENTION
 
     p = ScriptedProvider([reply("", ("ListAgents", {})), reply("", ("ListAgents", {})),
                           reply("on it"), reply("forked")])
@@ -771,7 +771,7 @@ async def test_a_call_a_crash_cut_short_removes_the_worktree_it_made(tmp_path: P
 
 
 async def test_a_hand_back_a_crash_cut_short_reports_once(tmp_path: Path) -> None:
-    from noeta.plugins.subtasks.tool import HandbackTool
+    from memex_code.plugins.subtasks.tool import HandbackTool
 
     posts: list[tuple[Any, dict[str, Any]]] = []
 
@@ -948,8 +948,8 @@ async def test_a_transcript_is_appended_to_not_rewritten(store: SqliteStore,
 
 
 async def test_transcript_progress_is_forgotten_past_its_bound(tmp_path: Path) -> None:
-    from noeta.core.loop.state import TaskState
-    from noeta.plugins.subtasks import extension as ext_module
+    from memex_code.core.loop.state import TaskState
+    from memex_code.plugins.subtasks import extension as ext_module
 
     subtasks = Subtasks(ROSTER)
     env = LocalExecEnv(str(tmp_path))

@@ -42,9 +42,9 @@ def trial(job: Path, name: str, agent: str, task: str, *, reward: float | None, 
 
 def test_outcomes_keep_setup_failures_and_missing_tokens_visible(tmp_path: Path) -> None:
     job = tmp_path / "job"
-    trial(job, "a__1", "noeta", "a", reward=1.0)
+    trial(job, "a__1", "memex_code", "a", reward=1.0)
     trial(job, "a__2", "claude-code", "a", reward=0.0, error="AgentTimeoutError")
-    trial(job, "b__1", "noeta", "b", reward=None, error="AgentSetupTimeoutError", tokens=None)
+    trial(job, "b__1", "memex_code", "b", reward=None, error="AgentSetupTimeoutError", tokens=None)
     trial(job, "b__2", "claude-code", "b", reward=None, error="EnvironmentStartTimeoutError")
     rows = {r["trial"]: r for r in compare.trial_rows(job, MODEL)}
     assert rows["a__1"]["outcome"] == "pass"
@@ -53,8 +53,8 @@ def test_outcomes_keep_setup_failures_and_missing_tokens_visible(tmp_path: Path)
     assert rows["b__2"]["outcome"] == "infra"
     assert not rows["b__1"]["tokens_reported"]
     text = compare.summarize([job], MODEL)
-    noeta = next(line for line in text.splitlines() if line.startswith("| noeta |"))
-    cells = [c.strip() for c in noeta.strip("|").split("|")]
+    memex_code = next(line for line in text.splitlines() if line.startswith("| memex_code |"))
+    cells = [c.strip() for c in memex_code.strip("|").split("|")]
     # trials, passed, pass rate, setup failed, infra, rate w/o infra, no tokens
     assert cells[1:8] == ["2", "1", "50.0%", "1", "0", "50.0%", "1"]
     assert (job / "summary.json").is_file()
@@ -62,7 +62,7 @@ def test_outcomes_keep_setup_failures_and_missing_tokens_visible(tmp_path: Path)
 
 def test_partial_reward_is_not_a_pass(tmp_path: Path) -> None:
     job = tmp_path / "job"
-    trial(job, "a__1", "noeta", "a", reward=0.5)
+    trial(job, "a__1", "memex_code", "a", reward=0.5)
     assert compare.trial_rows(job, MODEL)[0]["outcome"] == "fail"
 
 
@@ -129,10 +129,10 @@ def test_peak_fraction_counts_weekday_peak_minutes_only() -> None:
 def test_paired_difference_over_shared_tasks(tmp_path: Path) -> None:
     job = tmp_path / "job"
     for i, (x, y) in enumerate([(1.0, 0.0), (1.0, 1.0), (0.0, 0.0)]):
-        trial(job, f"t{i}__n", "noeta", f"t{i}", reward=x)
+        trial(job, f"t{i}__n", "memex_code", f"t{i}", reward=x)
         trial(job, f"t{i}__c", "claude-code", f"t{i}", reward=y)
-    trial(job, "only__n", "noeta", "only", reward=1.0)
-    mean, se, n = compare.paired_difference(compare.trial_rows(job, MODEL), "noeta", "claude-code")
+    trial(job, "only__n", "memex_code", "only", reward=1.0)
+    mean, se, n = compare.paired_difference(compare.trial_rows(job, MODEL), "memex_code", "claude-code")
     assert n == 3
     assert mean == pytest.approx(1 / 3)
     assert se == pytest.approx(1 / 3)  # diffs 1, 0, 0: sample variance 1/3, over 3 tasks
@@ -185,7 +185,7 @@ def test_redaction_replaces_the_key_everywhere(tmp_path: Path) -> None:
 
 def test_leftovers_only_touch_finished_trials_of_this_job(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     job = tmp_path / "job"
-    trial(job, "Task__AbC1234", "noeta", "task", reward=1.0)
+    trial(job, "Task__AbC1234", "memex_code", "task", reward=1.0)
     (job / "Task__Run9999").mkdir()  # still running: no result yet
     calls: list[list[str]] = []
     images = ("sha256:1\ttask__abc1234__env-main:latest\n"
@@ -299,7 +299,7 @@ def test_mirror_keeps_every_compose_service_and_builds_their_images(tmp_path: Pa
 
 def test_volumes_count_only_when_mounted_in_this_jobs_containers(tmp_path: Path) -> None:
     job = tmp_path / "job"
-    trial(job, "Task__AbC1234", "noeta", "task", reward=1.0)
+    trial(job, "Task__AbC1234", "memex_code", "task", reward=1.0)
     leftovers = compare.TrialLeftovers(job)
     ev = [{"Type": "container", "Action": "create", "Actor": {"ID": "c1", "Attributes": {"name": "task__abc1234__env-db-1"}}},
           {"Type": "container", "Action": "create", "Actor": {"ID": "c2", "Attributes": {"name": "noeta-test-123"}}},

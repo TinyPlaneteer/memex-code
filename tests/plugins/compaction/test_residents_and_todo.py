@@ -9,15 +9,15 @@ from pathlib import Path
 
 import pytest
 
-from noeta.agents import default_agents
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.extension import Extension, Reminder, TaskView
-from noeta.core.types import Message
-from noeta.plugins.compaction import Compaction
-from noeta.plugins.compaction.summary import SUMMARY_PREAMBLE
-from noeta.plugins.permissions import Permissions
+from memex_code.agents import default_agents
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.extension import Extension, Reminder, TaskView
+from memex_code.core.types import Message
+from memex_code.plugins.compaction import Compaction
+from memex_code.plugins.compaction.summary import SUMMARY_PREAMBLE
+from memex_code.plugins.permissions import Permissions
 
 from ._harness import Model, Probe, answer, call, rebuilt, run
 
@@ -93,9 +93,9 @@ async def test_a_reminder_survives_a_compaction(store: SqliteStore) -> None:
 
 
 async def test_a_file_too_large_to_restore_is_not_recorded_as_read(tmp_path: Path) -> None:
-    from noeta.core.tool import ToolContext
-    from noeta.plugins.compaction.restore import restore_files
-    from noeta.plugins.fs.read import ReadTool
+    from memex_code.core.tool import ToolContext
+    from memex_code.plugins.compaction.restore import restore_files
+    from memex_code.plugins.fs.read import ReadTool
 
     small, big = tmp_path / "small.txt", tmp_path / "big.txt"
     small.write_text("alpha\n")
@@ -114,9 +114,9 @@ async def test_a_file_too_large_to_restore_is_not_recorded_as_read(tmp_path: Pat
 async def test_a_file_the_read_refuses_for_its_size_still_gets_the_note(tmp_path: Path) -> None:
     """Claude Code's ``compact_file_reference``: a file over Read's
     whole-file ceiling is named, not dropped; a missing file is dropped."""
-    from noeta.core.tool import ToolContext
-    from noeta.plugins.compaction.restore import restore_files
-    from noeta.plugins.fs.read import ReadTool
+    from memex_code.core.tool import ToolContext
+    from memex_code.plugins.compaction.restore import restore_files
+    from memex_code.plugins.fs.read import ReadTool
 
     huge = tmp_path / "data.txt"
     huge.write_text("y" * 99 + "\n" * 1 + ("z" * 99 + "\n") * 3200)  # > 256 KB

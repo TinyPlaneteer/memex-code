@@ -6,13 +6,13 @@ requires-python = ">=3.11"
 dependencies = ["memex-code"]
 
 # The one line that makes it a plugin: agent files and config.toml name it "hello".
-[project.entry-points."noeta.plugins"]
+[project.entry-points."memex_code.plugins"]
 hello = "noeta_hello:Hello"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-# Inside this repository: build against the checkout, not a published noeta.
+# Inside this repository: build against the checkout, not a published memex_code.
 [tool.uv.sources]
-noeta = { path = "../..", editable = true }
+memex-code = { path = "../..", editable = true }

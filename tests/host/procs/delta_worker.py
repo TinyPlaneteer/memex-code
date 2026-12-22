@@ -8,10 +8,10 @@ import asyncio
 import sys
 from typing import Any
 
-from noeta.backends.stores.postgres import PostgresStore
-from noeta.core.agent import Agent
-from noeta.core.types import Delta, Message, ModelRequest, ModelResponse, Text, Usage
-from noeta.host.local import LocalApp
+from memex_code.backends.stores.postgres import PostgresStore
+from memex_code.core.agent import Agent
+from memex_code.core.types import Delta, Message, ModelRequest, ModelResponse, Text, Usage
+from memex_code.host.local import LocalApp
 
 PIECES = ["hello ", "from ", "another ", "machine"]
 

@@ -9,16 +9,16 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core import snapshots
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.extension import TaskView
-from noeta.core.loop.state import TaskState
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput, text_output, tool_flags
-from noeta.core.types import Message, ModelRequest, Text, Thinking, ToolResult, ToolUse
-from noeta.plugins.todos import (
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core import snapshots
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.extension import TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput, text_output, tool_flags
+from memex_code.core.types import Message, ModelRequest, Text, Thinking, ToolResult, ToolUse
+from memex_code.plugins.todos import (
     PROMPT_LINE,
     REMINDER,
     Todos,
@@ -26,15 +26,15 @@ from noeta.plugins.todos import (
     gets_task_tools,
     turns_since,
 )
-from noeta.plugins.todos.state import Item, TodoState
-from noeta.plugins.todos.tools import (
+from memex_code.plugins.todos.state import Item, TodoState
+from memex_code.plugins.todos.tools import (
     AGENT_STEER,
     LIST_STEER,
     TaskCreateTool,
     TaskUpdateTool,
     repair_create,
 )
-from noeta.testing import ScriptedProvider, reply
+from memex_code.testing import ScriptedProvider, reply
 
 OLD = "claude-sonnet-4-5"
 

@@ -5,16 +5,22 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.extension import ToolSet
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolFlags, ToolOutput
-from noeta.core.types import Usage
-from noeta.host.usage import context_breakdown, context_text, cost_text, task_context, tree_usage
-from noeta.plugins.tool_search import ToolSearch
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.extension import ToolSet
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolFlags, ToolOutput
+from memex_code.core.types import Usage
+from memex_code.host.usage import (
+    context_breakdown,
+    context_text,
+    cost_text,
+    task_context,
+    tree_usage,
+)
+from memex_code.plugins.tool_search import ToolSearch
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def _no_sleep(_: float) -> None:

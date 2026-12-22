@@ -9,14 +9,14 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ToolFinished
-from noeta.core.types import ModelRequest
-from noeta.plugins.subtasks import SubagentSpec, Subtasks, idle, texts
-from noeta.plugins.subtasks.tool import SendMessageTool
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ToolFinished
+from memex_code.core.types import ModelRequest
+from memex_code.plugins.subtasks import SubagentSpec, Subtasks, idle, texts
+from memex_code.plugins.subtasks.tool import SendMessageTool
+from memex_code.testing import ScriptedProvider, reply
 from tests.plugins.subtasks.conftest import events, runtime
 
 ROSTER = [SubagentSpec(name="general-purpose", description="Does work.", agent="worker")]
@@ -199,9 +199,9 @@ async def test_a_subscription_nobody_answers_expires(store: SqliteStore,
 
 
 def test_the_resolved_rosters_kept_are_bounded(monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.core.extension import TaskView
-    from noeta.core.loop.state import TaskState
-    from noeta.plugins.subtasks import roster as roster_module
+    from memex_code.core.extension import TaskView
+    from memex_code.core.loop.state import TaskState
+    from memex_code.plugins.subtasks import roster as roster_module
 
     monkeypatch.setattr(roster_module, "RESOLVED_KEEP", 2)
     roster = roster_module.Roster({}, ["helper"])

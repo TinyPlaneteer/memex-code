@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from noeta.toolkit.shell import (
+from memex_code.toolkit.shell import (
     has_shell_meta,
     has_unquoted_expansion,
     long_leading_sleep,

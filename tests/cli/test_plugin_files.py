@@ -10,13 +10,13 @@ from typing import Any
 
 import pytest
 
-from noeta.cli import config, home_dir, main
-from noeta.cli.config import from_settings, load_settings
-from noeta.cli.trust import trust_project
-from noeta.core import registry
+from memex_code.cli import config, home_dir, main
+from memex_code.cli.config import from_settings, load_settings
+from memex_code.cli.trust import trust_project
+from memex_code.core import registry
 
 PLUGIN = '''
-from noeta import Extension, text_output
+from memex_code import Extension, text_output
 
 
 class Wave:
@@ -103,14 +103,14 @@ def test_a_broken_file_is_named_when_its_plugin_is_asked_for(home: Path,
 
 
 def test_a_file_missing_a_package_says_how_to_install_it(home: Path) -> None:
-    from noeta.cli.main import broken_plugin_lines
+    from memex_code.cli.main import broken_plugin_lines
 
     plugins = home / "plugins"
     (plugins / "needs.py").write_text("import some_missing_pkg_xyz.sub\n")
     (plugins / "pics.py").write_text("import PIL_is_not_it\nimport PIL\n")
     (plugins / "sib").mkdir()
     (plugins / "sib" / "__init__.py").write_text("from .helpers import x\n")
-    (plugins / "gone.py").write_text("import noeta.plugins.does_not_exist\n")
+    (plugins / "gone.py").write_text("import memex_code.plugins.does_not_exist\n")
     (plugins / "bad.py").write_text("raise RuntimeError('no')\n")
     assert registry.load_plugin_files([plugins]) == []
     assert registry.missing_modules() == {str(plugins / "needs.py"): "some_missing_pkg_xyz",
@@ -123,7 +123,7 @@ def test_a_file_missing_a_package_says_how_to_install_it(home: Path) -> None:
 
 
 def test_a_module_of_an_extra_names_the_extra(monkeypatch: pytest.MonkeyPatch) -> None:
-    from noeta.cli import main as cli
+    from memex_code.cli import main as cli
 
     monkeypatch.setattr(registry, "missing_modules", lambda: {"/p.py": "keyring"})
     monkeypatch.setattr(registry, "broken_plugin_files",
@@ -135,8 +135,8 @@ def test_a_module_of_an_extra_names_the_extra(monkeypatch: pytest.MonkeyPatch) -
 def test_an_installed_plugin_wins_a_name_clash(home: Path) -> None:
     _write(home / "plugins" / "mine.py", "web")
     assert registry.load_plugin_files([home / "plugins"]) == []
-    assert registry.sources(registry.PLUGINS)["web"] == "package noeta"
-    assert "already package noeta" in registry.broken_plugin_files()[
+    assert registry.sources(registry.PLUGINS)["web"] == "package memex-code"
+    assert "already package memex-code" in registry.broken_plugin_files()[
         str(home / "plugins" / "mine.py")]
 
 
@@ -174,7 +174,7 @@ def test_the_trust_and_plugins_commands(home: Path, tmp_path: Path,
             in capsys.readouterr().out)
     main.main(["--cwd", str(project), "plugins"])
     out = capsys.readouterr().out
-    assert "web\tpackage noeta" in out
+    assert "web\tpackage memex-code" in out
     assert f"waver\t{project.resolve() / '.noeta' / 'plugins' / 'waver.py'}" in out
 
 
@@ -220,9 +220,9 @@ async def test_enabled_false_still_wins_over_add_to(home: Path, tmp_path: Path) 
 
 async def test_reload_plugins_runs_the_new_code_from_the_next_turn(home: Path,
                                                                     tmp_path: Path) -> None:
-    from noeta.core import records
-    from noeta.core.events import ToolFinished
-    from noeta.testing import ScriptedProvider, reply
+    from memex_code.core import records
+    from memex_code.core.events import ToolFinished
+    from memex_code.testing import ScriptedProvider, reply
 
     (home / "agents").mkdir()
     (home / "agents" / "plain.md").write_text("---\nname: plain\nplugins: [fs]\n---\nhi\n")
@@ -313,7 +313,7 @@ async def test_a_plugin_file_that_joins_no_agent_is_a_notice(home: Path, tmp_pat
 
 
 def test_plugin_dir_is_a_flag_of_the_front_ends_not_an_ignored_one() -> None:
-    from noeta.cli import headless
+    from memex_code.cli import headless
 
     args = main._front_parser().parse_args(
         ["-p", "--plugin-dir", "a.py", "--plugin-dir", "b", "hi"])

@@ -9,14 +9,14 @@ from typing import Any
 
 import pytest
 
-from noeta.agents.agent_files import (
+from memex_code.agents.agent_files import (
     AgentFileError,
     build_agents,
     parse_agent_file,
     read_agent_dir,
 )
-from noeta.core import registry
-from noeta.core.extension import Extension
+from memex_code.core import registry
+from memex_code.core.extension import Extension
 
 FULL = """---
 name: reviewer
@@ -53,9 +53,9 @@ def test_claude_code_agent_file() -> None:
 
 
 def test_identity_line_defaults_and_goes_first_as_its_own_cached_block() -> None:
-    from noeta.agents.agent_files import DEFAULT_IDENTITY
-    from noeta.core.loop.request import build_request
-    from noeta.core.loop.state import TaskState
+    from memex_code.agents.agent_files import DEFAULT_IDENTITY
+    from memex_code.core.loop.request import build_request
+    from memex_code.core.loop.state import TaskState
 
     own = parse_agent_file("---\nname: a\nidentity: You are A.\nplugins: []\n---\nBody.\n")
     plain = parse_agent_file("---\nname: b\nplugins: []\n---\nBody.\n")
@@ -186,7 +186,7 @@ def test_bad_claude_code_fields(text: str) -> None:
 
 
 def test_claude_code_fields_become_plugin_arguments(caplog: pytest.LogCaptureFixture) -> None:
-    from noeta.agents.agent_files import plugin_overlays
+    from memex_code.agents.agent_files import plugin_overlays
 
     f = parse_agent_file(
         "---\nname: rev\nskills: a, b\nmemory: project\nautoCompactWindow: 120k\n"
@@ -214,13 +214,13 @@ def test_a_critical_reminder_goes_with_every_model_call() -> None:
     field): the environment plugin sends it with each call."""
     import asyncio
 
-    from noeta.agents.agent_files import plugin_overlays
-    from noeta.backends.stores.sqlite import SqliteStore
-    from noeta.core.agent import Agent
-    from noeta.core.client import Client
-    from noeta.core.runner import Runtime
-    from noeta.plugins.environment import Environment
-    from noeta.testing import ScriptedProvider, reply
+    from memex_code.agents.agent_files import plugin_overlays
+    from memex_code.backends.stores.sqlite import SqliteStore
+    from memex_code.core.agent import Agent
+    from memex_code.core.client import Client
+    from memex_code.core.runner import Runtime
+    from memex_code.plugins.environment import Environment
+    from memex_code.testing import ScriptedProvider, reply
 
     f = parse_agent_file("---\nname: rev\ncriticalSystemReminder_EXPERIMENTAL: Stay read-only."
                          "\n---\nP\n", source="crit.md")
@@ -269,7 +269,7 @@ def test_overlays_add_to_the_hosts_arguments_and_the_plugin() -> None:
 
 
 def test_agent_mcp_servers_come_first() -> None:
-    from noeta.plugins.mcp import Mcp
+    from memex_code.plugins.mcp import Mcp
 
     f = parse_agent_file("---\nname: rev\nmcpServers:\n  - local: {command: own}\n---\nP\n")
     [agent] = build_agents([f], model="m", plugins={"mcp": {"servers": {

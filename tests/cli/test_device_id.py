@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from noeta.cli import home_dir
+from memex_code.cli import home_dir
 
 
 def test_made_once_and_kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -17,7 +17,7 @@ import os
 from collections.abc import Sequence
 from typing import Any
 
-from noeta import CommandContext, Extension, StatusItem, TaskView
+from memex_code import CommandContext, Extension, StatusItem, TaskView
 
 __all__ = ["WebPanel"]
 

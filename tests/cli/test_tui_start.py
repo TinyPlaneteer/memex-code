@@ -9,9 +9,9 @@ from typing import Any
 
 import pytest
 
-import noeta.cli.main as cli
-from noeta.cli import config, home_dir
-from noeta.cli.trust import project_trusted, untrusted_notice
+import memex_code.cli.main as cli
+from memex_code.cli import config, home_dir
+from memex_code.cli.trust import project_trusted, untrusted_notice
 
 
 class Built:

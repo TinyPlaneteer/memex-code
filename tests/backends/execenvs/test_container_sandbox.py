@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from noeta.backends.execenvs.container import (
+from memex_code.backends.execenvs.container import (
     _PROXIES,
     ContainerExecEnv,
     ensure_container_proxy,
@@ -72,7 +72,7 @@ async def test_allowed_domains_map_to_an_internal_network(tmp_path: Path) -> Non
         assert calls[0] == "network create --internal sbx-net"
         run = next(c for c in calls if c.startswith("run "))
         assert "--network sbx-net" in run and "--network none" not in run
-        assert "--label noeta.network=sbx-net" in run and "-e HTTPS_PROXY" in run
+        assert "--label memex_code.network=sbx-net" in run and "-e HTTPS_PROXY" in run
         assert "sbx" in _PROXIES
         # Without allowed hosts a sandbox means no network at all.
         log.unlink()

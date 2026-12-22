@@ -9,13 +9,13 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.runner import Runtime
-from noeta.core.tool import ToolContext, ToolOutput, text_output
-from noeta.plugins.quiet_nudge import NUDGE, QuietNudge, gets_nudge
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.runner import Runtime
+from memex_code.core.tool import ToolContext, ToolOutput, text_output
+from memex_code.plugins.quiet_nudge import NUDGE, QuietNudge, gets_nudge
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def _no_sleep(_: float) -> None:
@@ -61,8 +61,8 @@ async def test_nudged_every_five_quiet_steps_three_times_at_most(tmp_path: Path)
 
 
 def test_a_question_the_person_answered_starts_the_stretch_again() -> None:
-    from noeta.core.types import Message, Text, ToolResult, ToolUse
-    from noeta.plugins.quiet_nudge import quiet_steps
+    from memex_code.core.types import Message, Text, ToolResult, ToolUse
+    from memex_code.plugins.quiet_nudge import quiet_steps
 
     def step(name: str, i: int) -> list[Message]:
         return [Message(role="assistant", content=[ToolUse(id=f"c{i}", name=name, input={})]),

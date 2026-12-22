@@ -171,7 +171,7 @@ def python_texts(path: Path) -> Iterator[tuple[int, str]]:
             yield node.lineno, node.value
 
 
-def noeta_texts(root: Path = ROOT / "noeta") -> Iterator[tuple[str, int, str]]:
+def noeta_texts(root: Path = ROOT / "memex_code") -> Iterator[tuple[str, int, str]]:
     """``(file, line, text)`` for every text in ``root`` the model may see."""
     for path in sorted(root.rglob("*")):
         rel = str(path.relative_to(ROOT))
@@ -208,7 +208,7 @@ def matches(text: str, indexed: set[bytes], allow: list[str]) -> list[tuple[int,
     return found
 
 
-def check(indexed: set[bytes], root: Path = ROOT / "noeta") -> list[str]:
+def check(indexed: set[bytes], root: Path = ROOT / "memex_code") -> list[str]:
     allow = allowed()
     problems = []
     for rel, line, text in noeta_texts(root):

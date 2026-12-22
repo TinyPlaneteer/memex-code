@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from noeta.cli import home_dir, main
+from memex_code.cli import home_dir, main
 
 
 class _Started(BaseException):  # not an Exception: past main()'s crash report
@@ -66,7 +66,7 @@ def test_serve_serves_the_bundled_web_app_unless_told_another(
         monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     import types
 
-    import noeta.host.http as http
+    import memex_code.host.http as http
 
     monkeypatch.setattr(home_dir, "HOME", tmp_path / "home")
     monkeypatch.chdir(tmp_path)
@@ -94,7 +94,7 @@ def test_serve_serves_the_bundled_web_app_unless_told_another(
 
 def test_the_bundled_web_app_is_found_beside_the_module(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    import noeta.host.http as http
+    import memex_code.host.http as http
 
     monkeypatch.setattr(http, "__file__", str(tmp_path / "http.py"))
     assert http.bundled_web_dir() is None

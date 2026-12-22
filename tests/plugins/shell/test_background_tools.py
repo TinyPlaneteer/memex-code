@@ -15,16 +15,20 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.core.events import Cancel, ExtensionRecorded, External, Say
-from noeta.core.tool import KeptClaim, Tool, ToolContext, ToolOutput, tool_flags
-from noeta.core.types import Text
-from noeta.plugins.shell import Registry, Shell
-from noeta.plugins.shell.jobs import JOB_ENDED, Job
-from noeta.plugins.shell.notices import format_duration, looks_like_prompt, monitor_expired_note
-from noeta.plugins.shell.tools import STOP_JOB
-from noeta.toolkit.background_tasks import STOP_RUN
-from noeta.toolkit.notices import NOTICE_GUARD
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.core.events import Cancel, ExtensionRecorded, External, Say
+from memex_code.core.tool import KeptClaim, Tool, ToolContext, ToolOutput, tool_flags
+from memex_code.core.types import Text
+from memex_code.plugins.shell import Registry, Shell
+from memex_code.plugins.shell.jobs import JOB_ENDED, Job
+from memex_code.plugins.shell.notices import (
+    format_duration,
+    looks_like_prompt,
+    monitor_expired_note,
+)
+from memex_code.plugins.shell.tools import STOP_JOB
+from memex_code.toolkit.background_tasks import STOP_RUN
+from memex_code.toolkit.notices import NOTICE_GUARD
 
 
 @dataclass
@@ -342,7 +346,7 @@ async def test_a_foreground_command_returns_when_its_shell_exits(h: Harness) -> 
 async def test_without_a_fifo_the_keepers_flag_file_is_polled(
         h: Harness, monkeypatch: pytest.MonkeyPatch) -> None:
     # A filesystem without FIFOs: the shell waits on the keeper's flag file.
-    from noeta.plugins.shell import jobs
+    from memex_code.plugins.shell import jobs
 
     monkeypatch.setattr(jobs, "_done_fifo", lambda out: f"{out}.missing/done")
     out = await h.call("Bash", command="echo before; sleep 5 & echo hi", timeout=20000)

@@ -13,14 +13,14 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.core.events import ExtensionRecorded, Recorded, Waiting
-from noeta.core.execenv import RunResult
-from noeta.core.extension import Extension, TaskView
-from noeta.core.loop.state import TaskState
-from noeta.core.tool import ToolFlags
-from noeta.plugins.environment import Environment, extension, facts, notes, render_git
-from noeta.plugins.environment import git as git_capture
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.core.events import ExtensionRecorded, Recorded, Waiting
+from memex_code.core.execenv import RunResult
+from memex_code.core.extension import Extension, TaskView
+from memex_code.core.loop.state import TaskState
+from memex_code.core.tool import ToolFlags
+from memex_code.plugins.environment import Environment, extension, facts, notes, render_git
+from memex_code.plugins.environment import git as git_capture
 
 
 def _view(cwd: str, env: Any, **config: Any) -> TaskView:
@@ -337,8 +337,8 @@ async def test_a_catalogued_model_gets_its_name_cutoff_and_the_attribution_note(
 
 
 def test_the_co_author_address_comes_from_the_catalog() -> None:
-    from noeta.core import models
-    from noeta.plugins.environment import render_attribution
+    from memex_code.core import models
+    from memex_code.plugins.environment import render_attribution
 
     models.register_models({
         "g1-test-other": models.ModelSpec(real_model_id="g1-test-other", context_window=1000,
@@ -366,12 +366,12 @@ async def test_first_request_layout_and_budget_notes(tmp_path: Path) -> None:
     it as one system
     turn; every later prompt and tool result gets a budget note, which
     counts down the output spent in the turn."""
-    from noeta.backends.stores.sqlite import SqliteStore
-    from noeta.core.agent import Agent
-    from noeta.core.client import Client
-    from noeta.core.runner import Runtime
-    from noeta.core.types import ModelResponse, Usage
-    from noeta.testing import ScriptedProvider, reply
+    from memex_code.backends.stores.sqlite import SqliteStore
+    from memex_code.core.agent import Agent
+    from memex_code.core.client import Client
+    from memex_code.core.runner import Runtime
+    from memex_code.core.types import ModelResponse, Usage
+    from memex_code.testing import ScriptedProvider, reply
 
     repo = tmp_path / "repo"
     subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True)
@@ -390,7 +390,7 @@ async def test_first_request_layout_and_budget_notes(tmp_path: Path) -> None:
         clearable = False
 
         async def run(self, input: dict[str, Any], ctx: Any) -> Any:
-            from noeta.core.tool import text_output
+            from memex_code.core.tool import text_output
             return text_output("ok")
 
     class Later(Probe):
@@ -432,7 +432,7 @@ async def test_first_request_layout_and_budget_notes(tmp_path: Path) -> None:
 
 
 def test_the_deferred_delta_names_what_joined_and_what_left() -> None:
-    from noeta.plugins.environment import deferred_delta
+    from memex_code.plugins.environment import deferred_delta
     assert deferred_delta(["A"], ["A"], ["A"]) == ""
     text = deferred_delta(["A", "mcp__s__x"], ["A", "mcp__s__x", "mcp__s__y"],
                           ["A", "B", "mcp__s__y"])
@@ -447,13 +447,13 @@ def test_the_deferred_delta_names_what_joined_and_what_left() -> None:
 
 
 async def test_deferred_tools_that_come_and_go_mid_task_are_told(tmp_path: Path) -> None:
-    from noeta.backends.stores.sqlite import SqliteStore
-    from noeta.core.agent import Agent
-    from noeta.core.client import Client
-    from noeta.core.extension import Extension
-    from noeta.core.runner import Runtime
-    from noeta.core.tool import text_output
-    from noeta.testing import ScriptedProvider, reply
+    from memex_code.backends.stores.sqlite import SqliteStore
+    from memex_code.core.agent import Agent
+    from memex_code.core.client import Client
+    from memex_code.core.extension import Extension
+    from memex_code.core.runner import Runtime
+    from memex_code.core.tool import text_output
+    from memex_code.testing import ScriptedProvider, reply
 
     class Remote:
         description = "remote"
@@ -569,12 +569,12 @@ async def test_a_model_claude_code_tells_no_budget_gets_no_budget(tmp_path: Path
     ``<total_tokens>`` budget: any other model gets no budget notes and the
     prompt's budget line is taken out wherever it sits (an appended prompt
     and a plugin's part follow it); a Claude model keeps both."""
-    from noeta.backends.stores.sqlite import SqliteStore
-    from noeta.core.agent import Agent
-    from noeta.core.client import Client
-    from noeta.core.extension import ContextPart, Extension
-    from noeta.core.runner import Runtime
-    from noeta.testing import ScriptedProvider, reply
+    from memex_code.backends.stores.sqlite import SqliteStore
+    from memex_code.core.agent import Agent
+    from memex_code.core.client import Client
+    from memex_code.core.extension import ContextPart, Extension
+    from memex_code.core.runner import Runtime
+    from memex_code.testing import ScriptedProvider, reply
 
     class Part(Extension):
         name = "part"
@@ -617,7 +617,7 @@ async def test_a_model_claude_code_tells_no_budget_gets_no_budget(tmp_path: Path
     ("claude-foo-9", False), ("claude-opus-9", False), ("claude-3-opus", False),
 ])
 def test_the_budget_goes_to_the_models_claude_code_knows(model: str, told: bool) -> None:
-    from noeta.plugins.environment import gets_budget
+    from memex_code.plugins.environment import gets_budget
     assert gets_budget(model) is told
 
 
@@ -809,7 +809,7 @@ async def test_the_language_setting_is_told_and_its_change(tmp_path: Path) -> No
 
 
 def test_the_attribution_settings_replace_or_remove_the_lines() -> None:
-    from noeta.plugins.environment import NO_ATTRIBUTION, render_attribution
+    from memex_code.plugins.environment import NO_ATTRIBUTION, render_attribution
 
     custom = render_attribution("claude-opus-5-5", commit="Assisted-by: AI", pr="")
     assert custom is not None and "- Commit messages end with:\nAssisted-by: AI" in custom
@@ -823,8 +823,8 @@ def test_the_attribution_settings_replace_or_remove_the_lines() -> None:
 
 
 async def test_fable_and_haiku_get_claude_codes_paragraphs_in_the_main_prompt() -> None:
-    from noeta.core.types import ModelRequest, SystemPart
-    from noeta.plugins.environment import EARLY_STOPPING, FABLE_IDENTITY
+    from memex_code.core.types import ModelRequest, SystemPart
+    from memex_code.plugins.environment import EARLY_STOPPING, FABLE_IDENTITY
 
     prompt = ("Intro.\n\nCaution.\n\n# Session-specific guidance\n - Skills.\n\n# Environment\n"
               " - Facts.\n\nAct.\n\n<total_tokens>15000000 tokens left</total_tokens>")

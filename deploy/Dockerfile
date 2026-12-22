@@ -23,16 +23,16 @@ WORKDIR /src
 # other member (tui/, never installed here; uv reads it to use the lock).
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY tui/pyproject.toml tui/pyproject.toml
-COPY noeta noeta
+COPY memex_code memex_code
 
 ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 # The dependencies at their locked versions, then the wheel of this checkout.
-RUN uv export --frozen --no-dev --package noeta --no-emit-workspace --no-hashes \
+RUN uv export --frozen --no-dev --package memex-code --no-emit-workspace --no-hashes \
         $(for e in $EXTRAS; do printf -- '--extra %s ' "$e"; done) -o /tmp/requirements.txt \
  && uv build --wheel --out-dir /tmp/dist \
  && uv venv /opt/noeta \
  && uv pip install --python /opt/noeta/bin/python --no-cache -r /tmp/requirements.txt \
- && uv pip install --python /opt/noeta/bin/python --no-cache --no-deps /tmp/dist/noeta-*.whl
+ && uv pip install --python /opt/noeta/bin/python --no-cache --no-deps /tmp/dist/memex_code-*.whl
 
 # -------------------------------------------------------------- runtime
 FROM python:${PYTHON_VERSION}-slim-bookworm
@@ -64,5 +64,5 @@ USER noeta
 WORKDIR /workspace
 EXPOSE 8642
 
-ENTRYPOINT ["tini", "--", "noeta"]
+ENTRYPOINT ["tini", "--", "memex"]
 CMD ["worker"]

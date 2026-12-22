@@ -11,18 +11,18 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.agent import Agent
-from noeta.core.client import Client
-from noeta.core.events import ExtensionRecorded
-from noeta.core.loop.state import CONFIG_SIGNAL, PLUGINS_OFF
-from noeta.core.runner import Runtime
-from noeta.host.rewind import diff_stats, file_plan, rewind, rewind_points
-from noeta.plugins.checkpoints import RESTORE_SIGNAL, Checkpoints
-from noeta.plugins.fs import FileTools
-from noeta.plugins.subtasks import SubagentSpec, Subtasks
-from noeta.testing import ScriptedProvider, reply
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.agent import Agent
+from memex_code.core.client import Client
+from memex_code.core.events import ExtensionRecorded
+from memex_code.core.loop.state import CONFIG_SIGNAL, PLUGINS_OFF
+from memex_code.core.runner import Runtime
+from memex_code.host.rewind import diff_stats, file_plan, rewind, rewind_points
+from memex_code.plugins.checkpoints import RESTORE_SIGNAL, Checkpoints
+from memex_code.plugins.fs import FileTools
+from memex_code.plugins.subtasks import SubagentSpec, Subtasks
+from memex_code.testing import ScriptedProvider, reply
 
 
 async def _no_sleep(_: float) -> None:
@@ -87,7 +87,7 @@ async def test_files_and_conversation_go_back_to_before_a_prompt(
     done = await rewind(client, tid, points[1])
     assert done.prompt == "add b" and done.task_id != tid
     # A rewind fires no SessionStart (Claude Code's rewind fires none).
-    from noeta.core.client import CONTINUED_AS_KEY
+    from memex_code.core.client import CONTINUED_AS_KEY
     created = (await client.events(done.task_id))[0].event
     assert created.config[CONTINUED_AS_KEY] == "rewind"  # type: ignore[attr-defined]
     await rt.run_until_idle()

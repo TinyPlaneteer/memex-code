@@ -11,13 +11,13 @@ from typing import Any
 
 import pytest
 
-from noeta.backends.execenvs.local import LocalExecEnv
-from noeta.backends.stores.sqlite import SqliteStore
-from noeta.core.client import Client
-from noeta.core.runner import Runtime
-from noeta.plugins.permissions import Permissions
-from noeta.testing import ScriptedProvider, reply
-from noeta.toolkit.sandbox import SandboxSettings
+from memex_code.backends.execenvs.local import LocalExecEnv
+from memex_code.backends.stores.sqlite import SqliteStore
+from memex_code.core.client import Client
+from memex_code.core.runner import Runtime
+from memex_code.plugins.permissions import Permissions
+from memex_code.testing import ScriptedProvider, reply
+from memex_code.toolkit.sandbox import SandboxSettings
 from tests.plugins.permissions.helpers import Fake, agent, events
 
 
