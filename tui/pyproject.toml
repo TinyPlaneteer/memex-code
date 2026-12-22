@@ -1,6 +1,6 @@
 [project]
 name = "noeta-tui"
-version = "2.1.100"
+version = "2.1.101"
 description = "Terminal UI for noeta, the open-source Claude Code-compatible coding agent: `noeta` with no arguments opens it."
 readme = "README.md"
 license = "Apache-2.0"
