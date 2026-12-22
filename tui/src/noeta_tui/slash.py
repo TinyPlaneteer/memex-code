@@ -27,6 +27,7 @@ from noeta.core.events import ExtensionRecorded, ModelReplied, TaskCreated
 from noeta.host.app import change_config, model_choices, prepare_model
 from noeta.host.rewind import RewindPoint, lineage, rewind_points
 from noeta.host.usage import cost_text, tree_usage
+from noeta.toolkit.env_compat import default_home, project_config_path
 from noeta.toolkit.permission_modes import MODE_NAMES
 from noeta.toolkit.plugin_records import MEMORY
 from noeta_tui import clipboard, plugin_ui, render
@@ -390,16 +391,23 @@ async def _memory_dir(app: NoetaApp) -> str | None:
 
 
 def _home(app: NoetaApp) -> Path:
-    return Path(app.start.home) if app.start.home else Path.home() / ".noeta"
+    return Path(app.start.home) if app.start.home else default_home()
 
 
 async def memory_files(app: NoetaApp) -> list[tuple[str, Path]]:
     """The instruction and memory files /memory offers, existing or not."""
     cwd = Path(app.cwd)
-    files = [("user instructions", _home(app) / "NOETA.md"),
-             ("project instructions", cwd / "NOETA.md"),
-             ("project instructions (.noeta)", cwd / ".noeta" / "NOETA.md"),
-             ("local instructions (not checked in)", cwd / "NOETA.local.md")]
+
+    def _pick(label: str, new: Path, old: Path) -> tuple[str, Path]:
+        return (label, new if (new.exists() or not old.exists()) else old)
+
+    files = [_pick("user instructions", _home(app) / "MEMEX.md",
+                   _home(app) / "NOETA.md"),
+             _pick("project instructions", cwd / "MEMEX.md", cwd / "NOETA.md"),
+             _pick("project instructions (.memex)",
+                   cwd / ".memex" / "MEMEX.md", cwd / ".noeta" / "NOETA.md"),
+             _pick("local instructions (not checked in)",
+                   cwd / "MEMEX.local.md", cwd / "NOETA.local.md")]
     memory = await _memory_dir(app)
     if memory:
         files.append(("auto memory index", Path(memory) / "MEMORY.md"))
@@ -438,8 +446,8 @@ async def _config(app: NoetaApp, arg: str) -> None:
     if words[:1] == ["edit"]:
         where = words[1] if len(words) > 1 else "user"
         target = {"user": _home(app) / "settings.json",
-                  "project": Path(app.cwd) / ".noeta" / "settings.json",
-                  "local": Path(app.cwd) / ".noeta" / "settings.local.json"}.get(where)
+                  "project": project_config_path(app.cwd, "settings.json"),
+                  "local": project_config_path(app.cwd, "settings.local.json")}.get(where)
         if target is None:
             await app.say_notice("edit which: user, project or local")
             return

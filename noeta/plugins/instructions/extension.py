@@ -54,12 +54,10 @@ from noeta.plugins.instructions.files import (
     FALLBACK_FILES,
     LOCAL,
     LOCAL_FILES,
-    LOCAL_FILE,
     MANAGED,
+    MANAGED_AND_USER_FILES,
     MEMORY,
     PROJECT,
-    PROJECT_FILES,
-    RULES_DIR,
     RULES_DIRS,
     USER,
     USER_RULES_DIRS,
@@ -332,13 +330,13 @@ class Instructions(Extension):
     async def _start_files(self, reader: Reader, cwd: str) -> list[InstructionFile]:
         out: list[InstructionFile] = []
         if self.managed_dir:
-            for name in ("MEMEX.md", "NOETA.md"):
+            for name in MANAGED_AND_USER_FILES:
                 out += await reader.file(posixpath.join(self.managed_dir, name), MANAGED)
             out += await _read_rules(reader, self.managed_dir, MANAGED)
         if self.managed_only:
             return out
         if self.user_dir:
-            for name in ("MEMEX.md", "NOETA.md"):
+            for name in MANAGED_AND_USER_FILES:
                 out += await reader.file(posixpath.join(self.user_dir, name), USER)
             out += await _read_user_rules(reader, self.user_dir)
         if self.file is not None:

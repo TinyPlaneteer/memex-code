@@ -48,11 +48,10 @@ MEMORY = "memory"
 #: the working directory down to it. Claude Code's own files are never read.
 PROJECT_FILES = ("MEMEX.md", ".memex/MEMEX.md", "NOETA.md", ".noeta/NOETA.md")
 LOCAL_FILES = ("MEMEX.local.md", "NOETA.local.md")
-#: Legacy single-name constants kept for imports by older callers.
-LOCAL_FILE = "NOETA.local.md"
+#: The managed and user instruction file names, the new one first.
+MANAGED_AND_USER_FILES = ("MEMEX.md", "NOETA.md")
 RULES_DIRS = (".memex/rules", ".noeta/rules")
 USER_RULES_DIRS = ("rules",)
-RULES_DIR = ".noeta/rules"
 #: Read in a directory that has none of :data:`PROJECT_FILES`, the first
 #: non-blank one only: the cross-vendor convention.
 FALLBACK_FILES = ("AGENTS.md",)
