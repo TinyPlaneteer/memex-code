@@ -1,6 +1,6 @@
 [project]
 name = "noeta"
-version = "2.1.101"
+version = "2.1.102"
 description = "Open-source, Claude Code-compatible coding agent you can self-host on many workers: any worker continues any task, waits for approval hold no process. Terminal UI, CLI, ACP, HTTP API and Python SDK; Claude, DeepSeek or any OpenAI-compatible model."
 readme = "README.md"
 license = "Apache-2.0"
