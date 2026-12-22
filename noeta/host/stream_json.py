@@ -83,7 +83,7 @@ def noeta_version() -> str:
     from importlib.metadata import PackageNotFoundError, version
 
     try:
-        return version("noeta")
+        return version("memex-code")
     except PackageNotFoundError:
         return "0.0.0"
 

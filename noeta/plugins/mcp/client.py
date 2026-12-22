@@ -56,9 +56,9 @@ PROTOCOL_VERSION = "2025-11-25"
 #: must not loop forever.
 MAX_LIST_PAGES = 100
 try:
-    _CLIENT_INFO = {"name": "noeta", "version": importlib.metadata.version("noeta")}
+    _CLIENT_INFO = {"name": "memex-code", "version": importlib.metadata.version("memex-code")}
 except importlib.metadata.PackageNotFoundError:
-    _CLIENT_INFO = {"name": "noeta", "version": "0.0.0"}
+    _CLIENT_INFO = {"name": "memex-code", "version": "0.0.0"}
 _METHOD_NOT_FOUND = -32601
 
 Request = Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]]

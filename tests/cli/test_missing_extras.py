@@ -47,10 +47,10 @@ def test_a_command_names_its_missing_extra(argv: list[str], hidden: tuple[str, .
     monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
     _hide(monkeypatch, *hidden)
     message = _exit_message(["--model", "m", "--cwd", str(tmp_path), *argv])
-    assert f"pip install 'noeta[{extra}]'" in message
+    assert f"pip install 'memex-code[{extra}]'" in message
     # A reinstall keeps only the extras it names: the README's defaults stay.
     wanted = ",".join(dict.fromkeys((*cli.README_EXTRAS, extra)))
-    assert f"uv tool install --reinstall 'noeta[{wanted}]'" in message
+    assert f"uv tool install --reinstall 'memex-code[{wanted}]'" in message
     assert "every extra" in message
     assert "Traceback" not in message
 
@@ -61,7 +61,7 @@ def test_a_postgres_store_names_the_postgres_extra(tmp_path: Path,
     _hide(monkeypatch, "psycopg", "psycopg_pool")
     message = _exit_message(["--model", "m", "--cwd", str(tmp_path),
                              "--store", "postgres://u@127.0.0.1:1/db", "worker"])
-    assert "pip install 'noeta[postgres]'" in message
+    assert "pip install 'memex-code[postgres]'" in message
 
 
 def test_noeta_plugins_names_the_workflow_extra_when_its_engine_is_missing(
@@ -75,7 +75,7 @@ def test_noeta_plugins_names_the_workflow_extra_when_its_engine_is_missing(
     cli.main(["--cwd", str(tmp_path), "plugins"])
     err = capsys.readouterr().err
     assert "(missing) workflow: the py_mini_racer module is not installed" in err
-    assert "pip install 'noeta[workflow]'" in err
+    assert "pip install 'memex-code[workflow]'" in err
 
 
 def test_another_missing_module_is_not_hidden(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
@@ -111,6 +111,6 @@ def test_a_missing_terminal_ui_names_its_package(tmp_path: Path,
     monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(registry, "load", missing)
     message = _exit_message(["--model", "m", "--cwd", str(tmp_path)])
-    assert "noeta-tui, which is not installed" in message
-    assert "uv tool install --reinstall 'noeta[tui]'" in message
-    assert "pip install 'noeta-tui'" in message
+    assert "memex-code-tui, which is not installed" in message
+    assert "uv tool install --reinstall 'memex-code[tui]'" in message
+    assert "pip install 'memex-code-tui'" in message

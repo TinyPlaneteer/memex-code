@@ -41,8 +41,8 @@ MAX_ITEMS = 4096
 V8_FLAGS = ("--disallow-code-generation-from-strings",)
 #: How to install the engine (the ``workflow`` extra), as the ``noeta``
 #: command words its other extras' install lines.
-INSTALL_LINE = ("pip install 'noeta[workflow]', or for a uv tool install uv tool install "
-                "--reinstall 'noeta[workflow]', naming every extra you use (a reinstall drops "
+INSTALL_LINE = ("pip install 'memex-code[workflow]', or for a uv tool install uv tool install "
+                "--reinstall 'memex-code[workflow]', naming every extra you use (a reinstall drops "
                 "the rest)")
 
 

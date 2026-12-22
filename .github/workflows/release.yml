@@ -1,4 +1,4 @@
-# Publish `noeta` and `noeta-tui` to PyPI, and `@initxy/noeta-web-sdk` and `@initxy/noeta-ui` to npm
+# Publish `memex-code` and `memex-code-tui` to PyPI, and `@initxy/noeta-web-sdk` and `@initxy/noeta-ui` to npm
 # (all one version), when a `v*` tag is pushed. Procedure: docs/releasing.md.
 # Auth is PyPI's and npm's Trusted Publishing (OIDC); no token is stored anywhere.
 
@@ -52,18 +52,18 @@ jobs:
           ls -l dist/
       - name: The noeta wheel carries the web app
         run: |
-          python3 -m zipfile -l dist/noeta-*-py3-none-any.whl | grep -q 'noeta/host/web_dist/index.html' \
-            || { echo "::error::the noeta wheel has no noeta/host/web_dist/index.html"; exit 1; }
+          python3 -m zipfile -l dist/memex_code-*-py3-none-any.whl | grep -q 'noeta/host/web_dist/index.html' \
+            || { echo "::error::the memex-code wheel has no noeta/host/web_dist/index.html"; exit 1; }
       - name: Both wheels' versions are the tag's
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          ls dist/noeta-"${VERSION}"-*.whl dist/noeta_tui-"${VERSION}"-*.whl
+          ls dist/memex_code-"${VERSION}"-*.whl dist/memex_code_tui-"${VERSION}"-*.whl
       - name: The two wheels install together
         run: |
           uv venv /tmp/smoke
           uv pip install --python /tmp/smoke/bin/python dist/*.whl
-          /tmp/smoke/bin/noeta --version
+          /tmp/smoke/bin/memex --version
           /tmp/smoke/bin/python -c "import noeta_tui"
       - uses: actions/upload-artifact@v4
         with:

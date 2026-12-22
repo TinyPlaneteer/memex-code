@@ -13,7 +13,7 @@ from noeta.core.agent import Agent
 from noeta.host.local import LocalApp
 from noeta.testing import ScriptedProvider
 
-INSTALLED = version("noeta")
+INSTALLED = version("memex-code")
 
 
 async def test_acp_reports_the_installed_version(tmp_path: Path) -> None:

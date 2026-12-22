@@ -4,7 +4,7 @@ keeping what it was installed with.
 * a uv tool install (``uv-receipt.toml`` in its environment): ``uv tool install
   --reinstall`` with the receipt's extras, ``--with`` packages, Python and index,
   noeta's version pin dropped (a reinstall keeps only what it names);
-* a pip install: ``pip install -U 'noeta[<the extras installed>]'``;
+* a pip install: ``pip install -U 'memex-code[<the extras installed>]'``;
 * a source checkout or an editable install: the commands to run, nothing changed.
 
 After an upgrade an installed ``noeta service`` is restarted onto the new code."""
@@ -60,7 +60,7 @@ def _newer(latest: str, installed: str) -> bool:
 
 def _distribution() -> importlib.metadata.Distribution | None:
     try:
-        return importlib.metadata.distribution("noeta")
+        return importlib.metadata.distribution("memex-code")
     except importlib.metadata.PackageNotFoundError:
         return None
 
@@ -136,16 +136,16 @@ class Plan:
 
 #: uv asks the index again for noeta's packages: a cached listing from before a
 #: release would reinstall the version already there.
-REFRESH = ("--refresh-package", "noeta", "--refresh-package", "noeta-tui")
+REFRESH = ("--refresh-package", "memex-code", "--refresh-package", "memex-code-tui")
 
 
 def uv_plan(receipt: Path) -> Plan:
     """The ``uv tool install --reinstall`` that keeps what ``receipt`` names."""
     tool = tomllib.loads(receipt.read_text("utf-8")).get("tool", {})
     requirements = [r for r in tool.get("requirements", []) if isinstance(r, dict)]
-    mine = next((r for r in requirements if r.get("name") == "noeta"), {})
+    mine = next((r for r in requirements if r.get("name") == "memex-code"), {})
     cmd = [shutil.which("uv") or "uv", "tool", "install", "--reinstall", *REFRESH,
-           _requirement("noeta", list(mine.get("extras") or []))]
+           _requirement("memex-code", list(mine.get("extras") or []))]
     for entry in requirements:
         if entry is not mine and entry.get("name"):
             cmd += ["--with", _with(entry)]
@@ -163,12 +163,12 @@ def plan() -> Plan:
     source = direct_url()
     if source is not None:
         where = str(source.get("url") or "").removeprefix("file://")
-        reinstall = ["uv", "tool", "install", "--reinstall", _requirement("noeta", extras)]
+        reinstall = ["uv", "tool", "install", "--reinstall", _requirement("memex-code", extras)]
         return Plan("source", reinstall, note=where)
     receipt = Path(sys.prefix) / "uv-receipt.toml"
     if receipt.is_file():
         return uv_plan(receipt)
-    requirement = _requirement("noeta", extras)
+    requirement = _requirement("memex-code", extras)
     if importlib.util.find_spec("pip") is None and shutil.which("uv"):
         return Plan("pip", [shutil.which("uv") or "uv", "pip", "install", "--python",
                             sys.executable, "-U", *REFRESH, requirement])

@@ -3,7 +3,7 @@ name = "noeta-cluster-scripted"
 version = "0.1.0"
 description = "Test-only plugins for the noeta cluster test: an offline scripted provider, a journalled side-effect tool and a fast-clock schedule."
 requires-python = ">=3.11"
-dependencies = ["noeta"]
+dependencies = ["memex-code"]
 
 # Registered exactly as a third-party package would be, so `noeta` worker
 # processes find them by name.

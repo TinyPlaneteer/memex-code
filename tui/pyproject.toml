@@ -1,11 +1,11 @@
 [project]
-name = "noeta-tui"
+name = "memex-code-tui"
 version = "2.1.102"
-description = "Terminal UI for noeta, the open-source Claude Code-compatible coding agent: `noeta` with no arguments opens it."
+description = "Terminal UI for Memex Code, the open-source Claude Code-compatible coding agent: `memex` with no arguments opens it."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-authors = [{ name = "The Noeta Authors", email = "initxy0@gmail.com" }]
+authors = [{ name = "Memex Code contributors" }]
 keywords = ["ai-agent", "coding-agent", "ai-coding", "claude-code", "llm", "tui", "terminal", "textual", "cli"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -21,16 +21,16 @@ classifiers = [
     "Topic :: Software Development",
 ]
 requires-python = ">=3.11"
-# Released together with noeta, at the same version (docs/releasing.md).
-dependencies = ["noeta==2.1.99", "textual>=8.0", "markdown-it-py>=2.1"]
+# Released together with memex-code, at the same version (docs/releasing.md).
+dependencies = ["memex-code==2.1.102", "textual>=8.0", "markdown-it-py>=2.1"]
 
 [project.urls]
-Homepage = "https://github.com/initxy/noeta"
-Documentation = "https://initxy.github.io/noeta/guides/terminal"
-Source = "https://github.com/initxy/noeta/tree/main/tui"
-Issues = "https://github.com/initxy/noeta/issues"
+Homepage = "https://github.com/TinyPlaneteer/memex-code"
+Documentation = "https://github.com/TinyPlaneteer/memex-code/tree/main/docs"
+Source = "https://github.com/TinyPlaneteer/memex-code/tree/main/tui"
+Issues = "https://github.com/TinyPlaneteer/memex-code/issues"
 
-# `noeta` (no arguments) finds the terminal UI by this name.
+# `memex` (no arguments) finds the terminal UI by this name.
 [project.entry-points."noeta.frontends"]
 tui = "noeta_tui:run"
 
@@ -42,7 +42,7 @@ build-backend = "hatchling.build"
 packages = ["src/noeta_tui"]
 
 [tool.uv.sources]
-noeta = { workspace = true }
+memex-code = { workspace = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

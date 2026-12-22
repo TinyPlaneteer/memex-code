@@ -46,7 +46,10 @@ from noeta.cli.config import ConfigError, Settings, load_settings
 from noeta.cli.settings_files import save_effort, save_model
 from noeta.toolkit.permission_modes import MODE_ALIASES, PERMISSION_MODES
 
-SUBCOMMANDS = ("acp", "worker", "serve", "service", "update", "trust", "plugins", "plugin", "mcp", "doctor")
+SUBCOMMANDS = (
+    "acp", "worker", "serve", "service", "update", "trust",
+    "plugins", "plugin", "mcp", "doctor",
+)
 
 #: The extras the README's install line names.
 README_EXTRAS: tuple[str, ...] = ()
@@ -64,7 +67,7 @@ PLUGIN_MODULES = {"workflow": "py_mini_racer"}
 def _noeta(*extras: str) -> str:
     """noeta's install requirement with ``extras``."""
     named = ",".join(dict.fromkeys(extras))
-    return f"noeta[{named}]" if named else "noeta"
+    return f"memex-code[{named}]" if named else "memex-code"
 
 
 def _uv_reinstall(*extras: str, with_: str = "") -> str:
@@ -655,10 +658,10 @@ def front_end(name: str) -> Any:
     try:
         return registry.load(registry.FRONTENDS, name)
     except registry.UnknownName:
-        sys.exit(f"memex: the terminal UI is its own package, noeta-tui, which is not "
+        sys.exit(f"memex: the terminal UI is its own package, memex-code-tui, which is not "
                  f"installed: {_uv_reinstall('tui')} (name every extra and --with you use: a "
                  "reinstall drops the rest; from a checkout, '.[tui]' in it), or "
-                 f"{_pip('noeta-tui')}")
+                 f"{_pip('memex-code-tui')}")
 
 if __name__ == "__main__":
     main()

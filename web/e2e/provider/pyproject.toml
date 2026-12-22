@@ -3,7 +3,7 @@ name = "noeta-web-e2e"
 version = "0.1.0"
 description = "Test-only: the offline scripted provider the web app's end-to-end test runs noeta serve on."
 requires-python = ">=3.11"
-dependencies = ["noeta"]
+dependencies = ["memex-code"]
 
 # Registered as a third-party provider would be, so `noeta serve` finds it by name.
 [project.entry-points."noeta.providers"]

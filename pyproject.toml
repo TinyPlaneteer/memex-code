@@ -1,5 +1,5 @@
 [project]
-name = "noeta"
+name = "memex-code"
 version = "2.1.102"
 description = "Open-source, Claude Code-compatible coding agent you can self-host on many workers: any worker continues any task, waits for approval hold no process. Terminal UI, CLI, ACP, HTTP API and Python SDK; Claude, DeepSeek or any OpenAI-compatible model."
 readme = "README.md"
@@ -40,7 +40,7 @@ keyring = ["keyring>=24"]
 # The Workflow tool's embedded JavaScript engine (V8, about 80 MB installed).
 workflow = ["mini-racer>=0.14,<0.15"]
 # Released together, at the same version (docs/releasing.md).
-tui = ["noeta-tui==2.1.99"]
+tui = ["memex-code-tui==2.1.102"]
 
 [project.urls]
 Homepage = "https://github.com/TinyPlaneteer/memex-code"
@@ -111,14 +111,14 @@ dev = [
     # The workflow extra, so the Workflow tests run whatever `uv sync` is given.
     "mini-racer>=0.14,<0.15",
     # The terminal UI (tui/), so `make check` runs its tests and lints it.
-    "noeta-tui",
+    "memex-code-tui",
 ]
 
 [tool.uv.workspace]
 members = ["tui"]
 
 [tool.uv.sources]
-noeta-tui = { workspace = true }
+memex-code-tui = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

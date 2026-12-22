@@ -21,13 +21,13 @@ from noeta.cli import service_command, update_command
 RECEIPT = """\
 [tool]
 requirements = [
-    { name = "noeta", extras = ["tui", "server"], specifier = "==1.1.0" },
+    { name = "memex-code", extras = ["tui", "server"], specifier = "==1.1.0" },
     { name = "socksio" },
     { name = "rich", extras = ["jupyter"], specifier = ">=13" },
     { name = "mytool", git = "https://example.com/mytool.git" },
 ]
 python = "3.12"
-entrypoints = [{ name = "noeta", install-path = "/home/u/.local/bin/noeta", from = "noeta" }]
+entrypoints = [{ name = "memex-code", install-path = "/home/u/.local/bin/noeta", from = "memex-code" }]
 
 [tool.options]
 index = [{ url = "https://pypi.org/simple", explicit = false, default = true }]
@@ -73,13 +73,13 @@ def test_a_uv_tool_install_is_reinstalled_with_its_extras_and_with(
     assert _update() == 0
     assert ran.commands[0] == [
         "/bin/uv", "tool", "install", "--reinstall",
-        "--refresh-package", "noeta", "--refresh-package", "noeta-tui", "noeta[tui,server]",
+        "--refresh-package", "memex-code", "--refresh-package", "memex-code-tui", "memex-code[tui,server]",
         "--with", "socksio", "--with", "rich[jupyter]>=13",
         "--with", "mytool @ git+https://example.com/mytool.git",
         "--python", "3.12", "--default-index", "https://pypi.org/simple"]
     assert ran.commands[1] == [sys.executable, "-m", "noeta.cli.main", "--version"]
     out = capsys.readouterr().out
-    assert "noeta update: 1.1.0 -> 1.2.0" in out and "noeta update: now at 1.2.0" in out
+    assert "memex update: 1.1.0 -> 1.2.0" in out and "memex update: now at 1.2.0" in out
 
 
 def test_an_installed_service_is_restarted_after_the_upgrade(
@@ -100,7 +100,7 @@ def test_up_to_date_runs_nothing(ran: Ran, monkeypatch: pytest.MonkeyPatch,
     monkeypatch.setattr(update_command, "latest_version", lambda: "1.1.0")
     assert _update() == 0
     assert ran.commands == []
-    assert capsys.readouterr().out == "noeta is up to date (1.1.0)\n"
+    assert capsys.readouterr().out == "memex is up to date (1.1.0)\n"
 
 
 def test_pypi_out_of_reach_is_one_line_and_runs_nothing(
@@ -113,7 +113,7 @@ def test_pypi_out_of_reach_is_one_line_and_runs_nothing(
     assert _update() == 1
     assert ran.commands == []
     err = capsys.readouterr().err
-    assert err == ("noeta update: cannot reach PyPI to check for a new version "
+    assert err == ("memex update: cannot reach PyPI to check for a new version "
                    "(Name or service not known); nothing changed\n")
 
 
@@ -133,7 +133,7 @@ def test_a_source_install_changes_nothing(ran: Ran, monkeypatch: pytest.MonkeyPa
     assert ran.commands == []
     out = capsys.readouterr().out
     assert "runs from source (/src/noeta)" in out and "nothing is changed" in out
-    assert "uv tool install --reinstall 'noeta[server,tui]'" in out
+    assert "uv tool install --reinstall 'memex-code[server,tui]'" in out
 
 
 def test_a_pip_install_is_upgraded_with_its_installed_extras(
@@ -142,14 +142,14 @@ def test_a_pip_install_is_upgraded_with_its_installed_extras(
     monkeypatch.setattr(update_command.importlib.util, "find_spec", lambda _name: object())
     assert _update() == 0
     assert ran.commands[0] == [sys.executable, "-m", "pip", "install", "-U", "--no-cache-dir",
-                               "noeta[server,tui]"]
+                               "memex-code[server,tui]"]
     # An environment without pip (made by uv) is upgraded with uv pip.
     monkeypatch.setattr(update_command.importlib.util, "find_spec", lambda _name: None)
     ran.commands.clear()
     assert _update() == 0
     assert ran.commands[0] == ["/bin/uv", "pip", "install", "--python", sys.executable, "-U",
-                               "--refresh-package", "noeta", "--refresh-package", "noeta-tui",
-                               "noeta[server,tui]"]
+                               "--refresh-package", "memex-code", "--refresh-package", "memex-code-tui",
+                               "memex-code[server,tui]"]
 
 
 def test_running_the_command_fails_cleanly(ran: Ran, monkeypatch: pytest.MonkeyPatch,

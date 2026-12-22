@@ -2,7 +2,7 @@
 JetBrains, Neovim, Toad). One ACP session is one noeta task; what the task
 records is translated into ACP session updates as it lands.
 
-Needs the ``acp`` extra (``pip install 'noeta[acp] @ git+https://github.com/initxy/noeta'``).
+Needs the ``acp`` extra (``pip install 'memex-code[acp] @ git+https://github.com/TinyPlaneteer/memex-code'``).
 """
 
 from __future__ import annotations
@@ -183,7 +183,7 @@ class NoetaAcpAgent:
             agent_capabilities=schema.AgentCapabilities(
                 load_session=True,
                 prompt_capabilities=schema.PromptCapabilities(image=True, embedded_context=True)),
-            agent_info=schema.Implementation(name="noeta", title="Noeta",
+            agent_info=schema.Implementation(name="memex-code", title="Memex Code",
                                              version=noeta_version()),
         )
 
