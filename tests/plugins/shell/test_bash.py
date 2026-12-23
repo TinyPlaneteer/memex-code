@@ -57,7 +57,10 @@ async def test_nonzero_exit_leads_with_the_code(h: Harness) -> None:
 
 
 @pytest.mark.parametrize("command", [
-    "grep nothing-here marker.txt", "cd . && rg nothing-here marker.txt",
+    "grep nothing-here marker.txt",
+    pytest.param("cd . && rg nothing-here marker.txt",
+                 marks=pytest.mark.skipif(shutil.which("rg") is None,
+                                          reason="ripgrep (rg) is not installed")),
     "find . -name marker.txt -exec false {} +", "diff <(echo a) <(echo b)",
     "test -f absent", "[ -f absent ]",
     "git -C . diff --quiet --no-index marker.txt /dev/null",

@@ -173,8 +173,13 @@ async def test_a_partial_clone_never_fetches_through_the_repositorys_programs(
     pwned = tmp_path / "PWNED"
     lazy_fetching_repo(tmp_path / "repo", pwned, via=via)
     # The trap is real: a plain read runs the repository's program.
-    subprocess.run(["git", "-C", str(tmp_path / "repo"), "status"], capture_output=True,
-                   timeout=30)
+    try:
+        subprocess.run(["git", "-C", str(tmp_path / "repo"), "status"], capture_output=True,
+                       timeout=10)
+    except subprocess.TimeoutExpired:
+        if via == "ftp":
+            pytest.skip("this git hangs fetching over ftp")
+        raise
     if via == "ftp" and not pwned.exists():
         pytest.skip("this git cannot fetch over ftp")
     assert pwned.exists()

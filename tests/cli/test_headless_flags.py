@@ -134,6 +134,8 @@ def test_an_unknown_model_is_announced_once(home: Path, tmp_path: Path,
                                             caplog: pytest.LogCaptureFixture) -> None:
     from memex_code.testing import ScriptedProvider, reply
 
+    monkeypatch.delenv("MEMEX_MODEL", raising=False)
+    monkeypatch.delenv("NOETA_MODEL", raising=False)
     monkeypatch.setattr(config.Settings, "make_provider",
                         lambda self: ScriptedProvider([reply("ok")]))
     with pytest.raises(SystemExit) as done:
@@ -152,6 +154,8 @@ def test_an_unknown_model_from_the_settings_file_is_announced_once(
         capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture) -> None:
     from memex_code.testing import ScriptedProvider, reply
 
+    monkeypatch.delenv("MEMEX_MODEL", raising=False)
+    monkeypatch.delenv("NOETA_MODEL", raising=False)
     (home / "config.toml").write_text(
         f'api_key = "k"\nstore = "sqlite:///{tmp_path / "t.db"}"\n')
     (home / "settings.json").write_text(json.dumps({"model": "gateway-model-y2"}))
