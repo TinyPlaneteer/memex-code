@@ -1,7 +1,7 @@
 # ==============================================================================
 # 模块名称: textual_input_compat 输入解码兼容模块
-# 版本: v1.0.6-20261222124850
-# 更新时间: 2026-12-22 12:48:50 UTC+8
+# 版本: v1.0.7-20261223200119
+# 更新时间: 2026-12-23 20:01:19 UTC+8
 # 总函数数: 7
 # File Name: textual_input_compat.py
 # File Path: /opt/memex-code/tui/src/memex_code_tui/textual_input_compat.py
@@ -44,6 +44,29 @@ _C_MOUSE_X10_INCOMPLETE = re.compile(r"\x1b\[M.{0,2}$")
 def strip_mouse_reports(text: str) -> tuple[str, str]:
     """Remove SGR and X10 mouse reports; return (clean_text, pending_tail)."""
     text = _C_MOUSE_SGR.sub("", text)
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while True:
+        j = text.find(_C_MOUSE_X10_HEAD, i)
+        if j < 0:
+            out.append(text[i:])
+            break
+        out.append(text[i:j])
+        end = j + 3 + 3
+        if end <= n:
+            i = end
+            continue
+        return "".join(out), text[j:]
+    clean = "".join(out)
+    m = _C_MOUSE_X10_INCOMPLETE.search(clean)
+    if m is not None:
+        return clean[: m.start()], m.group(0)
+    return clean, ""
+
+
+def strip_x10_reports(text: str) -> tuple[str, str]:
+    """Remove X10 mouse reports (ESC [ M + 3 bytes); return (clean, pending)."""
     out: list[str] = []
     i = 0
     n = len(text)
@@ -158,7 +181,7 @@ def _install_parser_compat() -> None:
         if mouse_off:
             combined, mouse_tail = strip_mouse_reports(combined)
         else:
-            mouse_tail = ""
+            combined, mouse_tail = strip_x10_reports(combined)
         tail_match = _C_DECRPM_INCOMPLETE_TAIL.search(combined)
         if tail_match is not None:
             self._memexcode_input_pending_tail = tail_match.group(0) + mouse_tail
@@ -214,6 +237,17 @@ def _write_terminal_now(text: str) -> None:
 def disable_mouse_now() -> None:
     """Disable terminal mouse reporting synchronously (before tty ECHO is restored)."""
     _write_terminal_now("[?1000l[?1003l[?1015l[?1006l")
+
+
+def clear_pending_mouse() -> None:
+    """Disable terminal mouse reporting and drop buffered reports at TUI start."""
+    disable_mouse_now()
+    try:
+        import sys
+        import termios
+        termios.tcflush(sys.stdin.fileno(), termios.TCIFLUSH)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _install_mouse_shutdown() -> None:
@@ -277,8 +311,8 @@ def install() -> None:
 
 # ==============================================================================
 # 模块名称: textual_input_compat 输入解码兼容模块
-# 版本: v1.0.6-20261222124850
-# 更新时间: 2026-12-22 12:48:50 UTC+8
+# 版本: v1.0.7-20261223200119
+# 更新时间: 2026-12-23 20:01:19 UTC+8
 # 总函数数: 7
 # File Name: textual_input_compat.py
 # File Path: /opt/memex-code/tui/src/memex_code_tui/textual_input_compat.py

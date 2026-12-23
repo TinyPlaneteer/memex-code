@@ -1,7 +1,7 @@
 # ==============================================================================
 # 模块名称: textual_input_compat 回归测试
-# 版本: v1.0.4-20261222124332
-# 更新时间: 2026-12-22 12:48:50 UTC+8
+# 版本: v1.0.7-20261223200119
+# 更新时间: 2026-12-23 20:01:19 UTC+8
 # 总函数数: 13
 # File Name: test_textual_input_compat.py
 # File Path: /opt/memex-code/tui/tests/test_textual_input_compat.py
@@ -147,8 +147,8 @@ def test_exit_restore_writes_sequences(
 
 # ==============================================================================
 # 模块名称: textual_input_compat 回归测试
-# 版本: v1.0.4-20261222124332
-# 更新时间: 2026-12-22 12:48:50 UTC+8
+# 版本: v1.0.7-20261223200119
+# 更新时间: 2026-12-23 20:01:19 UTC+8
 # 总函数数: 13
 # File Name: test_textual_input_compat.py
 # File Path: /opt/memex-code/tui/tests/test_textual_input_compat.py
@@ -227,3 +227,78 @@ def test_restore_terminal_disables_mouse_first(monkeypatch) -> None:
     monkeypatch.setattr(tui_pkg.sys, "stdout", type("S", (), {"write": lambda self, s: 1, "flush": lambda self: None})())
     tui_pkg._restore_terminal()
     assert calls == ["disable"]
+
+
+def test_x10_mouse_reports_stripped_in_auto_and_on(monkeypatch) -> None:
+    from textual._xterm_parser import XTermParser
+    for mode in ("auto", "on", "off"):
+        if mode == "auto":
+            monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
+            monkeypatch.delenv("NOETA_MOUSE_REPORT", raising=False)
+        else:
+            monkeypatch.setenv("MEMEX_MOUSE_REPORT", mode)
+        parser = XTermParser()
+        messages = list(parser.feed("ab\x1b[M !xcd"))
+        characters = "".join(getattr(message, "character", "") for message in messages)
+        assert characters == "abcd", (mode, characters)
+
+
+def test_x10_mouse_report_split_chunks_stripped(monkeypatch) -> None:
+    from textual._xterm_parser import XTermParser
+    monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
+    monkeypatch.delenv("NOETA_MOUSE_REPORT", raising=False)
+    parser = XTermParser()
+    messages = list(parser.feed("ab\x1b[M !"))
+    messages.extend(parser.feed("xcd"))
+    characters = "".join(getattr(message, "character", "") for message in messages)
+    assert characters == "abcd"
+
+
+def test_sgr_mouse_report_kept_in_auto(monkeypatch) -> None:
+    from textual import events
+    from textual._xterm_parser import XTermParser
+    monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
+    monkeypatch.delenv("NOETA_MOUSE_REPORT", raising=False)
+    parser = XTermParser()
+    messages = list(parser.feed("ab\x1b[<0;10;20Mcd"))
+    characters = "".join(getattr(message, "character", "") for message in messages)
+    assert characters == "abcd"
+    assert any(isinstance(message, events.MouseDown) for message in messages)
+
+
+def test_clear_pending_mouse_writes_off_and_flushes(monkeypatch) -> None:
+    import termios
+    calls = []
+    class _Stdin:
+        def fileno(self) -> int:
+            return 0
+    monkeypatch.setattr(sys, "stdin", _Stdin())
+    monkeypatch.setattr(textual_input_compat, "disable_mouse_now", lambda: calls.append("disable"))
+    monkeypatch.setattr(termios, "tcflush", lambda fd, q: calls.append(("flush", fd, q)))
+    textual_input_compat.clear_pending_mouse()
+    assert calls[0] == "disable"
+    assert calls[1][0] == "flush"
+
+
+def test_run_clears_pending_mouse_before_start_when_stdin_is_tty(monkeypatch) -> None:
+    import memex_code_tui
+    from memex_code.host.app import FrontEndStart
+    from memex_code_tui import app as app_module
+    calls = []
+    class _TTYStdin:
+        def fileno(self) -> int:
+            return 0
+        def isatty(self) -> bool:
+            return True
+    class _FakeApp:
+        def __init__(self, *args, **kwargs) -> None:
+            self.crashed = None
+            self.return_code = 0
+        def run(self) -> None:
+            calls.append("run")
+    monkeypatch.setattr(memex_code_tui.sys, "stdin", _TTYStdin())
+    monkeypatch.setattr(textual_input_compat, "clear_pending_mouse", lambda: calls.append("clear"))
+    monkeypatch.setattr(app_module, "NoetaApp", _FakeApp)
+    monkeypatch.setattr(memex_code_tui, "_restore_terminal", lambda: calls.append("restore"))
+    memex_code_tui.run(object(), FrontEndStart(agent="test", cwd=".", model="test"))
+    assert calls == ["clear", "run", "restore"]

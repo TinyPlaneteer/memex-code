@@ -61,6 +61,8 @@ def run(app: Any, start: FrontEndStart) -> None:
     tui = NoetaApp(app, agent=start.agent, model=start.model, cwd=start.cwd,
                    resume=start.resume, permission_mode=start.permission_mode,
                    task_config=start.task_config, on_server=start.on_server, start=start)
+    if getattr(sys.stdin, "isatty", lambda: False)():
+        textual_input_compat.clear_pending_mouse()
     try:
         tui.run()
     finally:
