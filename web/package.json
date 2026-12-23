@@ -17,8 +17,8 @@
     "ui"
   ],
   "dependencies": {
-    "@initxy/noeta-ui": "2.1.104",
-    "@initxy/noeta-web-sdk": "2.1.104",
+    "@initxy/noeta-ui": "2.1.105",
+    "@initxy/noeta-web-sdk": "2.1.105",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-markdown": "^10.1.0",
