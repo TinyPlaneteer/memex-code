@@ -4,14 +4,14 @@ created: 2026-10-30
 branch: bench-fixes
 ---
 
-# SWE-rebench midway findings: causes in noeta
+# SWE-rebench midway findings: causes in memex
 
 ## Goal
 
-Find, from the trial logs of the running SWE-rebench comparison (noeta vs Claude Code 2.1.312,
-same models, 50-minute cap), why noeta makes fewer model calls in the same time, why it
+Find, from the trial logs of the running SWE-rebench comparison (memex vs Claude Code 2.1.312,
+same models, 50-minute cap), why memex makes fewer model calls in the same time, why it
 emits more output per call on a larger private model, and why it lost two tasks; fix what
-is a noeta defect, copying Claude Code where noeta differs without a written reason.
+is a memex defect, copying Claude Code where memex differs without a written reason.
 
 ## Non-goals
 
@@ -22,13 +22,13 @@ is a noeta defect, copying Claude Code where noeta differs without a written rea
 
 ## Context
 
-Evidence: copies of the SWE-rebench job on DeepSeek V4.1 Flash (30 noeta + 30 Claude Code trials)
+Evidence: copies of the SWE-rebench job on DeepSeek V4.1 Flash (30 memex + 30 Claude Code trials)
 and the one on the larger private model (2 + 2 trials); Claude Code's session logs
-carry a timestamp per block, noeta's `stream-json` output carries none, so noeta's timing comes
+carry a timestamp per block, memex's `stream-json` output carries none, so memex's timing comes
 from the `result` line of the runs that finished (`duration_ms`, `duration_api_ms`). Request
-bodies were captured offline: Claude Code 2.1.312 and noeta `-p` against a local fake Messages
+bodies were captured offline: Claude Code 2.1.312 and memex `-p` against a local fake Messages
 endpoint, same flags as the benchmark (`--model <larger-model-id> --effort high`,
-bypass permissions, the benchmark's models manifest for noeta).
+bypass permissions, the benchmark's models manifest for memex).
 
 Findings:
 
@@ -39,17 +39,17 @@ Findings:
    gateway returns them with an empty signature) the same way. The suspected effort/thinking
    difference does not exist.
 2. **No harness overhead between calls.** 60 scripted steps with ~1.4 MB of history against a
-   fake endpoint: noeta 0.25–0.28 s per step, Claude Code 0.32–0.37 s. No retries in either
-   arm's logs (Claude Code emits `api_retry` lines: none; noeta's `duration_api_ms` includes
+   fake endpoint: memex 0.25–0.28 s per step, Claude Code 0.32–0.37 s. No retries in either
+   arm's logs (Claude Code emits `api_retry` lines: none; memex's `duration_api_ms` includes
    retries and matches its token rate).
-3. **Where noeta's time goes (DeepSeek, finished runs: 8 noeta, 7 Claude Code).** Model time per
-   call tracks output tokens per call; the gateway is not slower for noeta (output tokens per
-   API second per finished run: noeta 15–24, Claude Code 14–26). Over all 30 trials noeta's calls average 1006 output tokens vs 930 (+8%), and
-   outside model calls noeta spends 13.1 s per call vs 6.7 s: the commands the model chooses
+3. **Where memex's time goes (DeepSeek, finished runs: 8 memex, 7 Claude Code).** Model time per
+   call tracks output tokens per call; the gateway is not slower for memex (output tokens per
+   API second per finished run: memex 15–24, Claude Code 14–26). Over all 30 trials memex's calls average 1006 output tokens vs 930 (+8%), and
+   outside model calls memex spends 13.1 s per call vs 6.7 s: the commands the model chooses
    (Gradle/Maven test runs; `pulsar-25865`: 1362 s vs 329 s). Together ≈ the 68.2 vs 58.9 s per
    call measured from wall time. Claude Code's prompts are not shorter (mean input 50.6K vs
    42.8K tokens per call) and both arms read ~96–97% of input from cache.
-4. **Serial `Bash`.** noeta runs `Bash` calls of one reply one after another
+4. **Serial `Bash`.** memex runs `Bash` calls of one reply one after another
    (`Tool.read_only` is per tool; `Bash` is `False`); Claude Code runs read-only commands of
    one reply together. Bound on the cost: in Claude Code's 1443 calls, replies with several
    tool calls spent 985 s in tools in all (median 0.04 s), about 1% of model time.
@@ -58,25 +58,25 @@ Findings:
    `total_tokens_reminder` capability: every Claude model it ships, never an unknown id
    (2.1.312 bundle; confirmed by capture: zero occurrences for the gateway model, see
    `2026-10-30-bench-findings-capture.json`, which also lists which selectors Claude Code
-   treats as its own models). noeta sent
+   treats as its own models). memex sent
    both to every model. A/B on the larger model through the live endpoint (5 snapshots of the
    `nanobot-4129` trial, 4 samples each, with vs without the lines): mean output 1013 vs 1174
    tokens per call, within noise. So this is a parity defect, not the cause of finding 6.
 6. **2.5x output on the larger model is not explained.** Per-call output is heavy-tailed: the
-   top 5 calls are 46–47% of each noeta run's output (6–11K-token thinking episodes, 29–46K
+   top 5 calls are 46–47% of each memex run's output (6–11K-token thinking episodes, 29–46K
    characters of thinking); medians are close (376 vs 532, 562 vs 249). With identical
    parameters and history handling and two samples per arm, trajectory variance is the only
    supported reading.
 7. **`lossless-claw-814`.** Claude Code fetched the upstream fix: `WebFetch` of
-   `github.com/Martian-Engineering/lossless-claw/pull/814/files` and the raw patch. noeta had
+   `github.com/Martian-Engineering/lossless-claw/pull/814/files` and the raw patch. memex had
    `WebFetch` (deferred) and did not use it; it has no `WebSearch` without a search key (a
    listed deviation). The gateway serves Anthropic's server-side web search, so Claude Code's
-   arm has a search tool noeta's lacks.
-8. **`codex-lb-744`.** noeta ran `-p` in an untrusted project, so `.agents/skills` was not loaded
+   arm has a search tool memex's lacks.
+8. **`codex-lb-744`.** memex ran `-p` in an untrusted project, so `.agents/skills` was not loaded
    (ADR-004); Claude Code (`-p` skips its trust dialog) loaded that directory, `.claude/skills`
-   and `CLAUDE.md`, and ran the `project-conventions` skill. noeta had working code and green
+   and `CLAUDE.md`, and ran the `project-conventions` skill. memex had working code and green
    unit tests by call 32 and spent the rest on the project's OpenSpec change folder.
-9. Smaller `-p` differences seen in the capture: noeta offers `AskUserQuestion` (Claude Code
+9. Smaller `-p` differences seen in the capture: memex offers `AskUserQuestion` (Claude Code
    does not in non-interactive mode), sends a title side request (Claude Code does not under
    `-p`) and the `per-turn-control` beta (Claude Code sends it only to models with per-turn
    effort). None changes the main loop's requests.
@@ -88,7 +88,7 @@ Findings:
   line out of the system prompt wherever it sits as its own line (`before_model`; an appended
   prompt or a plugin's part may follow it), so `main.md` keeps the line for Claude models and
   the parity replay is unchanged. `token_budget=0` now also drops the prompt line.
-- What "knows" means (`gets_budget`), taken from Claude Code 2.1.312 by capture: after noeta's
+- What "knows" means (`gets_budget`), taken from Claude Code 2.1.312 by capture: after memex's
   alias resolution (a built-in alias, or a host alias that targets a Claude row), the id,
   lowercased, contains one of Claude Code's 22 catalog Claude ids (`claude-3-5-haiku` …
   `claude-mythos-5-1`), or the dated first-party id of a 4.0 model (`claude-opus-4-2025…`).
@@ -96,15 +96,15 @@ Findings:
   and dated ids are told; `claude-opus-9`, `claude-3-opus` and gateway ids are not. A host
   row whose id names no Claude model gets none even with family `anthropic`, as in Claude
   Code. The list is a copy of Claude Code's and goes stale with its catalog.
-- Everything else found is either not a noeta defect (findings 1–3, 6), documented (7, 8), or
+- Everything else found is either not a memex defect (findings 1–3, 6), documented (7, 8), or
   small enough to leave for a follow-up (4, 9).
 
 ## Plan
 
 - [x] Compare both arms' logs: calls, output, input, cache, timing, tools.
-- [x] Capture Claude Code's and noeta's request bodies for an unknown model offline.
+- [x] Capture Claude Code's and memex's request bodies for an unknown model offline.
 - [x] Measure per-step harness overhead offline.
-- [x] Gate the budget line and notes on the model (`noeta/plugins/environment.py`), with a test.
+- [x] Gate the budget line and notes on the model (`memex/plugins/environment.py`), with a test.
 - [x] A/B the budget lines on the live gateway.
 - [x] `make check`, `make parity`.
 
@@ -126,8 +126,8 @@ Findings:
 - `-p`: no `AskUserQuestion`, no title side request; `per-turn-control` beta only for models with
   per-turn effort.
 - For the benchmark owner: Claude Code's arm can fetch upstream fixes (finding 7) and loads the
-  project's skills and `CLAUDE.md` while noeta's does not (finding 8); either disable web tools
-  and `noeta trust` the task directory, or report those tasks separately. More samples on
+  project's skills and `CLAUDE.md` while memex's does not (finding 8); either disable web tools
+  and `memex trust` the task directory, or report those tasks separately. More samples on
   the larger model before reading anything into the output ratio.
 
 ## Risks

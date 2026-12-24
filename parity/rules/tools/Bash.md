@@ -15,15 +15,15 @@ the baseline tool list (`Agent`, `AskUserQuestion`, `Bash`, ...). The list is al
 name except that `DeferredToolPlaceholder` sits before `Write` until a deferred tool is loaded.
 The same description and schema are sent to sub-agents (`m1/0029`).
 
-noeta equivalent: `noeta/plugins/shell/bash.py` (`BashTool`, `BackgroundBash` in
-`noeta/plugins/shell/tools.py`), description `noeta/plugins/shell/descriptions/shell_run.md`.
+memex equivalent: `memex/plugins/shell/bash.py` (`BashTool`, `BackgroundBash` in
+`memex/plugins/shell/tools.py`), description `memex/plugins/shell/descriptions/shell_run.md`.
 
 ## Parameters
 
 Schema is JSON Schema 2020-12 (`$schema` set), `additionalProperties: false`, and every
 property carries its own `description`.
 
-| id | name | type | required | enum / default / limits | noeta today |
+| id | name | type | required | enum / default / limits | memex today |
 |---|---|---|---|---|---|
 | `tool.Bash.p.command` | `command` | string | yes | the command line to run | covered |
 | `tool.Bash.p.timeout` | `timeout` | number | no | milliseconds; property text names the 600000 ceiling for a foreground command | covered |
@@ -34,14 +34,14 @@ property carries its own `description`.
 
 ## Rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.Bash.1` | Purpose line: runs a bash command and returns its output. | covered |
 | `tool.Bash.2` | A `cd` persists into the next call only in the main conversation (not in sub-agents), only when the command succeeds, and only when the final directory is inside the working directories. | covered |
 | `tool.Bash.3` | When a command ends outside the working directories, the next call starts back in the starting folder; otherwise the directory carries over. | covered (resets to workspace root, adds a reset note) |
 | `tool.Bash.4` | Absolute paths are preferred; a `cd` inside a compound command may trigger a permission prompt. | covered |
 | `tool.Bash.5` | Environment variables and shell functions do not persist between calls. | covered |
-| `tool.Bash.6` | The shell is initialized from the user's login profile. | deviation — no rc snapshot or login profile; `bash -c` with noeta's environment minus its credentials (`deviations.md`) |
+| `tool.Bash.6` | The shell is initialized from the user's login profile. | deviation — no rc snapshot or login profile; `bash -c` with memex's environment minus its credentials (`deviations.md`) |
 | `tool.Bash.7` | Command output goes to the model; the user may not see it, so anything the user needs must be restated. | covered |
 | `tool.Bash.8` | `timeout` is in milliseconds, default 120000, maximum 600000 for a foreground command. | covered |
 | `tool.Bash.9` | `run_in_background` detaches the command; it keeps running across turns and wakes the model when it exits. No trailing `&` is needed. | covered |
@@ -56,17 +56,17 @@ property carries its own `description`.
 | `tool.Bash.18` | Git: an `@name` in a PR, issue or comment notifies that GitHub user; a bare `@name` is used only when that real account should be pinged; anything else (roles, placeholders, code, text taken from project files) is backticked or loses the `@`. | covered |
 | `tool.Bash.19` | Git: commit or push only when the user asks; on the default branch, create a branch first. | covered |
 | `tool.Bash.20` | Git: when the attribution `<system-reminder>` is present, its lines close every commit message and PR description. | covered in the description (the attribution reminder itself: see `reminders.md`) |
-| `tool.Bash.21` | Default-mode variant only (`m2`): avoid `cat`, `head`, `tail`, `sed`, `awk`, `echo` unless told to or after confirming no dedicated tool fits; use the dedicated tool instead. In `auto` mode (baseline) this line is absent and the environment message instead says Bash is fine for reading, searching and small mechanical edits. | deviation (`parity/deviations.md`, Tools) — the line is in the description unless the task starts in `auto` or `bypassPermissions` mode (Claude Code decides it once per session: auto active or bypass at launch); noeta decides it at the task's first request and records it (`shell` / `steer`), so a later mode switch leaves the description alone |
+| `tool.Bash.21` | Default-mode variant only (`m2`): avoid `cat`, `head`, `tail`, `sed`, `awk`, `echo` unless told to or after confirming no dedicated tool fits; use the dedicated tool instead. In `auto` mode (baseline) this line is absent and the environment message instead says Bash is fine for reading, searching and small mechanical edits. | deviation (`parity/deviations.md`, Tools) — the line is in the description unless the task starts in `auto` or `bypassPermissions` mode (Claude Code decides it once per session: auto active or bypass at launch); memex decides it at the task's first request and records it (`shell` / `steer`), so a later mode switch leaves the description alone |
 | `tool.Bash.22` | The description states no output-size cap. (Observed: a 12005-character output came back whole.) | covered (no cap stated; output past 30000 characters is still spilled to a file) |
 | `tool.Bash.23` | (bundle) A command matching the in-place write markers (`--write`, `--fix`, `sed -i`, formatters such as `black`, `ruff format`, `cargo fmt`) ends its result with the files the model had read that it changed (five, then a count) and a request to `Read` them before editing; the changed-file note still follows. | covered (`fs/shell_writes.py`; the timing differs: `deviations.md`) |
-| `tool.Bash.24` | (bundle) Before any mode applies (`bypassPermissions` and `acceptEdits` too), the paths a command writes are held to `Edit` deny rules (rules on `Edit` only; a `Write(...)` rule does not count): the operands of `mkdir`, `touch`, `rm`, `rmdir`, `mv`, `cp` (a source too), `sed` with `-i` (operands after its script) and `tee`, and output redirection targets. A covered path refuses the call, naming the path. A leading `cd <dir> &&` inside the working directories moves where relative paths resolve; after any other `cd` only absolute paths are checked. Leading assignments and pass-through programs (`time`, `nohup`, `timeout <duration>`, `nice`, `stdbuf`, `env`, `command`, `builtin`, `noglob`) are looked through. Words bash would expand are not judged; a command with a subshell or command group is asked about instead of judged, which `bypassPermissions` lets run. | covered — `permissions/rule_check.py` `_shell_path_denied`, paths from `deny_paths.py` (lenient `shell_syntax.parse`) and `shell_paths.py` `command_paths`; noeta judges more (`deviations.md`, Permissions: unreadable commands, globs, wrappers, `ln` / `install`, directory removal) |
+| `tool.Bash.24` | (bundle) Before any mode applies (`bypassPermissions` and `acceptEdits` too), the paths a command writes are held to `Edit` deny rules (rules on `Edit` only; a `Write(...)` rule does not count): the operands of `mkdir`, `touch`, `rm`, `rmdir`, `mv`, `cp` (a source too), `sed` with `-i` (operands after its script) and `tee`, and output redirection targets. A covered path refuses the call, naming the path. A leading `cd <dir> &&` inside the working directories moves where relative paths resolve; after any other `cd` only absolute paths are checked. Leading assignments and pass-through programs (`time`, `nohup`, `timeout <duration>`, `nice`, `stdbuf`, `env`, `command`, `builtin`, `noglob`) are looked through. Words bash would expand are not judged; a command with a subshell or command group is asked about instead of judged, which `bypassPermissions` lets run. | covered — `permissions/rule_check.py` `_shell_path_denied`, paths from `deny_paths.py` (lenient `shell_syntax.parse`) and `shell_paths.py` `command_paths`; memex judges more (`deviations.md`, Permissions: unreadable commands, globs, wrappers, `ln` / `install`, directory removal) |
 | `tool.Bash.25` | (bundle) In the same step, the paths a command reads are held to `Read` deny rules: the operands of its path-checked readers (`cd`, `ls`, `find`, `cat`, `head`, `tail`, `sort`, `uniq`, `wc`, `cut`, `paste`, `column`, `tr`, `file`, `stat`, `diff`, `awk` and its variants, `strings`, `hexdump`, `od`, `base64`, `nl`, `tac`, `man`, `rev`, `fold`, `expand`, `unexpand`, `fmt`, `comm`, `cmp`, `pr`, `numfmt`, `tsort`, `grep`, `egrep`, `fgrep`, `rg`, `sed`, `jq`, `sha256sum`, `sha1sum`, `md5sum`, and `git grep` / `git diff`), a `cp` / `mv` source, a `sed -i` file, and an input redirection (`<`). A search's pattern and an `awk` / `jq` / `sed` program are not paths; a pattern or program file (`-f`) is. `ls`, `find`, `rg` and a recursive `grep` with no path read the current directory. Other programs (`less`, `xxd`, an interpreter) are not path-checked. A covered path refuses the call, naming it. | covered — as `tool.Bash.24` (`deviations.md`) |
 
 ## Result shape
 
 Observed in `m1`, `m2`, `m3`, `s1`.
 
-| id | case | shape | noeta today |
+| id | case | shape | memex today |
 |---|---|---|---|
 | `tool.Bash.r.1` | exit 0 with output | the output text only, trailing newline trimmed; no exit-code line; `is_error` false | covered |
 | `tool.Bash.r.2` | non-zero exit | first line `Exit code <n>`, then the output; `is_error` true | covered |
@@ -95,17 +95,17 @@ can start, a `sandbox_instructions` harness note (a meta message, ahead of the o
 announcements) carries the rules below. It is sent again whenever its text differs from the
 last one in the conversation (so again after a compaction drops it), and once the sandbox is
 off after one was sent, a note says commands now run unconfined and the earlier instructions
-no longer apply (noeta: `Shell.reminders`, text `noeta/plugins/shell/descriptions/shell_sandbox*.md`,
+no longer apply (memex: `Shell.reminders`, text `memex/plugins/shell/descriptions/shell_sandbox*.md`,
 `SANDBOX_OFF`).
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.Bash.s.1` | The instructions state what the sandbox allows: where commands may write, which hosts they may reach, and that denied connections are reported in a `<sandbox_violations>` block. | covered |
 | `tool.Bash.s.2` | Default to running inside the sandbox; set `dangerouslyDisableSandbox: true` only when the user explicitly asks, or a command just failed with evidence the sandbox caused it (commands fail for many other reasons). | covered |
 | `tool.Bash.s.3` | Evidence: "Operation not permitted" on file or network operations, access denied outside allowed directories, connection failures to hosts not allowed, Unix socket errors. | covered |
 | `tool.Bash.s.4` | On that evidence, retry at once with `dangerouslyDisableSandbox: true` without asking (it goes through the permission gate), and briefly explain the likely restriction and how the user can change the sandbox settings. | covered (points at the settings' `sandbox` section, see `parity/deviations.md`) |
 | `tool.Bash.s.5` | A denial on a credential, file or host the task does not involve: tell the user rather than retrying outside. Each unsandboxed run is decided on its own. Never suggest adding sensitive paths to the allowlist. | covered |
-| `tool.Bash.s.6` | Leaving the sandbox goes through the permission gate even when an allow rule matches (a prompt, or the classifier in auto mode). | covered (`noeta/plugins/permissions`) |
+| `tool.Bash.s.6` | Leaving the sandbox goes through the permission gate even when an allow rule matches (a prompt, or the classifier in auto mode). | covered (`memex/plugins/permissions`) |
 | `tool.Bash.s.7` | With `allowUnsandboxedCommands: false` the parameter is said to be disabled, and a sandbox failure is reported to the user instead. | covered |
 | `tool.Bash.s.8` | Temporary files go under `$TMPDIR`. | covered |
 | `tool.Bash.s.9` | `autoAllowBashIfSandboxed` (default true): a command that runs sandboxed needs no approval. | covered (not in plan mode) |

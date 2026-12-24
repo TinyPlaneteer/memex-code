@@ -1,5 +1,5 @@
 """Everything in one process: a store, a worker serving it in the background,
-and a client — what the TUI, the ACP adapter and ``noeta -p`` run on. Live
+and a client — what the TUI, the ACP adapter and ``memex -p`` run on. Live
 model output reaches subscribers through ``deltas``.
 
 A worker publishes its live output through the store when the store can
@@ -9,11 +9,11 @@ to one server streams the text of a task another machine runs. On a store
 without that (sqlite) live output stays in its process; the recorded events
 still reach everyone.
 
-A front end shares its store (``~/.noeta/tasks.db``) with every other noeta
+A front end shares its store (``~/.memex/tasks.db``) with every other memex
 process on the machine, so it runs with ``own_tasks_only=True``: its worker
 serves only the task trees it created or resumed (``adopt``), never a task
 another front end or a host left in the store, and it creates its tasks on
-:data:`FRONT_END_QUEUE`, which no ``noeta serve`` or ``noeta worker`` takes,
+:data:`FRONT_END_QUEUE`, which no ``memex serve`` or ``memex worker`` takes,
 so they run only in the front end that has them open, with its settings."""
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from memex_code.core.agent import Agent
 from memex_code.core.channel import Channel
 from memex_code.core.client import Client, Input
 from memex_code.core.commands import Typed
-from memex_code.core.errors import NoetaError
+from memex_code.core.errors import MemexError
 from memex_code.core.extension import Command, CommandContext
 from memex_code.core.loop.state import CONFIG_SIGNAL, MODEL_ROUTE, PLUGINS_OFF, off_names
 from memex_code.core.provider import Provider
@@ -53,7 +53,7 @@ def default_spill_root() -> str:
     directory per task below it) when the host names no other place: the
     model gets a preview and the path, as the tools' descriptions promise."""
     user = getattr(os, "getuid", lambda: "user")()
-    return os.path.join(tempfile.gettempdir(), f"noeta-{user}", "tool-results")
+    return os.path.join(tempfile.gettempdir(), f"memex-{user}", "tool-results")
 
 
 #: The queue a front end's tasks (and their sub-agents) are created on: a
@@ -80,7 +80,7 @@ async def take_over(store: Store, task_id: str, queue: str = "default") -> bool:
 DELTA_BATCH_SECONDS = 0.03
 
 
-class UnknownAgent(NoetaError):
+class UnknownAgent(MemexError):
     """A resumed task runs an agent this front end does not have."""
 
 
@@ -219,7 +219,7 @@ class LocalApp:
         self.main_agent = "main"
         #: Finds the plugins again and replaces the agents with ones made
         #: from them (``replace_agents``), returning notices for the person;
-        #: set by a host that loads plugins from files (the ``noeta``
+        #: set by a host that loads plugins from files (the ``memex``
         #: command), ``None`` otherwise.
         self.reload_plugins: Callable[[], list[str]] | None = None
         #: ``(model, provider name)`` for the models every configured
@@ -234,9 +234,9 @@ class LocalApp:
         #: The permission mode a task asking for ``mode`` (``None``: none)
         #: starts in, by the settings as they are now (their
         #: ``defaultMode``, ``disableBypassPermissionsMode``); set by the
-        #: ``noeta`` command, ``None`` otherwise (:func:`memex_code.host.app.start_mode`).
+        #: ``memex`` command, ``None`` otherwise (:func:`memex_code.host.app.start_mode`).
         self.start_mode: Callable[[str | None], str] | None = None
-        #: The machine's plugins as the ``noeta`` command lets front ends
+        #: The machine's plugins as the ``memex`` command lets front ends
         #: manage them (switches for new tasks, install, remove, the
         #: marketplaces); the default can do none of that.
         self.plugin_admin = PluginAdmin()
@@ -398,7 +398,7 @@ class LocalApp:
     async def run_until(self, stop: asyncio.Event) -> None:
         """:meth:`start` the worker and the channels, run until ``stop`` is
         set (or the worker fails, which is raised), then :meth:`stop`: a
-        process that only runs tasks (``noeta worker``)."""
+        process that only runs tasks (``memex worker``)."""
         await self.start()
         assert self._serving is not None
         stopping = asyncio.create_task(stop.wait())

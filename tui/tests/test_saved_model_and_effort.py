@@ -15,7 +15,7 @@ from support import MODEL, make_app, plain, ready, settle, shown, type_line
 
 
 class Saved:
-    """What the ``noeta`` command saves: a model, and an effort per model."""
+    """What the ``memex`` command saves: a model, and an effort per model."""
 
     def __init__(self, efforts: dict[str, str] | None = None) -> None:
         self.model: str | None = None

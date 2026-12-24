@@ -24,7 +24,7 @@ from memex_code.core.types import Usage
 
 __all__ = ["BUDGET_KEY", "budget_text", "usd_budget_reminders"]
 
-#: Task config: the conversation's budget in USD (``noeta -p --max-budget-usd``).
+#: Task config: the conversation's budget in USD (``memex -p --max-budget-usd``).
 BUDGET_KEY = "max_budget_usd"
 #: Tasks whose read position this process keeps.
 _KEEP = 4096

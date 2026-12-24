@@ -119,7 +119,7 @@ def plan_classifier_on(pre_mode: str, *, auto_during_plan: bool) -> bool:
     classifier, settled on entry: ``useAutoModeDuringPlan``
     (``auto_during_plan``) holds and planning began in auto mode. Claude
     Code also uses it for a plan begun in another mode when its auto-mode
-    gate is open; noeta asks the person then (``parity/deviations.md``)."""
+    gate is open; memex asks the person then (``parity/deviations.md``)."""
     return auto_during_plan and pre_mode == "auto"
 
 

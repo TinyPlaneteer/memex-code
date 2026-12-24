@@ -2,11 +2,11 @@
 
 * a status item every front end shows (``ui``): how long the conversation is;
 * a call its web part makes (``ui_call``): what is in the task's directory;
-* a web part (``web/dist/index.js``, named by ``.noeta-plugin/plugin.json``)
+* a web part (``web/dist/index.js``, named by ``.memex-plugin/plugin.json``)
   that adds a panel to the web and desktop apps' sidebar and makes that call.
 
-``noeta plugin add examples/web-panel`` copies the directory into
-``~/.noeta/plugins/``; it joins ``main`` by itself (``add_to``). Only the
+``memex plugin add examples/web-panel`` copies the directory into
+``~/.memex/plugins/``; it joins ``main`` by itself (``add_to``). Only the
 built web part is installed and served: ``web/`` holds its source and the
 build (``npm ci && npm run build`` there).
 """

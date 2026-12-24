@@ -1,20 +1,20 @@
 [project]
-name = "noeta-web-e2e"
+name = "memex-web-e2e"
 version = "0.1.0"
-description = "Test-only: the offline scripted provider the web app's end-to-end test runs noeta serve on."
+description = "Test-only: the offline scripted provider the web app's end-to-end test runs memex serve on."
 requires-python = ">=3.11"
 dependencies = ["memex-code"]
 
-# Registered as a third-party provider would be, so `noeta serve` finds it by name.
+# Registered as a third-party provider would be, so `memex serve` finds it by name.
 [project.entry-points."memex_code.providers"]
-web_e2e = "noeta_web_e2e:provider"
+web_e2e = "memex_web_e2e:provider"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/noeta_web_e2e"]
+packages = ["src/memex_web_e2e"]
 
 [tool.uv.sources]
 memex-code = { path = "../../..", editable = true }

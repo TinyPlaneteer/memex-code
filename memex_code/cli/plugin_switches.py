@@ -1,7 +1,7 @@
 """The machine's plugins as front ends manage them: which plugins new tasks
-start without (``~/.noeta/plugin-switches.json``, ``{"off": [...]}``), and
-installing and removing over HTTP as ``noeta plugin add`` / ``remove`` do
-(:class:`memex_code.host.plugins.PluginAdmin`, which the ``noeta`` command sets
+start without (``~/.memex/plugin-switches.json``, ``{"off": [...]}``), and
+installing and removing over HTTP as ``memex plugin add`` / ``remove`` do
+(:class:`memex_code.host.plugins.PluginAdmin`, which the ``memex`` command sets
 on its app)."""
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ def set_default(name: str, enabled: bool) -> None:
 
 
 def _install(source: str, marketplace: str | None, commit: str | None) -> str:
-    """``noeta plugin add`` without a terminal: a plugin whose options must
+    """``memex plugin add`` without a terminal: a plugin whose options must
     be asked for is refused (and left uninstalled)."""
     try:
         name, path = plugin_command.install(source, marketplace=marketplace, commit=commit)
@@ -64,7 +64,7 @@ def _install(source: str, marketplace: str | None, commit: str | None) -> str:
         # Options and secrets kept from an earlier install stay.
         plugin_command._remove(name, quiet=True, keep_options=True)
         raise ValueError(f"plugin {name!r} has options to set: install it from a terminal "
-                         f"(noeta plugin add)")
+                         f"(memex plugin add)")
     return name
 
 
@@ -94,7 +94,7 @@ def _claude_info(plugin: Any) -> PluginInfo:
 def make_admin(cwd: str | None, plugin_dirs: Sequence[str | Path],
                turned_off: Callable[[], Collection[str]],
                fixed: Callable[[], Collection[str]] = lambda: ()) -> PluginAdmin:
-    """The admin of the plugins a ``noeta`` process started in ``cwd``
+    """The admin of the plugins a ``memex`` process started in ``cwd``
     loads; ``turned_off()``: the plugins its settings switch off;
     ``fixed()``: the ones they keep in every task (``switchable = false``)."""
     from memex_code.cli.config import claude_plugins

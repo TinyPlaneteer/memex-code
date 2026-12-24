@@ -171,4 +171,4 @@ url = "https://chat.example/hooks/{env:CHAT_HOOK_TOKEN}"
 
 ## 多方共用
 
-一个存储加一个服务端只服务一方：谁有令牌谁就能操作所有任务，工具以工人的操作系统用户身份运行（[ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-noeta.md)）。要服务彼此不能互相看到的几方，就给每一方单独的服务端和单独的数据库（或单独的机器）。`memex` 命令总是用 `memex` 这个 Postgres schema；宿主代码可以传 `PostgresStore(dsn, schema=…)`。也可以在宿主代码里用扩展点自己做隔离：每方单独的队列和工人池（`memex worker --queue NAME`）、每个任务单独的执行环境（`Runtime(env_for=…)`，比如容器）、用 `Mcp(scope=…)` 分开 MCP 连接，再加一个 `Extension` 做关卡、限额和计费。
+一个存储加一个服务端只服务一方：谁有令牌谁就能操作所有任务，工具以工人的操作系统用户身份运行（[ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-memex.md)）。要服务彼此不能互相看到的几方，就给每一方单独的服务端和单独的数据库（或单独的机器）。`memex` 命令总是用 `memex` 这个 Postgres schema；宿主代码可以传 `PostgresStore(dsn, schema=…)`。也可以在宿主代码里用扩展点自己做隔离：每方单独的队列和工人池（`memex worker --queue NAME`）、每个任务单独的执行环境（`Runtime(env_for=…)`，比如容器）、用 `Mcp(scope=…)` 分开 MCP 连接，再加一个 `Extension` 做关卡、限额和计费。

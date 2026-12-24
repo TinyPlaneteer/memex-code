@@ -1,10 +1,10 @@
-# Literals scripts/parity/own_words.py cuts out of noeta's texts before it
+# Literals scripts/parity/own_words.py cuts out of memex's texts before it
 # looks for runs of Claude Code's: tags, sentinels and formats both sides must
 # spell the same way (protocol), never prose. One literal per line, each under
 # a comment saying why both sides must spell it the same way.
 #
 # The per-turn token budget note the model is trained to read
-# (noeta/plugins/environment/notes.py writes it; main.md shows its form).
+# (memex/plugins/environment/notes.py writes it; main.md shows its form).
 <total_tokens>15000000 tokens left</total_tokens>
 # The wrapper of every reminder and injected context part on the wire.
 <system-reminder>

@@ -12,7 +12,7 @@ from memex_code.toolkit.tools import Workspace, path_within
 
 #: Line a tracked command prints last, carrying ``pwd -P``; stripped before
 #: anything is shown.
-CWD_MARK = "___NOETA_SHELL_CWD___"
+CWD_MARK = "___MEMEX_SHELL_CWD___"
 
 
 def track_cwd(command: str) -> str:

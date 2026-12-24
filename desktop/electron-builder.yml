@@ -1,7 +1,7 @@
 # `npm run dist`: installers into release/. The app carries the web build;
-# noeta itself is installed separately (the app names the install line).
-appId: dev.noeta.desktop
-productName: noeta
+# memex itself is installed separately (the app names the install line).
+appId: dev.memex.desktop
+productName: memex
 directories:
   output: release
 files:

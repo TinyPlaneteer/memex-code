@@ -98,7 +98,7 @@ async def test_a_task_without_a_cwd_runs_in_todays_scratch_directory(
         tmp_path: Path, tree: Path) -> None:
     import time
 
-    scratch = tmp_path / "noeta-home" / "scratch"
+    scratch = tmp_path / "memex-home" / "scratch"
     app, http, _ = _api(tmp_path, tree, scratch=str(scratch))
     async with http:
         assert (await http.get("/projects")).json() == []
@@ -194,7 +194,7 @@ def test_an_unreadable_directory_is_a_value_error(tmp_path: Path) -> None:
         locked.chmod(0o700)
 
 
-def test_the_saved_list_lives_beside_a_sqlite_store_else_in_noetas_home(
+def test_the_saved_list_lives_beside_a_sqlite_store_else_in_memexs_home(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from memex_code.cli import home_dir
 

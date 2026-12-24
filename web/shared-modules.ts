@@ -9,8 +9,8 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 
-/** The same list as @initxy/noeta-web-sdk's SHARED_MODULES. */
-export const SHARED = ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime", "@initxy/noeta-web-sdk", "@initxy/noeta-ui"];
+/** The same list as @initxy/memex-web-sdk's SHARED_MODULES. */
+export const SHARED = ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime", "@initxy/memex-web-sdk", "@initxy/memex-ui"];
 
 /** Where a shared module's file is, relative to the page. */
 export const sharedFile = (spec: string): string => `shared/${spec.replace(/^@/, "").replace(/\//g, "-")}.js`;
@@ -22,7 +22,7 @@ export const IMPORT_MAP = JSON.stringify({ imports: Object.fromEntries(SHARED.ma
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 
 /** This repository's packages, by their source (what the page bundles). */
-const SOURCES: Record<string, string> = { "@initxy/noeta-web-sdk": "sdk/src/index.ts", "@initxy/noeta-ui": "ui/src/index.tsx" };
+const SOURCES: Record<string, string> = { "@initxy/memex-web-sdk": "sdk/src/index.ts", "@initxy/memex-ui": "ui/src/index.tsx" };
 
 /** The names `spec` exports: a CommonJS package's by loading it, one of
  * this repository's by bundling its source with esbuild. */
@@ -48,8 +48,8 @@ export function shim(spec: string, names: string[]): string {
   const named = [...new Set(names)].filter((n) => n !== "default" && n !== "__esModule" && IDENTIFIER.test(n)).sort();
   return [
     `// The page's own ${spec}, for plugins (web/shared-modules.ts).`,
-    `const m = globalThis.__noetaShared?.[${JSON.stringify(spec)}];`,
-    `if (!m) throw new Error(${JSON.stringify(`noeta: the page has not provided ${spec}`)});`,
+    `const m = globalThis.__memexShared?.[${JSON.stringify(spec)}];`,
+    `if (!m) throw new Error(${JSON.stringify(`memex: the page has not provided ${spec}`)});`,
     "export default m.default ?? m;",
     named.length ? `export const { ${named.join(", ")} } = m;` : "",
     "",
@@ -64,7 +64,7 @@ export function sharedModules(): Plugin {
       (pairs) => new Map(pairs),
     ));
   return {
-    name: "noeta-shared-modules",
+    name: "memex-shared-modules",
     configResolved(config) {
       root = config.root;
       const html = readFileSync(join(root, "index.html"), "utf-8");

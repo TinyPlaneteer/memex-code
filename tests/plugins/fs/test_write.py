@@ -98,9 +98,9 @@ async def test_an_overwrite_after_a_cut_read_is_refused_even_when_allowed(
     assert out.is_error and "this conversation has not read" in text_of(out)
 
 
-async def test_a_write_of_noeta_md_has_the_file_state_note(h: Harness, ws: Path) -> None:
-    out = await h.call(WriteTool(), file_path="NOETA.md", content="a\n")
-    assert text_of(out) == (f"File created successfully at: {ws / 'NOETA.md'} "
+async def test_a_write_of_memex_md_has_the_file_state_note(h: Harness, ws: Path) -> None:
+    out = await h.call(WriteTool(), file_path="MEMEX.md", content="a\n")
+    assert text_of(out) == (f"File created successfully at: {ws / 'MEMEX.md'} "
                             "(what you wrote is the file's current state; no need to Read it "
                             "back)")
 

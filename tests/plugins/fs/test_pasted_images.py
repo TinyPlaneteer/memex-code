@@ -73,7 +73,7 @@ async def test_a_pasted_image_is_saved_private_and_named_once(tmp_path: Path) ->
     tid = await h.paste(data)
     [note] = h.notes(0)
     [path] = _paths(note)
-    assert path.startswith(os.environ["NOETA_HOME"] + "/image-cache/") and path.endswith(".png")
+    assert path.startswith(os.environ["MEMEX_HOME"] + "/image-cache/") and path.endswith(".png")
     assert Path(path).read_bytes() == data
     assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
     assert stat.S_IMODE(os.stat(Path(path).parent).st_mode) == 0o700
@@ -96,8 +96,8 @@ async def test_an_env_elsewhere_saves_under_a_per_user_temp_directory(tmp_path: 
     h = Harness(tmp_path, env=RemoteEnv)
     await h.paste(png(2, 2))
     [path] = _paths(h.notes(0)[0])
-    assert f"/noeta-images-{os.getuid()}/" in path and Path(path).is_file()
-    assert not path.startswith(os.environ["NOETA_HOME"])
+    assert f"/memex-images-{os.getuid()}/" in path and Path(path).is_file()
+    assert not path.startswith(os.environ["MEMEX_HOME"])
     shutil.rmtree(Path(path).parent)
     await h.store.close()
 
@@ -112,7 +112,7 @@ async def test_a_message_without_images_gets_no_note(tmp_path: Path) -> None:
 
 async def test_an_image_that_cannot_be_written_is_not_claimed(
         tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
-    (Path(os.environ["NOETA_HOME"]) / "image-cache").write_text("not a directory")
+    (Path(os.environ["MEMEX_HOME"]) / "image-cache").write_text("not a directory")
     h = Harness(tmp_path)
     await h.paste(png(2, 2))
     assert h.notes(0) == []
@@ -123,7 +123,7 @@ async def test_an_image_that_cannot_be_written_is_not_claimed(
 async def test_a_symlinked_directory_is_refused(tmp_path: Path) -> None:
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
-    os.symlink(elsewhere, Path(os.environ["NOETA_HOME"]) / "image-cache")
+    os.symlink(elsewhere, Path(os.environ["MEMEX_HOME"]) / "image-cache")
     h = Harness(tmp_path)
     await h.paste(png(2, 2))
     assert h.notes(0) == [] and list(elsewhere.iterdir()) == []
@@ -145,7 +145,7 @@ async def test_a_file_that_cannot_come_back_is_said_to_be_gone(tmp_path: Path) -
     h = Harness(tmp_path)
     tid = await h.paste(png(2, 2))
     [path] = _paths(h.notes(0)[0])
-    cache = Path(os.environ["NOETA_HOME"]) / "image-cache"
+    cache = Path(os.environ["MEMEX_HOME"]) / "image-cache"
     os.remove(path)
     os.rmdir(Path(path).parent)
     os.rmdir(cache)

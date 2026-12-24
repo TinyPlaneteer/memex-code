@@ -203,7 +203,7 @@ same plugins and agents; which parts must be shared is in
 [Run it as a server](../guides/server.md).
 
 Memex Code never reads `~/.claude/`, `.claude/`, `CLAUDE.md`, `.mcp.json` or `CLAUDE_*` variables
-([ADR-004](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)).
+([ADR-004](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/004-memex-reads-only-its-own-config-places.md)).
 To reuse Claude Code files, copy or link them into Memex Code's places; the formats are the same.
 
 ## Secrets: `{env:…}` and `{keyring:…}`

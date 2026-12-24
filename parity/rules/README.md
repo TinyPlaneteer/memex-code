@@ -7,7 +7,7 @@ the repo in `~/cc-recordings/<version>/` (see `scripts/parity/README.md`).
 ## What these are
 
 Each file lists what Claude Code shows the model, broken into **atomic, testable rules**: one
-behaviour, number, limit, trigger or ordering per row. They are the "what" that noeta's own
+behaviour, number, limit, trigger or ordering per row. They are the "what" that memex's own
 prompts, tool descriptions, reminders and side requests must cover. Tests and reviews cite a
 rule by its id.
 
@@ -21,10 +21,10 @@ rule by its id.
 | `auto-mode-classifier.md` | structure and decision rules of the auto-mode permission classifier |
 | `side-requests.md` | title, plan name, WebFetch digest, prompt suggestion, `count_tokens`, quota probe |
 
-`main-prompt.md` and each `tools/*.md` carry a **noeta today** column: `covered`, `missing` or
-`contradicts`, with a short note, measured against `noeta/agents/files/main.md`,
-`noeta/plugins/*/descriptions/*.md` and the tool schemas under `noeta/plugins/`. Rules that
-describe a Claude Code product feature noeta deliberately does not have (see the spec's
+`main-prompt.md` and each `tools/*.md` carry a **memex today** column: `covered`, `missing` or
+`contradicts`, with a short note, measured against `memex/agents/files/main.md`,
+`memex/plugins/*/descriptions/*.md` and the tool schemas under `memex/plugins/`. Rules that
+describe a Claude Code product feature memex deliberately does not have (see the spec's
 Non-goals) are marked `n/a` with the reason.
 
 ## No-copy rule
@@ -74,8 +74,8 @@ python3 -I parity/rules/source_hash.py ~/cc-recordings/2.1.312 m1/0001 'system[2
    index may shift; match by selector and kind) and recompute its hash with `source_hash.py`.
 3. Unchanged hash: the checklist stands; bump only the version line. Changed hash: diff the old
    and new source text locally, then add, amend or retire the affected rules (keeping ids
-   stable), refresh the hash, and re-mark the **noeta today** column for the touched rows.
+   stable), refresh the hash, and re-mark the **memex today** column for the touched rows.
 4. A source with no counterpart (a removed tool, a reminder that no longer appears) retires its
    rules. A text in the new recording that no Sources row names (a new tool, a new reminder kind)
    gets a new checklist or section.
-5. Each changed rule is a work item for noeta; the rule checklist diff is the work list.
+5. Each changed rule is a work item for memex; the rule checklist diff is the work list.

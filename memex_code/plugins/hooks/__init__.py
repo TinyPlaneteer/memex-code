@@ -3,8 +3,8 @@ configures to run at fixed points of a task; they can add context for the
 model, change or stop what is about to happen, or answer for the person.
 
 The configuration is Claude Code's ``hooks`` object, from the ``hooks``
-argument and from settings files (``{"hooks": {...}}``; the ``noeta``
-command reads ``~/.noeta/settings.json``)::
+argument and from settings files (``{"hooks": {...}}``; the ``memex``
+command reads ``~/.memex/settings.json``)::
 
     {"PreToolUse": [{"matcher": "Bash|Edit",
                      "hooks": [{"type": "command", "command": "check.sh", "timeout": 30,
@@ -14,8 +14,8 @@ Hook types (``config.py`` has the fields and defaults):
 
 * ``command`` — ``sh -c`` on this machine (``args``: the program run
   directly, no shell), in the task's working directory when it exists here,
-  the event as JSON on stdin, noeta's environment (minus its own
-  credentials) plus ``NOETA_PROJECT_DIR`` (and ``CLAUDE_PROJECT_DIR`` for Claude Code's
+  the event as JSON on stdin, memex's environment (minus its own
+  credentials) plus ``MEMEX_PROJECT_DIR`` (and ``CLAUDE_PROJECT_DIR`` for Claude Code's
   scripts). ``async`` ones run in the background: what their JSON answer
   adds for the model (``systemMessage``, ``additionalContext``) goes with
   its next call; an ``asyncRewake`` one's exit 2 wakes the model with its
@@ -51,7 +51,7 @@ UserPromptSubmit hook's plain stdout, ``hook stopped continuation`` for a
 saved to the task's spill directory and a preview sent.
 Every event's input carries ``session_id`` (the root task's id),
 ``transcript_path`` (empty), ``cwd``, ``permission_mode``,
-``hook_event_name``, noeta's ``task_id``, and ``agent_id`` /
+``hook_event_name``, memex's ``task_id``, and ``agent_id`` /
 ``agent_type`` inside a sub-agent.
 
 Events:

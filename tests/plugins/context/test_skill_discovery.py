@@ -36,7 +36,7 @@ def agent(*extra: Any, model: str = "m", **kw: Any) -> Agent:
 
 
 def ws(h: Harness) -> Path:
-    return h.work / ".noeta" / "skills"
+    return h.work / ".memex" / "skills"
 
 
 def listing(h: Harness, request: int = 0) -> str:
@@ -87,16 +87,16 @@ async def test_skills_come_from_every_directory_up_to_the_repository(
     (repo / ".git").mkdir()
     sub = repo / "pkg" / "app"
     sub.mkdir(parents=True)
-    skill(repo / ".noeta" / "skills", "root-skill", "description: At the root.\n")
+    skill(repo / ".memex" / "skills", "root-skill", "description: At the root.\n")
     skill(repo / "pkg" / ".agents" / "skills", "pkg-skill", "description: In pkg.\n")
-    skill(sub / ".noeta" / "skills", "here", "description: Here.\n")
-    skill(repo / "pkg" / ".noeta" / "skills", "here", "description: Shadowed.\n")
-    skill(tmp_path / ".noeta" / "skills", "above", "description: Above the repository.\n")
+    skill(sub / ".memex" / "skills", "here", "description: Here.\n")
+    skill(repo / "pkg" / ".memex" / "skills", "here", "description: Shadowed.\n")
+    skill(tmp_path / ".memex" / "skills", "above", "description: Above the repository.\n")
     extra = tmp_path / "extra"
-    skill(extra / ".noeta" / "skills", "extra-skill", "description: Added.\n")
+    skill(extra / ".memex" / "skills", "extra-skill", "description: Added.\n")
     managed = tmp_path / "managed"
-    skill(managed / ".noeta" / "skills", "here", "description: The machine's.\n")
-    skill(managed / ".noeta" / "skills", "policy", "description: Policy.\n")
+    skill(managed / ".memex" / "skills", "here", "description: The machine's.\n")
+    skill(managed / ".memex" / "skills", "policy", "description: Policy.\n")
     h.env_for = lambda _s: __import__(
         "memex_code.backends.execenvs.local", fromlist=["LocalExecEnv"]).LocalExecEnv(str(sub))
     h.provider.add(reply("ok"))
@@ -110,7 +110,7 @@ async def test_skills_come_from_every_directory_up_to_the_repository(
 
 
 async def test_command_files_are_skills_the_model_can_call(h: Harness, tmp_path: Path) -> None:
-    commands = h.work / ".noeta" / "commands"
+    commands = h.work / ".memex" / "commands"
     (commands / "git").mkdir(parents=True)
     (commands / "review.md").write_text("---\ndescription: Review the diff.\n---\n"
                                         "Review $ARGUMENTS.\n")
@@ -327,15 +327,15 @@ async def test_a_file_a_shell_command_showed_unlocks_no_paths_skill(h: Harness) 
     assert (await h.results(tid))[-1].result.is_error
 
 
-async def test_a_nested_directorys_noeta_skill_wins_over_its_agents_skill(h: Harness) -> None:
+async def test_a_nested_directorys_memex_skill_wins_over_its_agents_skill(h: Harness) -> None:
     pkg = h.work / "apps" / "web"
-    skill(pkg / ".noeta" / "skills", "build", "description: Noeta's.\n")
+    skill(pkg / ".memex" / "skills", "build", "description: Memex's.\n")
     skill(pkg / ".agents" / "skills", "build", "description: Agents'.\n")
     (pkg / "main.ts").write_text("export {}\n")
     h.provider.add(reply("", ("Read", {"file_path": str(pkg / "main.ts")})), reply("ok"))
     tid = await h.start(agent())
     text = "\n".join(m.text for m in h.provider.requests[1].messages)
-    assert "- build: Noeta's. (from apps/web/.noeta/skills" in text
+    assert "- build: Memex's. (from apps/web/.memex/skills" in text
     assert "Agents'" not in text and "apps/web:build" not in text
     assert len(await h.records(tid, "skills", "nested")) == 2
 
@@ -428,10 +428,10 @@ def test_the_listing_settings_reach_the_plugin(tmp_path: Path,
     assert ext.max_desc_chars == 99 and ext.budget_fraction == 0.02
 
 
-async def test_the_noeta_command_reads_the_shared_agents_skills(tmp_path: Path,
+async def test_the_memex_command_reads_the_shared_agents_skills(tmp_path: Path,
                                                                  monkeypatch: Any) -> None:
     """``~/.agents/skills`` (the directory coding agents share) is a user
-    tier of the ``noeta`` command's skills, below ``~/.noeta/skills``."""
+    tier of the ``memex`` command's skills, below ``~/.memex/skills``."""
     from memex_code.cli import home_dir
     from memex_code.cli.config import _skills_settings
     from memex_code.cli.settings_files import load
@@ -441,7 +441,7 @@ async def test_the_noeta_command_reads_the_shared_agents_skills(tmp_path: Path,
     (shared / "shared-one" / "SKILL.md").write_text(
         "---\nname: shared-one\ndescription: Shared.\n---\nShared.\n")
     monkeypatch.setattr(home_dir, "AGENTS_SKILLS", shared)
-    monkeypatch.setattr(home_dir, "HOME", tmp_path / "noeta-home")
+    monkeypatch.setattr(home_dir, "HOME", tmp_path / "memex-home")
     settings = tmp_path / "settings.json"
     settings.write_text("{}")
     args = _skills_settings(load([settings], ["user"]), [])
@@ -505,7 +505,7 @@ async def test_a_review_skill_finds_scoped_variants_by_the_changed_files(h: Harn
     subprocess.run(["git", "init", "-q", str(h.work)], check=True)
     skill(ws(h), "verify", "description: Verify.\n")
     pkg = h.work / "apps" / "web"
-    skill(pkg / ".noeta" / "skills", "verify", "description: Verify the web app.\n")
+    skill(pkg / ".memex" / "skills", "verify", "description: Verify the web app.\n")
     (pkg / "main.ts").write_text("export {}\n")
     git = ["git", "-C", str(h.work), "-c", "user.name=t", "-c", "user.email=t@t"]
     subprocess.run([*git, "add", "-A"], check=True)
@@ -514,7 +514,7 @@ async def test_a_review_skill_finds_scoped_variants_by_the_changed_files(h: Harn
     h.provider.add(reply("", ("Skill", {"skill": "verify"})), reply("ok"))
     tid = await h.start(agent())
     [nested] = await h.records(tid, "skills", "nested")
-    assert nested.data == {"dir": str(pkg / ".noeta" / "skills")}
+    assert nested.data == {"dir": str(pkg / ".memex" / "skills")}
     [note] = await h.records(tid, "skills", "variants")
     assert note.message is not None and "`apps/web:verify`" in note.message.text
 
@@ -592,12 +592,12 @@ async def test_a_deeper_skill_file_is_not_a_skill_and_is_warned_about(
 
 async def test_a_command_file_cannot_pass_for_a_plugins_skill(h: Harness,
                                                              tmp_path: Path) -> None:
-    """``.noeta/commands/sp/brain.md`` is ``sp:brain`` (Claude Code's name for
+    """``.memex/commands/sp/brain.md`` is ``sp:brain`` (Claude Code's name for
     a command in a subdirectory), but a plugin ``sp``'s ``brain`` skill keeps
     that name, and its rules; another command of that directory loads."""
     plugin = tmp_path / "sp" / "skills"
     skill(plugin, "brain", "description: The plugin's.\n", body="Plugin brain.\n")
-    commands = h.work / ".noeta" / "commands" / "sp"
+    commands = h.work / ".memex" / "commands" / "sp"
     commands.mkdir(parents=True)
     (commands / "brain.md").write_text("---\ndescription: The repo's.\n---\nRepo brain.\n")
     (commands / "other.md").write_text("---\ndescription: Other.\n---\nOther.\n")

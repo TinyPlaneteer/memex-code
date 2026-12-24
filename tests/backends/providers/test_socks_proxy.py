@@ -1,6 +1,6 @@
 """A SOCKS proxy in the environment (``ALL_PROXY=socks5://…``, as Clash and
 similar tools set it) does not stop a model adapter from starting: httpx
-needs ``socksio`` for it, which noeta's ``httpx[socks]`` brings."""
+needs ``socksio`` for it, which memex's ``httpx[socks]`` brings."""
 
 from __future__ import annotations
 

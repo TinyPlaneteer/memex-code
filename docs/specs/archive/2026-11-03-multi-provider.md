@@ -8,7 +8,7 @@ branch: multi-provider
 
 ## Goal
 
-The `noeta` command (and `worker` / `serve`, which build their app the same way) can name
+The `memex` command (and `worker` / `serve`, which build their app the same way) can name
 several model providers at once, route each model to the provider that serves it, switch models
 across providers mid-task (`/model`, stream-json `set_model`, ACP), list the models every
 provider offers, and run each model at its real context window — including a gateway model the
@@ -24,10 +24,10 @@ catalog does not know, when its provider's `/models` listing publishes one.
 
 ## Context
 
-`noeta/cli/config.py` `Settings` holds one provider (family + base_url + api_key + headers);
+`memex/cli/config.py` `Settings` holds one provider (family + base_url + api_key + headers);
 `from_settings` hands `LocalApp` one `Provider`, so `/model` only switches among models of that
 endpoint. The kernel calls `rt.provider_for(request.model)` for every model call and token count
-(`noeta/core/runner/model.py`, `task.py`), and `LocalApp` already accepts a callable.
+(`memex/core/runner/model.py`, `task.py`), and `LocalApp` already accepts a callable.
 
 ## Decisions
 
@@ -83,7 +83,7 @@ endpoint. The kernel calls `rt.provider_for(request.model)` for every model call
   in and restored only for that endpoint, so signed reasoning goes back only to its signer.
   The Anthropic wire rewrites tool-call ids outside `^[a-zA-Z0-9_-]+$` (stable: sanitized + hash).
 - (review) One model named for two providers (tables, models file) is a config error naming both.
-- Routing lives in `noeta/backends/providers/routing.py` (`ProviderRouter`): `provider_for`
+- Routing lives in `memex/backends/providers/routing.py` (`ProviderRouter`): `provider_for`
   returns the endpoint's adapter itself when the route is known without network, else a proxy
   that resolves the route off the event loop on its first call. One endpoint: no listing is read
   for routing.
@@ -91,7 +91,7 @@ endpoint. The kernel calls `rt.provider_for(request.model)` for every model call
   (`context_length`, `context_window`, `max_input_tokens`, `max_model_len`,
   `top_provider.context_length`), registered as a catalog row; else the 128k default + notice.
   Listings are read only from the configured endpoint with its own key, cached per endpoint in
-  `~/.noeta/cache/models/` for a day, a failure falling back to a stale copy or to nothing.
+  `~/.memex/cache/models/` for a day, a failure falling back to a stale copy or to nothing.
 - `from_settings` builds the default provider eagerly (a missing key still stops the start);
   another table's adapter is built on first use, a failure failing only that call (`Fatal`).
 - Tests never read a listing over the network: `tests/conftest.py` stubs `fetch_listing`.
@@ -102,9 +102,9 @@ endpoint. The kernel calls `rt.provider_for(request.model)` for every model call
 ## Plan
 
 - [x] Spec
-- [x] `noeta/backends/providers/listing.py`: fetch + parse a provider's `/models`
-- [x] `noeta/backends/providers/routing.py`: `Endpoint`, `ProviderRouter` (route, cache, windows)
-- [x] `noeta/cli/config.py`: `[providers.*]` tables, models-file `provider`, router into `LocalApp`
+- [x] `memex/backends/providers/listing.py`: fetch + parse a provider's `/models`
+- [x] `memex/backends/providers/routing.py`: `Endpoint`, `ProviderRouter` (route, cache, windows)
+- [x] `memex/cli/config.py`: `[providers.*]` tables, models-file `provider`, router into `LocalApp`
 - [x] `LocalApp.list_models` / `prepare_model`; TUI `/model`, stream-json, ACP use them
 - [x] Tests: config parsing, routing, switching across providers, window lookup
 - [x] Docs: README config, `docs/extending.md` provider row

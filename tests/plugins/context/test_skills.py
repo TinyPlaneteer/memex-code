@@ -56,7 +56,7 @@ def agent(**kw: Any) -> Agent:
 
 
 def skills_dir(h: Harness) -> Path:
-    return h.work / ".noeta" / "skills"
+    return h.work / ".memex" / "skills"
 
 
 async def test_listing_is_recorded_once_and_offers_the_skill_tool(h: Harness) -> None:
@@ -536,11 +536,11 @@ def test_allowed_tools_parsing() -> None:
 
 async def test_skill_dirs_are_listed_workspace_first_never_claude_codes(
         h: Harness, tmp_path: Path) -> None:
-    write_skill(h.work / ".noeta" / "skills", "release-notes", "Draft release notes.")
+    write_skill(h.work / ".memex" / "skills", "release-notes", "Draft release notes.")
     write_skill(h.work / ".claude" / "skills", "cc-skill", "Never listed.")
-    write_skill(tmp_path / "noeta-user" / "skills", "a-user-skill", "From the user.")
+    write_skill(tmp_path / "memex-user" / "skills", "a-user-skill", "From the user.")
     h.provider.add(reply("ok"))
-    await h.start(agent(dirs=[tmp_path / "noeta-user" / "skills"]))
+    await h.start(agent(dirs=[tmp_path / "memex-user" / "skills"]))
     assert h.provider.requests[0].messages[-1].text == (
         f"{ROSTER_HEADER}\n\n- release-notes: Draft release notes.\n"
         "- a-user-skill: From the user.")
@@ -565,7 +565,7 @@ async def test_named_arguments_fill_a_typed_skill(h: Harness) -> None:
 
 async def test_directory_variables_name_the_skill_and_the_project(h: Harness) -> None:
     d = write_skill(skills_dir(h), "deploy", "Ship.",
-                    body="Run ${NOETA_SKILL_DIR}/go.sh in ${CLAUDE_PROJECT_DIR}; "
+                    body="Run ${MEMEX_SKILL_DIR}/go.sh in ${CLAUDE_PROJECT_DIR}; "
                          "also ${CLAUDE_SKILL_DIR}.\n")
     h.provider.add(reply("", ("Skill", {"skill": "deploy"})), reply("done"))
     await h.start(agent())
@@ -584,7 +584,7 @@ class _AsksForWrites(Extension):
 
 async def test_allowed_tools_run_without_asking_while_the_skill_is_active(h: Harness) -> None:
     d = write_skill(skills_dir(h), "notes", "Notes.",
-                    **{"allowed-tools": "Write(/out/**) Bash(${NOETA_SKILL_DIR}/run.sh)"})
+                    **{"allowed-tools": "Write(/out/**) Bash(${MEMEX_SKILL_DIR}/run.sh)"})
     a = Agent(name="a", model="m", extensions=[FileTools(), Skills(), _AsksForWrites()])
     inside, outside = str(h.work / "out" / "n.md"), str(h.work / "n.md")
     h.provider.add(reply("", ("Skill", {"skill": "notes"})),
@@ -809,7 +809,7 @@ async def test_a_fork_skills_commands_run_once_it_is_allowed(h: Harness) -> None
 
 def test_an_untrusted_workspace_is_warned_about_once(
         tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
-    (tmp_path / ".noeta" / "skills").mkdir(parents=True)
+    (tmp_path / ".memex" / "skills").mkdir(parents=True)
     every_agent = [Skills(trusted=lambda _cwd: False) for _ in range(3)]
     with caplog.at_level("WARNING", logger="memex_code.plugins.skills.extension"):
         for skills in every_agent:
@@ -818,7 +818,7 @@ def test_an_untrusted_workspace_is_warned_about_once(
     warned = [r.getMessage() for r in caplog.records if "is not trusted" in r.getMessage()]
     assert len(warned) == 1
     # Only the skill directories that exist are named.
-    assert str(tmp_path / ".noeta" / "skills") in warned[0]
+    assert str(tmp_path / ".memex" / "skills") in warned[0]
     assert str(tmp_path / ".agents" / "skills") not in warned[0]
 
 
@@ -834,7 +834,7 @@ def test_the_untrusted_warnings_remembered_are_bounded(tmp_path: Path) -> None:
 
     skills = Skills(trusted=lambda _cwd: False)
     for n in range(extension.WARNED_KEEP + 50):
-        (tmp_path / f"w{n}" / ".noeta" / "skills").mkdir(parents=True)
+        (tmp_path / f"w{n}" / ".memex" / "skills").mkdir(parents=True)
         skills.tiers(str(tmp_path / f"w{n}"))
     assert len(extension._warned_untrusted) == extension.WARNED_KEEP
 
@@ -949,7 +949,7 @@ async def test_skills_below_the_working_directory_join_when_a_file_there_is_touc
         h: Harness) -> None:
     write_skill(skills_dir(h), "deploy", "Ship.")
     pkg = h.work / "apps" / "web"
-    write_skill(pkg / ".noeta" / "skills", "web-build", "Build the web app.")
+    write_skill(pkg / ".memex" / "skills", "web-build", "Build the web app.")
     (pkg / "src").mkdir()
     (pkg / "src" / "main.ts").write_text("export {}\n")
     a = agent()
@@ -960,9 +960,9 @@ async def test_skills_below_the_working_directory_join_when_a_file_there_is_touc
     # The names when found, then (as Claude Code's next listing) the
     # description, before the very next call.
     assert texts[-2:] == [
-        "Skills found in apps/web/.noeta/skills, now available through the Skill tool:\n"
+        "Skills found in apps/web/.memex/skills, now available through the Skill tool:\n"
         "- web-build", f"{ROSTER_HEADER}\n\n- web-build: Build the web app. "
-        "(from apps/web/.noeta/skills; meant for files under apps/web/)"]
+        "(from apps/web/.memex/skills; meant for files under apps/web/)"]
     # Loadable now, and not listed again with the next message.
     results = await h.results(tid)
     assert results[-1].result.text == "Starting skill: web-build. Its instructions follow."
@@ -970,7 +970,7 @@ async def test_skills_below_the_working_directory_join_when_a_file_there_is_touc
     await h.say(a, tid, "next")
     assert h.last_messages()[-1].text == "next"
     [nested] = await h.records(tid, "skills", "nested")
-    assert nested.data == {"dir": str(pkg / ".noeta" / "skills")}
+    assert nested.data == {"dir": str(pkg / ".memex" / "skills")}
 
 
 async def test_skills_in_a_directory_git_ignores_never_join(h: Harness) -> None:
@@ -992,8 +992,8 @@ async def test_a_skill_below_the_working_directory_sharing_a_name_is_scoped_to_i
         h: Harness) -> None:
     write_skill(skills_dir(h), "deploy", "Ship.", body="The workspace's own steps.\n")
     pkg = h.work / "apps" / "web"
-    write_skill(pkg / ".noeta" / "skills", "deploy", "Ship differently.", body="Other steps.\n")
-    write_skill(pkg / ".noeta" / "skills", "web-build", "Build the web app.")
+    write_skill(pkg / ".memex" / "skills", "deploy", "Ship differently.", body="Other steps.\n")
+    write_skill(pkg / ".memex" / "skills", "web-build", "Build the web app.")
     (pkg / "main.ts").write_text("export {}\n")
     a = agent()
     h.provider.add(reply("", ("Read", {"file_path": str(pkg / "main.ts")})),
@@ -1001,7 +1001,7 @@ async def test_a_skill_below_the_working_directory_sharing_a_name_is_scoped_to_i
                    reply("", ("Skill", {"skill": "apps/web:deploy"})), reply("done"))
     tid = await h.start(a)
     texts = [m.text for m in h.provider.requests[1].messages]
-    assert "Skills found in apps/web/.noeta/skills, now available through the Skill tool:\n" \
+    assert "Skills found in apps/web/.memex/skills, now available through the Skill tool:\n" \
         "- apps/web:deploy\n- web-build" in texts
     listing = texts[-1]
     assert "- apps/web:deploy: Ship differently. (for files under apps/web/: when your " \
@@ -1020,7 +1020,7 @@ async def test_a_skill_below_the_working_directory_sharing_a_name_is_scoped_to_i
 async def test_only_scoped_skills_of_a_name_are_named_when_the_bare_name_is_called(
         h: Harness) -> None:
     for scope in ("apps/web", "apps/api"):
-        write_skill(h.work / scope / ".noeta" / "skills", "deploy", f"Ship {scope}.")
+        write_skill(h.work / scope / ".memex" / "skills", "deploy", f"Ship {scope}.")
         (h.work / scope / "main.ts").write_text("export {}\n")
     h.provider.add(reply("", ("Read", {"file_path": str(h.work / "apps/web/main.ts")})),
                    reply("", ("Read", {"file_path": str(h.work / "apps/api/main.ts")})),
@@ -1042,7 +1042,7 @@ async def test_a_skill_file_cannot_name_itself_like_a_plugin_or_scoped_skill(
     the listing does not show a name another skill answers to."""
     plugin = tmp_path / "plug" / "skills"
     write_skill(plugin, "brainstorm", "The plugin's.")
-    ws = tmp_path / "w" / ".noeta" / "skills"
+    ws = tmp_path / "w" / ".memex" / "skills"
     for name in ("superpowers:brainstorm", "apps/web:deploy"):
         d = ws / name.replace("/", "-").replace(":", "-")
         d.mkdir(parents=True)
@@ -1060,14 +1060,14 @@ async def test_a_skill_file_cannot_name_itself_like_a_plugin_or_scoped_skill(
 
 async def test_a_nested_skill_scoped_like_a_plugin_never_replaces_its_skill(
         tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
-    """``superpowers/.noeta/skills/brainstorm`` would be scoped to
+    """``superpowers/.memex/skills/brainstorm`` would be scoped to
     ``superpowers:brainstorm``, the plugin's skill's name: nested skills rank
     last, so it is skipped (and said so)."""
     plugin = tmp_path / "plug" / "skills"
     write_skill(plugin, "brainstorm", "The plugin's.")
-    ws = tmp_path / "w" / ".noeta" / "skills"
+    ws = tmp_path / "w" / ".memex" / "skills"
     write_skill(ws, "brainstorm", "The workspace's.")
-    nested = tmp_path / "w" / "superpowers" / ".noeta" / "skills"
+    nested = tmp_path / "w" / "superpowers" / ".memex" / "skills"
     write_skill(nested, "brainstorm", "The nested one.")
     env = LocalExecEnv(str(tmp_path / "w"))
     registry = await load_registry(
@@ -1107,8 +1107,8 @@ def test_a_skill_given_again_after_a_compaction_says_where_it_comes_from() -> No
     def desc(name: str, path: str) -> SkillDescription:
         return SkillDescription(name=name, description="d", body="b", source_path=path)
 
-    found = {"ws": (desc("ws", "/w/.noeta/skills/ws/SKILL.md"), 4),
-             "below": (desc("below", "/w/apps/.noeta/skills/below/SKILL.md"), 5),
+    found = {"ws": (desc("ws", "/w/.memex/skills/ws/SKILL.md"), 4),
+             "below": (desc("below", "/w/apps/.memex/skills/below/SKILL.md"), 5),
              "mine": (desc("mine", "/home/u/.agents/skills/mine/SKILL.md"), 1),
              "tools:p": (desc("tools:p", "/plug/skills/p/SKILL.md"), 0),
              "given": (desc("given", "/host/skills/given/SKILL.md"), 0)}

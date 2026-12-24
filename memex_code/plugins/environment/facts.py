@@ -18,11 +18,11 @@ from memex_code.toolkit.deltas import changed
 from memex_code.toolkit.local_env import env_platform, is_local
 
 #: Where the PR footer points.
-PROJECT_URL = "https://github.com/initxy/noeta"
+PROJECT_URL = "https://github.com/initxy/memex"
 
 
 def _shell() -> str:
-    """The shell noeta's commands run in (``Bash`` runs ``bash -c`` from
+    """The shell memex's commands run in (``Bash`` runs ``bash -c`` from
     ``PATH``), by name, as Claude Code names the one its commands run in;
     the user's login shell follows when it is another (``bash (login shell:
     zsh)``)."""
@@ -166,7 +166,7 @@ def render_attribution(model: str, *, commit: str | None = None,
     if commit is None and pr is None and trailer is None:
         return None
     commit_line = trailer if commit is None else commit
-    pr_line = f"🤖 Generated with [noeta]({PROJECT_URL})" if pr is None else pr
+    pr_line = f"🤖 Generated with [memex]({PROJECT_URL})" if pr is None else pr
     parts = [*(["- Commit messages end with:", commit_line] if commit_line else []),
              *(["- Pull request descriptions end with:", pr_line] if pr_line else [])]
     if not parts:

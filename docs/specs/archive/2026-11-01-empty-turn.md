@@ -8,7 +8,7 @@ branch: empty-turn
 
 ## Goal
 
-A model reply with no text and no tool call no longer loses the task. noeta handles it at least
+A model reply with no text and no tool call no longer loses the task. memex handles it at least
 as well as the best of Claude Code 2.1.312, pi and DeepSeek Harness (dsh), with the evidence
 below.
 
@@ -24,7 +24,7 @@ request).
   with a "the tool call failed, retry it" nudge), or an empty `refusal`: both still fail with
   `llm_empty_response`, as before.
 - Sending the output-limit nudges (`OUTPUT_LIMIT_*_NUDGE`) unwrapped. Claude Code sends them as
-  plain text too; noeta wraps them in `<system-reminder>`. Separate change.
+  plain text too; memex wraps them in `<system-reminder>`. Separate change.
 
 ## Context
 
@@ -75,12 +75,12 @@ Two more conditions in the bundle skip the nudge: `nLr(H)` is true when the newe
 (since the last real prompt) include a successful call of a tool named in
 `CLAUDE_CODE_TERMINAL_MCP_TOOLS` (MCP tools whose result is meant to end the turn), and `Me(H)`
 is true when the model called `StructuredOutput` since the last real prompt (the answer was
-given through the tool). noeta needs neither: a tool that ends the turn
+given through the tool). memex needs neither: a tool that ends the turn
 (`ToolOutput.end_turn`) ends it without another model call, and structured output is the
 provider's `output_schema`, not a tool (`rem.empty-reply.5`).
 
 A dropped reply still counts in Claude Code's usage: tool, empty, empty reports `num_turns: 3`
-(`p-opus-mid2`). Its `-p` result also carries `terminal_reason: "completed"`, which noeta's
+(`p-opus-mid2`). Its `-p` result also carries `terminal_reason: "completed"`, which memex's
 headless result does not have for any turn (not specific to this change).
 
 ### pi (pi-mono, `packages/coding-agent` 1.4.0, local checkout)
@@ -100,9 +100,9 @@ lists as retryable by default: the same request is sent again, up to 5 retries w
 (0.5 s doubling to 10 s, jitter). Exhausted, the turn fails. A reply with only reasoning or only
 empty text is a normal `stop` and ends the turn.
 
-### noeta before
+### memex before
 
-`noeta/core/runner/model.py`: any empty reply other than a `max_tokens` cut failed the turn
+`memex/core/runner/model.py`: any empty reply other than a `max_tokens` cut failed the turn
 (`llm_empty_response`); a one-shot task ended `failed`, `-p` exited 1.
 
 ## Decisions
@@ -120,7 +120,7 @@ empty text is a normal `stop` and ends the turn.
   plus an empty reply used to trip it before the nudge was answered. Claude Code keeps its
   output-cap and empty-reply counters apart from each other.
 - A dropped reply's `model` and `usage` ride on its `continue` / `turn_done` entry (also for a
-  reasoning-only cut), and `noeta/host/usage.py` counts them, so `/cost`, the headless
+  reasoning-only cut), and `memex/host/usage.py` counts them, so `/cost`, the headless
   `usage` / `total_cost_usd` / `num_turns` and the per-turn token count match Claude Code's.
 - An empty reply right after the nudge ends the turn quietly, as Claude Code does: a
   `turn_done` entry with `reason: "empty_reply"` (old readers parse `turn_done` ignoring its
@@ -148,10 +148,10 @@ empty text is a normal `stop` and ends the turn.
 ## Plan
 
 - [x] Establish Claude Code's behavior (bundle + fake-endpoint runs), pi's and dsh's (source).
-- [x] `after_empty_reply` in `noeta/core/runner/closing.py`; `call_model` routes `end_turn`
+- [x] `after_empty_reply` in `memex/core/runner/closing.py`; `call_model` routes `end_turn`
       empties to it; `TurnDone.reason`; fold clears the answer; Stop hooks on the quiet end.
 - [x] Tests through the runtime with a scripted provider (`tests/core/test_loop_behaviors.py`,
-      `tests/plugins/test_hooks_events.py`); noeta `-p` against the same fake endpoint.
+      `tests/plugins/test_hooks_events.py`); memex `-p` against the same fake endpoint.
 - [x] Parity rules, CHANGELOG.
 - [x] Gates: `make check`, `make parity`, `make cluster`, eval vs `evals/baseline.json`.
 - [x] Review fixes: per-step flag folded from the log, `continue` resets the crash guard,
@@ -177,7 +177,7 @@ empty text is a normal `stop` and ends the turn.
 
 2026-11-01: CC 2.1.312 bundle read and run against a fake endpoint (8 scripts, `-p` and
 interactive); pi and dsh read from local checkouts.
-2026-11-01: implemented; noeta `-p` against the same fake endpoint gives the same outcomes
+2026-11-01: implemented; memex `-p` against the same fake endpoint gives the same outcomes
 (3 requests, `success`, empty result, exit 0 for tool/empty/empty; "All done." for
 tool/empty/text). The request layout then differed (nudge as its own user message after the
 step's system note); fixed after review, see below.
@@ -192,7 +192,7 @@ empty one), `hook_block_adapts` 0.47 vs 0.52 (known-noisy).
 2026-11-01: review (no P0/P1). Fixed: P2 `model_attempts` counted cap continuations and the
 nudge (two reasoning-only cuts + empty → `llm_error`); P2 the nudge search crossed into a turn
 opened by a notice (no nudge there); usage of dropped replies; wire placement; mixed-version and
-`nLr`/`Me` notes. Rebased onto main cdc2cb2e. noeta `-p` vs the fake endpoint now: tool, empty,
+`nLr`/`Me` notes. Rebased onto main cdc2cb2e. memex `-p` vs the fake endpoint now: tool, empty,
 text → request 3 is `[assistant][user: tool_result | nudge][system: total_tokens]`, as Claude
 Code's Opus run; tool, empty, empty → `num_turns: 3`, `result: ""`, exit 0, as Claude Code.
 2026-11-01: gates after review fixes (on cdc2cb2e). `make check` green (2619 passed, 60

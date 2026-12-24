@@ -95,7 +95,7 @@ class FilterProxy:
                     loop.call_soon(ready.set)
                     loop.run_forever()
 
-                threading.Thread(target=serve, name="noeta-sandbox-proxy", daemon=True).start()
+                threading.Thread(target=serve, name="memex-sandbox-proxy", daemon=True).start()
                 ready.wait()
                 self._loop = loop
             return self._loop
@@ -231,7 +231,7 @@ async def _forward(port: int, reader: asyncio.StreamReader,
 
 
 def _refusal(host: str, port: int) -> bytes:
-    body = (f"Connection to {host}:{port} blocked by the noeta sandbox: the host is not in "
+    body = (f"Connection to {host}:{port} blocked by the memex sandbox: the host is not in "
             "sandbox.network.allowedDomains, or resolves only to a local, link-local or "
             "metadata address.\n").encode()
     return (b"HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n"

@@ -8,8 +8,8 @@ import { ApiContext } from "../state/useTask";
 import { ApiError } from "../api/client";
 import { Composer, menuQuery } from "./Composer";
 import { UsageBadge } from "./Controls";
-import { DiffView, Markdown } from "@initxy/noeta-ui";
-import { SlotRegistry, SlotsContext, type RequestSlotProps } from "@initxy/noeta-web-sdk";
+import { DiffView, Markdown } from "@initxy/memex-ui";
+import { SlotRegistry, SlotsContext, type RequestSlotProps } from "@initxy/memex-web-sdk";
 import { PendingCards } from "./PendingCard";
 import { Sidebar } from "./Sidebar";
 import { ToolCard } from "./ToolCard";
@@ -487,7 +487,7 @@ describe("Sidebar", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Fold app" }));
     expect(screen.queryByText("Newer")).toBeNull();
-    expect(JSON.parse(localStorage.getItem("noeta.folded")!)).toEqual(["/w/app"]);
+    expect(JSON.parse(localStorage.getItem("memex.folded")!)).toEqual(["/w/app"]);
     await userEvent.click(screen.getByRole("button", { name: "app" })); // selecting unfolds it
     expect(onSelectProject).toHaveBeenCalledWith("/w/app");
     expect(screen.getByText("Newer")).toBeInTheDocument();

@@ -1,5 +1,5 @@
-"""``noeta acp``: drive noeta from any Agent Client Protocol front end (Zed,
-JetBrains, Neovim, Toad). One ACP session is one noeta task; what the task
+"""``memex acp``: drive memex from any Agent Client Protocol front end (Zed,
+JetBrains, Neovim, Toad). One ACP session is one memex task; what the task
 records is translated into ACP session updates as it lands.
 
 Needs the ``acp`` extra (``pip install 'memex-code[acp] @ git+https://github.com/TinyPlaneteer/memex-code'``).
@@ -61,7 +61,7 @@ from memex_code.host.pending import (
 )
 from memex_code.host.questions import next_question, typed_answer
 from memex_code.host.rewind import rewind_points
-from memex_code.host.stream_json import noeta_version
+from memex_code.host.stream_json import memex_version
 from memex_code.host.usage import context_text, cost_text, tree_usage
 from memex_code.toolkit.interactive import follow
 from memex_code.toolkit.local_env import local_timezone
@@ -138,9 +138,9 @@ HOST_COMMANDS = (
 )
 
 
-class NoetaAcpAgent:
-    """The ACP agent side. ``agent`` names the noeta agent each session runs;
-    ``app`` runs here (``LocalApp``) or is a ``noeta serve`` server
+class MemexAcpAgent:
+    """The ACP agent side. ``agent`` names the memex agent each session runs;
+    ``app`` runs here (``LocalApp``) or is a ``memex serve`` server
     (``RemoteApp``). ``editor_cwd``: a new session's task runs in the
     directory the editor names; without it (a server, where that path means
     nothing) in ``cwd``, or where the server puts it when that is empty.
@@ -184,7 +184,7 @@ class NoetaAcpAgent:
                 load_session=True,
                 prompt_capabilities=schema.PromptCapabilities(image=True, embedded_context=True)),
             agent_info=schema.Implementation(name="memex-code", title="Memex Code",
-                                             version=noeta_version()),
+                                             version=memex_version()),
         )
 
     async def new_session(self, cwd: str, mcp_servers: list[Any] | None = None,
@@ -593,7 +593,7 @@ class NoetaAcpAgent:
 async def serve_stdio(app: AppAPI, *, agent: str = "main", model: str = "",
                       servers: EditorServers | None = None, editor_cwd: bool = True,
                       cwd: str = "", config: Mapping[str, Any] | None = None) -> None:
-    await acp.run_agent(NoetaAcpAgent(app, agent=agent, model=model,  # type: ignore[arg-type]
+    await acp.run_agent(MemexAcpAgent(app, agent=agent, model=model,  # type: ignore[arg-type]
                                       servers=servers, editor_cwd=editor_cwd, cwd=cwd,
                                       config=config))
 

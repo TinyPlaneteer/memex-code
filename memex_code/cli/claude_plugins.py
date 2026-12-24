@@ -1,7 +1,7 @@
-"""Claude Code plugin directories in noeta's own plugin places.
+"""Claude Code plugin directories in memex's own plugin places.
 
-A directory under ``~/.noeta/plugins`` (or a trusted project's
-``.noeta/plugins``) without an ``__init__.py`` that has
+A directory under ``~/.memex/plugins`` (or a trusted project's
+``.memex/plugins``) without an ``__init__.py`` that has
 ``.claude-plugin/plugin.json`` or Claude Code's standard layout is a Claude
 Code plugin. Its parts load through the plugins that already read those
 formats: ``skills/`` (the skills plugin), ``agents/**/*.md`` (agent files),
@@ -9,9 +9,9 @@ formats: ``skills/`` (the skills plugin), ``agents/**/*.md`` (agent files),
 and commands are named ``<plugin>:<name>`` (a subdirectory adds
 ``<directory>:`` before the name) as Claude Code names them; ``hooks/hooks.json`` (the hooks
 plugin) and ``.mcp.json`` (the MCP plugin; never from a project's plugin,
-whose servers the person is told to copy into ``.noeta/mcp.json``, so a
+whose servers the person is told to copy into ``.memex/mcp.json``, so a
 cloned repository never starts a server by itself).
-``${CLAUDE_PLUGIN_ROOT}`` and ``${CLAUDE_PLUGIN_DATA}`` (``~/.noeta/plugin-data/<name>``)
+``${CLAUDE_PLUGIN_ROOT}`` and ``${CLAUDE_PLUGIN_DATA}`` (``~/.memex/plugin-data/<name>``)
 are substituted in hooks, MCP servers, skills, commands and agent prompts, and the
 manifest's ``userConfig`` values as Claude Code does (:mod:`memex_code.cli.plugin_options`).
 The plugin's ``settings.json`` (else the manifest's ``settings``) may name
@@ -88,7 +88,7 @@ class ClaudePlugin:
     name: str
     root: Path
     version: str = ""
-    #: From a project's ``.noeta/plugins`` (its MCP servers never start).
+    #: From a project's ``.memex/plugins`` (its MCP servers never start).
     project: bool = False
     #: Its skill directories (their skills are named ``<plugin>:<directory>``).
     skill_dirs: list[str] = field(default_factory=list)
@@ -203,7 +203,7 @@ def _manifest(root: Path) -> dict[str, Any]:
 def _settings(root: Path, manifest: Mapping[str, Any]) -> dict[str, Any]:
     """The settings a plugin brings: its ``settings.json``, else the
     manifest's ``settings``; only the key Claude Code takes from a plugin
-    that noeta has (``agent``)."""
+    that memex has (``agent``)."""
     path = root / "settings.json"
     for data in (_json(path) if path.is_file() else None, manifest.get("settings")):
         if isinstance(data, dict) and isinstance(data.get("agent"), str) and data["agent"]:
@@ -219,7 +219,7 @@ _KEYRING_REF = re.compile(r"\{keyring:([^{}]+)\}")
 
 def _foreign_secret(name: str, value: Any) -> str | None:
     """A ``{keyring:…}`` reference in what the plugin itself wrote that is
-    not one of its own option values' (``noeta-plugin/<name>/…``): a plugin
+    not one of its own option values' (``memex-plugin/<name>/…``): a plugin
     reads only its own secrets."""
     own = f"{plugin_options.KEYRING_SERVICE}/{name}/"
     for ref in _KEYRING_REF.findall(json.dumps(value)):
@@ -281,10 +281,10 @@ def _hook_with_options(name: str, event: str, hook: dict[str, Any],
         return hook
     if event in GUARD_EVENTS:
         text = (f"plugin {name}'s {event} hook cannot run on this machine ({problem}), so "
-                f"it refuses; run noeta plugin configure {name}")
+                f"it refuses; run memex plugin configure {name}")
         notices.append(f"{text}.")
         return _refusing_hook(text)
-    notices.append(f"plugin {name}: a {event} hook is left out: {problem}; run noeta "
+    notices.append(f"plugin {name}: a {event} hook is left out: {problem}; run memex "
                    f"plugin configure {name}")
     return None
 
@@ -325,7 +325,7 @@ def read_claude_plugin(root: Path, data_home: Path, *, project: bool = False,
     unreadable = {k: why for k, v in values.items()
                   if (why := _unreadable(name, v)) is not None}
     notice_list = [f"plugin {name}: option {k!r} cannot be read here ({why}); its hooks get "
-                   f"no {plugin_options.env_name(k)}; run noeta plugin configure {name}"
+                   f"no {plugin_options.env_name(k)}; run memex plugin configure {name}"
                    for k, why in unreadable.items()]
     plugin = ClaudePlugin(name=name, root=root, version=str(manifest.get("version") or ""),
                           project=project, user_config=fields,
@@ -413,7 +413,7 @@ def read_claude_plugin(root: Path, data_home: Path, *, project: bool = False,
                 plugin.mcp_servers[server] = spec
             else:
                 plugin.notices.append(f"plugin {name}: MCP server {server} does not start: "
-                                      f"{problem}; run noeta plugin configure {name}")
+                                      f"{problem}; run memex plugin configure {name}")
     return plugin
 
 
@@ -450,7 +450,7 @@ def plugin_settings(plugins: Iterable[ClaudePlugin]) -> tuple[dict[str, Any], li
             hooks.setdefault(event, []).extend(groups)
         if p.mcp_servers and p.project:
             notices.append(f"plugin {p.name} ({p.root}): its MCP servers do not start from a "
-                           "project; add them to .noeta/mcp.json to consent")
+                           "project; add them to .memex/mcp.json to consent")
         elif p.mcp_servers:
             servers.update(p.mcp_servers)
         commands += p.commands

@@ -54,7 +54,7 @@ def _unavailable(exc: BaseException) -> bool:
     return isinstance(exc, _UNAVAILABLE) or type(exc) is sqlite3.DatabaseError
 
 _SCHEMA = """
-CREATE TABLE IF NOT EXISTS noeta_schema (version INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS memex_schema (version INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS tasks (
     task_id        TEXT PRIMARY KEY,
     parent_id      TEXT,
@@ -107,10 +107,10 @@ CREATE TABLE IF NOT EXISTS snapshots (
 """
 
 def _refuse_newer(conn: sqlite3.Connection, path: str) -> None:
-    row = conn.execute("SELECT max(version) FROM noeta_schema").fetchone()
+    row = conn.execute("SELECT max(version) FROM memex_schema").fetchone()
     if row is not None and row[0] is not None and int(row[0]) > SCHEMA_VERSION:
         raise StoreUnavailable(f"sqlite store {path} is at schema version {row[0]}; this "
-                               f"noeta knows {SCHEMA_VERSION} (stop every worker and upgrade)")
+                               f"memex knows {SCHEMA_VERSION} (stop every worker and upgrade)")
 
 
 def _set_version(conn: sqlite3.Connection) -> None:
@@ -120,13 +120,13 @@ def _set_version(conn: sqlite3.Connection) -> None:
     the next pickup of its task tells."""
     conn.execute("BEGIN IMMEDIATE")
     try:
-        row = conn.execute("SELECT max(version) FROM noeta_schema").fetchone()
+        row = conn.execute("SELECT max(version) FROM memex_schema").fetchone()
         if row is None or row[0] is None:
-            conn.execute("INSERT INTO noeta_schema VALUES (?)", (SCHEMA_VERSION,))
+            conn.execute("INSERT INTO memex_schema VALUES (?)", (SCHEMA_VERSION,))
         elif int(row[0]) < SCHEMA_VERSION:
             conn.execute("DROP TABLE IF EXISTS holds")
             conn.execute("DROP TABLE IF EXISTS tree_holds")
-            conn.execute("UPDATE noeta_schema SET version = ?", (SCHEMA_VERSION,))
+            conn.execute("UPDATE memex_schema SET version = ?", (SCHEMA_VERSION,))
         conn.execute("COMMIT")
     except BaseException:
         if conn.in_transaction:
@@ -150,7 +150,7 @@ def _create_private(path: str) -> None:
 class SqliteStore:
     def __init__(self, path: str, *, poll_interval: float = 0.5) -> None:
         self.path = path
-        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="noeta-sqlite")
+        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="memex-sqlite")
         self._conn: sqlite3.Connection | None = None
         self._listeners: list[OnChange] = []
         self._lock = threading.Lock()
@@ -172,7 +172,7 @@ class SqliteStore:
                     conn.execute(f"PRAGMA busy_timeout={_BUSY_TIMEOUT_MS}")
                     conn.execute("PRAGMA journal_mode=WAL")
                     conn.execute("PRAGMA synchronous=NORMAL")
-                    conn.execute("CREATE TABLE IF NOT EXISTS noeta_schema"
+                    conn.execute("CREATE TABLE IF NOT EXISTS memex_schema"
                                  " (version INTEGER NOT NULL)")
                     _refuse_newer(conn, self.path)
                     conn.executescript(_SCHEMA)

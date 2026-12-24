@@ -8,12 +8,12 @@ branch: parity
 
 ## Goal
 
-noeta is an open-source Claude Code that is friendly to servers. Everything the model sees and
+memex is an open-source Claude Code that is friendly to servers. Everything the model sees and
 every behavior a user can observe matches Claude Code: the system prompt's rules, the tool set
 and each tool's schema and behavior, reminders, compaction, permissions, hooks, skills, agents,
-MCP and the CLI/headless surface. A difference there is a bug. noeta differs only below that
+MCP and the CLI/headless surface. A difference there is a bug. memex differs only below that
 line: the event log, crash recovery, multi-machine scheduling, the plugin structure, and the
-server/remote surfaces, which stay noeta's own.
+server/remote surfaces, which stay memex's own.
 
 ## Non-goals
 
@@ -28,7 +28,7 @@ server/remote surfaces, which stay noeta's own.
 
 ## Context
 
-- The 2026-10-28 five-way comparison of noeta @633e0e9 against Claude Code 2.1.312 found the
+- The 2026-10-28 five-way comparison of memex @633e0e9 against Claude Code 2.1.312 found the
   kernel sounder than Claude Code's and the model-facing layer short of it: about 8 P0s (two of
   them security holes), ~40 P1s and many P2s across loop/context, tools, sub-agents,
   permissions/hooks and extensions. Most gaps predate 2.1.301; Claude Code changed little in
@@ -53,17 +53,17 @@ server/remote surfaces, which stay noeta's own.
 ## Decisions
 
 - **Baseline.** Claude Code latest stable at the time of a sync, default settings, Opus 5.5,
-  native install, **API-key user** (noeta's users bring their own key; a claude.ai subscription
+  native install, **API-key user** (memex's users bring their own key; a claude.ai subscription
   adds Artifact/SendFeedback, a longer main prompt, 1-hour cache and server-side safeguards,
-  none of which noeta can use). First sync: 2.1.312. Every Claude Code release gets a diff against the
+  none of which memex can use). First sync: 2.1.312. Every Claude Code release gets a diff against the
   recorded contract; the diff is the work list.
 - **Behavior parity, our wording.** For every model-visible text there is a rule checklist
-  extracted from Claude Code (each rule, number, limit, trigger), and noeta's text must cover the
+  extracted from Claude Code (each rule, number, limit, trigger), and memex's text must cover the
   checklist and add nothing the baseline lacks. Tests check the checklist, not the bytes.
 - **Replay, not simulation.** `make parity` starts a local fake Anthropic endpoint that answers
-  each step with the response Claude Code got at the same step of the same scenario; noeta's real
-  Anthropic provider talks to it and noeta runs the tools for real in a scratch copy of the
-  scenario project. The endpoint keeps noeta's requests, so step N of noeta is compared with step
+  each step with the response Claude Code got at the same step of the same scenario; memex's real
+  Anthropic provider talks to it and memex runs the tools for real in a scratch copy of the
+  scenario project. The endpoint keeps memex's requests, so step N of memex is compared with step
   N of Claude Code on the wire. The per-scenario model turns (text and tool calls) are
   model output, not Claude Code text, and are checked in as the scenario script.
 - **The contract is data.** A recording of Claude Code is distilled into a checked-in
@@ -71,11 +71,11 @@ server/remote surfaces, which stay noeta's own.
   enums, deferred-tool set, numeric constants (thresholds, caps, timeouts), reminder kinds and
   their triggers, compaction prompt sections and what is re-attached after compaction,
   cache-breakpoint positions, permission modes and rule syntax, hook events and their
-  input/output fields, skill/agent frontmatter fields. noeta's request for the same scenario is
+  input/output fields, skill/agent frontmatter fields. memex's request for the same scenario is
   checked against it.
-- **noeta's own files, Claude Code's mechanisms (owner, 2026-10-28; replaces "Claude Code's files
-  are first-class inputs").** Running a Claude Code project unchanged is not a goal. noeta reads
-  only its own places — `~/.noeta/` and the project's `.noeta/`, instructions in `NOETA.md`
+- **memex's own files, Claude Code's mechanisms (owner, 2026-10-28; replaces "Claude Code's files
+  are first-class inputs").** Running a Claude Code project unchanged is not a goal. memex reads
+  only its own places — `~/.memex/` and the project's `.memex/`, instructions in `MEMEX.md`
   (plus the cross-tool `AGENTS.md`) — never `~/.claude/`, `.claude/`, `CLAUDE.md` or `.mcp.json`
   implicitly, so the two tools never pick up each other's hooks, env or instructions. The
   mechanisms and formats inside are Claude Code's: instruction layering, `@import`,
@@ -83,18 +83,18 @@ server/remote surfaces, which stay noeta's own.
   saved workflows.
 - **Contract vs implementation (owner, 2026-10-28).** What the model or the user sees (tool
   interfaces, script language, file formats, behaviour) matches Claude Code; how it is executed
-  may differ wherever noeta's way is better.
-- **Headless protocol parity.** `noeta -p` speaks Claude Code's `stream-json` input/output and
-  control-request protocol, so clients written against Claude Code's SDK drive noeta (locally or
-  through the server). This is the server-friendly surface's main door; noeta's own HTTP API
+  may differ wherever memex's way is better.
+- **Headless protocol parity.** `memex -p` speaks Claude Code's `stream-json` input/output and
+  control-request protocol, so clients written against Claude Code's SDK drive memex (locally or
+  through the server). This is the server-friendly surface's main door; memex's own HTTP API
   stays.
-- **No noeta-only surface in the default agent (owner, 2026-10-28).** Tools the baseline lacks
+- **No memex-only surface in the default agent (owner, 2026-10-28).** Tools the baseline lacks
   go: `Grep`/`Glob` (search through Bash, as the native build), `TodoWrite`, `BashOutput`/
   `KillShell` (Monitor/TaskStop), `RecallHistory`, `memory_*` (memory becomes Claude Code's: a
   directory of files written with `Write`, indexed by `MEMORY.md`). The main prompt's rules
   with no baseline counterpart are deleted. WebFetch refuses what Claude Code refuses
   (localhost, dotless hosts), reversing the 2026-09-18 "refuse nothing" choice. Every baseline
-  tool noeta lacks is built (`Workflow`, `ReportFindings`, `ListAgents`/`SendMessage`,
+  tool memex lacks is built (`Workflow`, `ReportFindings`, `ListAgents`/`SendMessage`,
   `ScheduleWakeup`/`Cron*`, plan mode, `SubagentHandback`).
 - **Workflow scripts run in an embedded V8 (mini-racer), no system Node (owner, 2026-10-28;
   replaces the Node.js proposal).** The model writes JavaScript (Claude Code's contract), and
@@ -119,7 +119,7 @@ server/remote surfaces, which stay noeta's own.
   - Not built: `LSP` (Claude Code offers it only with a language-server plugin, outside the
     baseline tool set); `DesignSync` (claude.ai design projects, a cloud non-goal); `Bash`'s
     `allowed_domains` and the sandbox platform notes (sandbox-on and auto-mode only; the
-    baseline is unsandboxed); scoped skill names (`tool.Skill.9`: noeta discovers no nested
+    baseline is unsandboxed); scoped skill names (`tool.Skill.9`: memex discovers no nested
     per-directory skills to scope a name to).
   - `EnterWorktree` moves the shell, not the task's root: the environment note, relative file
     paths and the permission scope keep the launch directory, so the worktree must lie inside it
@@ -129,14 +129,14 @@ server/remote surfaces, which stay noeta's own.
     Anthropic key reaches it); the replay sets a placeholder key to list it.
   - One reply's results go back in call order (Claude Code answered
     a `ToolSearch` before an earlier background `Bash`); no empty `output_config` system turn
-    after a compaction (noeta sends effort top-level every call).
+    after a compaction (memex sends effort top-level every call).
   - Skills: a `` !`cmd` `` the permission checks would ask about stops the skill from loading
     in every mode (Claude Code in auto mode hands it to the model); allowed-tools rules count as
     approval only when one rule covers the whole command; a typed `/<name>` of a `context: fork`
     skill loads inline (only the Skill tool forks); `${CLAUDE_SESSION_ID}` / `${CLAUDE_EFFORT}`
     are not substituted (no session identity; effort is per request).
   - Agent files: `cacheTtl` and `observer*` are read, warned about, not applied (product
-    features noeta lacks); fields for a plugin the host switched off are not applied (a file
+    features memex lacks); fields for a plugin the host switched off are not applied (a file
     cannot start servers or write memory the host has not allowed); `initialPrompt` is applied
     by `LocalClient.create` (in-process front ends and the server), a slash command in it is
     sent as text.
@@ -150,9 +150,9 @@ server/remote surfaces, which stay noeta's own.
     WorktreeRemove (worktrees are git-only); configuring one warns. StopFailure fires for failed
     model calls in top-level tasks, its `error` kind read from the error text.
   - Headless: `--settings` as a JSON string is written to a 0600 file under
-    `~/.noeta/flag-settings/` (the hooks and MCP plugins read settings by path);
-    `--setting-sources` governs settings, agents and the project's `.noeta/mcp.json`, not
-    instruction files or skill directories; the settings flags apply to `noeta -p` and the
+    `~/.memex/flag-settings/` (the hooks and MCP plugins read settings by path);
+    `--setting-sources` governs settings, agents and the project's `.memex/mcp.json`, not
+    instruction files or skill directories; the settings flags apply to `memex -p` and the
     stream-json command line, not the TUI or the server's `/stream-json`; `--mcp-config` takes
     several values, so a positional prompt right after it reads as a config (the SDK passes
     one); `--permission-prompt-tool <mcp tool>` stays `stdio`-only.
@@ -197,8 +197,8 @@ Phase 0 — measure
 Phase 1 — P0 fixes (needed regardless of parity)
 - [x] Remembered shell approvals keep the full argv (or a Claude Code-style explicit prefix
   shown on the card), never program + first arg.
-- [x] Workspace trust gates `.noeta/agents`, `.noeta/prompts`, `.noeta/skills` like
-  `.noeta/plugins`.
+- [x] Workspace trust gates `.memex/agents`, `.memex/prompts`, `.memex/skills` like
+  `.memex/plugins`.
 - [x] Agent files default to one-shot as sub-agents.
 - [x] Image size checked on the base64 size, downscaled to Claude Code's limits.
 - [x] Every built-in host sets a spill directory.
@@ -235,9 +235,9 @@ Phase 3 — behaviors around the model
 - [x] Skills: every baseline frontmatter field (`allowed-tools` as pre-approval, `when_to_use`,
   `context: fork`, `` !`cmd` ``, `${CLAUDE_SKILL_DIR}`, `paths`), directory walk.
 - [x] Agent files: every baseline frontmatter field; unknown fields warn.
-- [x] Memory: `NOETA.md` layers, `@import`, `.noeta/rules`, per-project auto memory.
+- [x] Memory: `MEMEX.md` layers, `@import`, `.memex/rules`, per-project auto memory.
 - [x] MCP: OAuth, headersHelper, SSE, streamable-http spelling, resources tools, elicitation via
-  `noeta.core.questions`, deferred by default.
+  `memex.core.questions`, deferred by default.
 - [x] Sandbox for local exec (bubblewrap on Linux) with Claude Code's settings shape and domain
   proxy.
 - [x] Monitor `ws` under the sandbox's network rules: it connects from the worker process,
@@ -252,7 +252,7 @@ Phase 4 — missing tools
 - [x] Plan mode tools, `WebSearch`, `NotebookEdit`, `LSP` (`LSP`: not built, see Decisions).
 
 Phase 5 — front ends
-- [x] `noeta -p`: `stream-json` in/out, control requests, `--resume`, `--max-turns`, permission
+- [x] `memex -p`: `stream-json` in/out, control requests, `--resume`, `--max-turns`, permission
   prompt tool, structured output.
 - [x] TUI slash commands with mechanisms (`/compact`, `/model`, `/rewind`, `/context`, `/cost`,
   `/memory`, `/config`), `@` mentions, pasted images; plugin commands may run locally.
@@ -265,7 +265,7 @@ Phase 5 — front ends
 ## Acceptance criteria
 
 - `make parity` passes on the baseline scenarios: no mismatch outside `parity/deviations.md`.
-- A client written for Claude Code's headless `stream-json` protocol drives `noeta -p`.
+- A client written for Claude Code's headless `stream-json` protocol drives `memex -p`.
 - `make eval` shows no regression; the benchmark is run once at the end against Claude Code on
   the same sample.
 - Bumping the baseline to a new Claude Code release is: record, diff, fix the listed mismatches.
@@ -283,7 +283,7 @@ Phase 5 — front ends
 ## Progress log
 
 - 2026-10-28: owner set the goal (parity with Claude Code; kernel/extensibility/distribution
-  are noeta's own), behavior parity with our own wording, baseline = latest Claude Code default
+  are memex's own), behavior parity with our own wording, baseline = latest Claude Code default
   config.
 - 2026-10-28: recorded 2.1.312 on a local machine through a model gateway (no quota);
   baseline narrowed to the API-key user. Owner: start. Phase 0 tooling and Phase 1 run in
@@ -296,26 +296,26 @@ Phase 5 — front ends
   with paths as `{PROJECT}`/`{HOME}`), `replay.py` + `compare.py` → `parity/report.md`.
   Choices: the report and the raw capture (`parity/out/`) are gitignored — the report is
   regenerated in ~20 s and its summary lives here; text kinds are named in
-  `scripts/parity/names.json` (Claude Code's by opening-words hash, noeta's by pattern);
-  replay registers Opus 5.5 through a models file (noeta's catalog lacks it, a Phase 1 item);
-  noeta runs in its default permission mode with every approval allowed; m3 gives noeta
-  `auto_compact_window=63000` because noeta has no percent override (same ~30K trigger).
+  `scripts/parity/names.json` (Claude Code's by opening-words hash, memex's by pattern);
+  replay registers Opus 5.5 through a models file (memex's catalog lacks it, a Phase 1 item);
+  memex runs in its default permission mode with every approval allowed; m3 gives memex
+  `auto_compact_window=63000` because memex has no percent override (same ~30K trigger).
 - 2026-10-28: first `make parity` report (deterministic across runs): 153 mismatches —
   tools 46, context 52, layout 11, cache 7, params 4, system 3, headers 5, side requests 5,
-  compaction 1, run 19. The main ones: tools noeta lacks (`ToolSearch`, `Skill`,
+  compaction 1, run 19. The main ones: tools memex lacks (`ToolSearch`, `Skill`,
   `ScheduleWakeup`, `ListAgents`, `ReportFindings`, `Workflow`, deferred MCP resource tools,
-  `ExitPlanMode`, sub-agent `SubagentHandback`), tools only noeta offers (`RecallHistory`,
+  `ExitPlanMode`, sub-agent `SubagentHandback`), tools only memex offers (`RecallHistory`,
   `BashOutput`, `KillShell`, `Grep`, `Glob`, `memory_*`, `TodoWrite`), `Agent` named `Task`
   and missing `model`/`effort`/`isolation`, no tool is deferred, schemas lack `$schema`/
   `additionalProperties: false`; no `thinking`, `context_management`, `output_config`,
   `metadata` (nor `safeguards` in auto mode) and no beta headers; one system block instead
   of Claude Code's three; no `role: system` messages, so the environment, agent list, skill
   list, deferred-tool list, date and token budget never reach the model in Claude Code's
-  place (noeta puts the environment in the first user turn); different cache-mark positions;
-  side requests Claude Code makes and noeta does not (auto-mode classifier ×10, session
+  place (memex puts the environment in the first user turn); different cache-mark positions;
+  side requests Claude Code makes and memex does not (auto-mode classifier ×10, session
   title, plan name, count_tokens, sub-agent activity summary); `/compact`, `/plan` and
-  `/release-notes` are not commands noeta offers (the project's `.claude/skills` skill is not
-  one), so the manual compaction never happens; noeta asks approval for every
+  `/release-notes` are not commands memex offers (the project's `.claude/skills` skill is not
+  one), so the manual compaction never happens; memex asks approval for every
   Bash/Write/Edit/MCP call where auto mode classifies.
 - 2026-10-28: recording gaps in 2.1.312 (need a re-record): m1 `search` and m3 `r2` prompts
   never reached the model (typed while Claude Code was still busy); m3 `after` arrived
@@ -330,7 +330,7 @@ Phase 5 — front ends
   1429 passed, 87.31 %. Open: Claude Code's per-model image limits (2576 px / 4784 tokens on
   the 5.5 family) not applied, the 2000 px default is; skill `arguments` names (`$name`) not
   read; malformed tool calls still retried by the transient policy, not once.
-- 2026-10-28: Phase 1 merged (8f52fc5, make check 1444 passed). Owner decisions: drop noeta-only
+- 2026-10-28: Phase 1 merged (8f52fc5, make check 1444 passed). Owner decisions: drop memex-only
   tools and prompt rules, WebFetch as Claude Code, build every missing baseline tool.
 - 2026-10-28: sub-agents (Phase 2/4 slice): `Agent` with Claude Code's schema, background only;
   `SubagentHandback`, agent-message and task-notification placed as m1 0036/0037 show;
@@ -347,7 +347,7 @@ Phase 5 — front ends
   evals: `grep_over_shell_search` became `search_through_shell` (the baseline has no Grep),
   new baseline 0.987 (old 0.952). Open: deferred-tool names in the environment message, skill
   list from `.claude/skills` (Phase 3), background-event wording, side requests (session title,
-  plan name, count_tokens), m3 no longer compacts under replay (noeta's token estimate below
+  plan name, count_tokens), m3 no longer compacts under replay (memex's token estimate below
   Claude Code's count), ReportFindings/ScheduleWakeup/Workflow/ExitPlanMode, auto mode.
   Background sub-agents' approvals wait at the root — and that matches Claude Code: the
   re-recording (r2, m2 card 004) shows the card raised to the user, titled with the agent
@@ -381,11 +381,11 @@ Phase 5 — front ends
   layers in its order (managed, `~/.claude`, every directory from the outermost ancestor down:
   `CLAUDE.md`, `.claude/CLAUDE.md`, `.claude/rules`, `CLAUDE.local.md`; `@path` imports five
   deep; `paths:` rules and nested files when a tool touches a file) and ends with `MEMORY.md`;
-  decision: a directory with no `CLAUDE.md` reads its `NOETA.md`, else `AGENTS.md`
+  decision: a directory with no `CLAUDE.md` reads its `MEMEX.md`, else `AGENTS.md`
   (`parity/deviations.md`). The memory section moves before `# Environment`
-  (`ContextPart.before`). `~/.claude/settings.json`, `~/.noeta/settings.json`, trusted
+  (`ContextPart.before`). `~/.claude/settings.json`, `~/.memex/settings.json`, trusted
   `.claude/settings*.json` and `managed-settings.json` merge in Claude Code's precedence
-  (`noeta/cli/claude_settings.py`): env, model, hooks/MCP file lists, and the permissions
+  (`memex/cli/claude_settings.py`): env, model, hooks/MCP file lists, and the permissions
   plugin's `mode`/`allow`/`deny`/`ask`/`additional_directories` as plain data (only arguments
   it takes; the rule-syntax worker adds them). `.claude/skills` and `~/.claude/skills` are
   read, workspace first. The environment turn carries the deferred tools (order 30) and the
@@ -412,12 +412,12 @@ Phase 5 — front ends
   a declined call stops the turn with the `[Request interrupted by user for tool use]` marker
   (r2 m2), `ModelRequest` stop sequences, per-block breakpoints, betas, vendor fields,
   `thinking=None`, `Client.signal`. Permissions: six modes, `auto` by default; deny > ask (firm)
-  > allow rules (`noeta/toolkit/permission_rules.py`, shared with hook `if`); working
+  > allow rules (`memex/toolkit/permission_rules.py`, shared with hook `if`); working
   directories + `additional_directories`, reads outside ask, writes outside refused (fs fence,
-  deviation row); Claude Code's protected paths, `.noeta` protected as `.claude`; read-only
+  deviation row); Claude Code's protected paths, `.memex` protected as `.claude`; read-only
   shell commands run without asking; acceptEdits file commands; cards with Claude Code's
   choices (don't ask again for rules / a directory, switch to auto or accept edits), "always"
-  to `.noeta/settings.local.json` in trusted projects. Auto mode as recorded for an API-key
+  to `.memex/settings.local.json` in trusted projects. Auto mode as recorded for an API-key
   user (r2): `claude-sonnet-5` first (64 tokens, thinking off, `</block>`), stage 2 (8192)
   only when stage 1 does not allow, fallback to the task's model with +2048 and no thinking;
   transcript chunks and caching as recorded; block → error with reason; no verdict → held
@@ -426,7 +426,7 @@ Phase 5 — front ends
   afk-mode on every auto request. Classifier prompt in our words: 96,537 bytes
   (`texts/auto_mode_classifier.md`; Claude Code's 140,239 chars), every rule of the checklist.
   Plan mode: `/plan`, `ExitPlanMode` (deferred, main agent) as a question with Claude Code's
-  choices, plan file in `<noeta home>/plans`, plan-mode / plan-exited notes, plan-name side
+  choices, plan file in `<memex home>/plans`, plan-mode / plan-exited notes, plan-name side
   request. Hooks (sub-worker): 14 events, command/http/prompt types, Claude Code's fields,
   600 s / 30 s timeouts, PreToolUse allow/deny/ask/updatedInput, PermissionRequest via
   `resolve_ask`, PermissionDenied on classifier blocks, `Extension.before_compact`. Front ends:
@@ -435,7 +435,7 @@ Phase 5 — front ends
   merged contract 66 → 42 (run 63 → 14 occurrences: no more approvals Claude Code did not
   ask; side requests 14 → 0; the 5 auto-mode deviation ids removed). Open: compaction requests
   lack the dangerous-tool-use / fallback-credit betas; Claude Code re-sends the auto-mode note
-  standalone after compaction (noeta's rides in the rebuilt environment message); hook
+  standalone after compaction (memex's rides in the rebuilt environment message); hook
   `agent` / `mcp_tool` types; sensitive-file read list (unverified for Read in the bundle);
   `make eval` not run (needs credentials) — the main request now carries the auto-mode note.
 - 2026-10-28: Workflow scripts moved from the worker's `node` to an embedded V8 (`mini-racer`)
@@ -443,22 +443,22 @@ Phase 5 — front ends
   thread. Friction: mini-racer queues a Python-side function call behind a script that never
   yields (an endless loop after an `await`) with no way to stop it, so once script code can run
   the engine only evaluates; such a loop ends when the context closes. Saved workflows now come
-  only from `.noeta/workflows/` and `~/.noeta/workflows/`.
-- 2026-10-28: Own places, per the owner's decision: instructions are `NOETA.md` in Claude
-  Code's layering (managed `/etc/noeta`, user `~/.noeta`, per directory `NOETA.md`,
-  `.noeta/NOETA.md`, `.noeta/rules`, `NOETA.local.md`, `AGENTS.md` as the fallback); settings
-  `~/.noeta/settings.json`, trusted `.noeta/settings*.json`, managed `managed-settings.json`;
-  skills, agents, MCP (`.noeta/mcp.json`) and worktrees under `.noeta/`; the env knobs
-  `NOETA_`-prefixed. Nothing under `~/.claude`, `.claude/`, `CLAUDE.md` or `.mcp.json` is
-  read. The parity replay writes noeta's copy of the scenario project in noeta's places and
+  only from `.memex/workflows/` and `~/.memex/workflows/`.
+- 2026-10-28: Own places, per the owner's decision: instructions are `MEMEX.md` in Claude
+  Code's layering (managed `/etc/memex`, user `~/.memex`, per directory `MEMEX.md`,
+  `.memex/MEMEX.md`, `.memex/rules`, `MEMEX.local.md`, `AGENTS.md` as the fallback); settings
+  `~/.memex/settings.json`, trusted `.memex/settings*.json`, managed `managed-settings.json`;
+  skills, agents, MCP (`.memex/mcp.json`) and worktrees under `.memex/`; the env knobs
+  `MEMEX_`-prefixed. Nothing under `~/.claude`, `.claude/`, `CLAUDE.md` or `.mcp.json` is
+  read. The parity replay writes memex's copy of the scenario project in memex's places and
   maps recorded paths to them; `CLAUDE_CONFIG_DIR` isolation dropped. `make parity` 42 → 42;
   the model-visible names are rows in `parity/deviations.md`.
 - 2026-10-28: Phase 3 sandbox. `LocalExecEnv(sandbox=...)` with Claude Code's `sandbox`
   object (merged across settings files: lists add up, a project tightens but never loosens,
   `bwrapPath` managed-only; `Edit` allow / `Read` deny / `WebFetch(domain:)` allow rules and
   `additionalDirectories` feed it). Linux: bwrap (own net/pid/ipc/uts namespaces,
-  `--ro-bind / /`, writable working dir + `allowWrite` + private `$TMPDIR`, `.noeta` config and
-  `.git/hooks`/`.git/config` read-only, credential stores and noeta's home hidden) behind a
+  `--ro-bind / /`, writable working dir + `allowWrite` + private `$TMPDIR`, `.memex` config and
+  `.git/hooks`/`.git/config` read-only, credential stores and memex's home hidden) behind a
   stdlib bridge that relays loopback proxy ports to per-command Unix sockets and execs the
   command under seccomp (no `AF_UNIX`, no new user namespaces). macOS: a generated Seatbelt
   profile (unit-tested only — no Mac here). Network: a per-command HTTP+SOCKS5 filter in a
@@ -479,17 +479,17 @@ Phase 5 — front ends
 - 2026-10-28: Phase 3 MCP. Transports `stdio` / `http` (`streamable-http` too) / `sse` / `ws`
   (asyncio WebSocket, no new dependency), multiplexed by request id (a timed-out call is
   cancelled, the connection kept). OAuth 2.1 (RFC 9728 / 8414 / 7591, PKCE S256, loopback
-  callback on Claude Code's port choice, tokens in `$NOETA_HOME/mcp-auth` 0700/0600,
+  callback on Claude Code's port choice, tokens in `$MEMEX_HOME/mcp-auth` 0700/0600,
   refresh); the sign-in never blocks a tool call: as in Claude Code, a server needing it
   offers `mcp__<server>__authenticate` / `__complete_authentication` (model-visible, our
-  wording, `noeta/plugins/mcp/descriptions/`). `headersHelper` (`NOETA_MCP_SERVER_NAME` /
+  wording, `memex/plugins/mcp/descriptions/`). `headersHelper` (`MEMEX_MCP_SERVER_NAME` /
   `_URL`). Client capabilities `roots` + `elicitation` (protocol 2025-11-25); elicitation
-  parks the call on `noeta.core.questions.ask`; `roots/list` answers the task's cwd;
+  parks the call on `memex.core.questions.ask`; `roots/list` answers the task's cwd;
   `tools/list_changed` re-lists after the call. `ReadMcpResourceDirTool` is build-flagged
-  off in 2.1.312 and absent from the recording: not added (tool.mcp.11 n/a). `noeta mcp
-  add|add-json|list|get|remove|login|logout` (`noeta/cli/mcp_command.py`, through
+  off in 2.1.312 and absent from the recording: not added (tool.mcp.11 n/a). `memex mcp
+  add|add-json|list|get|remove|login|logout` (`memex/cli/mcp_command.py`, through
   `Mcp.admin` by registry name). For the owner: Claude Code's `local` scope writes
-  `.noeta/settings.local.json`'s `mcpServers`, read only once the project is trusted. Open:
+  `.memex/settings.local.json`'s `mcpServers`, read only once the project is trusted. Open:
   a second elicitation in one call is declined (a resumed call cannot park again), a worker
   restart loses an open elicitation (result unknown), no workspace-trust gate on a project's
   `headersHelper` beyond the consent keys, the Streamable HTTP server-push GET stream,
@@ -523,14 +523,14 @@ Phase 5 — front ends
   `ws` connects from the worker process, outside the sandbox's network proxy, so with the
   sandbox on it bypasses `allowedDomains` — check the URL's host against the sandbox's network
   rules (or route it through the proxy) before connecting.
-- 2026-10-28: Phase 5 front ends. `noeta -p` / `noeta --input-format stream-json` speak
-  Claude Code's headless protocol (`noeta/host/stream_json.py`, shapes from the 2.1.312
+- 2026-10-28: Phase 5 front ends. `memex -p` / `memex --input-format stream-json` speak
+  Claude Code's headless protocol (`memex/host/stream_json.py`, shapes from the 2.1.312
   bundle's SDK schemas and the Python `claude-agent-sdk` 0.2.126 parser); the real Python SDK
   (`query()`, `ClaudeSDKClient` with `can_use_tool`, `set_model`, `set_permission_mode`,
-  `get_context_usage`, `rewind_files`) drives noeta against a fake Messages endpoint. Same
+  `get_context_usage`, `rewind_files`) drives memex against a fake Messages endpoint. Same
   protocol over HTTP (`WS /stream-json`, one-way `POST /stream-json`), plus `/commands`,
   `/agents`, `/models`, `/usage`, `/context`, `/rewind`, `/openapi.json`. Rewind:
-  `checkpoints` plugin + `noeta.host.rewind` (fork = `history_from/through`; fixed: a fork of
+  `checkpoints` plugin + `memex.host.rewind` (fork = `history_from/through`; fixed: a fork of
   a fork lost the first link's history). TUI `/model` `/context` `/cost` `/memory` `/config`
   `/rewind` (Esc Esc) `/clear` `/resume <n>`, `@` mentions, pasted images, local plugin
   commands; ACP `/model` `/context` `/cost` `/rewind`. Kernel: `config` signal, `max_turns`,
@@ -549,13 +549,13 @@ Phase 5 — front ends
   accepted deviations), make eval 0.974 vs 0.987 baseline (within tolerance;
   `read_over_shell_cat` 0.67), make e2e 7 passed. Pre-merge review: revise (3 P0, 7 P1).
 - 2026-10-28: first-review fixes. Kernel and ledger: a continuation pins `history_through`
-  at creation (`noeta.core.store.pin_history`), keeps the source's loaded deferred tools,
+  at creation (`memex.core.store.pin_history`), keeps the source's loaded deferred tools,
   answers open calls before held messages, and each plugin chooses what of its state carries
   over (`Extension.continue_state`); `restore_files` writes only what was snapshotted, inside
   the workspace; timers dedupe on the record that set them; `TaskView.spawn` without a key
   gets a fresh id, spawns in `after_tool` are created; Phase 2 ledger caught up. Sandbox and
   serve: seccomp kills other ABIs, missing protected paths get read-only placeholders and
-  `.git` is pinned, the proxy judges the resolved address; `noeta serve` requires a token,
+  `.git` is pinned, the proxy judges the resolved address; `memex serve` requires a token,
   refuses other origins and `Host`s, `bypassPermissions` and a `cwd` outside its directory.
   Permissions: a parser-backed read-only check with per-program flag lists, allow rules no
   longer match substitutions or redirections, symlinked and `cd`-reached protected paths ask,
@@ -567,13 +567,13 @@ Phase 5 — front ends
   runs an embedded bare repository's config, a link made earlier in one command bypasses
   protected paths, deny/ask rules beaten by quoting) plus P2s. Round-2 fixes: the sandbox's
   read-only list follows the permissions plugin's protected list
-  (`noeta.toolkit.protected_paths`) plus submodule git directories, `.git/config.worktree`
+  (`memex.toolkit.protected_paths`) plus submodule git directories, `.git/config.worktree`
   and the configured hooks directory, with every directory above them pinned; the network
   filter judges this machine by the parsed address (IPv6 spellings of loopback were let
   through under `*`); rewind restores what sub-agents changed (`TaskView.read_log` /
   `child_tasks`: the checkpoints plugin trusts the logs the host's plan reads) and signals
   the fork, which shows the notice; a server request's relative `cwd` is the server
-  directory's, `noeta serve --allow-root`. The three new P1 and the permission P2s are fixed
+  directory's, `memex serve --allow-root`. The three new P1 and the permission P2s are fixed
   in the permissions plugin in a parallel change. Gates before round 2: make check 1774 passed (87.02%), make
   parity 0 (7 accepted deviations), make eval 0.962 vs 0.987 (within tolerance; one
   `delegate_parallel_review` trial chose to review itself), make e2e 7 passed.
@@ -587,7 +587,7 @@ Phase 5 — front ends
   hardened); link-following recursion asks; `file *` asks; deny/ask rules drop git's
   global options; the `filter.<driver>.clean` limit of unpacked repositories is in the
   changelog. Placeholder decision: a missing path gets one when it is executed on the next
-  ordinary command without a confirmation step — `.noeta`, `.git` hooks/config, the
+  ordinary command without a confirmation step — `.memex`, `.git` hooks/config, the
   configured hooks directory whatever its name, `.npmrc`, `.yarnrc`, `.yarnrc.yml`, `.yarn`,
   `.pnpmfile.cjs`, `.pnp.cjs`, `.pnp.loader.mjs`, `bunfig.toml`, `.bunfig.toml`, `.cargo`,
   `.mvn`, `.bazelrc`, `.bazelversion`, `.bazeliskrc`, and lefthook's configs once lefthook
@@ -613,7 +613,7 @@ Phase 5 — front ends
   agent-file `skills` / `mcpServers` / `hooks` / `memory` / `autoCompactWindow` /
   `initialPrompt`, unknown fields warn; hook types `agent` / `mcp_tool`, events PostToolBatch /
   StopFailure / PostModelSwitch / CwdChanged, Stop as SubagentStop; skill `when_to_use`,
-  named arguments, `${NOETA_SKILL_DIR}`, allowed-tools pre-approval, `` !`cmd` ``, `paths`,
+  named arguments, `${MEMEX_SKILL_DIR}`, allowed-tools pre-approval, `` !`cmd` ``, `paths`,
   `context: fork`. `make parity` 0 (13 accepted deviations, reasons in Decisions and
   `parity/deviations.md`); make check 1985 passed (87.74%); make eval 1.000 vs 0.987 baseline
   (3 trials, two `delegate_parallel_review` trials hit the 240 s timeout but scored); make
@@ -637,7 +637,7 @@ Phase 5 — front ends
   updates from plan mode's plan file, model and mode as session config options and a loaded
   session advertising them; an interrupted reply keeps the thinking blocks it finished
   (`Delta(kind="block")`, `TurnStopped.thinking`; deviation `ef73947b` `f0d24fcf` gone);
-  extras-dependent commands name `pip install 'noeta[<extra>]'`; the TUI is busy from the
+  extras-dependent commands name `pip install 'memex[<extra>]'`; the TUI is busy from the
   moment it sends (the "UI did not settle" flake: a fast turn's end was shown before the send
   returned; 20 runs of the four TUI files under `-n 8` green). Texts that followed Claude
   Code's sentences too closely were reworded in one commit. Helpers could not write their own

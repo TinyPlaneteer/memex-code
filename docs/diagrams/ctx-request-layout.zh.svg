@@ -12,7 +12,7 @@
 <text x="435" y="215.5" class="ntd-mini" text-anchor="middle">system/&lt;agent&gt;，再按 order 接上各插件 context() 的文字（memory、todos）</text>
 <rect x="150" y="250" width="570" height="60" rx="10" class="ntd-chip ntd-chip-violet"/>
 <text x="435" y="269" class="ntd-chiptext" text-anchor="middle">开头的背景（任务开始时记下）</text>
-<text x="435" y="287" class="ntd-mini" text-anchor="middle">项目说明（NOETA.md / AGENTS.md）、记忆索引、git 快照，</text>
+<text x="435" y="287" class="ntd-mini" text-anchor="middle">项目说明（MEMEX.md / AGENTS.md）、记忆索引、git 快照，</text>
 <text x="435" y="302" class="ntd-mini" text-anchor="middle">以 &lt;system-reminder&gt; 发出</text>
 <rect x="150" y="320" width="570" height="44" rx="10" class="ntd-chip ntd-chip-amber"/>
 <text x="435" y="338.5" class="ntd-chiptext" text-anchor="middle">用户的消息</text>

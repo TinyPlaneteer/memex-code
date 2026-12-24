@@ -168,7 +168,7 @@ async def start_container(
     only this process's filtering proxy on the network's gateway (the proxy
     variables point there), so only those hosts answer. The filesystem
     settings have no counterpart: the container sees only its mounts."""
-    name = name or f"noeta-{uuid.uuid4().hex[:12]}"
+    name = name or f"memex-{uuid.uuid4().hex[:12]}"
     settings = sandbox_settings(sandbox)
     argv = ["run", "-d", "--init", "--name", name, "-w", workdir]
     mounted = False

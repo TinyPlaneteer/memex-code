@@ -1,10 +1,10 @@
-"""Noeta: durable AI agents.
+"""Memex: durable AI agents.
 
-The names a host or a plugin author needs, importable from ``noeta``
-(loaded on first use, so ``import noeta`` stays cheap). Everything else is
+The names a host or a plugin author needs, importable from ``memex``
+(loaded on first use, so ``import memex`` stays cheap). Everything else is
 imported from its module: ``memex_code.core.*`` (the kernel), ``memex_code.toolkit.*``,
 ``memex_code.plugins.*``, ``memex_code.backends.*``, ``memex_code.host.*``, ``memex_code.agents``.
-``memex_code.cli`` is the ``noeta`` command and its terminal UI, not SDK.
+``memex_code.cli`` is the ``memex`` command and its terminal UI, not SDK.
 """
 
 from __future__ import annotations
@@ -130,7 +130,7 @@ __all__ = [
 def __getattr__(name: str) -> Any:
     module = _EXPORTS.get(name)
     if module is None:
-        raise AttributeError(f"module 'noeta' has no attribute {name!r}")
+        raise AttributeError(f"module 'memex' has no attribute {name!r}")
     value = getattr(import_module(module), name)
     globals()[name] = value
     return value
@@ -141,7 +141,7 @@ def connect(url: str, *, token: str | None = None, **kw: Any) -> Client | Remote
 
     * ``sqlite:///path`` or ``postgres://…`` — a ``Client`` on that store
       (in this process; run workers with ``memex_code.Runtime``);
-    * ``http://…`` / ``https://…`` — a ``RemoteClient`` for a ``noeta serve``
+    * ``http://…`` / ``https://…`` — a ``RemoteClient`` for a ``memex serve``
       server (``token`` is its bearer token).
 
     Extra keywords go to the client's constructor."""

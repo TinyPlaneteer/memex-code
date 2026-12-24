@@ -514,7 +514,7 @@ async def test_session_end_and_notification(tmp_path: Path) -> None:
         await asyncio.sleep(0.01)
     [note] = s2.runner.payloads("note")
     assert note["notification_type"] == "permission_prompt"
-    assert note["message"] == "Noeta needs your permission to use Read"
+    assert note["message"] == "Memex needs your permission to use Read"
 
 
 async def test_stop_runs_when_a_turn_ends_on_an_empty_reply(tmp_path: Path) -> None:

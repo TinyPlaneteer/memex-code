@@ -7,7 +7,7 @@ starting its own `memex serve` on the offline scripted provider, so they are rew
 | --- | --- |
 | `01-new-session.png` | a new session in the last project: the projects column, the project's name and path above the composer |
 | `02-reply.png` | the reply, the session's directory in the header |
-| `03-missing-noeta.png` | the window when `memex` cannot be found: the install line |
+| `03-missing-memex.png` | the window when `memex` cannot be found: the install line |
 | `04-server-stopped.png` | the window when the local server died: its last output; View > Reload starts it again |
 
 ## Claude's desktop app features

@@ -1,4 +1,4 @@
-"""noeta's home directory (``$NOETA_HOME``, else ``~/.noeta``): where it
+"""memex's home directory (``$MEMEX_HOME``, else ``~/.memex``): where it
 is, making it owner-only, and this machine's device id kept in it. Every
 module reads :data:`HOME` from here at call time, so tests set it once."""
 
@@ -13,12 +13,12 @@ from memex_code.toolkit.env_compat import default_home
 
 HOME = default_home()
 #: The skills directory coding agents share (``~/.agents/skills``), not
-#: noeta's own: ``$NOETA_HOME`` does not move it.
+#: memex's own: ``$MEMEX_HOME`` does not move it.
 AGENTS_SKILLS = Path.home() / ".agents" / "skills"
 
 
 def ensure_home() -> Path:
-    """noeta's home, made owner-only (0700) when noeta creates it: it holds
+    """memex's home, made owner-only (0700) when memex creates it: it holds
     the store, tokens and every setting. An existing one keeps its mode
     (:func:`loose_permissions` says when it is open to others)."""
     HOME.parent.mkdir(parents=True, exist_ok=True)
@@ -37,15 +37,15 @@ def _sqlite_file(url: str) -> str | None:
 
 
 def projects_file(store_url: str) -> Path:
-    """Where ``noeta serve`` keeps the saved projects: beside a sqlite
-    store's database file, else in noeta's home."""
+    """Where ``memex serve`` keeps the saved projects: beside a sqlite
+    store's database file, else in memex's home."""
     db = _sqlite_file(store_url)
     return Path(db).with_name("projects.json") if db else HOME / "projects.json"
 
 
 def loose_permissions(store_url: str) -> list[str]:
-    """A notice for noeta's home and a sqlite store's database file when
-    other users may read them; noeta never changes an existing mode."""
+    """A notice for memex's home and a sqlite store's database file when
+    other users may read them; memex never changes an existing mode."""
     db = _sqlite_file(store_url)
     places = [(HOME, "700")] + ([(Path(db), "600")] if db else [])
     notices = []
@@ -61,7 +61,7 @@ def loose_permissions(store_url: str) -> list[str]:
 
 
 def device_id() -> str | None:
-    """This machine's random id, made on first use (``~/.noeta/device_id``):
+    """This machine's random id, made on first use (``~/.memex/device_id``):
     the stable device id Claude Code sends in ``metadata.user_id``. ``None``
     when it cannot be kept (the provider then uses one per process)."""
     path = HOME / "device_id"

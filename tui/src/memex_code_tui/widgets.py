@@ -301,7 +301,7 @@ WARNING_MARK = "⚠ "
 
 
 def warning_notice(line: str, *, error: bool = False) -> Notice:
-    """A warning noeta reports (an error when ``error``), in its colour."""
+    """A warning memex reports (an error when ``error``), in its colour."""
     return Notice(line, classes="-error") if error else \
         Notice(WARNING_MARK + line, classes="-warn")
 
@@ -842,8 +842,8 @@ class Option:
 #: added to their yes or no (``""``: nothing).
 Decide = Callable[[str, str, str], Awaitable[None]]
 #: What the amend line asks for, by the option it amends (Claude Code's).
-AMEND_PLACEHOLDERS = {"allow": "and tell noeta what to do next",
-                      "deny": "and tell noeta what to do differently"}
+AMEND_PLACEHOLDERS = {"allow": "and tell memex what to do next",
+                      "deny": "and tell memex what to do differently"}
 
 
 class AmendLine(Input):
@@ -862,7 +862,7 @@ class ApprovalCard(Vertical):
     """Asks before a tool runs, as Claude Code's dialog: what would run,
     ``Do you want to proceed?`` and its numbered choices
     (:func:`memex_code.host.pending.choices`), also y / a / n; Esc says no. Tab
-    on Yes or No opens a line to add what noeta should do next (or
+    on Yes or No opens a line to add what memex should do next (or
     differently) to the answer; Enter sends both, an empty line or Esc
     closes it."""
 

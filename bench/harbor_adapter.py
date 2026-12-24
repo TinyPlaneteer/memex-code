@@ -1,20 +1,20 @@
-"""harbor installed agents for the noeta-vs-Claude-Code benchmark.
+"""harbor installed agents for the memex-vs-Claude-Code benchmark.
 
-`Noeta` runs Noeta 1.0's `noeta -p` in the task container. Modelled on
+`Memex` runs Memex 1.0's `memex -p` in the task container. Modelled on
 harbor's own `pi` agent: install the CLI into the sandbox, invoke it once with
 the task instruction, tee its JSON lines to `/logs/agent/`, read token usage
 back. `ClaudeCode` is harbor's `claude-code` agent with the same stop at the
 agent timeout.
 
-Credentials reach the sandbox as `NOETA_PROVIDER` / `NOETA_BASE_URL` /
-`NOETA_API_KEY` (read from harbor's environment). A gateway configured the 0.6
+Credentials reach the sandbox as `MEMEX_PROVIDER` / `MEMEX_BASE_URL` /
+`MEMEX_API_KEY` (read from harbor's environment). A gateway configured the 0.6
 way (`LLM_BASE_URL` / `LLM_API_KEY`, an OpenAI-Responses gateway) is mapped to
 `openai_responses` at `<LLM_BASE_URL>/responses`. The base URL's host is
 declared to harbor, so a task whose sandbox has no internet still lets the
 model calls through (harbor's `claude-code` agent does the same with
 `ANTHROPIC_BASE_URL`).
 
-    harbor run -p <dataset dir> -a bench.harbor_adapter:Noeta -m <model> --effort high
+    harbor run -p <dataset dir> -a bench.harbor_adapter:Memex -m <model> --effort high
 """
 from __future__ import annotations
 
@@ -32,69 +32,69 @@ from harbor.agents.installed.claude_code import ClaudeCode as HarborClaudeCode
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
-# Default model (NOETA_MODEL, else DeepSeek V4.1 Flash); harbor's -m overrides it.
-_DEFAULT_MODEL = os.environ.get("NOETA_MODEL", "deepseek-v4.1-flash")
+# Default model (MEMEX_MODEL, else DeepSeek V4.1 Flash); harbor's -m overrides it.
+_DEFAULT_MODEL = os.environ.get("MEMEX_MODEL", "deepseek-v4.1-flash")
 
-# The package to install: NOETA_WHEEL (a local wheel, uploaded — how unreleased
-# code is benchmarked) or else NOETA_SPEC from the index (e.g. "noeta==1.0.0").
-_LOCAL_WHEEL = os.environ.get("NOETA_WHEEL")
-_PACKAGE_SPEC = os.environ.get("NOETA_SPEC", "noeta")
+# The package to install: MEMEX_WHEEL (a local wheel, uploaded — how unreleased
+# code is benchmarked) or else MEMEX_SPEC from the index (e.g. "memex==1.0.0").
+_LOCAL_WHEEL = os.environ.get("MEMEX_WHEEL")
+_PACKAGE_SPEC = os.environ.get("MEMEX_SPEC", "memex")
 
 # Static (musl) uv and ripgrep binaries uploaded into every sandbox, so the
 # install needs nothing from the task image: no apt, no pip, no python of its.
-_UV_BIN = os.environ.get("NOETA_UV_BIN")
-_RG_BIN = os.environ.get("NOETA_RG_BIN")
+_UV_BIN = os.environ.get("MEMEX_UV_BIN")
+_RG_BIN = os.environ.get("MEMEX_RG_BIN")
 # python-build-standalone CPython 3.12 archives, one per libc; the sandbox gets
 # the one matching its image, so the install downloads no interpreter.
-_PYTHON = {"gnu": os.environ.get("NOETA_PYTHON_GNU"), "musl": os.environ.get("NOETA_PYTHON_MUSL")}
+_PYTHON = {"gnu": os.environ.get("MEMEX_PYTHON_GNU"), "musl": os.environ.get("MEMEX_PYTHON_MUSL")}
 
-# Everything noeta needs lives under one directory the task never uses: uv, a
-# uv-managed CPython, the venv noeta is installed into, `rg`. The task's own
+# Everything memex needs lives under one directory the task never uses: uv, a
+# uv-managed CPython, the venv memex is installed into, `rg`. The task's own
 # interpreter and site-packages are never touched, so a verifier that runs in
 # the same container (SWE-rebench, TB2.1) tests the environment the task built.
-# Only `<home>/bin` (holding `rg` alone) goes on noeta's PATH.
-_HOME = "/opt/noeta-bench"
+# Only `<home>/bin` (holding `rg` alone) goes on memex's PATH.
+_HOME = "/opt/memex-bench"
 _VENV = f"{_HOME}/venv"
-_NOETA = f"{_VENV}/bin/noeta"
+_MEMEX = f"{_VENV}/bin/memex"
 
-# The working directory noeta's tools act on: the container's own WORKDIR
-# (`pwd` at run time) unless NOETA_WORKSPACE names one, as harbor's `pi` does.
-_WORKSPACE = os.environ.get("NOETA_WORKSPACE")
+# The working directory memex's tools act on: the container's own WORKDIR
+# (`pwd` at run time) unless MEMEX_WORKSPACE names one, as harbor's `pi` does.
+_WORKSPACE = os.environ.get("MEMEX_WORKSPACE")
 
-_OUTPUT_FILENAME = "noeta.json"
-_USAGE_FILENAME = "noeta-usage.json"
+_OUTPUT_FILENAME = "memex.json"
+_USAGE_FILENAME = "memex-usage.json"
 
-# A model the shipped catalog does not know (any gateway id) runs at noeta's
+# A model the shipped catalog does not know (any gateway id) runs at memex's
 # conservative fallbacks (context 128000, max output 16384) unless a models
 # manifest names its real limits. The manifest is uploaded into the sandbox and
-# named by NOETA_MODELS_FILE. Two ways to give one:
-#   - NOETA_MODELS_CONFIG=<file>: `{"models": [{"id", "context_window",
+# named by MEMEX_MODELS_FILE. Two ways to give one:
+#   - MEMEX_MODELS_CONFIG=<file>: `{"models": [{"id", "context_window",
 #     "max_output_tokens", "family"?, "efforts"?}]}`;
-#   - NOETA_MODEL_CONTEXT_WINDOW + NOETA_MODEL_MAX_OUTPUT_TOKENS: a one-row
+#   - MEMEX_MODEL_CONTEXT_WINDOW + MEMEX_MODEL_MAX_OUTPUT_TOKENS: a one-row
 #     manifest for the `-m` model is written per trial.
-# `family` is the wire family (`anthropic` / `openai`), not the vendor: noeta
+# `family` is the wire family (`anthropic` / `openai`), not the vendor: memex
 # refuses any other value at start-up (a DeepSeek model behind an Anthropic
 # Messages gateway is `anthropic`). A row without one gets the family of
-# NOETA_PROVIDER's wire. The manifest is pure model metadata (no key or URL).
+# MEMEX_PROVIDER's wire. The manifest is pure model metadata (no key or URL).
 _REMOTE_MODELS_CONFIG = f"{_HOME}/models.json"
-_STORE_PATH = "/tmp/noeta-bench/tasks.db"
+_STORE_PATH = "/tmp/memex-bench/tasks.db"
 _REMOTE_STORE = f"sqlite:///{_STORE_PATH}"
 _WIRE_FAMILY = {"anthropic": "anthropic", "openai_compat": "openai",
                 "openai_responses": "openai"}
 
-# Reasoning effort passed to `noeta -p --effort`: harbor's `--effort` (the
-# same flag the claude-code agent takes), else NOETA_EFFORT. Unset, noeta's
+# Reasoning effort passed to `memex -p --effort`: harbor's `--effort` (the
+# same flag the claude-code agent takes), else MEMEX_EFFORT. Unset, memex's
 # Anthropic wire sends `medium`, which some gateway models refuse (DeepSeek
 # V4.1 takes low / high / xhigh / max) — pin it for a scored run.
-_EFFORT = os.environ.get("NOETA_EFFORT")
+_EFFORT = os.environ.get("MEMEX_EFFORT")
 
 # Run with the venv's python inside the sandbox once the agent has ended: every
-# model call of the whole task tree from noeta's own store — the main agent's,
+# model call of the whole task tree from memex's own store — the main agent's,
 # its sub-agents' (ModelReplied) and the compaction summaries' (Compacted).
 _STORE_USAGE_SCRIPT = """
 import asyncio, json, sys
-from noeta.core import registry
-from noeta.core.events import Compacted, ModelReplied
+from memex.core import registry
+from memex.core.events import Compacted, ModelReplied
 
 async def main():
     store = registry.store(sys.argv[1])
@@ -125,10 +125,10 @@ asyncio.run(main())
 
 
 def wire_family(provider: str | None) -> str:
-    """The models-manifest `family` for a noeta provider name."""
+    """The models-manifest `family` for a memex provider name."""
     family = _WIRE_FAMILY.get(provider or "anthropic")
     if family is None:
-        raise RuntimeError(f"NOETA_PROVIDER={provider!r}: expected one of {sorted(_WIRE_FAMILY)}")
+        raise RuntimeError(f"MEMEX_PROVIDER={provider!r}: expected one of {sorted(_WIRE_FAMILY)}")
     return family
 
 
@@ -138,17 +138,17 @@ def models_manifest(model: str, provider: str | None, effort: str | None,
     None when no manifest is configured."""
     env = dict(os.environ) if env is None else env
     family = wire_family(provider)
-    path = env.get("NOETA_MODELS_CONFIG")
+    path = env.get("MEMEX_MODELS_CONFIG")
     if path:
         source = Path(path).expanduser().resolve()
         if not source.is_file():
-            raise RuntimeError(f"NOETA_MODELS_CONFIG does not exist: {source}")
+            raise RuntimeError(f"MEMEX_MODELS_CONFIG does not exist: {source}")
         data = json.loads(source.read_text("utf-8"))
         rows = data.get("models", data) if isinstance(data, dict) else data
-    elif env.get("NOETA_MODEL_CONTEXT_WINDOW") and env.get("NOETA_MODEL_MAX_OUTPUT_TOKENS"):
+    elif env.get("MEMEX_MODEL_CONTEXT_WINDOW") and env.get("MEMEX_MODEL_MAX_OUTPUT_TOKENS"):
         rows = [{"id": model,
-                 "context_window": int(env["NOETA_MODEL_CONTEXT_WINDOW"]),
-                 "max_output_tokens": int(env["NOETA_MODEL_MAX_OUTPUT_TOKENS"]),
+                 "context_window": int(env["MEMEX_MODEL_CONTEXT_WINDOW"]),
+                 "max_output_tokens": int(env["MEMEX_MODEL_MAX_OUTPUT_TOKENS"]),
                  "efforts": [effort] if effort else []}]
     else:
         return None
@@ -165,7 +165,7 @@ def models_manifest(model: str, provider: str | None, effort: str | None,
 
 
 def usage_totals(lines: list[str]) -> tuple[dict[str, int], str] | None:
-    """Token totals from `noeta -p --output-format stream-json` output — the
+    """Token totals from `memex -p --output-format stream-json` output — the
     fallback when the store export is missing.
 
     The final `result` line's `modelUsage` covers the task and its sub-agents
@@ -215,10 +215,10 @@ def usage_totals(lines: list[str]) -> tuple[dict[str, int], str] | None:
 
 def _proxy_env() -> dict[str, str]:
     """HTTP(S) proxy vars for the install commands (downloads of CPython and
-    noeta's dependencies). A loopback proxy is useless inside the container;
-    NOETA_PROXY names a container-reachable one and overrides; NO_PROXY is
+    memex's dependencies). A loopback proxy is useless inside the container;
+    MEMEX_PROXY names a container-reachable one and overrides; NO_PROXY is
     carried so the gateway is still reached directly."""
-    override = os.environ.get("NOETA_PROXY")
+    override = os.environ.get("MEMEX_PROXY")
     env: dict[str, str] = {}
     for key in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
         raw = os.environ.get(key)
@@ -272,7 +272,7 @@ async def stop_agent_process(agent: BaseInstalledAgent, environment: BaseEnviron
 
 
 class ClaudeCode(HarborClaudeCode):
-    """harbor's claude-code agent, stopped at the agent timeout like `Noeta`
+    """harbor's claude-code agent, stopped at the agent timeout like `Memex`
     (so both get the same end of run); everything else is harbor's. The
     parent's `run` already renders the prompt template."""
 
@@ -284,8 +284,8 @@ class ClaudeCode(HarborClaudeCode):
             raise
 
 
-class Noeta(BaseInstalledAgent):
-    """Noeta as a harbor installed agent."""
+class Memex(BaseInstalledAgent):
+    """Memex as a harbor installed agent."""
 
     capabilities = AgentCapabilities(reasoning_effort=True)
 
@@ -295,42 +295,42 @@ class Noeta(BaseInstalledAgent):
 
     @staticmethod
     def name() -> str:
-        return "noeta"
+        return "memex"
 
     def _credentials(self) -> dict[str, str]:
         env: dict[str, str] = {}
-        for key in ("NOETA_PROVIDER", "NOETA_BASE_URL", "NOETA_API_KEY"):
+        for key in ("MEMEX_PROVIDER", "MEMEX_BASE_URL", "MEMEX_API_KEY"):
             value = self._get_env(key)
             if value is not None:
                 env[key] = value
-        if "NOETA_BASE_URL" not in env and self._get_env("LLM_BASE_URL"):
-            env["NOETA_PROVIDER"] = "openai_responses"
-            env["NOETA_BASE_URL"] = str(self._get_env("LLM_BASE_URL")).rstrip("/") + "/responses"
-            env["NOETA_API_KEY"] = str(self._get_env("LLM_API_KEY") or "")
+        if "MEMEX_BASE_URL" not in env and self._get_env("LLM_BASE_URL"):
+            env["MEMEX_PROVIDER"] = "openai_responses"
+            env["MEMEX_BASE_URL"] = str(self._get_env("LLM_BASE_URL")).rstrip("/") + "/responses"
+            env["MEMEX_API_KEY"] = str(self._get_env("LLM_API_KEY") or "")
         return env
 
     @property
     def model_connection(self) -> ResolvedModelConnection:
         # Read by harbor's trial to allowlist the inference host in a sandbox
-        # without internet; noeta itself takes the URL from NOETA_BASE_URL.
-        base_url = self._credentials().get("NOETA_BASE_URL")
-        if not base_url and (self._credentials().get("NOETA_PROVIDER") or "anthropic") == "anthropic":
+        # without internet; memex itself takes the URL from MEMEX_BASE_URL.
+        base_url = self._credentials().get("MEMEX_BASE_URL")
+        if not base_url and (self._credentials().get("MEMEX_PROVIDER") or "anthropic") == "anthropic":
             base_url = "https://api.anthropic.com"
         return ResolvedModelConnection(inferred_base_url=base_url)
 
     def get_version_command(self) -> str | None:
-        return f"{_NOETA} --help >/dev/null 2>&1 && echo noeta-installed"
+        return f"{_MEMEX} --help >/dev/null 2>&1 && echo memex-installed"
 
     def parse_version(self, stdout: str) -> str:
         # The CLI has no --version; report a stable marker rather than a number.
         return stdout.strip().splitlines()[-1].strip() if stdout.strip() else "unknown"
 
     async def install(self, environment: BaseEnvironment) -> None:
-        """Install noeta into its own venv under `_HOME` with an uploaded
+        """Install memex into its own venv under `_HOME` with an uploaded
         static uv and a uv-managed CPython 3.12 — never into the task's
         interpreter, never with the image's package manager."""
-        tools = {"NOETA_UV_BIN": _UV_BIN, "NOETA_RG_BIN": _RG_BIN,
-                 "NOETA_PYTHON_GNU": _PYTHON["gnu"], "NOETA_PYTHON_MUSL": _PYTHON["musl"]}
+        tools = {"MEMEX_UV_BIN": _UV_BIN, "MEMEX_RG_BIN": _RG_BIN,
+                 "MEMEX_PYTHON_GNU": _PYTHON["gnu"], "MEMEX_PYTHON_MUSL": _PYTHON["musl"]}
         for var, local in tools.items():
             if not local or not Path(local).is_file():
                 raise RuntimeError(f"{var} unset or missing: the tools uploaded into the sandbox "
@@ -345,7 +345,7 @@ class Noeta(BaseInstalledAgent):
         if _LOCAL_WHEEL:
             wheel_path = Path(_LOCAL_WHEEL).expanduser().resolve()
             if not wheel_path.is_file():
-                raise RuntimeError(f"NOETA_WHEEL does not exist: {wheel_path}")
+                raise RuntimeError(f"MEMEX_WHEEL does not exist: {wheel_path}")
             # pip parses name / version / tags out of the filename: keep it.
             target = f"{_HOME}/wheel/{wheel_path.name}"
             await environment.upload_file(wheel_path, target)
@@ -368,7 +368,7 @@ class Noeta(BaseInstalledAgent):
                 f"{_HOME}/uv pip install --python {_VENV}/bin/python {target}; "
                 f"rm -rf {_HOME}/cache; "
                 f"chmod -R a+rX {_HOME}; "
-                f"{_NOETA} --help >/dev/null"
+                f"{_MEMEX} --help >/dev/null"
             ),
             env=uv_env,
         )
@@ -380,30 +380,30 @@ class Noeta(BaseInstalledAgent):
         environment: BaseEnvironment,
         context: AgentContext,
     ) -> None:
-        """Invoke `noeta -p --output-format stream-json` once and tee its
+        """Invoke `memex -p --output-format stream-json` once and tee its
         output to the logs directory; afterwards (also after a timeout) export
-        the task tree's usage from noeta's store. Credentials come from
+        the task tree's usage from memex's store. Credentials come from
         harbor's environment (see the module docstring)."""
         model = self.model_name or _DEFAULT_MODEL
         # No proxy here: the run sees the container's own environment, the
         # same one harbor gives every agent; the proxy is for install only.
         env = self._credentials()
-        env["NOETA_STORE"] = _REMOTE_STORE
-        manifest = models_manifest(model, env.get("NOETA_PROVIDER"), self._effort)
+        env["MEMEX_STORE"] = _REMOTE_STORE
+        manifest = models_manifest(model, env.get("MEMEX_PROVIDER"), self._effort)
         if manifest is not None:
-            local = self.logs_dir / "noeta_models.json"
+            local = self.logs_dir / "memex_models.json"
             local.write_text(json.dumps(manifest, indent=1), "utf-8")
             await environment.upload_file(local, _REMOTE_MODELS_CONFIG)
-            env["NOETA_MODELS_FILE"] = _REMOTE_MODELS_CONFIG
+            env["MEMEX_MODELS_FILE"] = _REMOTE_MODELS_CONFIG
             if not any(row["id"] == model for row in manifest["models"]):
-                self.logger.warning("models manifest has no row for %s; noeta runs it at its fallbacks", model)
+                self.logger.warning("models manifest has no row for %s; memex runs it at its fallbacks", model)
         else:
-            self.logger.warning("no models manifest: %s runs at noeta's fallback limits", model)
+            self.logger.warning("no models manifest: %s runs at memex's fallback limits", model)
 
         cwd_arg = shlex.quote(_WORKSPACE) if _WORKSPACE else '"$(pwd)"'
         effort_arg = f"--effort {shlex.quote(self._effort)} " if self._effort else ""
         command = (
-            f'PATH="{_HOME}/bin:$PATH" {_NOETA} -p {shlex.quote(instruction)} '
+            f'PATH="{_HOME}/bin:$PATH" {_MEMEX} -p {shlex.quote(instruction)} '
             "--output-format stream-json --verbose --permission-mode bypassPermissions "
             f"--cwd {cwd_arg} "
             f"--model {shlex.quote(model)} "
@@ -427,7 +427,7 @@ class Noeta(BaseInstalledAgent):
                          f"{shlex.quote(_REMOTE_STORE)} /logs/agent/{_USAGE_FILENAME}")),
                 timeout=120)
         except Exception as exc:  # noqa: BLE001 - usage is best-effort; never mask the run's outcome
-            self.logger.warning("could not export noeta's usage from its store: %s", exc)
+            self.logger.warning("could not export memex's usage from its store: %s", exc)
 
     def populate_context_post_run(self, context: AgentContext) -> None:
         """Token usage in the fields harbor's claude-code agent fills

@@ -27,7 +27,7 @@ def names() -> dict[str, Any]:
             facts.raw_kind(TITLE): "title-prompt",
             facts.raw_kind(COMPACT): "compact-instruction",
             facts.raw_kind("Today's date is 2026-10-28."): "date",
-            "noeta_kinds": {"^Noeta says hello": "greeting"}}
+            "memex_kinds": {"^Memex says hello": "greeting"}}
 
 
 def body(*messages: dict[str, Any], system: str = MAIN, tools: bool = True,
@@ -91,7 +91,7 @@ def test_layout_tokens() -> None:
                                           {"type": "tool_use", "name": "Bash", "input": {}}]},
         {"role": "user", "content": [{"type": "tool_result", "is_error": True, "content": "x",
                                       "cache_control": {"type": "ephemeral", "ttl": "1h"}}]},
-        {"role": "system", "content": "Noeta says hello"},
+        {"role": "system", "content": "Memex says hello"},
     ], kinds)
     assert lines == ["user: text:date | text:prompt", "assistant: text | tool_use:Bash",
                      "user: tool_result:error*1h", "system(str): text:greeting"]
@@ -243,11 +243,11 @@ def test_schema_and_tool_differences() -> None:
               "prompt": {"type": "integer"}}}}),
           facts.tool_facts({"name": "Extra", "input_schema": {}})]
     out = compare.diff_tools(cc, no, {"Agent": "Task"})
-    assert "tools noeta does not offer: Skill" in out
-    assert "deferred tools noeta does not offer: Later" in out
-    assert "tools only noeta offers: Extra" in out
-    assert "tool Agent is called Task in noeta" in out
-    assert "tool Agent: parameters missing in noeta: model" in out
+    assert "tools memex does not offer: Skill" in out
+    assert "deferred tools memex does not offer: Later" in out
+    assert "tools only memex offers: Extra" in out
+    assert "tool Agent is called Task in memex" in out
+    assert "tool Agent: parameters missing in memex: model" in out
     assert any(d.startswith("tool Agent.prompt type: Claude Code string") for d in out)
 
 
@@ -259,11 +259,11 @@ def test_each_request_tool_list_is_compared_in_order(tmp_path: Path) -> None:
     cc = [tool("Agent"), tool("P", True), tool("Write")]
     no = [tool("Task"), tool("Write"), tool("P", True), tool("Extra")]
     assert compare.diff_request_tools(cc, no, {"Agent": "Task"}) == [
-        "tools this request carries only in noeta: Extra",
-        "tool order in the request differs: Claude Code Task, P, Write / noeta Task, Write, P"]
+        "tools this request carries only in memex: Extra",
+        "tool order in the request differs: Claude Code Task, P, Write / memex Task, Write, P"]
     assert compare.diff_request_tools([tool("W", True)], [tool("W")], {}) == [
-        "tool W in the request: Claude Code defers it, noeta loads it"]
-    # The second request moves P on noeta's side only; the session-wide
+        "tool W in the request: Claude Code defers it, memex loads it"]
+    # The second request moves P on memex's side only; the session-wide
     # union (first-seen order) is the same, so only the per-request
     # comparison sees it.
     cdir = tmp_path / "parity" / "9.9"
@@ -293,7 +293,7 @@ def test_a_tool_list_missing_from_tools_json_is_a_mismatch(tmp_path: Path) -> No
         contract_row("a", 1, ["user: text:prompt"], toolset="lost")]}}}
     report, count = compare.compare_all(cdir, memex_code)
     assert count == 1
-    assert "tool list not in tools.json: Claude Code's gone, noeta's lost" in report
+    assert "tool list not in tools.json: Claude Code's gone, memex's lost" in report
 
 
 def test_per_request_cache_marks_and_description_changes(tmp_path: Path) -> None:
@@ -303,7 +303,7 @@ def test_per_request_cache_marks_and_description_changes(tmp_path: Path) -> None
     mark = {"cache_control": {"type": "ephemeral"}}
     assert compare.diff_request_tools([tool("A"), tool("B", **mark)],
                                       [tool("A", **mark), tool("B")], {}) == [
-        "cache marks in the request's tool list: Claude Code B* / noeta A*"]
+        "cache marks in the request's tool list: Claude Code B* / memex A*"]
     # The second request changes A's description on Claude Code's side only:
     # the session-wide union (each tool as last seen) cannot tell.
     cdir = tmp_path / "parity" / "9.9"
@@ -324,11 +324,11 @@ def test_per_request_cache_marks_and_description_changes(tmp_path: Path) -> None
 def test_params_headers_system_and_cache() -> None:
     assert compare.diff_params({"keys": ["a", "b"], "a": 1, "b": 2},
                                {"keys": ["a", "c"], "a": 3, "c": 0}) == [
-        "top-level fields noeta does not send: b", "top-level fields only noeta sends: c",
-        "a: Claude Code 1, noeta 3"]
+        "top-level fields memex does not send: b", "top-level fields only memex sends: c",
+        "a: Claude Code 1, memex 3"]
     assert compare.diff_headers({"betas": ["x"], "anthropic-version": "1"},
                                 {"betas": [], "anthropic-version": "1"}) == [
-        "anthropic-beta noeta does not send: x"]
+        "anthropic-beta memex does not send: x"]
     assert compare.cache_marks([{"kind": "k", "cache": "*"}, {"kind": "k"}],
                                ["user: text:a* | text:b", "assistant: text*1h"]) == [
         "system[0]", "message[-2].inner", "message[-1]1h"]
@@ -354,9 +354,9 @@ def test_compare_all_reports_and_counts(tmp_path: Path) -> None:
         "requests": [contract_row("a", 1, ["user: text:prompt"]),
                      contract_row("a", 2, ["user: text:prompt"])]}}}
     report, count = compare.compare_all(cdir, memex_code)
-    assert "text kind Claude Code sends, noeta does not: date" in report
-    assert "Claude Code makes a session-title request, noeta does not" in report
-    assert "noeta made a main-loop call Claude Code did not make" in report
+    assert "text kind Claude Code sends, memex does not: date" in report
+    assert "Claude Code makes a session-title request, memex does not" in report
+    assert "memex made a main-loop call Claude Code did not make" in report
     assert "approval asked for Bash" in report
     assert "first message: Claude Code `user: text:prompt | text:date`" in report
     assert count == 5
@@ -393,7 +393,7 @@ def test_proxy_rewrites_only_upstream_bodies(tmp_path: Path) -> None:
 
 
 def test_deferred_names_read_from_the_listing_part() -> None:
-    kinds = facts.Kinds(names={"noeta_kinds": {"^Deferred here": "deferred-tools"}})
+    kinds = facts.Kinds(names={"memex_kinds": {"^Deferred here": "deferred-tools"}})
     messages = [{"role": "user", "content": "hi"},
                 {"role": "system", "content": [{"type": "text", "text":
                     "Deferred here, load them:\nWebFetch\nmcp__echo__echo\n\nAgent list"}]}]
@@ -410,9 +410,9 @@ def test_message_shapes_and_deferred_lists_are_compared() -> None:
                                "user(str): tool_result", "user: tool_result"],
                       deferred=["B", "C"])
     out = compare.diff_layout(cc, no)
-    assert ("layout", "message shape: Claude Code user: tool_result[text], noeta "
+    assert ("layout", "message shape: Claude Code user: tool_result[text], memex "
                       "user(str): tool_result") in out
-    assert ("tools", "deferred-tool list: names noeta does not list: A") in out
-    assert ("tools", "deferred-tool list: names only noeta lists: C") in out
+    assert ("tools", "deferred-tool list: names memex does not list: A") in out
+    assert ("tools", "deferred-tool list: names only memex lists: C") in out
     # a failed call and a cache mark are not shape differences
     assert len([d for d in out if "message shape" in d[1]]) == 1

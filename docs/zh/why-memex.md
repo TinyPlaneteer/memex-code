@@ -56,10 +56,10 @@ Postgres 存储，哪个 worker 都能接着跑任何任务。
   `AGENTS.md`，以及机器的管理员目录。里面的格式是 Claude Code 的，所以迁移就是复制一下；但
   `~/.claude/`、`.claude/`、`CLAUDE.md`、`.mcp.json` 从来不读，两个工具不会互相跑对方的 hooks
   或服务器
-  （[ADR-004](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)）。
+  （[ADR-004](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/004-memex-reads-only-its-own-config-places.md)）。
 - **不做多租户。** 一个存储、一台服务端只服务一方：谁拿着服务端的 token，谁就能操作所有任务，
   工具以 worker 的系统用户身份运行。要隔开不同的人，就给他们各自的服务端和存储，或者在扩展点上
-  自己做隔离（[ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-noeta.md)）。
+  自己做隔离（[ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-memex.md)）。
 - **不是工作流引擎。** 不需要画流程图。每一步由模型决定；固定的流程就是一个代理加几个子代理
   （或者像 Claude Code 那样用 `Workflow` 工具）。
 - **不是托管服务。** 它跑在你的进程里、你的机器上、你的存储上。没有 Memex Code 云，也不往回报信。

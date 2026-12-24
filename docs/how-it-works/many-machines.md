@@ -145,6 +145,6 @@ A worker that dies leaves nothing behind that another cannot pick up:
   another queue (`view.spawn(queue=...)`), for example to run on machines with a GPU.
 - **One party per store.** A store and a server serve one party: whoever holds the token drives
   every task, and tools run as the worker's OS user
-  ([ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-noeta.md)). To
+  ([ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-memex.md)). To
   serve parties that must not see each other, give each its own server and store schema, or its own
   machines.

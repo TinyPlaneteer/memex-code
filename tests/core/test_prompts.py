@@ -40,13 +40,13 @@ def _runtime(store: SqliteStore, provider: ScriptedProvider, work: Path,
 
 async def test_overrides_layer_and_are_fixed_at_start(tmp_path: Path) -> None:
     work, host = tmp_path / "w", tmp_path / "host"
-    (work / ".noeta" / "prompts" / "tool").mkdir(parents=True)
+    (work / ".memex" / "prompts" / "tool").mkdir(parents=True)
     (host / "system").mkdir(parents=True)
     (host / "system" / "a.append.md").write_text("From the host.\n")
     (host / "tool").mkdir()
     (host / "tool" / "Write.md").write_text("host write\n")
-    (work / ".noeta" / "prompts" / "tool" / "Write.md").write_text("workspace write\n")
-    (work / ".noeta" / "prompts" / "tool" / "Read.md").write_text("Read a file.\n")
+    (work / ".memex" / "prompts" / "tool" / "Write.md").write_text("workspace write\n")
+    (work / ".memex" / "prompts" / "tool" / "Read.md").write_text("Read a file.\n")
     store = SqliteStore(str(tmp_path / "t.db"))
     provider = ScriptedProvider([reply("one"), reply("two")])
     rt = _runtime(store, provider, work, host)
@@ -62,7 +62,7 @@ async def test_overrides_layer_and_are_fixed_at_start(tmp_path: Path) -> None:
     assert tools["Edit"] == "config edit"  # the task config wins over both
 
     # Edited after the task started: the running task keeps what it recorded.
-    (work / ".noeta" / "prompts" / "tool" / "Read.md").write_text("changed\n")
+    (work / ".memex" / "prompts" / "tool" / "Read.md").write_text("changed\n")
     (host / "system" / "a.append.md").unlink()
     await client.send(tid, "again")
     await rt.run_until_idle()
@@ -74,8 +74,8 @@ async def test_overrides_layer_and_are_fixed_at_start(tmp_path: Path) -> None:
 
 async def test_an_untrusted_workspace_changes_no_prompt(tmp_path: Path) -> None:
     work, host = tmp_path / "w", tmp_path / "host"
-    (work / ".noeta" / "prompts" / "tool").mkdir(parents=True)
-    (work / ".noeta" / "prompts" / "tool" / "Read.md").write_text("workspace read\n")
+    (work / ".memex" / "prompts" / "tool").mkdir(parents=True)
+    (work / ".memex" / "prompts" / "tool" / "Read.md").write_text("workspace read\n")
     (host / "tool").mkdir(parents=True)
     (host / "tool" / "Write.md").write_text("host write\n")
     store = SqliteStore(str(tmp_path / "t.db"))

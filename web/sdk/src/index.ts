@@ -1,4 +1,4 @@
-// @initxy/noeta-web-sdk: what a plugin's web part is given (`activate(ctx)`)
+// @initxy/memex-web-sdk: what a plugin's web part is given (`activate(ctx)`)
 // and the places it can put things. The page serves this module itself
 // (its import map), so a plugin marks it external and gets the page's own.
 import type { ComponentType, ReactNode } from "react";
@@ -20,8 +20,8 @@ export const SHARED_MODULES = [
   "react-dom/client",
   "react/jsx-runtime",
   "react/jsx-dev-runtime",
-  "@initxy/noeta-web-sdk",
-  "@initxy/noeta-ui",
+  "@initxy/memex-web-sdk",
+  "@initxy/memex-ui",
 ] as const;
 
 /** The page's slots with a fixed name. */
@@ -134,7 +134,7 @@ export interface Slots {
   wait(slot: string, timeoutMs?: number): Promise<void>;
 }
 
-/** One recorded event of the task's log (noeta's `Recorded`). */
+/** One recorded event of the task's log (memex's `Recorded`). */
 export interface Recorded {
   seq: number;
   at: number;

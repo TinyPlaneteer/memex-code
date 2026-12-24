@@ -25,7 +25,7 @@ from memex_code.core.types import Delta, ModelRequest, ModelResponse, ToolUse
 from memex_code.host.local import LocalApp, UnknownAgent
 from memex_code.plugins.ask_user import AskUser
 from memex_code.testing import ScriptedProvider, reply
-from memex_code_tui.app import NoetaApp
+from memex_code_tui.app import MemexApp
 from memex_code_tui.widgets import ApprovalCard, AssistantMessage, Notice, QuestionCard, UserMessage
 
 from support import settle, shown
@@ -46,14 +46,14 @@ def local(tmp_path: Path, provider: Any, *agents: Agent, **kw: Any) -> LocalApp:
                     env_for=lambda _s: None, sleep=_no_sleep, **kw)
 
 
-def tui(tmp_path: Path, provider: Any, *tools: Any) -> NoetaApp:
+def tui(tmp_path: Path, provider: Any, *tools: Any) -> MemexApp:
     agent = Agent(name="main", model=MODEL, tools=list(tools))
-    return NoetaApp(local(tmp_path, provider, agent), agent="main", model=MODEL,
+    return MemexApp(local(tmp_path, provider, agent), agent="main", model=MODEL,
                     cwd=str(tmp_path))
 
 
-def on(app: LocalApp) -> NoetaApp:
-    return NoetaApp(app, agent="main", model=MODEL, cwd="/tmp")
+def on(app: LocalApp) -> MemexApp:
+    return MemexApp(app, agent="main", model=MODEL, cwd="/tmp")
 
 
 class Delegate:
@@ -260,7 +260,7 @@ async def test_tui_shows_only_the_cores_retries(tmp_path: Path) -> None:
             view.record(self.name, "notice", {"text": "not the core's"})
 
     agent = Agent(name="main", model="claude-sonnet-4-5", extensions=[Recorder()])
-    app = NoetaApp(local(tmp_path, ScriptedProvider([reply("hi")]), agent), agent="main",
+    app = MemexApp(local(tmp_path, ScriptedProvider([reply("hi")]), agent), agent="main",
                    model="claude-sonnet-4-5", cwd=str(tmp_path))
     async with app.run_test(size=(100, 30)) as pilot:
         await pilot.press(*"go", "enter")
@@ -349,7 +349,7 @@ async def test_tui_status_cost_counts_the_whole_tree(tmp_path: Path) -> None:
     priced = "claude-sonnet-4-6"
     agents = [Agent(name="main", model=priced, tools=[Delegate()]),
               Agent(name="worker", model=priced, one_shot=True, tools=[Echo()])]
-    app = NoetaApp(local(tmp_path, provider, *agents), agent="main", model=priced, cwd="/tmp")
+    app = MemexApp(local(tmp_path, provider, *agents), agent="main", model=priced, cwd="/tmp")
     async with app.run_test(size=(140, 30)) as pilot:
         await pilot.press(*"go", "enter")
         await settle(pilot, lambda: provider.steps == [] and not app.busy)
@@ -394,7 +394,7 @@ async def test_a_task_whose_agent_is_missing_opens_read_only(tmp_path: Path) -> 
                     env_for=lambda _s: None, own_tasks_only=True)
     with pytest.raises(UnknownAgent, match="host-agent"):
         await mine.adopt(theirs)
-    app = NoetaApp(mine, agent="main", model=MODEL, cwd="/tmp", resume=theirs)
+    app = MemexApp(mine, agent="main", model=MODEL, cwd="/tmp", resume=theirs)
     async with app.run_test(size=(100, 30)) as pilot:
         await settle(pilot, lambda: app.read_only and len(app.query(UserMessage)) == 1)
         await pilot.press(*"hello", "enter")
@@ -410,7 +410,7 @@ async def test_a_task_whose_agent_is_missing_opens_read_only(tmp_path: Path) -> 
 async def test_the_tui_asks_for_a_plugin(tmp_path: Path) -> None:
     provider = ScriptedProvider([reply("", ("Deploy", {})), reply("done")])
     agent = Agent(name="main", model="m", extensions=(Deployer(),))
-    app = NoetaApp(local(tmp_path, provider, agent), agent="main", model="m", cwd=str(tmp_path))
+    app = MemexApp(local(tmp_path, provider, agent), agent="main", model="m", cwd=str(tmp_path))
     async with app.run_test(size=(100, 30)) as pilot:
         await pilot.press(*"ship it", "enter")
         await settle(pilot, lambda: bool(app.waiting_question))
@@ -430,7 +430,7 @@ async def test_the_tui_asks_for_a_plugin(tmp_path: Path) -> None:
 async def test_tui_help_and_plugin_commands(tmp_path: Path) -> None:
     provider = ScriptedProvider([reply("hi bob"), reply("ok")])
     agent = Agent(name="main", model="m", extensions=[Broken(), Greeter()])
-    app = NoetaApp(local(tmp_path, provider, agent), agent="main", model="m", cwd=str(tmp_path))
+    app = MemexApp(local(tmp_path, provider, agent), agent="main", model="m", cwd=str(tmp_path))
     async with app.run_test(size=(100, 30)) as pilot:
         await settle(pilot, lambda: bool(app.plugin_commands))
         await app.submit("/help")

@@ -39,9 +39,9 @@ def _parse(*argv: str) -> Any:
 
 def test_layers_follow_the_sources_and_put_the_flag_below_managed(tmp_path: Path) -> None:
     flag = tmp_path / "flag.json"
-    layers = settings_layers(str(tmp_path), noeta_home=tmp_path / "h", trusted=True,
+    layers = settings_layers(str(tmp_path), memex_home=tmp_path / "h", trusted=True,
                              managed=tmp_path / "m", sources=("local",), flag=flag)
-    assert layers == [(tmp_path / ".noeta" / "settings.local.json", "project"),
+    assert layers == [(tmp_path / ".memex" / "settings.local.json", "project"),
                       (flag, "user"), (tmp_path / "m" / "managed-settings.json", "managed")]
     # A flag layer may widen the sandbox like the user's own settings.
     flag.write_text(json.dumps({"sandbox": {"network": {"allowedDomains": ["x.org"]}}}))
@@ -135,7 +135,7 @@ def test_an_unknown_model_is_announced_once(home: Path, tmp_path: Path,
     from memex_code.testing import ScriptedProvider, reply
 
     monkeypatch.delenv("MEMEX_MODEL", raising=False)
-    monkeypatch.delenv("NOETA_MODEL", raising=False)
+    monkeypatch.delenv("MEMEX_MODEL", raising=False)
     monkeypatch.setattr(config.Settings, "make_provider",
                         lambda self: ScriptedProvider([reply("ok")]))
     with pytest.raises(SystemExit) as done:
@@ -155,7 +155,7 @@ def test_an_unknown_model_from_the_settings_file_is_announced_once(
     from memex_code.testing import ScriptedProvider, reply
 
     monkeypatch.delenv("MEMEX_MODEL", raising=False)
-    monkeypatch.delenv("NOETA_MODEL", raising=False)
+    monkeypatch.delenv("MEMEX_MODEL", raising=False)
     (home / "config.toml").write_text(
         f'api_key = "k"\nstore = "sqlite:///{tmp_path / "t.db"}"\n')
     (home / "settings.json").write_text(json.dumps({"model": "gateway-model-y2"}))
@@ -179,9 +179,9 @@ def test_stream_json_input_reads_a_regular_file_on_stdin(tmp_path: Path) -> None
         "not json\n"
         + json.dumps({"type": "control_request", "request_id": "r1",
                       "request": {"subtype": "initialize"}}) + "\n")
-    env = {k: v for k, v in os.environ.items() if not k.startswith("NOETA_")}
-    env.update(NOETA_HOME=str(home), NOETA_MODEL="sonnet", NOETA_API_KEY="k",
-               NOETA_STORE=f"sqlite:///{tmp_path / 't.db'}")
+    env = {k: v for k, v in os.environ.items() if not k.startswith("MEMEX_")}
+    env.update(MEMEX_HOME=str(home), MEMEX_MODEL="sonnet", MEMEX_API_KEY="k",
+               MEMEX_STORE=f"sqlite:///{tmp_path / 't.db'}")
     with lines.open("rb") as stdin:  # a regular file (`< in.jsonl`), not a pipe
         done = subprocess.run(
             [sys.executable, "-m", "memex_code.cli.main", "-p", "--input-format", "stream-json",
@@ -204,7 +204,7 @@ def _piped(monkeypatch: pytest.MonkeyPatch, data: str | None) -> None:
 
 
 def test_a_prompt_and_piped_stdin_are_joined(monkeypatch: pytest.MonkeyPatch) -> None:
-    """``git diff | noeta -p "review this diff"``: the prompt, then the diff
+    """``git diff | memex -p "review this diff"``: the prompt, then the diff
     (Claude Code's order)."""
     _piped(monkeypatch, "diff --git a/x b/x\n")
     assert headless._prompt_text(_parse()) == "go\ndiff --git a/x b/x\n"

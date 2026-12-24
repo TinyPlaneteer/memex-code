@@ -1,4 +1,4 @@
-"""An example noeta plugin, installed as its own package.
+"""An example memex plugin, installed as its own package.
 
 It shows the parts most plugins use:
 
@@ -16,8 +16,8 @@ It shows the parts most plugins use:
   ``config.toml`` (``[plugins.hello] greeting = "Hi"``).
 
 ``pyproject.toml`` registers it under the ``memex_code.plugins`` entry point
-group as ``hello``; that is all noeta needs to find it. (Copied into
-``~/.noeta/plugins/hello/`` it works too, without packaging; it joins an
+group as ``hello``; that is all memex needs to find it. (Copied into
+``~/.memex/plugins/hello/`` it works too, without packaging; it joins an
 agent through ``add_plugins``, as it sets no ``add_to``.)
 """
 

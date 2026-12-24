@@ -1,4 +1,4 @@
-"""What noeta logs at warning level and above, on stderr as one line each:
+"""What memex logs at warning level and above, on stderr as one line each:
 ``memex: warning: …`` / ``memex: error: …``. On a terminal the label is
 coloured (yellow, red) and a warning's text dimmed, so it stands apart from
 a command's own output; ``NO_COLOR`` or a dumb terminal keeps it plain. The

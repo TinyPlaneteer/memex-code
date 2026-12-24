@@ -5,7 +5,7 @@ decides the same per process (print mode, ``--permission-prompt-tool``);
 here it is per task, so every worker decides alike.
 
 Absent keys mean an interactive task: the terminal UI, ACP and the HTTP API
-set nothing; the headless protocol (``noeta -p``, ``/stream-json``) sets
+set nothing; the headless protocol (``memex -p``, ``/stream-json``) sets
 ``interactive: false``, and ``permission_prompt_tool: "stdio"`` when its
 client answers ``can_use_tool`` requests.
 

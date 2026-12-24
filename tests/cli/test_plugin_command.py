@@ -1,4 +1,4 @@
-"""``noeta plugin add|list|remove``: pinned installs into ~/.noeta/plugins,
+"""``memex plugin add|list|remove``: pinned installs into ~/.memex/plugins,
 and a Claude Code marketplace read only to find where a plugin comes from."""
 
 from __future__ import annotations
@@ -190,12 +190,12 @@ def _configure(home: Path, table: dict[str, str]) -> None:
 
 def test_the_official_marketplace_is_configured_until_removed(
         home: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    assert plugin_command.marketplaces() == {"noeta-plugins": plugin_command.OFFICIAL_SOURCE}
+    assert plugin_command.marketplaces() == {"memex-plugins": plugin_command.OFFICIAL_SOURCE}
     market = tmp_path / "market"
     _market(market, [{"name": "local-one", "source": "./local-one", "version": "1.2.0"}],
             {"local-one/__init__.py": PLUGIN})
     with pytest.raises(SystemExit, match="0"):
-        main.main(["plugin", "marketplace", "remove", "noeta-plugins"])
+        main.main(["plugin", "marketplace", "remove", "memex-plugins"])
     with pytest.raises(SystemExit, match="0"):
         main.main(["plugin", "marketplace", "add", str(market)])
     assert f"added marketplace team from {market} (1 plugins)" in capsys.readouterr().out
@@ -279,7 +279,7 @@ def test_an_unreadable_marketplaces_file_is_the_official_one_and_a_notice(
     (home / "marketplaces.json").write_text("{not json")
     notices: list[str] = []
     assert plugin_command.marketplaces(notices) == {
-        "noeta-plugins": plugin_command.OFFICIAL_SOURCE}
+        "memex-plugins": plugin_command.OFFICIAL_SOURCE}
     assert "marketplaces.json is unreadable" in notices[0]
     with pytest.raises(SystemExit, match="0"):
         main.main(["plugin", "marketplace", "list"])
@@ -289,17 +289,17 @@ def test_an_unreadable_marketplaces_file_is_the_official_one_and_a_notice(
     with pytest.raises(SystemExit, match="0"):
         main.main(["plugin", "marketplace", "add", str(market)])
     assert plugin_command.marketplaces() == {
-        "noeta-plugins": plugin_command.OFFICIAL_SOURCE, "team": str(market)}
+        "memex-plugins": plugin_command.OFFICIAL_SOURCE, "team": str(market)}
 
 
 def test_another_marketplace_cannot_take_the_official_ones_name(
         home: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     market = tmp_path / "market"
-    _market(market, [{"name": "guard", "source": "./guard"}], name="noeta-plugins")
+    _market(market, [{"name": "guard", "source": "./guard"}], name="memex-plugins")
     with pytest.raises(SystemExit, match="1"):
         main.main(["plugin", "marketplace", "add", str(market)])
     assert "the official marketplace's name" in capsys.readouterr().err
-    assert plugin_command.marketplaces() == {"noeta-plugins": plugin_command.OFFICIAL_SOURCE}
+    assert plugin_command.marketplaces() == {"memex-plugins": plugin_command.OFFICIAL_SOURCE}
     assert plugin_command._official(plugin_command.OFFICIAL_SOURCE + ".git@" + "a" * 40)
 
 
@@ -367,19 +367,19 @@ def test_a_bare_name_installs_from_the_marketplace_listing_it(home: Path,
     assert installed == {"guard": True, "loose": False, "solo": True}
 
 
-async def test_a_config_naming_a_plugin_that_left_noeta_says_how_to_get_it(
+async def test_a_config_naming_a_plugin_that_left_memex_says_how_to_get_it(
         home: Path, tmp_path: Path) -> None:
     with (home / "config.toml").open("a") as f:
         f.write('[plugins.repetition_guard]\nthreshold = 4\n'
                 '[plugins.gone_plugin]\nx = 1\n[plugins.off_one]\nenabled = false\n'
                 '[agents.main]\nadd_plugins = ["repetition_guard"]\n')
     app = from_settings(load_settings(), cwd=str(tmp_path))
-    line = ("repetition_guard is no longer part of noeta; it is in the noeta-plugins "
-            "marketplace: noeta plugin add repetition_guard")
+    line = ("repetition_guard is no longer part of memex; it is in the memex-plugins "
+            "marketplace: memex plugin add repetition_guard")
     assert [n for n in app.notices if n.startswith("config.toml")] == [
         f"config.toml [plugins.repetition_guard]: {line}",
         "config.toml [plugins.gone_plugin]: no plugin gone_plugin is installed here "
-        "(noeta plugins lists them)",
+        "(memex plugins lists them)",
         f"config.toml [agents.main] add_plugins: {line}"]
     assert not any(e.name == "repetition_guard" for e in app.runtime.agents["main"].extensions)
     await app.store.close()

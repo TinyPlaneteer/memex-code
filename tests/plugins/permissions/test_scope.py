@@ -131,9 +131,9 @@ def test_a_changed_directory_moves_later_paths() -> None:
     ("/proj/.git/config", True), ("/proj/.vscode/tasks.json", True),
     ("/proj/.claude/settings.json", True), ("/proj/.claude/skills/x/SKILL.md", False),
     ("/proj/.envrc", True), ("/proj/sub/.bashrc", True), ("/proj/src/a.py", False),
-    ("/home/u/.config/git/config", True), ("/proj/.noeta/agents/main.md", True),
-    ("/proj/.noeta/skills/x/SKILL.md", False), ("/proj/.GIT/hooks/pre-commit", True),
-    ("/proj/.noeta/settings.json", True),
+    ("/home/u/.config/git/config", True), ("/proj/.memex/agents/main.md", True),
+    ("/proj/.memex/skills/x/SKILL.md", False), ("/proj/.GIT/hooks/pre-commit", True),
+    ("/proj/.memex/settings.json", True),
     ("/proj/.pre-commit-config.yaml", True),
 ])
 def test_protected_paths(path: str, protected: bool) -> None:

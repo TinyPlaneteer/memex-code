@@ -25,7 +25,7 @@ Claude Code's other fields (``skills``, ``mcpServers``, ``hooks``, ``memory``,
 ``isolation``, ``background``, ``initialPrompt``, ``color``, ...) are kept in
 ``extra``; ``skills``, ``mcpServers``, ``hooks``, ``memory`` and
 ``autoCompactWindow`` become arguments of the plugins that do them
-(:func:`plugin_overlays`). A field noeta does not act on is logged once per
+(:func:`plugin_overlays`). A field memex does not act on is logged once per
 file.
 
 A plugin name is an entry point of ``memex_code.plugins`` (``memex_code.core.registry``),
@@ -72,7 +72,7 @@ log = logging.getLogger("memex_code.agents")
 
 #: The identity line of an agent whose file sets none: the product, in one
 #: line, as the first (cached) system block.
-DEFAULT_IDENTITY = "You are noeta, an open-source coding agent."
+DEFAULT_IDENTITY = "You are memex, an open-source coding agent."
 
 #: Model names that mean "the host's model".
 _INHERIT = frozenset({"", "inherit"})
@@ -80,12 +80,12 @@ _INHERIT = frozenset({"", "inherit"})
 #: Code's Explore runs on Opus under a Fable caller (``inheritCap``), by
 #: source, so an Explore file of the user's takes the caller's model as is.
 BUILTIN_INHERIT_CAP = {"memex_code.agents:explore.md": "opus"}
-#: Claude Code fields kept in ``AgentFile.extra``, and whether noeta acts on
+#: Claude Code fields kept in ``AgentFile.extra``, and whether memex acts on
 #: them (one it does not act on is logged once per file). ``skills``,
 #: ``mcpServers``, ``hooks``, ``memory`` and ``autoCompactWindow`` become
 #: arguments of the plugin that does it (:func:`plugin_overlays`);
 #: ``initialPrompt`` is read by the host that creates a top-level task;
-#: ``background`` is how every noeta sub-agent runs.
+#: ``background`` is how every memex sub-agent runs.
 _KEPT = {"isolation": True, "color": True, "background": True, "skills": True,
          "mcpServers": True, "hooks": True, "memory": True, "initialPrompt": True,
          "autoCompactWindow": True, "criticalSystemReminder_EXPERIMENTAL": True,
@@ -172,7 +172,7 @@ def parse_plugin_list(value: Any, source: str = "") -> tuple[PluginEntry, ...]:
 
 
 def _check_claude_code_fields(data: Mapping[str, Any], source: str) -> None:
-    """Claude Code's fields noeta applies, checked for their shapes."""
+    """Claude Code's fields memex applies, checked for their shapes."""
     if "skills" in data:
         _names(data["skills"], "skills", source)
     servers = data.get("mcpServers")
@@ -319,7 +319,7 @@ def parse_agent_file(text: str, *, source: str = "", default_name: str = "") -> 
         if key not in _KEPT:
             log.warning("%s: unknown agent file field %r is ignored", source, key)
         else:
-            log.warning("%s: agent file field %r is not applied by noeta", source, key)
+            log.warning("%s: agent file field %r is not applied by memex", source, key)
     return AgentFile(
         name=name.strip(),
         prompt=body,

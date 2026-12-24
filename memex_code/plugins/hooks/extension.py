@@ -724,10 +724,10 @@ class Hooks(Extension):
             return
         if event.on == "approval":
             names = [c.use.name for c in view.state.calls if c.use.id in event.ids]
-            message = f"Noeta needs your permission to use {', '.join(names) or 'a tool'}"
+            message = f"Memex needs your permission to use {', '.join(names) or 'a tool'}"
             kind = "permission_prompt"
         else:
-            message, kind = "Noeta has a question for you", "elicitation_dialog"
+            message, kind = "Memex has a question for you", "elicitation_dialog"
         self._d.spawn(self._d.run("Notification", view, {
             "message": message, "notification_type": kind}, record=False))
 

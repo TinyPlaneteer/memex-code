@@ -91,9 +91,9 @@ MODE_WAIT = 2.0
 NOTHING_TO_CONTINUE = "No conversation found to continue"
 
 
-class NoetaApp(TranscriptView):
+class MemexApp(TranscriptView):
     CSS_PATH = "style.tcss"
-    TITLE = "noeta"
+    TITLE = "memex"
     BINDINGS = [
         Binding("escape", "stop_turn", "Stop", show=False),
         Binding("ctrl+b", "agents", "Agents", show=False),
@@ -114,7 +114,7 @@ class NoetaApp(TranscriptView):
                  start: FrontEndStart | None = None) -> None:
         """``local``: the ``AppAPI`` the app runs on. ``on_server``: it is a
         server's, so its tasks run in the server's directories, not ``cwd``
-        on this machine. ``start``: what the ``noeta`` command said (the
+        on this machine. ``start``: what the ``memex`` command said (the
         home directory, the settings shown, the version)."""
         # ANSI colours, as the terminal draws them: its background and
         # text colour show through.
@@ -235,7 +235,7 @@ class NoetaApp(TranscriptView):
 
     # ------------------------------------------------------------ layout
 
-    #: The error that ended the app; the ``noeta`` command reports it once
+    #: The error that ended the app; the ``memex`` command reports it once
     #: the terminal is restored (one line and a crash report file).
     crashed: Exception | None = None
 
@@ -245,7 +245,7 @@ class NoetaApp(TranscriptView):
         super()._handle_exception(error)
 
     def _fatal_error(self) -> None:
-        # Textual's own traceback shows every frame's locals; the noeta
+        # Textual's own traceback shows every frame's locals; the memex
         # command prints one line instead and keeps the traceback in a file.
         self.bell()
         self._close_messages_no_wait()
@@ -549,7 +549,7 @@ class NoetaApp(TranscriptView):
             await slash.resume_picker(self)
 
     async def _say_warning(self, line: str, level: int) -> None:
-        """A warning noeta logged (its stderr is under this screen)."""
+        """A warning memex logged (its stderr is under this screen)."""
         transcript = self.transcript()
         await transcript.mount(warning_notice(line, error=level >= logging.ERROR))
         transcript.stick()

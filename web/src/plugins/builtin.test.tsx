@@ -1,6 +1,6 @@
 // The built-in plugins' web parts, each through the page's own loader, ctx
 // and slots (as a third-party part runs), and each gone once switched off.
-import { Slot, SLOTS, SlotRegistry, SlotsContext } from "@initxy/noeta-web-sdk";
+import { Slot, SLOTS, SlotRegistry, SlotsContext } from "@initxy/memex-web-sdk";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
@@ -26,7 +26,7 @@ const listed = (name: string): PluginInfo => ({
   name,
   version: "",
   description: "",
-  source: "package noeta",
+  source: "package memex",
   builtin: true,
   enabled: true,
   switchable: false,
@@ -288,7 +288,7 @@ describe("memory, mcp and hooks", () => {
     expect(container).toHaveTextContent("No MCP server in this session.");
     expect(container).toHaveTextContent("No hook has acted in this session.");
     p.emit(
-      record("memory", "dir", { dir: "/home/me/.noeta/memory/p" }),
+      record("memory", "dir", { dir: "/home/me/.memex/memory/p" }),
       record("mcp", "listed", { servers: [{ alias: "github", tools: [{ name: "a" }, { name: "b" }] }] }),
       record("mcp", "server_down", { alias: "jira", reason: "timed out" }),
       record("hooks", "stopped", { hook: "Stop hook stopped continuation" }),
@@ -296,7 +296,7 @@ describe("memory, mcp and hooks", () => {
       record("hooks", "context", { hook: "PreToolUse:Bash hook additional context" }),
       record("hooks", "once", { key: "x" }),
     );
-    expect(container).toHaveTextContent("/home/me/.noeta/memory/p");
+    expect(container).toHaveTextContent("/home/me/.memex/memory/p");
     expect(container).toHaveTextContent("github 2 tools");
     expect(container).toHaveTextContent("jira not reached: timed out");
     expect(container).toHaveTextContent("Stop hook stopped continuation");

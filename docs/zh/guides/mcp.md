@@ -35,7 +35,7 @@ memex mcp remove github   # 同名出现在多个范围时加 -s 指定
 | `project` | `<项目>/.memex/mcp.json` | 克隆仓库的每个人，但要先同意（见下文） |
 | `user` | `~/.memex/settings.json` 的 `mcpServers` | 只有你，所有项目 |
 
-Memex Code 不读 `~/.claude.json`、项目根目录的 `.mcp.json`，也不读 `.claude/` 下的任何东西（[ADR-004](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)）。Claude Code 里的配置条目可以原样复制到上面这些文件里。
+Memex Code 不读 `~/.claude.json`、项目根目录的 `.mcp.json`，也不读 `.claude/` 下的任何东西（[ADR-004](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/004-memex-reads-only-its-own-config-places.md)）。Claude Code 里的配置条目可以原样复制到上面这些文件里。
 
 ### 项目里的服务器要先信任、再同意
 

@@ -1,24 +1,24 @@
-"""``noeta mcp``: manage MCP servers as ``claude mcp`` does, in noeta's places.
+"""``memex mcp``: manage MCP servers as ``claude mcp`` does, in memex's places.
 
-    noeta mcp add [-s local|project|user] [-t stdio|sse|http|ws] [-e K=V]... [-H "K: V"]...
+    memex mcp add [-s local|project|user] [-t stdio|sse|http|ws] [-e K=V]... [-H "K: V"]...
                   [--client-id ID] [--client-secret] [--callback-port N]
                   <name> <command-or-url> [args...]
-    noeta mcp add-json [-s scope] [--client-secret] <name> '<json>'
-    noeta mcp list | get <name> | remove [-s scope] <name>
-    noeta mcp login [--no-browser] <name> | logout <name>
+    memex mcp add-json [-s scope] [--client-secret] <name> '<json>'
+    memex mcp list | get <name> | remove [-s scope] <name>
+    memex mcp login [--no-browser] <name> | logout <name>
 
 Scopes (``local`` is the default):
 
-* ``user``: ``~/.noeta/settings.json``'s ``mcpServers``, for every project;
-* ``project``: ``<project>/.noeta/mcp.json``, shared through the repository
+* ``user``: ``~/.memex/settings.json``'s ``mcpServers``, for every project;
+* ``project``: ``<project>/.memex/mcp.json``, shared through the repository
   (a server there starts only with consent: ``enabledMcpjsonServers``);
-* ``local``: ``<project>/.noeta/settings.local.json``'s ``mcpServers``, this
+* ``local``: ``<project>/.memex/settings.local.json``'s ``mcpServers``, this
   project only and kept out of the repository (read once the project is
   trusted, as everything in it).
 
 An OAuth client secret (``--client-secret``: typed, or
-``NOETA_MCP_CLIENT_SECRET``) and sign-in tokens are kept with the server's
-sign-in under ``~/.noeta/mcp-auth``, never in a settings file.
+``MEMEX_MCP_CLIENT_SECRET``) and sign-in tokens are kept with the server's
+sign-in under ``~/.memex/mcp-auth``, never in a settings file.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ from memex_code.toolkit.mcp_sources import PROJECT_FILE, mcp_sources
 __all__ = ["CLIENT_SECRET_ENV", "SCOPES", "add_parser", "run"]
 
 SCOPES = ("local", "project", "user")
-CLIENT_SECRET_ENV = "NOETA_MCP_CLIENT_SECRET"
+CLIENT_SECRET_ENV = "MEMEX_MCP_CLIENT_SECRET"
 
 
 def _admin() -> Any:
@@ -55,7 +55,7 @@ def _admin() -> Any:
 
 
 def add_parser(sub: Any) -> None:
-    """Add ``mcp`` and its subcommands to the ``noeta`` parser."""
+    """Add ``mcp`` and its subcommands to the ``memex`` parser."""
     mcp = sub.add_parser("mcp", help="configure and manage MCP servers")
     cmds = mcp.add_subparsers(dest="mcp_command", required=True)
 
@@ -103,7 +103,7 @@ def scope_file(scope: str, cwd: str) -> Path:
         return home_dir.HOME / "settings.json"
     if scope == "project":
         return Path(cwd) / PROJECT_FILE
-    return Path(cwd) / ".noeta" / "settings.local.json"
+    return Path(cwd) / ".memex" / "settings.local.json"
 
 
 def _read(path: Path) -> dict[str, Any]:
@@ -159,7 +159,7 @@ def _consented(name: str, cwd: str) -> bool:
     settings = [_read(f) for f in files if f.is_file()]
     if any(name in (s.get("disabledMcpjsonServers") or []) for s in settings):
         return False
-    project = Path(cwd).expanduser().resolve() / ".noeta"
+    project = Path(cwd).expanduser().resolve() / ".memex"
     own = [_read(f) for f in files if f.is_file() and f.resolve().parent == project]
     return any(s.get("enableAllProjectMcpServers") is True
                or name in (s.get("enabledMcpjsonServers") or []) for s in own)
@@ -208,7 +208,7 @@ def _save(name: str, spec: dict[str, Any], scope: str, cwd: str, secret: str | N
         print(f"It starts once you consent: add {name!r} to enabledMcpjsonServers in "
               f"{scope_file('local', cwd)}")
     if scope in ("project", "local") and not project_trusted(cwd):
-        print("This project is not trusted yet; run `noeta trust` here to load its settings")
+        print("This project is not trusted yet; run `memex trust` here to load its settings")
 
 
 def _add(args: argparse.Namespace, cwd: str) -> int:
@@ -276,19 +276,19 @@ def _status(scope: str, name: str, spec: dict[str, Any], cwd: str) -> str:
     # A check starts the server (a command, a headersHelper): nothing a
     # project's files name runs before the project is trusted.
     if scope in ("project", "local") and not project_trusted(cwd):
-        return "project not trusted (not started; run `noeta trust` here)"
+        return "project not trusted (not started; run `memex trust` here)"
     if scope == "project" and not _consented(name, cwd):
         return "pending approval (not started)"
     status = str(asyncio.run(_admin().check(name, spec)))
     if status == "needs authentication":
-        status += f" (noeta mcp login {name})"
+        status += f" (memex mcp login {name})"
     return status
 
 
 def _list(cwd: str) -> int:
     servers = configured(cwd)
     if not servers:
-        print("No MCP servers configured. Use `noeta mcp add` to add one.")
+        print("No MCP servers configured. Use `memex mcp add` to add one.")
         return 0
     for scope, name, spec in servers:
         print(f"{name}: {_target(spec)} ({spec.get('type') or 'stdio'}, {scope}) - "
@@ -315,7 +315,7 @@ def _get(args: argparse.Namespace, cwd: str) -> int:
             print(f"  Headers helper: {spec['headersHelper']}")
         if spec.get("oauth"):
             print(f"  OAuth: {json.dumps(spec['oauth'])}")
-    print(f"\nTo remove this server, run: noeta mcp remove {args.name} -s {scope}")
+    print(f"\nTo remove this server, run: memex mcp remove {args.name} -s {scope}")
     return 0
 
 
@@ -372,7 +372,7 @@ def _logout(args: argparse.Namespace, cwd: str) -> int:
 
 
 def run(args: argparse.Namespace, cwd: str) -> int:
-    """Run ``noeta mcp <command>``; the exit status."""
+    """Run ``memex mcp <command>``; the exit status."""
     commands = {"add": _add, "add-json": _add_json, "remove": _remove, "get": _get,
                 "login": _login, "logout": _logout}
     if args.mcp_command == "list":

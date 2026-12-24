@@ -14,20 +14,20 @@ Reads one resource from an MCP server by server name and URI. **Deferred** like
 then sent with `defer_loading: true`, alphabetically between `Read` and `ReportFindings`, and kept
 for the rest of the conversation.
 
-noeta equivalent: `ReadMcpResourceTool` in `noeta/plugins/mcp/tools.py`.
+memex equivalent: `ReadMcpResourceTool` in `memex/plugins/mcp/tools.py`.
 
 ## Parameters
 
 JSON Schema 2020-12, `additionalProperties: false`.
 
-| id | name | type | required | enum / default / limits | noeta today |
+| id | name | type | required | enum / default / limits | memex today |
 |---|---|---|---|---|---|
 | `tool.ReadMcpResourceTool.p.server` | `server` | string | yes | MCP server name (as configured) | covered |
 | `tool.ReadMcpResourceTool.p.uri` | `uri` | string | yes | resource URI | covered |
 
 ## Rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.ReadMcpResourceTool.1` | Reads one resource from one MCP server, identified by server name and URI. | covered |
 | `tool.ReadMcpResourceTool.2` | The description restates both parameters as required in a `Parameters:` list and starts and ends with a blank line. | covered |
@@ -35,7 +35,7 @@ JSON Schema 2020-12, `additionalProperties: false`.
 
 ## Result shape
 
-| id | case | shape | noeta today |
+| id | case | shape | memex today |
 |---|---|---|---|
 | `tool.ReadMcpResourceTool.r.1` | text resource | the server's `resources/read` result as one compact JSON string: `{"contents":[{"uri":...,"text":...}]}` (no spaces, fields as the server sent them) | covered |
 

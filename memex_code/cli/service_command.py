@@ -1,18 +1,18 @@
-"""``noeta service``: run ``noeta serve`` as this user's service, started at
+"""``memex service``: run ``memex serve`` as this user's service, started at
 login (or boot, with lingering) and restarted when it crashes.
 
-    noeta [--model M ...] service install [serve flags]   write the service and start it
-    noeta service uninstall                               stop it and remove it
-    noeta service start | stop | restart
-    noeta service status                                  its state and the addresses to open
-    noeta service logs [--no-follow]                      its output
+    memex [--model M ...] service install [serve flags]   write the service and start it
+    memex service uninstall                               stop it and remove it
+    memex service start | stop | restart
+    memex service status                                  its state and the addresses to open
+    memex service logs [--no-follow]                      its output
 
 On Linux a systemd user unit (``~/.config/systemd/user/memex_code.service``, its
 environment in ``memex_code.env`` beside it, owner-only); on macOS a launchd
-LaunchAgent (``~/Library/LaunchAgents/dev.noeta.serve.plist``, owner-only,
-output in ``~/.noeta/logs/serve.log``). The service runs ``noeta serve`` with
+LaunchAgent (``~/Library/LaunchAgents/dev.memex.serve.plist``, owner-only,
+output in ``~/.memex/logs/serve.log``). The service runs ``memex serve`` with
 the flags given to ``install`` in the home directory, with the provider,
-``NOETA_*`` and proxy variables and ``PATH`` / ``HOME`` of the shell that
+``MEMEX_*`` and proxy variables and ``PATH`` / ``HOME`` of the shell that
 installed it: changing them takes ``install`` again, which replaces the
 service."""
 
@@ -38,9 +38,9 @@ from memex_code.cli import home_dir
 from memex_code.toolkit.local_env import env_refs
 
 UNIT = "memex_code.service"
-LABEL = "dev.noeta.serve"
+LABEL = "dev.memex.serve"
 #: The prefixes of the variables the service gets from the installing shell.
-ENV_PREFIXES = ("MEMEX_", "NOETA_", "ANTHROPIC_", "OPENAI_", "DEEPSEEK_")
+ENV_PREFIXES = ("MEMEX_", "MEMEX_", "ANTHROPIC_", "OPENAI_", "DEEPSEEK_")
 _PROXIES = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY")
 #: The other variables it gets: the proxies (both spellings), ``PATH`` and ``HOME``.
 ENV_NAMES = (*_PROXIES, *(p.lower() for p in _PROXIES), "PATH", "HOME")
@@ -48,11 +48,11 @@ ENV_NAMES = (*_PROXIES, *(p.lower() for p in _PROXIES), "PATH", "HOME")
 PATH_FLAGS = ("cwd", "web")
 
 NO_MANAGER = ("memex service: no systemd user instance or launchd here to run a service; "
-              "run noeta serve in tmux (tmux new -d -s noeta 'noeta serve') instead")
-NOT_INSTALLED = "memex service: not installed (noeta service install [serve flags])"
+              "run memex serve in tmux (tmux new -d -s memex 'memex serve') instead")
+NOT_INSTALLED = "memex service: not installed (memex service install [serve flags])"
 
 Manager = Literal["systemd", "launchd"]
-#: Adds the ``noeta serve`` flags to a parser (``memex_code.cli.main``'s, shared).
+#: Adds the ``memex serve`` flags to a parser (``memex_code.cli.main``'s, shared).
 AddArguments = Callable[[argparse.ArgumentParser], None]
 
 
@@ -69,11 +69,11 @@ class Runner:
 
 
 def add_parser(sub: Any, serve_arguments: AddArguments) -> None:
-    sv = sub.add_parser("service", help="run noeta serve as this user's service "
+    sv = sub.add_parser("service", help="run memex serve as this user's service "
                                         "(systemd user unit, launchd LaunchAgent)")
     actions = sv.add_subparsers(dest="service_action", required=True)
     install = actions.add_parser(
-        "install", help="write the service (noeta serve with these flags) and start it; "
+        "install", help="write the service (memex serve with these flags) and start it; "
                         "again to replace it")
     serve_arguments(install)
     actions.add_parser("uninstall", help="stop the service and remove it")
@@ -86,17 +86,17 @@ def add_parser(sub: Any, serve_arguments: AddArguments) -> None:
 
 
 def service_env(environ: Mapping[str, str], named: Collection[str] = ()) -> dict[str, str]:
-    """The variables of ``environ`` the service runs with: noeta's and the
+    """The variables of ``environ`` the service runs with: memex's and the
     providers' own, ``PATH``, ``HOME``, the proxy ones, and ``named`` (those
-    noeta's ``config.toml`` refers to as ``{env:NAME}``)."""
+    memex's ``config.toml`` refers to as ``{env:NAME}``)."""
     return {k: v for k, v in sorted(environ.items())
             if k.startswith(ENV_PREFIXES) or k in ENV_NAMES or k in named}
 
 
 def config_env_refs() -> set[str]:
-    """The variables noeta's ``config.toml`` names in ``{env:NAME}``
+    """The variables memex's ``config.toml`` names in ``{env:NAME}``
     references (its keys and headers); none when it is missing or invalid,
-    which ``noeta serve`` itself reports."""
+    which ``memex serve`` itself reports."""
     path = home_dir.HOME / "config.toml"
     try:
         return env_refs(tomllib.loads(path.read_text("utf-8")))
@@ -124,8 +124,8 @@ def flags(parser: argparse.ArgumentParser, args: argparse.Namespace) -> list[str
     return out
 
 
-def noeta_command() -> list[str]:
-    """How to start this memex: the ``noeta`` script that runs now, else
+def memex_command() -> list[str]:
+    """How to start this memex: the ``memex`` script that runs now, else
     this Python with ``-m``."""
     script = sys.argv[0] if sys.argv else ""
     if os.path.basename(script) in ("memex", "memex_code") and os.path.isfile(script):
@@ -147,9 +147,9 @@ def _systemd_word(word: str) -> str:
 def systemd_unit(argv: Sequence[str], *, home: str, env_file: str) -> str:
     """The user unit running ``argv``."""
     return (
-        "# Written by noeta service install; run it again to change this unit.\n"
+        "# Written by memex service install; run it again to change this unit.\n"
         "[Unit]\n"
-        "Description=noeta serve (the HTTP API and the web app)\n"
+        "Description=memex serve (the HTTP API and the web app)\n"
         "After=network-online.target\n"
         "Wants=network-online.target\n"
         "\n"
@@ -168,7 +168,7 @@ def systemd_unit(argv: Sequence[str], *, home: str, env_file: str) -> str:
 def systemd_env_file(env: Mapping[str, str]) -> str:
     """``env`` as a systemd ``EnvironmentFile`` (a value spanning lines is
     left out: the format has none)."""
-    lines = ["# Written by noeta service install: the installing shell's variables."]
+    lines = ["# Written by memex service install: the installing shell's variables."]
     for key, value in env.items():
         if "\n" in value:
             continue
@@ -368,7 +368,7 @@ def _addresses(service: Service, serve_arguments: AddArguments) -> list[str]:
     serve_arguments(parser)
     args, _ = parser.parse_known_args(argv[argv.index("serve") + 1:])
     token = None if args.no_token else (
-        service.env().get("NOETA_SERVER_TOKEN") or server_token())
+        service.env().get("MEMEX_SERVER_TOKEN") or server_token())
     machine = [] if args.host in LOOPBACK_HOSTS else machine_names()
     return addresses(args.host, args.port, token, args.allow_host, machine)
 
@@ -418,7 +418,7 @@ def _install(service: Service, args: argparse.Namespace, serve_arguments: AddArg
     common(top)
     serving = argparse.ArgumentParser(add_help=False)
     serve_arguments(serving)
-    argv = [*noeta_command(), *flags(top, args), "serve", *flags(serving, args)]
+    argv = [*memex_command(), *flags(top, args), "serve", *flags(serving, args)]
     named = config_env_refs()
     env = service_env(environ, named)
     if missing := sorted(n for n in named if n not in environ):
@@ -426,7 +426,7 @@ def _install(service: Service, args: argparse.Namespace, serve_arguments: AddArg
               "does not set; set it and install again, or the service cannot use it",
               file=sys.stderr)
     if not args.no_token and not any(
-            k in env for k in ("NOETA_SERVER_TOKEN", "MEMEX_SERVER_TOKEN")):
+            k in env for k in ("MEMEX_SERVER_TOKEN", "MEMEX_SERVER_TOKEN")):
         serve_token()  # made now, so status can show it before the service first starts
     replacing = service.installed()
     if problems := service.install(argv, env):
@@ -434,7 +434,7 @@ def _install(service: Service, args: argparse.Namespace, serve_arguments: AddArg
     print(f"memex service: {'replaced' if replacing else 'installed'} {service.path} "
           f"running: {shlex.join(argv)}")
     print(f"memex service: {service.state()}; it starts at login and again after a crash "
-          "(noeta service status | logs | stop | uninstall)")
+          "(memex service status | logs | stop | uninstall)")
     if service.linger_off():
         print(f"memex service: lingering is off for {service.user}, so the service stops "
               f"when you log out; to keep it running: loginctl enable-linger {service.user}")
@@ -447,7 +447,7 @@ def _install(service: Service, args: argparse.Namespace, serve_arguments: AddArg
 
 
 def restart_if_installed(service: Service | None = None) -> bool | None:
-    """Restart the installed service (``noeta update``): ``None`` when there
+    """Restart the installed service (``memex update``): ``None`` when there
     is none, else whether it restarted."""
     with contextlib.suppress(OSError):
         service = service or detect()

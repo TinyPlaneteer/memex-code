@@ -13,7 +13,7 @@ from memex_code.cli import main as cli
 
 def _hide(monkeypatch: pytest.MonkeyPatch, *modules: str) -> None:
     """Make ``import <module>`` fail as if it were not installed, and drop
-    the cached noeta modules that import it, so they import again."""
+    the cached memex modules that import it, so they import again."""
     for name in list(sys.modules):
         if name.startswith(tuple(f"{m}." for m in modules)) or name.startswith(
                 ("memex_code.host.", "memex_code.backends.stores.postgres")):
@@ -44,7 +44,7 @@ def _exit_message(argv: list[str]) -> str:
 def test_a_command_names_its_missing_extra(argv: list[str], hidden: tuple[str, ...], extra: str,
                                            tmp_path: Path,
                                            monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MEMEX_HOME", str(tmp_path / "home"))
     _hide(monkeypatch, *hidden)
     message = _exit_message(["--model", "m", "--cwd", str(tmp_path), *argv])
     assert f"pip install 'memex-code[{extra}]'" in message
@@ -57,17 +57,17 @@ def test_a_command_names_its_missing_extra(argv: list[str], hidden: tuple[str, .
 
 def test_a_postgres_store_names_the_postgres_extra(tmp_path: Path,
                                                    monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MEMEX_HOME", str(tmp_path / "home"))
     _hide(monkeypatch, "psycopg", "psycopg_pool")
     message = _exit_message(["--model", "m", "--cwd", str(tmp_path),
                              "--store", "postgres://u@127.0.0.1:1/db", "worker"])
     assert "pip install 'memex-code[postgres]'" in message
 
 
-def test_noeta_plugins_names_the_workflow_extra_when_its_engine_is_missing(
+def test_memex_plugins_names_the_workflow_extra_when_its_engine_is_missing(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str]) -> None:
-    monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MEMEX_HOME", str(tmp_path / "home"))
     cli.main(["--cwd", str(tmp_path), "plugins"])
     assert "(missing)" not in capsys.readouterr().err
     monkeypatch.setattr(cli.importlib.util, "find_spec",
@@ -108,7 +108,7 @@ def test_a_missing_terminal_ui_names_its_package(tmp_path: Path,
     def missing(group: str, name: str) -> None:
         raise registry.UnknownName(f"no {group} entry point named {name!r}")
 
-    monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MEMEX_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(registry, "load", missing)
     message = _exit_message(["--model", "m", "--cwd", str(tmp_path)])
     assert "memex-code-tui, which is not installed" in message

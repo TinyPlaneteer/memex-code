@@ -1,5 +1,5 @@
-import { Badge, Button, Switch } from "@initxy/noeta-ui";
-import { Slot, SLOTS, useSlotCount, type SlotRegistry } from "@initxy/noeta-web-sdk";
+import { Badge, Button, Switch } from "@initxy/memex-ui";
+import { Slot, SLOTS, useSlotCount, type SlotRegistry } from "@initxy/memex-web-sdk";
 import { useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { ApiError, type Api } from "../api/client";
 import type { MarketEntry, PluginInfo, PluginListing } from "../api/types";
@@ -21,7 +21,7 @@ const COMMIT = /^(.*)@([0-9a-f]{7,40})$/i;
 /** The person's words for a failed install or switch; a refusal (403) says how to allow it. */
 function why(e: unknown): string {
   if (e instanceof ApiError && e.status === 403) {
-    return `This server does not install or remove plugins over HTTP (${e.message}). Run \`noeta plugin add\` where it runs, or start it with --allow-plugin-install.`;
+    return `This server does not install or remove plugins over HTTP (${e.message}). Run \`memex plugin add\` where it runs, or start it with --allow-plugin-install.`;
   }
   if (e instanceof ApiError && e.status === 501) return `This server cannot do that: ${e.message}`;
   return e instanceof Error ? e.message : String(e);
@@ -133,7 +133,7 @@ function Confirm({ install, onInstall, onCancel }: { install: Install; onInstall
   return (
     <div className="install-confirm" role="dialog" aria-label={`Install ${install.name}`}>
       <div className="card-title">Install {install.name}?</div>
-      <p className="muted">Its code runs with noeta's rights on this machine, its web part with this page's. Nothing is fetched until you install.</p>
+      <p className="muted">Its code runs with memex's rights on this machine, its web part with this page's. Nothing is fetched until you install.</p>
       <dl className="install-facts">
         {install.marketplace && (
           <>

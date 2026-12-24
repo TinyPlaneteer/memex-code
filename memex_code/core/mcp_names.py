@@ -1,11 +1,11 @@
-"""The names an MCP tool had before noeta took Claude Code's MCP naming.
+"""The names an MCP tool had before memex took Claude Code's MCP naming.
 
-noeta used to lower-case a server's alias and cut it to 32 characters, and
+memex used to lower-case a server's alias and cut it to 32 characters, and
 to cut a whole tool name to 64 characters ending in ``_`` plus 8 hex digits
 of the raw tool name's sha256. Today a tool is ``mcp__{alias}__{tool}`` with
 case kept and nothing cut (Claude Code's). Settings written against the old
 names (permission rules, ``--disallowedTools``, hook matchers, "always
-allow" grants, ``NOETA_TERMINAL_MCP_TOOLS``, ``--permission-prompt-tool``)
+allow" grants, ``MEMEX_TERMINAL_MCP_TOOLS``, ``--permission-prompt-tool``)
 and the ``ToolReference`` blocks of a task begun under them still name the
 old form; :func:`legacy_names` gives it, so each of those places can accept
 it as another name of the same tool instead of silently matching nothing.
@@ -64,7 +64,7 @@ def _old_forms(alias: str, rest: str, raw: str | None = None) -> list[str]:
 
 
 def old_name(alias: str, safe: str, raw: str) -> str:
-    """The name noeta's old naming gave the server tool ``raw`` (``safe``
+    """The name memex's old naming gave the server tool ``raw`` (``safe``
     as today's naming writes it) of the server ``alias``, not told apart
     from another."""
     return _old_forms(alias, safe, raw)[0]
@@ -91,7 +91,7 @@ def remember(name: str, old: str) -> None:
 
 
 def legacy_names(name: str) -> tuple[str, ...]:
-    """The names the MCP tool ``name`` had under noeta's old naming, other
+    """The names the MCP tool ``name`` had under memex's old naming, other
     than ``name`` itself (none for a tool that is not an MCP one, or whose
     name did not change). Every ``__`` after ``mcp__`` is tried as the end
     of the server's alias, since an alias may hold ``__`` itself."""
@@ -122,7 +122,7 @@ def legacy_index(names: Iterable[str]) -> dict[str, str]:
             if len(owners) == 1 and old not in current}
 
 
-#: OpenAI's function-name limit (``^[a-zA-Z0-9_-]{1,64}$``); noeta's tool
+#: OpenAI's function-name limit (``^[a-zA-Z0-9_-]{1,64}$``); memex's tool
 #: names follow the Messages API's 128 (an MCP tool's can pass 64).
 SHORT_NAME_MAX = 64
 

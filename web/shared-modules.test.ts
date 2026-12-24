@@ -12,13 +12,13 @@ describe("the shared modules", () => {
     expect(html).toContain(`<script type="importmap">${IMPORT_MAP}</script>`);
     expect(JSON.parse(IMPORT_MAP).imports["react/jsx-runtime"]).toBe("./shared/react-jsx-runtime.js");
     expect(JSON.parse(IMPORT_MAP).imports["react/jsx-dev-runtime"]).toBe("./shared/react-jsx-dev-runtime.js");
-    expect(sharedFile("@initxy/noeta-web-sdk")).toBe("shared/initxy-noeta-web-sdk.js");
+    expect(sharedFile("@initxy/memex-web-sdk")).toBe("shared/initxy-memex-web-sdk.js");
   });
 
   it("re-export what the page put on globalThis, by name and as the default", async () => {
     const source = shim("demo", ["useThing", "default", "__esModule", "not-a-name", "useThing"]);
     expect(source).toContain("export const { useThing } = m;");
-    globalThis.__noetaShared = { demo: { useThing: 42, default: "d" } };
+    globalThis.__memexShared = { demo: { useThing: 42, default: "d" } };
     const mod = (await import(/* @vite-ignore */ `data:text/javascript,${encodeURIComponent(source)}`)) as { useThing: number; default: string };
     expect([mod.useThing, mod.default]).toEqual([42, "d"]);
   });

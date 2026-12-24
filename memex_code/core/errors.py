@@ -4,11 +4,11 @@ onto ``ModelError`` subclasses so the runner's retry rule is provider-neutral.""
 from __future__ import annotations
 
 
-class NoetaError(Exception):
+class MemexError(Exception):
     pass
 
 
-class Conflict(NoetaError):
+class Conflict(MemexError):
     """A conditional append lost: another runner owns the task now, or the
     caller's view of the log is stale. The caller stops writing."""
 
@@ -25,16 +25,16 @@ class InboxUnread(Conflict):
     takes them and decides again."""
 
 
-class StoreUnavailable(NoetaError):
+class StoreUnavailable(MemexError):
     """The store could not be reached, or its connection dropped before a
     write committed. Nothing was written; the call may be made again."""
 
 
-class UnknownTask(NoetaError):
+class UnknownTask(MemexError):
     pass
 
 
-class ModelError(NoetaError):
+class ModelError(MemexError):
     def __init__(self, message: str, *, status: int | None = None, body: str = "") -> None:
         super().__init__(message)
         self.status = status

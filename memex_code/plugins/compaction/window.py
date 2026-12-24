@@ -2,10 +2,10 @@
 Code derives it.
 
 The effective window is the model's window (or the ``auto_compact_window``
-cap, ``NOETA_AUTO_COMPACT_WINDOW``: Claude Code's knob, noeta's name) less
+cap, ``MEMEX_AUTO_COMPACT_WINDOW``: Claude Code's knob, memex's name) less
 ``min(output ceiling, 20_000)`` held back for the summary. The threshold is
 13,000 tokens under that, or ``auto_compact_percent`` of the effective
-window (``NOETA_AUTOCOMPACT_PCT_OVERRIDE``) when that is lower. Those two
+window (``MEMEX_AUTOCOMPACT_PCT_OVERRIDE``) when that is lower. Those two
 reserves are Claude Code's numbers for windows of 66K and up; in a smaller
 window (a local model's 32K) they would leave less than the fixed prompt
 under the threshold, so they shrink in proportion to half the window. An
@@ -30,10 +30,10 @@ RESERVES_MAX_SHARE = 0.5
 #: The share of the effective window under which a summary starts being
 #: written ahead of the threshold (Claude Code's precomputed compaction).
 PRECOMPUTE_BUFFER_FRACTION = 0.2
-#: Claude Code's environment knobs under noeta's prefix, read when the plugin
+#: Claude Code's environment knobs under memex's prefix, read when the plugin
 #: is not given one.
-WINDOW_ENV = "NOETA_AUTO_COMPACT_WINDOW"
-PERCENT_ENV = "NOETA_AUTOCOMPACT_PCT_OVERRIDE"
+WINDOW_ENV = "MEMEX_AUTO_COMPACT_WINDOW"
+PERCENT_ENV = "MEMEX_AUTOCOMPACT_PCT_OVERRIDE"
 
 
 @dataclass(frozen=True)

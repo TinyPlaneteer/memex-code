@@ -9,7 +9,7 @@ Code's: ``count * max(0.5 ^ (days since last use / 7), 0.1)``.
 
 The extension reads no other task, so a host wires it through
 the host's client (what it may read is what the client shows):
-``Skills(usage_from=client)`` (the ``noeta`` command passes its store's), or
+``Skills(usage_from=client)`` (the ``memex`` command passes its store's), or
 ``Skills(rank=UsageRank(client))``. The ranker answers from its last
 snapshot at once and refreshes in the background when the snapshot is
 older than ``ttl``, so a task start never waits on the scan; until the first

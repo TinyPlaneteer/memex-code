@@ -93,10 +93,10 @@ def runtime(store: SqliteStore, model: Model, ext: Orchestration,
                    sleep=_no_sleep)
 
 
-async def test_saved_workflows_come_from_noetas_own_places(store: SqliteStore,
+async def test_saved_workflows_come_from_memexs_own_places(store: SqliteStore,
                                                            tmp_path: Path) -> None:
     work, home = tmp_path / "work", tmp_path / "home"
-    for path, name in [(work / ".noeta/workflows", "project"), (home / "workflows", "user"),
+    for path, name in [(work / ".memex/workflows", "project"), (home / "workflows", "user"),
                        (work / ".claude/workflows", "claude")]:
         path.mkdir(parents=True)
         (path / f"{name}.js").write_text(
@@ -114,7 +114,7 @@ async def test_saved_workflows_come_from_noetas_own_places(store: SqliteStore,
         texts[name] = (result.result.is_error, result.result.text)
     assert texts["project"][1].startswith('Workflow "project-wf" started')
     assert texts["user"][1].startswith('Workflow "user-wf" started')
-    # Claude Code's directory is not one of noeta's places.
+    # Claude Code's directory is not one of memex's places.
     # The refusal names the saved workflows there are.
     assert texts["claude"] == (True, "Workflow: no saved workflow is named 'claude'. Saved "
                                      "workflows: project, user.")
@@ -264,7 +264,7 @@ async def test_a_schema_agent_that_never_calls_structured_output_fails(
     assert len(failed) == 1
 
 
-async def test_a_schema_agent_started_by_an_older_noeta_answers_in_json_text(
+async def test_a_schema_agent_started_by_an_older_memex_answers_in_json_text(
         store: SqliteStore, monkeypatch: pytest.MonkeyPatch) -> None:
     """A child started before agents answered through ``StructuredOutput``
     (its prompt asked for JSON text; its log holds no such call) and ending

@@ -1,5 +1,5 @@
-"""The live model settings: ``NOETA_LIVE_BASE_URL`` / ``NOETA_LIVE_API_KEY`` /
-``NOETA_LIVE_MODEL`` (optional ``NOETA_LIVE_MAX_TOKENS``), from the environment
+"""The live model settings: ``MEMEX_LIVE_BASE_URL`` / ``MEMEX_LIVE_API_KEY`` /
+``MEMEX_LIVE_MODEL`` (optional ``MEMEX_LIVE_MAX_TOKENS``), from the environment
 or the repo-root ``.env``; the environment wins."""
 
 from __future__ import annotations
@@ -26,19 +26,19 @@ _load()
 
 
 def live_base_url() -> str | None:
-    return os.environ.get("NOETA_LIVE_BASE_URL")
+    return os.environ.get("MEMEX_LIVE_BASE_URL")
 
 
 def live_api_key() -> str | None:
-    return os.environ.get("NOETA_LIVE_API_KEY")
+    return os.environ.get("MEMEX_LIVE_API_KEY")
 
 
 def live_model() -> str | None:
-    return os.environ.get("NOETA_LIVE_MODEL")
+    return os.environ.get("MEMEX_LIVE_MODEL")
 
 
 def live_max_tokens() -> int:
-    raw = os.environ.get("NOETA_LIVE_MAX_TOKENS")
+    raw = os.environ.get("MEMEX_LIVE_MAX_TOKENS")
     return int(raw) if raw else 1024
 
 

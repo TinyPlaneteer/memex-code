@@ -83,4 +83,4 @@ memex serve --no-worker --host 0.0.0.0   # 接口，一台或几台
 
 - **升级。** 升级前先停掉所有工人和 `memex serve`；不同版本的工人不能共用一个存储。新版本的第一个进程会就地把存储的表结构升上去；比存储表结构旧的进程拒绝打开它（`StoreUnavailable`）。只换插件的话，逐台重启就够了：一次停一台、装好、再启动，在几个租约的时间内做完。
 - **队列。** `memex worker --queue NAME` 只跑这个队列；子任务可以派到另一个队列（`view.spawn(queue=...)`），比如派到带 GPU 的机器上。
-- **一个存储只服务一方。** 一个存储和一个服务端只服务一方：拿到令牌的人能操作所有任务，工具以工人进程的系统用户身份执行（[ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-noeta.md)）。要服务彼此不能互相看到的几方，给每一方单独的服务端和存储 schema，或者干脆单独的机器。
+- **一个存储只服务一方。** 一个存储和一个服务端只服务一方：拿到令牌的人能操作所有任务，工具以工人进程的系统用户身份执行（[ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-memex.md)）。要服务彼此不能互相看到的几方，给每一方单独的服务端和存储 schema，或者干脆单独的机器。

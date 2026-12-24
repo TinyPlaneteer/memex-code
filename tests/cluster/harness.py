@@ -1,7 +1,7 @@
 """Worker processes on one store, faults, and the run's outcome.
 
-The test drives noeta only from outside: worker processes started as
-``noeta worker --lease``, a :class:`~memex_code.core.client.Client` on the same
+The test drives memex only from outside: worker processes started as
+``memex worker --lease``, a :class:`~memex_code.core.client.Client` on the same
 store to create tasks, send messages and read logs, and signals.
 """
 
@@ -41,8 +41,8 @@ from tests.cluster.invariants import (
     timers_taken,
 )
 
-#: The ``noeta`` command of the environment the test runs in.
-NOETA = str(Path(sys.executable).parent / "memex_code")
+#: The ``memex`` command of the environment the test runs in.
+MEMEX = str(Path(sys.executable).parent / "memex_code")
 MODEL = "cluster-scripted"
 ROOT_AGENT = "cluster"
 CHILD_AGENT = "cluster-child"
@@ -101,13 +101,13 @@ The cluster test's scripted spill agent.
 
 
 def seed_from_env() -> int:
-    raw = os.environ.get("NOETA_CLUSTER_SEED", "")
+    raw = os.environ.get("MEMEX_CLUSTER_SEED", "")
     return int(raw) if raw else random.SystemRandom().randrange(1, 2**31)
 
 
 @dataclass
 class Spec:
-    """One root task's script (see ``noeta_cluster_scripted``)."""
+    """One root task's script (see ``memex_cluster_scripted``)."""
 
     id: str
     effects: int = 1
@@ -141,7 +141,7 @@ class Cluster:
     def __init__(self, base: Path, url: str, *, workers: int = 3, lease: float = 1.0,
                  fire_after: float = 2.0, restart_limit: int | None = None) -> None:
         self.base = base
-        #: ``noeta worker --restart-limit``; ``None`` keeps the default.
+        #: ``memex worker --restart-limit``; ``None`` keeps the default.
         self.restart_limit = restart_limit
         self.url = url
         self.lease = lease
@@ -162,10 +162,10 @@ class Cluster:
         models = self.home / "models.json"
         models.write_text(json.dumps({"models": [
             {"id": MODEL, "context_window": 200_000, "max_output_tokens": 8_000}]}))
-        self.env = {**os.environ, "NOETA_HOME": str(self.home), "NOETA_MODEL": MODEL,
-                    "NOETA_PROVIDER": "cluster_scripted", "NOETA_MODELS_FILE": str(models),
-                    "NOETA_STORE": url}
-        for key in ("NOETA_BASE_URL", "NOETA_API_KEY", "NOETA_EFFORT"):
+        self.env = {**os.environ, "MEMEX_HOME": str(self.home), "MEMEX_MODEL": MODEL,
+                    "MEMEX_PROVIDER": "cluster_scripted", "MEMEX_MODELS_FILE": str(models),
+                    "MEMEX_STORE": url}
+        for key in ("MEMEX_BASE_URL", "MEMEX_API_KEY", "MEMEX_EFFORT"):
             self.env.pop(key, None)
         self.size = workers
         self.procs: list[subprocess.Popen[bytes]] = []
@@ -182,7 +182,7 @@ class Cluster:
         with log:
             limit = ([] if self.restart_limit is None
                      else ["--restart-limit", str(self.restart_limit)])
-            return subprocess.Popen([NOETA, "worker", "--lease", str(self.lease),
+            return subprocess.Popen([MEMEX, "worker", "--lease", str(self.lease),
                                      "--snapshot-every", str(SNAPSHOT_EVERY), *limit],
                                     cwd=self.work, env=self.env, stdout=log, stderr=log)
 
@@ -431,7 +431,7 @@ class Outcome:
 
     def describe(self, task_ids: Iterable[str]) -> str:
         """The seed and the event logs of ``task_ids`` (and their trees)."""
-        lines = [f"NOETA_CLUSTER_SEED={self.seed}  faults: kills={self.faults.kills} "
+        lines = [f"MEMEX_CLUSTER_SEED={self.seed}  faults: kills={self.faults.kills} "
                  f"stops={self.faults.stops} targeted={self.faults.targeted}",
                  f"worker logs: {self.worker_logs}"]
         wanted = set(task_ids)

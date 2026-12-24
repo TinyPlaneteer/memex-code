@@ -1,5 +1,5 @@
 """Claude Code's permission system end to end: modes, rules, working
-directories, protected paths, approval cards, remembered rules, noeta's
+directories, protected paths, approval cards, remembered rules, memex's
 guards and ``can_use_tool``."""
 
 from __future__ import annotations
@@ -144,13 +144,13 @@ async def test_read_only_commands_run_and_others_offer_a_rule(store: SqliteStore
     await client.answer(tid, item.request_id, "allow", always=True)
     await rt.run_until_idle()
     assert len(bash.runs) == 3
-    saved = json.loads((tmp_path / ".noeta" / "settings.local.json").read_text())
+    saved = json.loads((tmp_path / ".memex" / "settings.local.json").read_text())
     assert saved == {"permissions": {"allow": ["Bash(npm run *)"]}}
 
 
 async def test_saved_rules_stay_out_of_git_status(store: SqliteStore, tmp_path: Path) -> None:
     # Claude Code keeps the file out of ``git status`` (it uses the global
-    # excludes file; noeta the repository's own ``.git/info/exclude``).
+    # excludes file; memex the repository's own ``.git/info/exclude``).
     import subprocess
 
     project = tmp_path / "repo"
@@ -167,7 +167,7 @@ async def test_saved_rules_stay_out_of_git_status(store: SqliteStore, tmp_path: 
     await client.answer(tid, item.request_id, "allow", always=True)
     await rt.run_until_idle()
     exclude = project / ".git" / "info" / "exclude"
-    assert exclude.read_text().splitlines()[-1] == "/sub/.noeta/settings.local.json"
+    assert exclude.read_text().splitlines()[-1] == "/sub/.memex/settings.local.json"
     status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"],
                             cwd=project, capture_output=True, text=True, check=True).stdout
     assert "settings.local.json" not in status
@@ -200,7 +200,7 @@ async def test_always_answers_reach_the_project_only_when_the_tasks_cwd_is_trust
     await client.answer(tid, item.request_id, "allow", always=True)
     await rt.run_until_idle()
     assert len(bash.runs) == 1 and str(project) in seen
-    assert (project / ".noeta" / "settings.local.json").exists() is trusted
+    assert (project / ".memex" / "settings.local.json").exists() is trusted
 
 
 async def test_reads_and_writes_outside_the_working_directories_ask(store: SqliteStore,
@@ -426,7 +426,7 @@ async def test_protected_paths_ask_even_when_edits_are_accepted(
         "", ("Write", {"file_path": ".git/hooks/pre-commit"}),
         ("Write", {"file_path": ".claude/skills/x/SKILL.md"}),
         ("Write", {"file_path": "sub/.bashrc"}),
-        ("Bash", {"command": "cp a .noeta/agents/main.md"}))])
+        ("Bash", {"command": "cp a .memex/agents/main.md"}))])
     client, tid, rt = await start(store, provider, Permissions(mode=mode), [write, bash],
                                   cwd=tmp_path)
     details = await every_ask(client, rt, tid)
@@ -439,7 +439,7 @@ async def test_protected_paths_ask_even_when_edits_are_accepted(
 @pytest.mark.parametrize("call", [
     ("Write", {"file_path": ".git/hooks/pre-commit"}),
     ("Bash", {"command": "echo x > .git/hooks/pre-commit"}),
-    ("Bash", {"command": "echo {} > .noeta/settings.local.json"}),
+    ("Bash", {"command": "echo {} > .memex/settings.local.json"}),
 ])
 async def test_a_write_to_a_protected_path_asks_in_bypass_and_goes_to_the_classifier_in_auto(
         store: SqliteStore, tmp_path: Path, mode: str, call: tuple[str, dict[str, Any]]) -> None:
@@ -462,11 +462,11 @@ async def test_a_write_to_a_protected_path_asks_in_bypass_and_goes_to_the_classi
 async def test_a_symlink_into_a_protected_directory_still_asks(
         store: SqliteStore, tmp_path: Path, mode: str) -> None:
     """The tools write where a link points: a link into ``.git`` or
-    ``.noeta`` is judged by its target."""
+    ``.memex`` is judged by its target."""
     (tmp_path / ".git" / "hooks").mkdir(parents=True)
-    (tmp_path / ".noeta").mkdir()
+    (tmp_path / ".memex").mkdir()
     (tmp_path / "hooks").symlink_to(tmp_path / ".git" / "hooks")
-    (tmp_path / "conf").symlink_to(tmp_path / ".noeta")
+    (tmp_path / "conf").symlink_to(tmp_path / ".memex")
     write, bash = Fake("Write"), Fake("Bash")
     provider = ScriptedProvider([reply(
         "", ("Write", {"file_path": "hooks/pre-commit"}),

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""noeta and Claude Code on one harbor job: same model, same effort, same
+"""memex and Claude Code on one harbor job: same model, same effort, same
 tasks, same timeouts, one concurrency pool split evenly between the two.
 
     bench/compare.py run tb4 --k 1 --concurrency 8
@@ -11,12 +11,12 @@ tasks, same timeouts, one concurrency pool split evenly between the two.
 Run with harbor's Python (`harbor` on PATH or `--harbor <bin>`). Nothing is
 uploaded: harbor's telemetry is switched off here, Claude Code runs with its
 telemetry, error reporting, auto-updater, non-essential traffic and WebFetch
-domain preflight off, and `--upload` / `--launch` are refused. noeta sends
+domain preflight off, and `--upload` / `--launch` are refused. memex sends
 nothing but model calls.
 
-Credentials: NOETA_BASE_URL / NOETA_API_KEY (or NOETA_LIVE_*), read from the
-environment or from NOETA_ENV_FILE (default `<repo>/.env`). Both agents get
-the same gateway: noeta through its Anthropic wire, Claude Code as
+Credentials: MEMEX_BASE_URL / MEMEX_API_KEY (or MEMEX_LIVE_*), read from the
+environment or from MEMEX_ENV_FILE (default `<repo>/.env`). Both agents get
+the same gateway: memex through its Anthropic wire, Claude Code as
 ANTHROPIC_BASE_URL / ANTHROPIC_API_KEY. The key is never printed, and is
 replaced by `<redacted>` in everything under the job dir.
 
@@ -76,12 +76,12 @@ def load_env_file(path: Path) -> dict[str, str]:
     return out
 
 
-# DeepSeek V4.1 Flash, under whatever id your provider or gateway gives it: NOETA_MODEL, else
-# NOETA_MODEL / NOETA_LIVE_MODEL in the git-ignored .env (NOETA_ENV_FILE).
-_FILE_ENV = load_env_file(Path(os.environ.get("NOETA_ENV_FILE", REPO / ".env")))
-DEFAULT_MODEL = (os.environ.get("NOETA_MODEL") or _FILE_ENV.get("NOETA_MODEL")
-                 or _FILE_ENV.get("NOETA_LIVE_MODEL") or "deepseek-v4.1-flash")
-# Model limits: noeta's manifest and Claude Code's context / output caps.
+# DeepSeek V4.1 Flash, under whatever id your provider or gateway gives it: MEMEX_MODEL, else
+# MEMEX_MODEL / MEMEX_LIVE_MODEL in the git-ignored .env (MEMEX_ENV_FILE).
+_FILE_ENV = load_env_file(Path(os.environ.get("MEMEX_ENV_FILE", REPO / ".env")))
+DEFAULT_MODEL = (os.environ.get("MEMEX_MODEL") or _FILE_ENV.get("MEMEX_MODEL")
+                 or _FILE_ENV.get("MEMEX_LIVE_MODEL") or "deepseek-v4.1-flash")
+# Model limits: memex's manifest and Claude Code's context / output caps.
 MODEL_LIMITS = {DEFAULT_MODEL: (1_000_000, 65_536)}
 CLAUDE_CODE_VERSION = "2.1.312"
 CLAUDE_CODE_PRIVACY_ENV = {
@@ -104,7 +104,7 @@ PRICES = {DEFAULT_MODEL: {"cache_hit": 0.003, "cache_miss": 0.15, "output": 0.60
 PRICE_SOURCE = "https://api-docs.deepseek.com/quick_start/pricing/ (read 2026-10-30)"
 PEAK_HOURS = set(range(1, 4)) | set(range(6, 10))
 
-# Uploaded into noeta's sandboxes, so its install needs nothing from the task
+# Uploaded into memex's sandboxes, so its install needs nothing from the task
 # image: static (musl) uv and rg, and python-build-standalone CPython for glibc
 # and musl images. name -> (url, sha256, member to extract or None to keep the
 # archive). The sha256s are the projects' published ones.
@@ -120,8 +120,8 @@ TOOLS = {
     "python-musl": (_PBS + "cpython-3.12.14%2B20260814-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
                     "25adbf9d865ada81c728ba9ee6cd042736b6b46dcd3a889198038da04eed9c4a", None),
 }
-TOOL_ENV = {"uv": "NOETA_UV_BIN", "rg": "NOETA_RG_BIN", "python-gnu": "NOETA_PYTHON_GNU",
-            "python-musl": "NOETA_PYTHON_MUSL"}
+TOOL_ENV = {"uv": "MEMEX_UV_BIN", "rg": "MEMEX_RG_BIN", "python-gnu": "MEMEX_PYTHON_GNU",
+            "python-musl": "MEMEX_PYTHON_MUSL"}
 
 REDACTED = "<redacted>"
 
@@ -139,7 +139,7 @@ def docker_proxies() -> dict[str, str]:
 def run_env(args: argparse.Namespace, jobs_dir: Path) -> dict[str, str]:
     """The environment harbor runs with; every privacy switch is set here."""
     env = dict(os.environ)
-    file_env = load_env_file(Path(os.environ.get("NOETA_ENV_FILE", REPO / ".env")))
+    file_env = load_env_file(Path(os.environ.get("MEMEX_ENV_FILE", REPO / ".env")))
 
     def pick(*names: str) -> str | None:
         for name in names:
@@ -148,10 +148,10 @@ def run_env(args: argparse.Namespace, jobs_dir: Path) -> dict[str, str]:
                 return value
         return None
 
-    base_url = pick("NOETA_BASE_URL", "NOETA_LIVE_BASE_URL")
-    api_key = pick("NOETA_API_KEY", "NOETA_LIVE_API_KEY")
+    base_url = pick("MEMEX_BASE_URL", "MEMEX_LIVE_BASE_URL")
+    api_key = pick("MEMEX_API_KEY", "MEMEX_LIVE_API_KEY")
     if not base_url or not api_key:
-        sys.exit("NOETA_BASE_URL / NOETA_API_KEY (or NOETA_LIVE_*) unset, in env and in NOETA_ENV_FILE")
+        sys.exit("MEMEX_BASE_URL / MEMEX_API_KEY (or MEMEX_LIVE_*) unset, in env and in MEMEX_ENV_FILE")
     env.update({
         "HARBOR_TELEMETRY": "0",
         # harbor imports LiteLLM, which otherwise downloads a model price map.
@@ -160,10 +160,10 @@ def run_env(args: argparse.Namespace, jobs_dir: Path) -> dict[str, str]:
         "PYTHONPATH": f"{REPO}{os.pathsep}{env.get('PYTHONPATH', '')}".rstrip(os.pathsep),
         # harbor's host process never reads the operator's Claude Code config.
         "CLAUDE_CONFIG_DIR": str(jobs_dir / ".claude-config-throwaway"),
-        "NOETA_PROVIDER": "anthropic",
-        "NOETA_BASE_URL": base_url,
-        "NOETA_API_KEY": api_key,
-        "NOETA_EFFORT": args.effort,
+        "MEMEX_PROVIDER": "anthropic",
+        "MEMEX_BASE_URL": base_url,
+        "MEMEX_API_KEY": api_key,
+        "MEMEX_EFFORT": args.effort,
         "ANTHROPIC_BASE_URL": base_url,
         "ANTHROPIC_API_KEY": api_key,
         **CLAUDE_CODE_PRIVACY_ENV,
@@ -172,14 +172,14 @@ def run_env(args: argparse.Namespace, jobs_dir: Path) -> dict[str, str]:
     env.pop("CLAUDE_CODE_OAUTH_TOKEN", None)
     context_window, max_output = model_limits(args)
     if context_window and max_output:
-        env["NOETA_MODEL_CONTEXT_WINDOW"] = str(context_window)
-        env["NOETA_MODEL_MAX_OUTPUT_TOKENS"] = str(max_output)
+        env["MEMEX_MODEL_CONTEXT_WINDOW"] = str(context_window)
+        env["MEMEX_MODEL_MAX_OUTPUT_TOKENS"] = str(max_output)
         # harbor's claude-code agent reads this one from its own environment.
         env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = str(max_output)
     proxies = docker_proxies()
-    proxy = env.get("NOETA_PROXY") or proxies.get("httpsProxy") or proxies.get("httpProxy")
+    proxy = env.get("MEMEX_PROXY") or proxies.get("httpsProxy") or proxies.get("httpProxy")
     if proxy:
-        env["NOETA_PROXY"] = proxy
+        env["MEMEX_PROXY"] = proxy
     return env
 
 
@@ -251,17 +251,17 @@ def ensure_tools(tools_dir: Path) -> dict[str, str]:
 
 def build_wheel(out: Path) -> str:
     out.mkdir(parents=True, exist_ok=True)
-    for old in out.glob("noeta-*.whl"):
+    for old in out.glob("memex-*.whl"):
         old.unlink()
     subprocess.run(["uv", "build", "--wheel", "--out-dir", str(out)], cwd=REPO, check=True)
-    return str(next(out.glob("noeta-*.whl")))
+    return str(next(out.glob("memex-*.whl")))
 
 
 def provenance(args: argparse.Namespace, harbor: str, env: dict[str, str], tasks: list[str]) -> dict[str, Any]:
     def run(*cmd: str) -> str:
         return subprocess.run(cmd, cwd=REPO, capture_output=True, text=True).stdout.strip()
 
-    wheel = env.get("NOETA_WHEEL")
+    wheel = env.get("MEMEX_WHEEL")
     return {
         "created_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),  # noqa: UP017 - runs on 3.10 too
         "git_commit": run("git", "rev-parse", "HEAD"),
@@ -629,7 +629,7 @@ def job_config(args: argparse.Namespace, harbor: str, env: dict[str, str], datas
         row = json.loads(json.dumps(template))
         row["name"] = None
         if agent == "claude-code":
-            # harbor's agent, plus the same stop at the agent timeout as noeta
+            # harbor's agent, plus the same stop at the agent timeout as memex
             row["import_path"] = "bench.harbor_adapter:ClaudeCode"
             row["kwargs"]["version"] = CLAUDE_CODE_VERSION
             row["kwargs"]["config"] = dict(CLAUDE_CODE_SETTINGS)
@@ -644,7 +644,7 @@ def job_config(args: argparse.Namespace, harbor: str, env: dict[str, str], datas
             # harbor's reference solution: checks that a task (and its mirror) grades
             row = {"name": "oracle"}
         else:
-            row["import_path"] = "bench.harbor_adapter:Noeta"
+            row["import_path"] = "bench.harbor_adapter:Memex"
         if args.agent_max_timeout_sec:
             row["max_timeout_sec"] = args.agent_max_timeout_sec
         agents.append(row)
@@ -664,16 +664,16 @@ def cmd_run(args: argparse.Namespace) -> int:
     args.jobs_dir.mkdir(parents=True, exist_ok=True)
     job_dir = args.jobs_dir / args.job_name
     env = run_env(args, args.jobs_dir)
-    secrets = [env["NOETA_API_KEY"]]
+    secrets = [env["MEMEX_API_KEY"]]
     source = local_dataset(args)
     tasks = selected_tasks(source, args.tasks, [*DATASETS[args.dataset][1], *(args.exclude or [])])
     mirror = args.jobs_dir / f"{args.job_name}.tasks"
     mirror_dataset(source, mirror, tasks)
-    if "noeta" in args.agents:
+    if "memex" in args.agents:
         for name, path in ensure_tools(args.jobs_dir / ".tools").items():
             env[TOOL_ENV[name]] = path
-        if not env.get("NOETA_WHEEL"):
-            env["NOETA_WHEEL"] = build_wheel(args.jobs_dir / ".wheel")
+        if not env.get("MEMEX_WHEEL"):
+            env["MEMEX_WHEEL"] = build_wheel(args.jobs_dir / ".wheel")
     builder_name = re.sub(r"[^a-z0-9-]", "-", f"bench-{args.job_name}".lower())[:60]
     builder = RunBuilder(builder_name, Path(args.builder_state_dir).resolve() / builder_name
                          if args.builder_state_dir else None)
@@ -684,7 +684,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     record = provenance(args, harbor, env, tasks)
     print(f"job config: {config_path}")
     print(f"  model={args.model} effort={args.effort} k={args.k} concurrency={args.concurrency}"
-          f" agents={','.join(args.agents)} tasks={len(tasks)} wheel={env.get('NOETA_WHEEL', '-')}")
+          f" agents={','.join(args.agents)} tasks={len(tasks)} wheel={env.get('MEMEX_WHEEL', '-')}")
     if args.dry_run:
         return 0
     builder.create()
@@ -759,12 +759,12 @@ def api_errors(agent_dir: Path) -> int:
     an error result whose error text names one when no retry event came before
     it (a retry exhaustion is counted once, by its retries), and plain (non-JSON)
     stderr lines. Other stream events are not counted: their text holds token
-    counts and the model's thinking, where "429" is just a number. noeta's
+    counts and the model's thinking, where "429" is just a number. memex's
     retries are not logged, so its count covers only what it printed on stderr
     and is not a measurement of its retries."""
     count = 0
     for path in list(agent_dir.glob("*.txt")) + list(agent_dir.glob("*.json")):
-        if path.name in ("trajectory.json", "noeta-usage.json"):
+        if path.name in ("trajectory.json", "memex-usage.json"):
             continue
         retries = 0
         for line in path.read_text(errors="replace").splitlines():
@@ -895,7 +895,7 @@ def summarize(jobs: list[Path], model: str = DEFAULT_MODEL, out_dir: Path | None
     out += ["", "A pass is reward ≥ 1; a trial that hit the agent timeout is still graded. *setup failed*: "
             "the agent did not install (its failure, counted in the pass rate's denominator). *infra errors*: "
             "no grade for another reason. *no tokens*: trials that reported no usage (their tokens count as 0). "
-            "noeta's agent time includes reading its usage from its store after the run (seconds). "
+            "memex's agent time includes reading its usage from its store after the run (seconds). "
             f"Cost: DeepSeek list price ({PRICE_SOURCE}), peak hours at twice the rate, by the share of each trial's "
             "agent time in them; an estimate, not the gateway's bill.", "",
             "## Per task", "",
@@ -924,7 +924,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("dataset", choices=sorted(DATASETS))
     run.add_argument("--k", type=int, default=1, help="attempts per task per agent")
     run.add_argument("--concurrency", type=int, default=8, help="trials at once, split evenly between agents")
-    run.add_argument("--agents", default="noeta,claude-code",
+    run.add_argument("--agents", default="memex,claude-code",
                      type=lambda s: [a for a in s.split(",") if a])
     run.add_argument("--tasks", nargs="*", help="task names to include (default: the whole dataset)")
     run.add_argument("--exclude", nargs="*", help="task names to leave out (e.g. to run large images apart)")
@@ -952,7 +952,7 @@ def main(argv: list[str] | None = None) -> int:
     summary.add_argument("jobs", nargs="+", type=Path)
     summary.add_argument("--model", default=DEFAULT_MODEL, help="the model the jobs ran (prices it)")
     summary.add_argument("--out", type=Path, help="where to write summary.md/json (default: the first job)")
-    tools = sub.add_parser("tools", help="fetch the tools noeta's sandboxes get; print an `export` line")
+    tools = sub.add_parser("tools", help="fetch the tools memex's sandboxes get; print an `export` line")
     tools.add_argument("dir", type=Path)
     redact = sub.add_parser("redact", help="replace the gateway key in every file under a directory")
     redact.add_argument("dir", type=Path)
@@ -965,14 +965,14 @@ def main(argv: list[str] | None = None) -> int:
         print("export " + " ".join(f"{TOOL_ENV[k]}={v}" for k, v in found.items()))
         return 0
     if args.command == "redact":
-        file_env = load_env_file(Path(os.environ.get("NOETA_ENV_FILE", REPO / ".env")))
+        file_env = load_env_file(Path(os.environ.get("MEMEX_ENV_FILE", REPO / ".env")))
         keys = [os.environ.get(k) or file_env.get(k) or ""
-                for k in ("NOETA_API_KEY", "NOETA_LIVE_API_KEY", "LLM_API_KEY", "ANTHROPIC_API_KEY")]
+                for k in ("MEMEX_API_KEY", "MEMEX_LIVE_API_KEY", "LLM_API_KEY", "ANTHROPIC_API_KEY")]
         redact_tree(args.dir, keys)
         return 0
-    unknown = set(args.agents) - {"noeta", "claude-code", "oracle"}
+    unknown = set(args.agents) - {"memex", "claude-code", "oracle"}
     if unknown:
-        parser.error(f"unknown agents {sorted(unknown)}; use noeta, claude-code and/or oracle")
+        parser.error(f"unknown agents {sorted(unknown)}; use memex, claude-code and/or oracle")
     return cmd_run(args)
 
 

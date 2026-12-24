@@ -1,4 +1,4 @@
-"""Front ends attached to a ``noeta serve`` server: no local model needed,
+"""Front ends attached to a ``memex serve`` server: no local model needed,
 and new tasks carry neither this machine's directory nor its model unless
 asked (``--cwd`` names a directory on the server, ``--model`` a model)."""
 
@@ -20,7 +20,7 @@ def no_model(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(home_dir, "HOME", home)
     monkeypatch.setattr(config, "managed_dir", lambda: tmp_path / "managed")
     monkeypatch.setenv("HOME", str(tmp_path / "user"))
-    for name in ("NOETA_MODEL", "ANTHROPIC_MODEL"):
+    for name in ("MEMEX_MODEL", "ANTHROPIC_MODEL"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.chdir(tmp_path)
 

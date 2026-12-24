@@ -20,12 +20,12 @@ export interface DesktopBridge {
 
 declare global {
   interface Window {
-    noetaDesktop?: DesktopBridge;
+    memexDesktop?: DesktopBridge;
   }
 }
 
 export function desktop(): DesktopBridge | null {
-  return window.noetaDesktop ?? null;
+  return window.memexDesktop ?? null;
 }
 
 export interface Attention {

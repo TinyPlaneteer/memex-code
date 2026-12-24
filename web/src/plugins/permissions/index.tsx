@@ -2,7 +2,7 @@
 // and switched at the start of the status bar (its `mode`, `plan_exit` and
 // `modes` records; the plan-mode plugin records its switches here too), and
 // Shift+Tab in the composer for the next mode, as in Claude Code.
-import { SLOTS, useAllRecords, type PluginContext, type PluginRecord, type WrapProps } from "@initxy/noeta-web-sdk";
+import { SLOTS, useAllRecords, type PluginContext, type PluginRecord, type WrapProps } from "@initxy/memex-web-sdk";
 import { useEffect, useState, type KeyboardEvent } from "react";
 
 export interface Modes {
@@ -23,7 +23,7 @@ const SHORT: Record<string, string> = {
   bypassPermissions: "Bypass permissions",
 };
 
-/** The signal that switches the mode (noeta.toolkit.permission_modes.MODE_SIGNAL). */
+/** The signal that switches the mode (memex.toolkit.permission_modes.MODE_SIGNAL). */
 const MODE_SIGNAL = "permission_mode";
 
 /** The mode last recorded and the modes last offered. */

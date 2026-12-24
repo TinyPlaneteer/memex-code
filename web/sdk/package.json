@@ -1,14 +1,14 @@
 {
-  "name": "@initxy/noeta-web-sdk",
+  "name": "@initxy/memex-web-sdk",
   "version": "2.1.105",
-  "description": "Types, slot names and the slot registry for a noeta plugin's web part; the page provides this module at run time.",
+  "description": "Types, slot names and the slot registry for a memex plugin's web part; the page provides this module at run time.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/initxy/noeta.git",
+    "url": "git+https://github.com/initxy/memex.git",
     "directory": "web/sdk"
   },
-  "homepage": "https://initxy.github.io/noeta/guides/plugins",
+  "homepage": "https://initxy.github.io/memex/guides/plugins",
   "type": "module",
   "exports": {
     ".": {

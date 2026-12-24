@@ -60,7 +60,7 @@
 <text x="704.0" y="219.5" class="ntd-sub" text-anchor="middle">usage · last_seq · inbox_read</text>
 <rect x="518" y="234" width="372" height="26" rx="7" class="ntd-chip"/>
 <text x="704.0" y="251.5" class="ntd-sub" text-anchor="middle">ext：各插件自己的状态</text>
-<text x="704" y="286" class="ntd-code" text-anchor="middle">noeta/core/loop/state.py</text>
+<text x="704" y="286" class="ntd-code" text-anchor="middle">memex/core/loop/state.py</text>
 <path d="M 600 300 L 600 330" class="ntd-line" marker-end="url(#core-event-log-arrow)"/>
 <path d="M 808 300 L 808 330" class="ntd-line" marker-end="url(#core-event-log-arrow)"/>
 <rect x="502" y="332" width="196" height="64" rx="10" class="ntd-chip"/>

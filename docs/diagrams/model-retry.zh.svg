@@ -3,7 +3,7 @@
 <rect x="300" y="24" width="300" height="44" rx="10" class="ntd-chip ntd-chip-cyan"/>
 <text x="450" y="51" class="ntd-code" text-anchor="middle">Provider.complete(request)</text>
 <rect x="24" y="92" width="852" height="344" rx="14" class="ntd-frame"/>
-<text x="38" y="112" class="ntd-label">complete_with_retries（noeta/core/retry.py）</text>
+<text x="38" y="112" class="ntd-label">complete_with_retries（memex/core/retry.py）</text>
 <path d="M 450 68 L 450 90" class="ntd-line" marker-end="url(#model-retry-arrow)"/>
 <rect x="44" y="126" width="230" height="40" rx="10" class="ntd-chip ntd-chip-cyan"/>
 <text x="159" y="151" class="ntd-code" text-anchor="middle">Transient · RateLimited</text>

@@ -156,7 +156,7 @@ a.nt-card:hover {
   color: var(--vp-c-text-2);
 }
 
-/* Comparison table: first column reads as row labels, Noeta column highlighted */
+/* Comparison table: first column reads as row labels, Memex column highlighted */
 .nt-compare table {
   display: table;
   width: 100%;

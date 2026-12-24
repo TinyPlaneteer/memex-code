@@ -1,4 +1,4 @@
-"""Where noeta keeps its own files: its home, the plans directory, the
+"""Where memex keeps its own files: its home, the plans directory, the
 per-project directory under the home, and its places in the temp directory."""
 
 from __future__ import annotations
@@ -16,16 +16,16 @@ from memex_code.toolkit.env_compat import default_home
 PROJECT_SLUG_MAX = 200
 
 
-def noeta_home() -> Path:
-    """Memex Code's config directory: ``$MEMEX_HOME`` / ``$NOETA_HOME``, else
-    ``~/.memex`` (an existing ``~/.noeta`` is read as a fallback)."""
+def memex_home() -> Path:
+    """Memex Code's config directory: ``$MEMEX_HOME`` / ``$MEMEX_HOME``, else
+    ``~/.memex`` (an existing ``~/.memex`` is read as a fallback)."""
     return default_home()
 
 
 def plans_dir() -> Path:
     """Where plan mode keeps plan files (Claude Code's ``plans`` directory
     in its config directory): file tools may write there."""
-    return noeta_home() / "plans"
+    return memex_home() / "plans"
 
 
 def _string_hash(text: str) -> int:
@@ -61,22 +61,22 @@ def project_slug(path: str) -> str:
 def project_dir(path: str, home: Path | None = None) -> Path:
     """The per-project directory for the workspace at ``path``:
     ``<home>/projects/<slug>`` (transcripts, auto memory)."""
-    return (home or noeta_home()) / "projects" / project_slug(path)
+    return (home or memex_home()) / "projects" / project_slug(path)
 
 
 def temp_root() -> str:
-    """noeta's directory in the machine's temp directory, for this OS user:
-    ``<temp>/noeta-temp-<uid>`` (each worker process's sandbox directory,
+    """memex's directory in the machine's temp directory, for this OS user:
+    ``<temp>/memex-temp-<uid>`` (each worker process's sandbox directory,
     ``sandbox/``)."""
-    return os.path.join(os.path.realpath(tempfile.gettempdir()), f"noeta-temp-{os.getuid()}")
+    return os.path.join(os.path.realpath(tempfile.gettempdir()), f"memex-temp-{os.getuid()}")
 
 
 def job_log_roots() -> list[str]:
     """Where the shell plugin may keep background job logs on this machine:
-    ``noeta-background-<uid>`` in each temp directory it may pick."""
+    ``memex-background-<uid>`` in each temp directory it may pick."""
     bases = (os.environ.get("TMPDIR"), tempfile.gettempdir(), "/var/tmp", "/tmp")
     real = dict.fromkeys(os.path.realpath(b) for b in bases if b)
-    return [os.path.join(b, f"noeta-background-{os.getuid()}") for b in real]
+    return [os.path.join(b, f"memex-background-{os.getuid()}") for b in real]
 
 
 def private_dir(path: str, *, top: str | None = None) -> str:

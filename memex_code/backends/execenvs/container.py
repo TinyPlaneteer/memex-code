@@ -110,7 +110,7 @@ _WRITE = (
     't=$(realpath -m -- "$1") || exit 1; '
     f'[ -d "$t" ] && exit {_IS_DIR}; '
     'd=$(dirname -- "$t"); mkdir -p -- "$d" || exit 1; '
-    'tmp=$(mktemp "$d/.noeta-XXXXXX") || exit 1; '
+    'tmp=$(mktemp "$d/.memex-XXXXXX") || exit 1; '
     'if ! cat > "$tmp"; then rm -f -- "$tmp"; exit 1; fi; '
     'if [ -e "$t" ]; then chmod --reference="$t" -- "$tmp"; '
     'chown --reference="$t" -- "$tmp" 2>/dev/null; '
@@ -213,7 +213,7 @@ class ContainerExecEnv:
     ) -> RunResult:
         if not argv:
             raise ValueError("argv must not be empty")
-        pidfile = f"/tmp/.noeta-run-{uuid.uuid4().hex}.pid"
+        pidfile = f"/tmp/.memex-run-{uuid.uuid4().hex}.pid"
         cmd, values = self._exec(["setsid", "-w", "sh", "-c", _WRAP, "sh", pidfile, *argv],
                                  cwd=cwd, env=env, stdin=stdin is not None)
         task = asyncio.ensure_future(self._host.run(cmd, env=values, stdin=stdin,

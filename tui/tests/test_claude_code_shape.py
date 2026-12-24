@@ -12,7 +12,7 @@ from memex_code.core.types import Text
 from memex_code.plugins.permissions import Permissions
 from memex_code.plugins.todos import Todos
 from memex_code.testing import ScriptedProvider, reply
-from memex_code_tui.app import NoetaApp
+from memex_code_tui.app import MemexApp
 from memex_code_tui.widgets import ApprovalCard, Completions, PromptInput, ToolCall, Welcome
 
 from support import (
@@ -30,7 +30,7 @@ from support import (
 )
 
 
-def footer(app: NoetaApp) -> str:
+def footer(app: MemexApp) -> str:
     return plain(app.query_one("#hints"))
 
 

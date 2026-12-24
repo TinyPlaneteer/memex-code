@@ -1,5 +1,5 @@
-import { Markdown } from "@initxy/noeta-ui";
-import { Slot, SlotRegistry, SlotsContext, type CodeBlockSlotProps, type RecordSlotProps, type WrapProps, type StatusbarSlotProps, type ToolSlotProps } from "@initxy/noeta-web-sdk";
+import { Markdown } from "@initxy/memex-ui";
+import { Slot, SlotRegistry, SlotsContext, type CodeBlockSlotProps, type RecordSlotProps, type WrapProps, type StatusbarSlotProps, type ToolSlotProps } from "@initxy/memex-web-sdk";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect, useState, type ReactNode } from "react";
@@ -18,7 +18,7 @@ const info = (p: Partial<PluginInfo>): PluginInfo => ({
   name: "panel",
   version: "0.1.0",
   description: "A panel",
-  source: "/home/me/.noeta/plugins/panel",
+  source: "/home/me/.memex/plugins/panel",
   builtin: false,
   enabled: true,
   switchable: true,
@@ -125,13 +125,13 @@ describe("PluginsDialog", () => {
   });
 
   it("installs from Discover only after showing source, commit and parts, and explains a 403", async () => {
-    const entry: MarketEntry = { marketplace: "official", name: "lint", description: "Lints", version: "1.0", source: "github:initxy/noeta-plugins", commit: "abc1234", parts: ["backend", "web"], ui_api: 1, installed: false };
+    const entry: MarketEntry = { marketplace: "official", name: "lint", description: "Lints", version: "1.0", source: "github:initxy/memex-plugins", commit: "abc1234", parts: ["backend", "web"], ui_api: 1, installed: false };
     const installPlugin = vi.fn().mockRejectedValueOnce(new ApiError(403, "this server does not install")).mockResolvedValueOnce(info({ name: "lint" }));
     dialog({ market: vi.fn().mockResolvedValue({ entries: [entry], notices: [] }), installPlugin }, []);
     await userEvent.click(screen.getByRole("tab", { name: "Discover" }));
     await userEvent.click(await screen.findByRole("button", { name: "Install…" }));
     const confirm = screen.getByRole("dialog", { name: "Install lint" });
-    expect(confirm).toHaveTextContent("github:initxy/noeta-plugins");
+    expect(confirm).toHaveTextContent("github:initxy/memex-plugins");
     expect(confirm).toHaveTextContent("abc1234");
     expect(confirm).toHaveTextContent("backend, web");
     expect(installPlugin).not.toHaveBeenCalled();

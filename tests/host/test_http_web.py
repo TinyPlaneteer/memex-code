@@ -183,13 +183,13 @@ async def test_the_web_bundle_is_served_without_a_token_beside_the_api(
         local: tuple[LocalApp, ScriptedProvider], tmp_path: Path) -> None:
     app, _ = local
     (tmp_path / "dist" / "assets").mkdir(parents=True)
-    (tmp_path / "dist" / "index.html").write_text("<html>noeta</html>")
+    (tmp_path / "dist" / "index.html").write_text("<html>memex</html>")
     (tmp_path / "dist" / "assets" / "app.js").write_text("console.log(1)")
     api = create_app(app.client, token="secret", app=app, web_dir=str(tmp_path / "dist"))
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=api),
                                  base_url="http://127.0.0.1") as http:
         page = await http.get("/")
-        assert page.text == "<html>noeta</html>"
+        assert page.text == "<html>memex</html>"
         csp = page.headers["content-security-policy"]
         assert "default-src 'self'" in csp and "connect-src 'self'" in csp
         assert "img-src 'self' data: blob:" in csp and "frame-ancestors 'none'" in csp

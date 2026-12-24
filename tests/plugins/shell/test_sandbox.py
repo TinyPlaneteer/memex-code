@@ -211,7 +211,7 @@ def _bwrap_works() -> bool:
 
 @pytest.mark.skipif(not _bwrap_works(), reason="bubblewrap cannot create namespaces here")
 async def test_bash_in_a_real_sandbox(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MEMEX_HOME", str(tmp_path / "home"))
     ws, outside = tmp_path / "ws", tmp_path / "outside"
     ws.mkdir()
     outside.mkdir()

@@ -29,7 +29,7 @@ async def test_commits_left_on_the_worktree_branch_after_switching_away_count(
     _git(repo, "commit", "-q", "--allow-empty", "-m", "init")
     base = _git(repo, "rev-parse", "HEAD")
     env = LocalExecEnv(str(repo))
-    tree = repo / ".noeta" / "worktrees" / "w"
+    tree = repo / ".memex" / "worktrees" / "w"
     assert await add_worktree(env, str(repo), str(tree), "worktree-w", "HEAD") == ""
     assert await unsaved_work(env, str(tree), base, "worktree-w") == ("", "")
     _git(tree, "commit", "-q", "--allow-empty", "-m", "work")
@@ -51,14 +51,14 @@ async def test_untracked_files_count_though_git_is_told_to_hide_them(tmp_path: P
     _git(repo, "config", "status.showUntrackedFiles", "no")
     base = _git(repo, "rev-parse", "HEAD")
     env = LocalExecEnv(str(repo))
-    tree = repo / ".noeta" / "worktrees" / "w"
+    tree = repo / ".memex" / "worktrees" / "w"
     assert await add_worktree(env, str(repo), str(tree), "worktree-w", "HEAD") == ""
     (tree / "new.txt").write_text("work\n")
     assert await unsaved_work(env, str(tree), base, "worktree-w") == (
         "1 uncommitted file(s)", "")
 
 
-async def test_noetas_own_git_runs_no_hook_and_no_fsmonitor(tmp_path: Path) -> None:
+async def test_memexs_own_git_runs_no_hook_and_no_fsmonitor(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     repo.mkdir()
     _git(repo, "init", "-q")
@@ -69,7 +69,7 @@ async def test_noetas_own_git_runs_no_hook_and_no_fsmonitor(tmp_path: Path) -> N
     hook.chmod(0o755)
     _git(repo, "config", "core.fsmonitor", f"touch {tmp_path}/fsmonitor-ran; false")
     env = LocalExecEnv(str(repo))
-    tree = repo / ".noeta" / "worktrees" / "w"
+    tree = repo / ".memex" / "worktrees" / "w"
     assert await add_worktree(env, str(repo), str(tree), "worktree-w", "HEAD") == ""
     assert await unsaved_work(env, str(tree), base, "worktree-w") == ("", "")
     assert not (tmp_path / "hook-ran").exists()
@@ -89,7 +89,7 @@ class _Remote:
 
 async def test_a_job_counts_only_on_its_own_filesystem() -> None:
     a, b = _Remote(), _Remote()
-    path = "/workspace/.noeta/worktrees/w"
+    path = "/workspace/.memex/worktrees/w"
     ended = job_runs_in(a, path + "/sub")  # type: ignore[arg-type]
     ran: list[str] = []
 

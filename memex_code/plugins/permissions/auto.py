@@ -201,7 +201,7 @@ class Classifier:
     async def _root_instructions(self, view: TaskView) -> str:
         """The instructions the root task was shown: its ``start`` record,
         then each re-read of a changed file. The root's log is read on from
-        the last record seen, so a ``NOETA.md`` changed mid-session reaches
+        the last record seen, so a ``MEMEX.md`` changed mid-session reaches
         the sub-agent's classifier as it reached the root."""
         root = view.state.root_id
         if not root or view.read_log is None:

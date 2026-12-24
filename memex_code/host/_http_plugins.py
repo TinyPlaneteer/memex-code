@@ -1,4 +1,4 @@
-"""``noeta serve``'s plugin routes: the listing and switches, a task's UI
+"""``memex serve``'s plugin routes: the listing and switches, a task's UI
 items, calls from a plugin's front-end code, its web files (served without a
 token: an ES module import sends none, and the files hold no secret), and
 installing and removing, allowed only on a loopback server or one started

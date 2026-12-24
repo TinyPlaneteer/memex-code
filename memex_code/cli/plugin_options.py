@@ -3,10 +3,10 @@
 The manifest's ``userConfig`` maps each option key to its field (``type``
 ``string`` / ``number`` / ``boolean`` / ``directory`` / ``file``, ``title``,
 ``description``, ``required``, ``default``, ``multiple``, ``sensitive``,
-``min`` / ``max``, ``options``). ``noeta plugin add`` (and ``noeta plugin
+``min`` / ``max``, ``options``). ``memex plugin add`` (and ``memex plugin
 configure``) asks for the values, or takes ``--config KEY=VALUE``, as Claude
-Code does. They are kept where Claude Code keeps them, in noeta's own
-place: ``~/.noeta/settings.json`` ``pluginConfigs.<plugin>.options``. A
+Code does. They are kept where Claude Code keeps them, in memex's own
+place: ``~/.memex/settings.json`` ``pluginConfigs.<plugin>.options``. A
 sensitive value goes to the OS keyring (service :data:`KEYRING_SERVICE`,
 account ``<plugin>/<key>``) and the options hold its ``{keyring:…}``
 reference, which is resolved only when the plugin that uses it is made
@@ -38,7 +38,7 @@ from memex_code.cli import home_dir
 __all__ = ["KEYRING_SERVICE", "OptionError", "configure", "content", "forget", "hook_env",
            "load", "schema", "substitute", "uses"]
 
-KEYRING_SERVICE = "noeta-plugin"
+KEYRING_SERVICE = "memex-plugin"
 SETTINGS_FILE = "settings.json"
 TYPES = ("string", "number", "boolean", "directory", "file")
 _KEY = re.compile(r"^[A-Za-z_]\w*$")
@@ -211,7 +211,7 @@ def _keep_secret(plugin: str, key: str, value: str) -> str:
     except Exception as exc:  # noqa: BLE001 — NoKeyringError, a locked or broken backend
         raise OptionError(f"{key} is sensitive and this machine's keyring cannot keep it "
                           f"({type(exc).__name__}: {exc}); give it as {{env:NAME}} instead "
-                          f"(--config {key}={{env:NAME}}, the variable set where noeta "
+                          f"(--config {key}={{env:NAME}}, the variable set where memex "
                           "runs)") from None
     return f"{{keyring:{KEYRING_SERVICE}/{plugin}/{key}}}"
 
@@ -275,7 +275,7 @@ def configure(plugin: str, fields: Mapping[str, Mapping[str, Any]],
         return []
     return [f"{len(unset)} userConfig option{'s' if len(unset) > 1 else ''} not yet set"
             + (f" ({len(required)} required)" if required else "")
-            + f": {', '.join(unset)} — run noeta plugin configure {plugin}, or pass "
+            + f": {', '.join(unset)} — run memex plugin configure {plugin}, or pass "
               "--config KEY=VALUE"]
 
 

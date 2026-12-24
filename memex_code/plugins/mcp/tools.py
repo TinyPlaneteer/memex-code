@@ -88,8 +88,8 @@ class McpTool:
     @property
     def flags(self) -> ToolFlags:
         """Its flags; ``silent_reply_after="success"`` for a tool named in
-        ``NOETA_TERMINAL_MCP_TOOLS``: its result is meant to end the turn."""
-        if named_in(terminal_tools(), self.name, "NOETA_TERMINAL_MCP_TOOLS"):
+        ``MEMEX_TERMINAL_MCP_TOOLS``: its result is meant to end the turn."""
+        if named_in(terminal_tools(), self.name, "MEMEX_TERMINAL_MCP_TOOLS"):
             return replace(self._flags, silent_reply_after="success")
         return self._flags
 

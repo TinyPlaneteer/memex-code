@@ -340,7 +340,7 @@ async def test_the_query_token_never_reaches_uvicorns_logs(
                      env_for=lambda _s: None)
     await local.start()
     api = create_app(local.client, token="secret-xyz", app=local, cwd=str(tmp_path))
-    # noeta serve's own configuration: uvicorn's default logging, at info.
+    # memex serve's own configuration: uvicorn's default logging, at info.
     server = uvicorn.Server(uvicorn.Config(api, host="127.0.0.1", port=0))
     redact_token_logs()
     loggers = [logging.getLogger(n) for n in ("uvicorn.error", "uvicorn.access")]

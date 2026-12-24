@@ -275,7 +275,7 @@ def plan_texts(request: Any) -> list[str]:
 
 async def test_a_task_created_in_plan_mode_plans_from_its_first_request(
         store: SqliteStore, tmp_path: Path) -> None:
-    """``noeta -p --permission-mode plan``: the task's config starts it in
+    """``memex -p --permission-mode plan``: the task's config starts it in
     plan mode, with a plan file, the plan-mode text on its first request and
     edits held for the person."""
     write = Fake("Write")

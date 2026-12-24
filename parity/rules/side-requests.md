@@ -22,7 +22,7 @@ Rows tagged **s1 only** were seen only for the OAuth subscriber and are not part
 
 ## Common to all `/v1/messages` side requests
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | side.common.1 | The model is the session's main model (`claude-opus-5-5` in every side request); no smaller model is substituted in the API-key baseline. | covered — title, plan name and digest use the task's model unless one is configured (`Title(model=)`, `webfetch_model`). |
 | side.common.2 | System blocks start with the same billing header and the main identity line; a task prompt, if any, is the third block. Standalone side requests (title, plan name, digest) put no cache breakpoint on the system blocks and send `tools: []` or no tools, no `thinking`, no `context_management`. | covered — identity line then the prompt (digest: identity only), no cache mark, no tools, no `thinking` field on Anthropic models, no `context_management` (`toolkit/side_requests.py`); other providers: `deviations.md` |
@@ -31,12 +31,12 @@ Rows tagged **s1 only** were seen only for the OAuth subscriber and are not part
 
 ## Session title (`side.title`)
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
-| side.title.1 | When: once per session, at the first substantive user prompt, sent at the same time as the main request for that prompt (m2/0001, m3/0001 precede the main request). A bare greeting does not trigger it: after `hi` no title was requested, and the title came with the next prompt (m1/0002, s1/0003). | covered — once per root task, from the first person message of at least 10 characters (`MIN_PROMPT_CHARS`), sent in the background beside the main request (`noeta/plugins/title.py`); the cut is a length, not a judgment of substance. |
+| side.title.1 | When: once per session, at the first substantive user prompt, sent at the same time as the main request for that prompt (m2/0001, m3/0001 precede the main request). A bare greeting does not trigger it: after `hi` no title was requested, and the title came with the next prompt (m1/0002, s1/0003). | covered — once per root task, from the first person message of at least 10 characters (`MIN_PROMPT_CHARS`), sent in the background beside the main request (`memex/plugins/title.py`); the cut is a length, not a judgment of substance. |
 | side.title.2 | Input: one user message with the prompt text only (no reminders, no history) inside `<session>` tags, followed by a line asking for the title in the session's predominant language, not swayed by a stray foreign word or by the English of the instructions. | covered — `<session>` tags around the prompt text, then the language line (`title.py` `LANGUAGE`, our words). |
 | side.title.3 | Output: structured output via `output_config.format` = JSON schema with one required string property `title`, no additional properties. Streaming. | covered — `output_schema` with one required `title`, no additional properties; streamed like every Anthropic call. |
-| side.title.4 | The title names what the session is about: a noun phrase of two to five words, sentence case (only the first word capitalised, plus proper nouns, acronyms and identifiers as written); over five words, drop the least identifying words, never a proper noun, product name or identifier. | covered (`noeta/plugins/title.md`) |
+| side.title.4 | The title names what the session is about: a noun phrase of two to five words, sentence case (only the first word capitalised, plus proper nouns, acronyms and identifiers as written); over five words, drop the least identifying words, never a proper noun, product name or identifier. | covered (`memex/plugins/title.md`) |
 | side.title.5 | Start the title with the most concrete item the user mentioned (component, feature, file, function, service, error, concept) in its short spoken form: a file or module name instead of a path, an issue/PR number instead of a URL or opaque id; keep the identifier verbatim and never replace it with a broader category. | covered (`title.md`) |
 | side.title.6 | No request verbs (fix, add, investigate, …) and no trailing abstract task nouns (evaluation, analysis, review, …); a verb that carries meaning (a rename, a migration, a version bump) follows the subject as a noun; the title never starts with a verb, in any language. | covered (`title.md`) |
 | side.title.7 | No explanation after a dash or colon; no generic label that could fit many sessions; for pasted code, logs or errors, name the specific function, file or error; but do not over-trim a phrase that already reads as one specific name. | covered (`title.md`) |
@@ -47,7 +47,7 @@ Rows tagged **s1 only** were seen only for the OAuth subscriber and are not part
 
 ## Plan name (`side.plan`)
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | side.plan.1 | When: right after the user approves `ExitPlanMode` (m1/0061 → 0062), before the next main request. The plan file itself was created under a random three-word slug when plan mode started. | covered — asked once the person approves (`plan.name_plan` from `ExitPlanModeTool.resume`), only for the task's first approved plan, as Claude Code names only an unnamed session |
 | side.plan.2 | Input: one user message with the first 1000 characters of the plan file inside `<conversation>` tags (the plan is cut, not summarized). | covered — the first 1,000 characters of the plan text |
@@ -56,7 +56,7 @@ Rows tagged **s1 only** were seen only for the OAuth subscriber and are not part
 
 ## WebFetch digest (`side.digest`)
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | side.digest.1 | When: for every `WebFetch` call, after the fetch succeeds (and after the classifier allowed the call); the main loop waits for it and the digest's text becomes the tool result verbatim (m1/0025 → result `Example Domain`). | covered — `WebFetch` returns the digest answer as its result (`web/fetch.py`), waiting up to 60 s; without a digest call, or when it fails, the rendered page instead (`parity/deviations.md`, Tools: WebFetch digest row). |
 | side.digest.2 | System: only the billing header and identity line — no task prompt. No tools, no thinking, streaming. | covered — identity only, no tools, no `thinking` field |
@@ -70,7 +70,7 @@ Rows tagged **s1 only** were seen only for the OAuth subscriber and are not part
 
 ## Sub-agent progress label (`side.progress`)
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | side.progress.1 | When: while a sub-agent runs; observed once, alongside the sub-agent's third step (m1/0034 next to 0033). (bundle) A timer asks 30 s after the sub-agent starts and every 30 s after, once it has 3 messages and only when its conversation changed since the last ask. The bundle builds a "Previous: <label> — say something new" line but leaves it out of the text it sends, so every ask is the same text. | deviation (`parity/deviations.md`, Tools) — beside the first model call 30 s after the last ask (or the start), timed from recorded wall-clock times so any worker can take the task, at 3 messages and a changed conversation (`PROGRESS_EVERY`, `subtasks/extension.py` `before_model`); a call boundary, not a timer, so a long tool call does not get a label until the next call; the replay moves its clock past the 30 s where Claude Code's label came (`scripts/parity/replay.py`). |
 | side.progress.2 | Input: the sub-agent's latest request unchanged (system, all six tools, thinking, settings), with one extra user text block appended after the newest tool results. | covered — the sub-agent's request unchanged plus one user text (`before_model`). |
@@ -79,24 +79,24 @@ Rows tagged **s1 only** were seen only for the OAuth subscriber and are not part
 
 ## Token counting (`side.count`)
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
-| side.count.1 | Endpoint `/v1/messages/count_tokens` with the token-counting beta. Body: `model` and one user message, `tools: []`, no system. | covered — `AnthropicProvider.count_tokens` (`noeta/backends/providers/anthropic.py`): model, one user message, `tools: []`, the counting beta, no system. |
-| side.count.2 | When: after a tool returns a large result, before the next main request: the content counted was the raw text of a 1001-line Read (~79K characters, without the line-number prefixes) (m3/0008, m3/0015). Not sent for small results. | covered — sent from `Read` for a large result (`noeta/plugins/fs/read.py`), not for small ones. |
+| side.count.1 | Endpoint `/v1/messages/count_tokens` with the token-counting beta. Body: `model` and one user message, `tools: []`, no system. | covered — `AnthropicProvider.count_tokens` (`memex/backends/providers/anthropic.py`): model, one user message, `tools: []`, the counting beta, no system. |
+| side.count.2 | When: after a tool returns a large result, before the next main request: the content counted was the raw text of a 1001-line Read (~79K characters, without the line-number prefixes) (m3/0008, m3/0015). Not sent for small results. | covered — sent from `Read` for a large result (`memex/plugins/fs/read.py`), not for small ones. |
 | side.count.3 | Use: Read's token ceiling: once the chars/4 estimate of the window passes a quarter of the 25,000-token ceiling, the exact count decides whether the read is refused (the bundle's Read size check). In m3 it lands just before the compaction decision (`compaction.md` compact.trigger.3). | covered — past a quarter of the ceiling the estimate is replaced by the exact count (`fs/read.py`). |
 
 ## Quota probe (`side.quota`) — s1 only
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
-| side.quota.1 | When: once at start-up, before anything else (s1/0001). Not sent for an API-key user (absent from m1–m4). | n/a — subscriber-only start-up probe (`s1`), not in the API-key baseline; noeta has none. |
+| side.quota.1 | When: once at start-up, before anything else (s1/0001). Not sent for an API-key user (absent from m1–m4). | n/a — subscriber-only start-up probe (`s1`), not in the API-key baseline; memex has none. |
 | side.quota.2 | Body: `max_tokens` 1, one user message with the literal text `quota`, no system, no tools; only the response status and rate-limit headers matter (s1 got 429 and carried on). | n/a — see side.quota.1. |
 
 ## Prompt suggestion (`side.suggest`) — s1 only
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
-| side.suggest.1 | When: after a main turn ends (s1/0010, 0013, 0016, …). Not sent for an API-key user (absent from m1–m4). | n/a — subscriber-only (`s1`), not in the API-key baseline; noeta makes no prompt-suggestion call. |
+| side.suggest.1 | When: after a main turn ends (s1/0010, 0013, 0016, …). Not sent for an API-key user (absent from m1–m4). | n/a — subscriber-only (`s1`), not in the API-key baseline; memex makes no prompt-suggestion call. |
 | side.suggest.2 | Input: the main conversation's last request unchanged plus one user text block in "suggestion mode" (side.common.4). | n/a — see side.suggest.1. |
 | side.suggest.3 | Ask: predict what the user would type next — what they themselves would type, not what the assistant thinks best — based on their recent messages and original request. | n/a — see side.suggest.1. |
 | side.suggest.4 | Never suggest: evaluations or thanks, questions, assistant-voice phrases, new ideas the user did not raise, more than one sentence. Prefer specific over generic. | n/a — see side.suggest.1. |
@@ -106,12 +106,12 @@ Rows tagged **s1 only** were seen only for the OAuth subscriber and are not part
 ## Memory recall (`side.recall`) — bundle, not recorded
 
 The baseline's memory directory was empty, so no selector call appears in the recordings; these
-rows come from the 2.1.312 bundle. noeta's counterpart is `noeta/plugins/memory` (off unless a
+rows come from the 2.1.312 bundle. memex's counterpart is `memex/plugins/memory` (off unless a
 `recall_model` is set).
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
-| side.recall.1 | Selector: a system prompt, the memory files listed one per line (type, name, date, description), `max_tokens` 512, a JSON schema `{selected_memories: [string]}`, at most five files; files already recalled are not offered again. | covered — `RECALL_MAX_FILES` 5, `RECALL_MAX_TOKENS` 512, `selected_memories` schema (`noeta/plugins/memory/extension.py`); off unless `recall_model` is set. |
+| side.recall.1 | Selector: a system prompt, the memory files listed one per line (type, name, date, description), `max_tokens` 512, a JSON schema `{selected_memories: [string]}`, at most five files; files already recalled are not offered again. | covered — `RECALL_MAX_FILES` 5, `RECALL_MAX_TOKENS` 512, `selected_memories` schema (`memex/plugins/memory/extension.py`); off unless `recall_model` is set. |
 | side.recall.2 | The selector picks by what the message is about, not by shared words, and is most careful with the broad user-profile and project-overview memories. | covered (`memory/prompts/recall.md`, our words) |
 | side.recall.3 | A recalled file shows its first 200 lines and at most 4,096 bytes; when cut, a closing line says so and names the path to `Read` for the rest. The shown text counts toward the conversation's budget of 61,440 characters (its length, not its bytes). | covered — 200 lines / 4,096 bytes with a note naming the file, 61,440 characters per task (`RECALL_TASK_CHARS`, `memory/extension.py`). |
 | side.recall.4 | A recalled file last changed more than one day ago (whole days, rounded down) is preceded by a note giving its age and saying a memory is a snapshot from when it was written, so claims about code and `file:line` citations must be checked against the current code before being stated as fact. | covered (`RECALL_STALE_NOTE`, our words) |

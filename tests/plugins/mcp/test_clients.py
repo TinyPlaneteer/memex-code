@@ -162,10 +162,10 @@ async def test_stdio_a_server_not_reading_stdin_breaks_the_connection() -> None:
         await asyncio.wait_for(client.close(), 10)
 
 
-async def test_stdio_env_is_inherited_without_noetas_credentials(
+async def test_stdio_env_is_inherited_without_memexs_credentials(
         monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("SECRET_TOKEN", "x")
-    monkeypatch.setenv("NOETA_STORE", "postgresql://noeta:pw@db/noeta")
+    monkeypatch.setenv("MEMEX_STORE", "postgresql://memex:pw@db/memex")
     log = tmp_path / "env.txt"
     script = tmp_path / "s.py"
     script.write_text("import os,sys\nopen(sys.argv[1],'w').write(repr(sorted(os.environ)))\n")
@@ -174,7 +174,7 @@ async def test_stdio_env_is_inherited_without_noetas_credentials(
         await client.start()
     await client.close()
     names = log.read_text()
-    assert "SECRET_TOKEN" in names and "MINE" in names and "NOETA_STORE" not in names
+    assert "SECRET_TOKEN" in names and "MINE" in names and "MEMEX_STORE" not in names
 
 
 async def test_spawn_failure_is_an_mcp_error() -> None:

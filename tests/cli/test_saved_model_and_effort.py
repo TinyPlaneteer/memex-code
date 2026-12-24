@@ -19,7 +19,7 @@ from memex_code.cli.settings_files import load, save_effort, save_model
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(home_dir, "HOME", tmp_path)
     monkeypatch.setattr(config, "managed_dir", lambda: tmp_path / "managed")
-    for var in ("NOETA_MODEL", "NOETA_PROVIDER", "NOETA_STORE", "NOETA_EFFORT"):
+    for var in ("MEMEX_MODEL", "MEMEX_PROVIDER", "MEMEX_STORE", "MEMEX_EFFORT"):
         monkeypatch.delenv(var, raising=False)
     return tmp_path
 
@@ -62,8 +62,8 @@ def test_saved_choices_outrank_config_toml_and_yield_to_the_environment_and_argu
     assert load_settings(model="flag-model").model == "flag-model"
     given = load_settings(effort="xhigh")
     assert given.effort_for("saved-model") == "xhigh"
-    monkeypatch.setenv("NOETA_MODEL", "env-model")
-    monkeypatch.setenv("NOETA_EFFORT", "medium")
+    monkeypatch.setenv("MEMEX_MODEL", "env-model")
+    monkeypatch.setenv("MEMEX_EFFORT", "medium")
     s = load_settings()
     assert (s.model, s.effort_for("saved-model")) == ("env-model", "medium")
 

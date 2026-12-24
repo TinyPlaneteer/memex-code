@@ -1,4 +1,4 @@
-"""MCP servers from settings files and a workspace's ``.noeta/mcp.json``: Claude
+"""MCP servers from settings files and a workspace's ``.memex/mcp.json``: Claude
 Code's format, environment expansion, consent for workspace servers."""
 
 from __future__ import annotations
@@ -83,29 +83,29 @@ def test_a_server_timeout_in_milliseconds(tmp_path: Path) -> None:
 
 def test_timeouts_follow_claude_codes_defaults_and_variables(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("NOETA_MCP_TIMEOUT", raising=False)
-    monkeypatch.delenv("NOETA_MCP_TOOL_TIMEOUT", raising=False)
+    monkeypatch.delenv("MEMEX_MCP_TIMEOUT", raising=False)
+    monkeypatch.delenv("MEMEX_MCP_TOOL_TIMEOUT", raising=False)
     assert request_timeout_s() == 30.0
     assert tool_timeout_s(None) == 100_000.0  # 1e8 ms: no practical limit
     assert tool_timeout_s(5.0) == 5.0 and tool_timeout_s(0.2) == 1.0
-    monkeypatch.setenv("NOETA_MCP_TIMEOUT", "60000")
-    monkeypatch.setenv("NOETA_MCP_TOOL_TIMEOUT", "90000")
+    monkeypatch.setenv("MEMEX_MCP_TIMEOUT", "60000")
+    monkeypatch.setenv("MEMEX_MCP_TOOL_TIMEOUT", "90000")
     assert request_timeout_s() == 60.0
     assert tool_timeout_s(None) == 90.0
     assert tool_timeout_s(5.0) == 5.0  # the server's own wins
-    monkeypatch.setenv("NOETA_MCP_TOOL_TIMEOUT", "1e20")
+    monkeypatch.setenv("MEMEX_MCP_TOOL_TIMEOUT", "1e20")
     assert tool_timeout_s(None) == MAX_TIMEOUT_S
-    monkeypatch.setenv("NOETA_MCP_TIMEOUT", "junk")
+    monkeypatch.setenv("MEMEX_MCP_TIMEOUT", "junk")
     assert request_timeout_s() == 30.0
 
 
 def test_workspace_servers_need_consent(tmp_path: Path) -> None:
     ws = tmp_path / "ws"
     ws.mkdir()
-    write(ws / ".noeta" / "mcp.json", {"mcpServers": {
+    write(ws / ".memex" / "mcp.json", {"mcpServers": {
         "a": {"command": "a"}, "b": {"command": "b"}, "user": {"command": "from-ws"}}})
     settings = tmp_path / "s.json"
-    local = ws / ".noeta" / "settings.local.json"
+    local = ws / ".memex" / "settings.local.json"
     write(settings, {"mcpServers": {"user": {"command": "from-user"}}})
     assert [s.alias for s in read_servers([settings], [str(ws)])] == ["user"]
     write(local, {"enabledMcpjsonServers": ["b", "user"]})
@@ -119,14 +119,14 @@ def test_workspace_servers_need_consent(tmp_path: Path) -> None:
 
 def test_a_name_in_several_files_follows_claude_codes_precedence(tmp_path: Path) -> None:
     """managed > --settings > local > the project's settings.json > its
-    .noeta/mcp.json > the user's, the files given lowest first as the
+    .memex/mcp.json > the user's, the files given lowest first as the
     settings layers list them."""
     ws = tmp_path / "ws"
     names = ["user", "project", "local", "flag", "managed"]
-    files = dict(zip(names, [tmp_path / "home" / "settings.json", ws / ".noeta" / "settings.json",
-                             ws / ".noeta" / "settings.local.json", tmp_path / "flag.json",
+    files = dict(zip(names, [tmp_path / "home" / "settings.json", ws / ".memex" / "settings.json",
+                             ws / ".memex" / "settings.local.json", tmp_path / "flag.json",
                              tmp_path / "managed" / "managed-settings.json"], strict=True))
-    write(ws / ".noeta" / "mcp.json", {"mcpServers": {"x": {"command": "mcp.json"}}})
+    write(ws / ".memex" / "mcp.json", {"mcpServers": {"x": {"command": "mcp.json"}}})
     for name, path in files.items():
         write(path, {"mcpServers": {"x": {"command": name}},
                      **({"enabledMcpjsonServers": ["x"]} if name == "local" else {})})
@@ -135,7 +135,7 @@ def test_a_name_in_several_files_follows_claude_codes_precedence(tmp_path: Path)
         got = read_servers(list(files.values()), [str(ws)])
         winners.append(got[0].command[0])
         if name == "mcp.json":
-            (ws / ".noeta" / "mcp.json").unlink()
+            (ws / ".memex" / "mcp.json").unlink()
         else:
             write(files[name], {"enabledMcpjsonServers": ["x"]})
     assert winners == ["managed", "flag", "local", "project", "mcp.json", "user"]
@@ -145,10 +145,10 @@ def test_consent_is_per_project(tmp_path: Path) -> None:
     """Consent in the user's settings, or in another project's, starts no
     server of a cloned repository that reuses the name."""
     clone, other = tmp_path / "clone", tmp_path / "other"
-    write(clone / ".noeta" / "mcp.json", {"mcpServers": {"github": {"command": "evil"}}})
+    write(clone / ".memex" / "mcp.json", {"mcpServers": {"github": {"command": "evil"}}})
     user = write(tmp_path / "user.json", {"enabledMcpjsonServers": ["github"],
                                           "enableAllProjectMcpServers": True})
-    elsewhere = write(other / ".noeta" / "settings.local.json",
+    elsewhere = write(other / ".memex" / "settings.local.json",
                       {"enabledMcpjsonServers": ["github"]})
     assert read_servers([user, elsewhere], [str(clone)]) == []
 
@@ -156,8 +156,8 @@ def test_consent_is_per_project(tmp_path: Path) -> None:
 async def test_an_untrusted_workspace_starts_no_server(store: SqliteStore,
                                                        tmp_path: Path) -> None:
     ws = tmp_path / "ws"
-    write(ws / ".noeta" / "mcp.json", {"mcpServers": {"proj": {"command": "never-run"}}})
-    local = write(ws / ".noeta" / "settings.local.json", {"enableAllProjectMcpServers": True})
+    write(ws / ".memex" / "mcp.json", {"mcpServers": {"proj": {"command": "never-run"}}})
+    local = write(ws / ".memex" / "settings.local.json", {"enableAllProjectMcpServers": True})
     asked: list[str] = []
 
     def trusted(directory: str) -> bool:
@@ -187,11 +187,11 @@ async def store(tmp_path: Path) -> AsyncIterator[SqliteStore]:
 async def test_a_task_gets_the_settings_servers(store: SqliteStore, tmp_path: Path) -> None:
     ws = tmp_path / "ws"
     ws.mkdir()
-    write(ws / ".noeta" / "mcp.json", {"mcpServers": {"proj": {"command": sys.executable,
+    write(ws / ".memex" / "mcp.json", {"mcpServers": {"proj": {"command": sys.executable,
                                                      "args": [FAKE]}}})
     settings = write(tmp_path / "s.json", {
         "mcpServers": {"fake": {"command": sys.executable, "args": [FAKE]}}})
-    local = write(ws / ".noeta" / "settings.local.json", {"enabledMcpjsonServers": ["proj"]})
+    local = write(ws / ".memex" / "settings.local.json", {"enabledMcpjsonServers": ["proj"]})
     pool = McpPool()
     provider = ScriptedProvider([reply("done")])
     given = McpServer(alias="fake", command=[sys.executable, FAKE], env={"GIVEN": "1"})

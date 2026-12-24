@@ -1,4 +1,4 @@
-"""An error that ends the terminal UI is handed back to the ``noeta`` command
+"""An error that ends the terminal UI is handed back to the ``memex`` command
 (which prints one line and writes a crash report) instead of Textual's
 traceback with every frame's locals."""
 
@@ -14,7 +14,7 @@ pytest.importorskip("textual")
 import memex_code_tui
 from memex_code.host.app import FrontEndStart
 from memex_code.testing import ScriptedProvider
-from memex_code_tui.app import NoetaApp
+from memex_code_tui.app import MemexApp
 
 from support import make_app
 
@@ -35,10 +35,10 @@ async def test_an_error_is_kept_and_textual_prints_no_traceback(tmp_path: Path) 
 
 
 def test_run_raises_the_error_after_the_app_exits(monkeypatch: pytest.MonkeyPatch) -> None:
-    def crashed_run(self: NoetaApp, *_a: Any, **_kw: Any) -> None:
+    def crashed_run(self: MemexApp, *_a: Any, **_kw: Any) -> None:
         self.crashed = ValueError("broken")
 
-    monkeypatch.setattr(NoetaApp, "run", crashed_run)
-    monkeypatch.setattr(NoetaApp, "__init__", lambda self, *_a, **_kw: None)
+    monkeypatch.setattr(MemexApp, "run", crashed_run)
+    monkeypatch.setattr(MemexApp, "__init__", lambda self, *_a, **_kw: None)
     with pytest.raises(ValueError, match="broken"):
         memex_code_tui.run(object(), FrontEndStart(agent="main", cwd="/", model="m"))

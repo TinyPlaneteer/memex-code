@@ -47,7 +47,7 @@ def test_the_plugins_are_named_as_their_readers_name_them() -> None:
 
 
 def test_each_record_reads_back_as_its_writer_folds_it() -> None:
-    files = [{"path": "/w/NOETA.md", "real": "/w/NOETA.md", "kind": "project",
+    files = [{"path": "/w/MEMEX.md", "real": "/w/MEMEX.md", "kind": "project",
               "digest": "d1", "mtime": 1.0}]
     nested = [{"path": "/w/sub/AGENTS.md", "real": "/w/sub/AGENTS.md", "kind": "project",
                "digest": "d2", "mtime": 2.0}]
@@ -71,9 +71,9 @@ def test_each_record_reads_back_as_its_writer_folds_it() -> None:
     assert pr.shell_cwd(ext) == "/w/sub"
     assert pr.memory_dir(ext) == "/m/"
     assert [e["path"] for e in pr.shown_instruction_files(ext)] == [
-        "/w/NOETA.md", "/w/sub/AGENTS.md"]
+        "/w/MEMEX.md", "/w/sub/AGENTS.md"]
     assert dict(pr.instruction_digests(ext)) == {
-        "/w/NOETA.md": "d1", "/m/MEMORY.md": "d3", "/w/sub/AGENTS.md": "d2"}
+        "/w/MEMEX.md": "d1", "/m/MEMORY.md": "d3", "/w/sub/AGENTS.md": "d2"}
     assert pr.files_shown_by_commands(ext) == {"c1": ["/w/a.py"]}
     assert pr.mcp_down(ext) == {"gh": "refused"}
     assert pr.mcp_names_too_long(ext) == {"S" * 130: 1}

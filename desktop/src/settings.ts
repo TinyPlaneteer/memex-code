@@ -11,8 +11,8 @@ export interface WindowState {
 }
 
 export interface Settings {
-  /** The `noeta` to run; found on PATH when unset. */
-  noetaPath?: string;
+  /** The `memex` to run; found on PATH when unset. */
+  memexPath?: string;
   /** The project folder new sessions run in; unset: each gets a scratch folder. */
   project?: string;
   window: WindowState;
@@ -39,7 +39,7 @@ export function parseSettings(text: string): Settings {
   const width = num(w.width);
   const height = num(w.height);
   return {
-    noetaPath: typeof raw.noetaPath === "string" && raw.noetaPath ? raw.noetaPath : undefined,
+    memexPath: typeof raw.memexPath === "string" && raw.memexPath ? raw.memexPath : undefined,
     project: typeof raw.project === "string" && raw.project ? raw.project : undefined,
     window: {
       x: num(w.x),

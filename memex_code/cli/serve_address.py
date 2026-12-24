@@ -1,4 +1,4 @@
-"""The ``Host`` names ``noeta serve`` answers and the addresses it prints:
+"""The ``Host`` names ``memex serve`` answers and the addresses it prints:
 on a loopback bind the loopback names; on any other bind also this machine's
 own names and addresses; ``--allow-host`` names on either."""
 

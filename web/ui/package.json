@@ -1,14 +1,14 @@
 {
-  "name": "@initxy/noeta-ui",
+  "name": "@initxy/memex-ui",
   "version": "2.1.105",
-  "description": "The noeta web app's own components (markdown, buttons, switches, panels) for a plugin's web part; the page provides this module at run time.",
+  "description": "The memex web app's own components (markdown, buttons, switches, panels) for a plugin's web part; the page provides this module at run time.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/initxy/noeta.git",
+    "url": "git+https://github.com/initxy/memex.git",
     "directory": "web/ui"
   },
-  "homepage": "https://initxy.github.io/noeta/guides/plugins",
+  "homepage": "https://initxy.github.io/memex/guides/plugins",
   "type": "module",
   "exports": {
     ".": {
@@ -28,7 +28,7 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
-    "@initxy/noeta-web-sdk": "2.1.105",
+    "@initxy/memex-web-sdk": "2.1.105",
     "react-markdown": "^10.1.0",
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1"

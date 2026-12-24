@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress'
 import cjkFriendly from 'markdown-it-cjk-friendly'
 
-// The noeta docs site. English at /noeta/, Chinese at /noeta/zh/ (same tree, same file names).
+// The memex docs site. English at /memex/, Chinese at /memex/zh/ (same tree, same file names).
 // Dev: `npm run dev` in docs/. Build: `npm run build`. Deploy: .github/workflows/docs.yml.
 // One global sidebar per language is the whole table of contents; the top nav only has
 // shortcuts. ADRs, specs and the maintainer pages stay in the repository, not on the site.
@@ -13,7 +13,7 @@ type Group = { text: string; collapsed?: boolean; items: Item[] }
 // docs/zh/<path>.md.
 const tree: [string, string, [string, string, string][]][] = [
   ['Get started', '入门', [
-    ['/why-noeta', 'Why noeta', '为什么是 noeta'],
+    ['/why-memex', 'Why memex', '为什么是 memex'],
     ['/start/quickstart', 'Quickstart', '快速上手'],
     ['/start/configuration', 'Configuration', '配置'],
     ['/start/embedding', 'Embed it in Python', '在 Python 里嵌入'],
@@ -45,7 +45,7 @@ const tree: [string, string, [string, string, string][]][] = [
     ['/how-it-works/parity', 'Matching Claude Code', '如何对齐 Claude Code'],
   ]],
   ['Reference', '参考', [
-    ['/reference/cli', 'The noeta command', 'noeta 命令'],
+    ['/reference/cli', 'The memex command', 'memex 命令'],
     ['/reference/config', 'Configuration keys', '配置项'],
     ['/reference/tools', 'Built-in tools', '内置工具'],
     ['/reference/plugins', 'Built-in plugins', '内置插件'],
@@ -78,15 +78,15 @@ const nav = (zh: boolean) => {
 }
 
 export default defineConfig({
-  title: 'noeta',
+  title: 'memex',
   description: 'The open-source, Claude Code-compatible coding agent you can self-host on many workers: one Postgres store, any worker continues any task, waiting holds no process.',
-  base: '/noeta/',
+  base: '/memex/',
   cleanUrls: true,
   lastUpdated: true,
   srcExclude: ['adr/**', 'specs/**', 'gc.md', 'releasing.md', 'reviewing.md', 'README.md'],
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/noeta/logo.svg' }],
-    ['meta', { property: 'og:image', content: 'https://initxy.github.io/noeta/og.png' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/memex/logo.svg' }],
+    ['meta', { property: 'og:image', content: 'https://initxy.github.io/memex/og.png' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
   // CommonMark drops **bold** whose delimiter sits between CJK punctuation and a character
@@ -96,7 +96,7 @@ export default defineConfig({
   vite: { build: { chunkSizeWarningLimit: 1000 } },
   themeConfig: {
     logo: '/logo.svg',
-    socialLinks: [{ icon: 'github', link: 'https://github.com/initxy/noeta' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/initxy/memex' }],
     search: { provider: 'local' },
   },
   locales: {
@@ -106,7 +106,7 @@ export default defineConfig({
       themeConfig: {
         nav: nav(false),
         sidebar: sidebar(false),
-        editLink: { pattern: 'https://github.com/initxy/noeta/edit/main/docs/:path' },
+        editLink: { pattern: 'https://github.com/initxy/memex/edit/main/docs/:path' },
       },
     },
     zh: {
@@ -119,7 +119,7 @@ export default defineConfig({
         outline: { label: '本页内容' },
         docFooter: { prev: '上一页', next: '下一页' },
         lastUpdated: { text: '最后更新' },
-        editLink: { pattern: 'https://github.com/initxy/noeta/edit/main/docs/:path', text: '在 GitHub 上编辑' },
+        editLink: { pattern: 'https://github.com/initxy/memex/edit/main/docs/:path', text: '在 GitHub 上编辑' },
         returnToTopLabel: '回到顶部',
         sidebarMenuLabel: '目录',
         darkModeSwitchLabel: '外观',

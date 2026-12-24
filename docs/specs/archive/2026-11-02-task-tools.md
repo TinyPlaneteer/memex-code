@@ -18,7 +18,7 @@ task-tools part of `docs/specs/archive/2026-11-02-context-reaudit-closure.md` R1
 - CC's full prompt and `<system-reminder>` carrier for the older models (the rest of P1).
 - `TodoWrite` (CC offers it only with `CLAUDE_CODE_ENABLE_TASKS=false`).
 - Agent teams: owners, teammate texts, task assignment messages.
-- A task-list panel in noeta's front ends.
+- A task-list panel in memex's front ends.
 
 ## Context
 
@@ -51,10 +51,10 @@ task-tools part of `docs/specs/archive/2026-11-02-context-reaudit-closure.md` R1
 - **D2 The switch is `all_models`, not `enabled`.** `[plugins.todos] all_models = true` offers
   the tools to every model (CC's `CLAUDE_CODE_ENABLE_TODO_TOOLS`); `enabled = false` (every
   plugin's switch) takes them from every model. CC: two variables, plus background sessions and
-  a `--tools` list naming a task tool also switch them on. noeta: the agent builder takes
+  a `--tools` list naming a task tool also switch them on. memex: the agent builder takes
   `enabled` out of a plugin's arguments (`agent_files._setting`), so `enabled = true` can only
   keep a plugin, never force its tools on; one more key is the smallest switch. Background
-  sessions and `--tools` are CC's own entry points (noeta's `--tools` list already decides what
+  sessions and `--tools` are CC's own entry points (memex's `--tools` list already decides what
   is offered).
 - **D3 Texts and schemas as CC sends them** (descriptions with their trailing newline, results,
   reminder, repairs and hints), team-free variants (CC's teammate lines only appear with agent
@@ -69,11 +69,11 @@ task-tools part of `docs/specs/archive/2026-11-02-context-reaudit-closure.md` R1
   folded into `reminded_at`), so the next count does not look for its (overridable) text; neither
   count reaches back past a compaction. It lists every task (CC reads the whole list for it). Carrier: a system turn after the
   turn notes (order 72). CC sends it to these models as `<system-reminder>` in the user turn;
-  noeta sends every per-step note to every model as a system turn (`rem.all.1`, the Main prompt
+  memex sends every per-step note to every model as a system turn (`rem.all.1`, the Main prompt
   row in `parity/deviations.md`).
 - **D5 One prompt line.** CC's full prompt for these models says "Use TaskCreate to plan and
   track work. Mark each task completed as soon as it's done; don't batch." under "# Using your
-  tools". noeta's lean prompt has no such section; the plugin adds that line (prompt name
+  tools". memex's lean prompt has no such section; the plugin adds that line (prompt name
   `todos/prompt_line`) before `# Session-specific guidance`, only while the tools are offered:
   +102 characters (about 25 tokens) for those models, nothing for the others.
 - **D6 Multi-machine.** The list is a fold of `todos` records (`created`, `updated`, `linked`,
@@ -84,7 +84,7 @@ task-tools part of `docs/specs/archive/2026-11-02-context-reaudit-closure.md` R1
   list (default `continue_state`); CC carries the list to a fork (`CIt`) and a rewind leaves it
   as it is.
 - **D8 Sub-agents get none.** CC: background agents and background forks get no task tools
-  (`RSt`); foreground sub-agents get them and share the parent's list. noeta's sub-agents always
+  (`RSt`); foreground sub-agents get them and share the parent's list. memex's sub-agents always
   run in the background (`tool.Agent.16`), so no task with a parent gets them. pi: no
   sub-agents. Row in `parity/deviations.md`.
 - **D9 Compaction.** The list survives (a fold of the log) and is not sent again; the reminder's
@@ -113,7 +113,7 @@ task-tools part of `docs/specs/archive/2026-11-02-context-reaudit-closure.md` R1
 
 ## Plan
 
-- [x] `noeta/plugins/todos` (state, tools, descriptions, gating, reminder, prompt line); entry
+- [x] `memex/plugins/todos` (state, tools, descriptions, gating, reminder, prompt line); entry
   point; main agent; permissions table
 - [x] Tests: `tests/plugins/test_todos.py`
 - [x] Eval scenario `todo_list_multi_step` (tag `todos`)

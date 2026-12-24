@@ -1,4 +1,4 @@
-"""noeta's terminal UI: ``noeta`` with no arguments opens it (the
+"""memex's terminal UI: ``memex`` with no arguments opens it (the
 entry-point group ``memex_code.frontends``, name ``tui``)."""
 
 from __future__ import annotations
@@ -52,13 +52,13 @@ def run(app: Any, start: FrontEndStart) -> None:
     is not 0 (``-c`` with nothing to continue). An error that ended it is
     raised again here, after the terminal is restored."""
     from memex_code_tui import textual_input_compat
-    from memex_code_tui.app import NoetaApp
+    from memex_code_tui.app import MemexApp
 
     warning = textual_input_compat.startup_diagnostics()
     if warning:
         print(warning, file=sys.stderr)
 
-    tui = NoetaApp(app, agent=start.agent, model=start.model, cwd=start.cwd,
+    tui = MemexApp(app, agent=start.agent, model=start.model, cwd=start.cwd,
                    resume=start.resume, permission_mode=start.permission_mode,
                    task_config=start.task_config, on_server=start.on_server, start=start)
     if getattr(sys.stdin, "isatty", lambda: False)():

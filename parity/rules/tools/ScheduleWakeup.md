@@ -11,8 +11,8 @@ Claude Code 2.1.312 · baseline `m1` · rules in our words (see `../README.md`).
 ## Purpose
 
 Schedules the next iteration of a self-paced `/loop` (a `/loop` without an interval). Always
-loaded; position 8 of 13 in the baseline list. Never called in the recordings. noeta:
-`noeta/plugins/schedule` (with the deferred `CronCreate` / `CronList` / `CronDelete` and the `/loop`
+loaded; position 8 of 13 in the baseline list. Never called in the recordings. memex:
+`memex/plugins/schedule` (with the deferred `CronCreate` / `CronList` / `CronDelete` and the `/loop`
 command), on the kernel's timers.
 
 ## Parameters
@@ -20,7 +20,7 @@ command), on the kernel's timers.
 `additionalProperties: false`; nothing required by the schema — `delaySeconds`, `reason`,
 `prompt` and `noop` are documented as required unless `stop` is true.
 
-| id | name | type | required | enum / default / limits | noeta today |
+| id | name | type | required | enum / default / limits | memex today |
 |---|---|---|---|---|---|
 | `tool.ScheduleWakeup.p.delaySeconds` | `delaySeconds` | number | unless `stop` | seconds from now; the runtime clamps to [60, 3600] | covered |
 | `tool.ScheduleWakeup.p.reason` | `reason` | string | unless `stop` | one short, specific sentence on the chosen delay; sent to telemetry and shown to the user | covered |
@@ -30,9 +30,9 @@ command), on the kernel's timers.
 
 ## Rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
-| `tool.ScheduleWakeup.1` | Only for `/loop` dynamic mode: the user started `/loop` without an interval and the model paces the iterations. | covered — `/loop` is a command (`noeta/plugins/schedule/loop.md`) |
+| `tool.ScheduleWakeup.1` | Only for `/loop` dynamic mode: the user started `/loop` without an interval and the model paces the iterations. | covered — `/loop` is a command (`memex/plugins/schedule/loop.md`) |
 | `tool.ScheduleWakeup.2` | Never schedule a short wakeup to poll background work the harness tracks — its completion re-invokes the model; instead schedule a long fallback (1200 s or more) in case it hangs. | covered |
 | `tool.ScheduleWakeup.3` | Exception: external state the harness cannot track (CI run, deploy, remote queue) gets a delay matched to how fast that state changes. | covered |
 | `tool.ScheduleWakeup.4` | Each turn hands the identical `/loop` prompt back, which is what makes the next wake-up run the task again. | covered — a `/loop` prompt is expanded when scheduled and fired as the next message |
@@ -51,9 +51,9 @@ command), on the kernel's timers.
 
 ## Result shape
 
-| id | shape (observed) | noeta today |
+| id | shape (observed) | memex today |
 |---|---|---|
-| `tool.ScheduleWakeup.r.1` | Not observed (never called). | n/a (not observed; noeta's result: `schedule` `WakeupTool`) |
+| `tool.ScheduleWakeup.r.1` | Not observed (never called). | n/a (not observed; memex's result: `schedule` `WakeupTool`) |
 
 ## Variants
 
@@ -63,4 +63,4 @@ command), on the kernel's timers.
   (`.9`–`.12`, `.14`'s 270 s figure) are replaced by: poll external state at the rate it
   changes (one ~480 s check for an 8 minute CI run), fallback heartbeat 1200 s+, idle
   1200–1800 s. The schema is identical. The description is generated from the session's
-  cache TTL, so noeta's text must follow the TTL noeta actually uses.
+  cache TTL, so memex's text must follow the TTL memex actually uses.

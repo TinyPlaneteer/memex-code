@@ -19,7 +19,7 @@ from memex_code.core.events import ToolFinished
 from memex_code.core.extension import Ask, Extension, TaskView
 from memex_code.core.types import ToolResult, ToolUse
 from memex_code.host._acp_updates import finish_update
-from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.acp import MemexAcpAgent
 from memex_code.host.local import LocalApp
 from memex_code.plugins.fs import FileTools
 from memex_code.testing import ScriptedProvider, reply
@@ -56,7 +56,7 @@ async def run(tmp_path: Path, *replies: Any) -> Editor:
     agent = Agent(name="main", model="m", extensions=[FileTools(), AskChanges()])
     app = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                    env_for=lambda _s: LocalExecEnv(str(tmp_path)))
-    acp_agent = NoetaAcpAgent(app)
+    acp_agent = MemexAcpAgent(app)
     editor = Editor()
     acp_agent.on_connect(editor)
     await acp_agent.initialize(protocol_version=1)

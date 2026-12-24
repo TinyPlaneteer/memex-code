@@ -1,4 +1,4 @@
-"""What the ``noeta`` command hands the terminal UI on this machine: the
+"""What the ``memex`` command hands the terminal UI on this machine: the
 effort asked for, the first message, and in a project not yet trusted a way
 to trust it."""
 
@@ -35,7 +35,7 @@ def started(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     monkeypatch.setattr(home_dir, "HOME", home)
     monkeypatch.setattr(config, "managed_dir", lambda: tmp_path / "managed")
     monkeypatch.setenv("HOME", str(tmp_path / "user"))
-    monkeypatch.setenv("NOETA_MODEL", "claude-opus-5-5")
+    monkeypatch.setenv("MEMEX_MODEL", "claude-opus-5-5")
     project = tmp_path / "project"
     project.mkdir()
     monkeypatch.chdir(project)
@@ -50,8 +50,8 @@ def test_an_untrusted_project_is_trusted_through_the_front_end(started: dict[str
     cli.main(["--effort", "high"])
     start, app = started["start"], started["app"]
     assert start.task_config["effort"] == "high"
-    (Path(start.cwd) / ".noeta" / "agents").mkdir(parents=True)
-    stale = untrusted_notice(start.cwd, ".noeta/agents")
+    (Path(start.cwd) / ".memex" / "agents").mkdir(parents=True)
+    stale = untrusted_notice(start.cwd, ".memex/agents")
     app.notices = [stale, "something else"]
     start.trust()
     assert project_trusted(start.cwd) and app.reloaded == 1
@@ -82,7 +82,7 @@ def test_the_model_and_effort_picked_are_what_the_next_start_uses(
     start.save_effort("claude-opus-5-5", "high")
     assert start.effort_for("claude-opus-5-5") == "high"  # this session's next /model too
     start.save_model("claude-sonnet-5-5")
-    monkeypatch.delenv("NOETA_MODEL")
+    monkeypatch.delenv("MEMEX_MODEL")
     cli.main([])
     start = started["start"]
     assert (start.model, start.task_config.get("effort")) == ("claude-sonnet-5-5", None)

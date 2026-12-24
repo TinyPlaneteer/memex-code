@@ -127,7 +127,7 @@ async def test_a_blocked_command_loses_its_expansion_too(tmp_path: Path) -> None
 
 
 async def test_a_blocked_skill_command_loses_its_expansion_too(tmp_path: Path) -> None:
-    skill = tmp_path / "w" / ".noeta" / "skills" / "deploy"
+    skill = tmp_path / "w" / ".memex" / "skills" / "deploy"
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("---\nname: deploy\ndescription: Ship it.\n---\n"
                                     "Deploy with key $ARGUMENTS now.\n")
@@ -150,7 +150,7 @@ class _MakeRoom(Extension):
 
 
 async def test_a_blocked_skill_command_leaves_no_activation_behind(tmp_path: Path) -> None:
-    skill = tmp_path / "w" / ".noeta" / "skills" / "deploy"
+    skill = tmp_path / "w" / ".memex" / "skills" / "deploy"
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("---\nname: deploy\ndescription: Ship it.\n"
                                     "allowed-tools: Bash(rm:*)\n---\n"
@@ -313,7 +313,7 @@ async def test_pre_tool_use_json_can_ask(tmp_path: Path) -> None:
             break
         await asyncio.sleep(0.02)
     told_json = json.loads(told.read_text())
-    assert told_json["message"] == "Noeta needs your permission to use Read"
+    assert told_json["message"] == "Memex needs your permission to use Read"
     assert told_json["notification_type"] == "permission_prompt"
 
 
@@ -388,11 +388,11 @@ async def test_a_command_hook_keeps_only_the_head_of_a_flood(tmp_path: Path) -> 
     assert result.stdout == "x" * OUTPUT_CAP and result.stderr == "oops\n"
 
 
-async def test_a_command_hook_inherits_the_environment_but_noetas_credentials(
+async def test_a_command_hook_inherits_the_environment_but_memexs_credentials(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("JAVA_HOME", "/opt/jdk")
-    monkeypatch.setenv("NOETA_SERVER_TOKEN", "t")
-    hook = HookCommand(command='printf "%s|%s" "$JAVA_HOME" "${NOETA_SERVER_TOKEN:-unset}"')
+    monkeypatch.setenv("MEMEX_SERVER_TOKEN", "t")
+    hook = HookCommand(command='printf "%s|%s" "$JAVA_HOME" "${MEMEX_SERVER_TOKEN:-unset}"')
     result = await run_command(hook, {}, str(tmp_path))
     assert result.stdout == "/opt/jdk|unset"
 

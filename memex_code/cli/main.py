@@ -1,22 +1,22 @@
-"""The ``noeta`` command.
+"""The ``memex`` command.
 
-    noeta                      the terminal UI (the ``noeta-tui`` package, found through
+    memex                      the terminal UI (the ``memex-tui`` package, found through
                                the entry-point group ``memex_code.frontends``)
-    noeta -p "fix the test"    run one prompt in the current directory and print the answer;
+    memex -p "fix the test"    run one prompt in the current directory and print the answer;
                                Claude Code's headless flags and stream-json protocol
                                (``memex_code.cli.headless``)
-    noeta acp                  serve the Agent Client Protocol on stdio (editors);
-                               ``--server URL`` drives a ``noeta serve`` server's tasks
-    noeta worker               run tasks from the store until stopped (multi-machine)
-    noeta serve                the client API over HTTP (and workers, unless --no-worker)
-    noeta service ...          run noeta serve as this user's service (install, status, logs …)
-    noeta update               upgrade noeta in place, keeping its extras
-    noeta plugin ...           install (pinned), list and remove plugins
-    noeta mcp ...              add, list, remove and sign in to MCP servers
+    memex acp                  serve the Agent Client Protocol on stdio (editors);
+                               ``--server URL`` drives a ``memex serve`` server's tasks
+    memex worker               run tasks from the store until stopped (multi-machine)
+    memex serve                the client API over HTTP (and workers, unless --no-worker)
+    memex service ...          run memex serve as this user's service (install, status, logs …)
+    memex update               upgrade memex in place, keeping its extras
+    memex plugin ...           install (pinned), list and remove plugins
+    memex mcp ...              add, list, remove and sign in to MCP servers
 
 Model and provider come from ``--model`` / ``--provider`` or the environment
 (``MEMEX_MODEL``, ``MEMEX_PROVIDER``, ``MEMEX_BASE_URL``, ``MEMEX_API_KEY``)
-or ``~/.noeta/config.toml``.
+or ``~/.memex/config.toml``.
 """
 
 from __future__ import annotations
@@ -60,18 +60,18 @@ EXTRA_MODULES = {
     "keyring": "keyring", "py_mini_racer": "workflow",
 }
 #: The built-in plugins that need an extra's module to do their work: plugin
-#: name -> that module (``noeta plugins`` names the extra when it is missing).
+#: name -> that module (``memex plugins`` names the extra when it is missing).
 PLUGIN_MODULES = {"workflow": "py_mini_racer"}
 
 
-def _noeta(*extras: str) -> str:
-    """noeta's install requirement with ``extras``."""
+def _memex(*extras: str) -> str:
+    """memex's install requirement with ``extras``."""
     named = ",".join(dict.fromkeys(extras))
     return f"memex-code[{named}]" if named else "memex-code"
 
 
 def _uv_reinstall(*extras: str, with_: str = "") -> str:
-    return f"uv tool install --reinstall{with_} '{_noeta(*README_EXTRAS, *extras)}'"
+    return f"uv tool install --reinstall{with_} '{_memex(*README_EXTRAS, *extras)}'"
 
 
 def _pip(requirement: str) -> str:
@@ -86,7 +86,7 @@ def _common(ap: argparse.ArgumentParser) -> None:
                     help="the starting permission mode (default: bypassPermissions)")
     ap.add_argument("--provider", choices=("anthropic", "openai_compat", "openai_responses"))
     ap.add_argument("--base-url")
-    ap.add_argument("--store", help="sqlite:///path or postgres://... (default ~/.noeta/tasks.db)")
+    ap.add_argument("--store", help="sqlite:///path or postgres://... (default ~/.memex/tasks.db)")
     ap.add_argument("--cwd", default=None,
                     help="working directory (default: current); with --server, a directory "
                          "on the server (default: the server's own)")
@@ -96,7 +96,7 @@ def _common(ap: argparse.ArgumentParser) -> None:
 
 
 def _serve_arguments(sv: argparse.ArgumentParser) -> None:
-    """``noeta serve``'s flags (also ``noeta service install``'s)."""
+    """``memex serve``'s flags (also ``memex service install``'s)."""
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=8642)
     sv.add_argument("--no-worker", action="store_true", help="API only; workers run elsewhere")
@@ -119,23 +119,23 @@ def _serve_arguments(sv: argparse.ArgumentParser) -> None:
                          "loopback address without --allow-host or --allow-origin)")
     sv.add_argument("--web", metavar="DIR",
                     help="serve this directory's files (the built web app, web/dist) at the "
-                         "server's other paths (default: the web app noeta was built with, "
+                         "server's other paths (default: the web app memex was built with, "
                          "if any)")
 
 
 def _parser() -> argparse.ArgumentParser:
-    """The subcommands (``noeta acp`` …)."""
+    """The subcommands (``memex acp`` …)."""
     ap = argparse.ArgumentParser(prog="memex", description="Durable AI agents.")
     _common(ap)
     sub = ap.add_subparsers(dest="command")
     ac = sub.add_parser("acp", help="serve the Agent Client Protocol on stdio")
     ac.add_argument("--server", metavar="URL",
-                    help="drive the tasks of a noeta server (token: MEMEX_SERVER_TOKEN, else "
-                         "~/.noeta/server-token) "
+                    help="drive the tasks of a memex server (token: MEMEX_SERVER_TOKEN, else "
+                         "~/.memex/server-token) "
                          "instead of running them here")
     # The top-level --cwd and --model, also taken after "acp" (the later wins).
-    ac.add_argument("--cwd", default=argparse.SUPPRESS, help="as noeta --cwd")
-    ac.add_argument("--model", default=argparse.SUPPRESS, help="as noeta --model")
+    ac.add_argument("--cwd", default=argparse.SUPPRESS, help="as memex --cwd")
+    ac.add_argument("--model", default=argparse.SUPPRESS, help="as memex --model")
     w = sub.add_parser("worker", help="run tasks from the store until stopped")
     w.add_argument("--queue", action="append", default=None)
     w.add_argument("--concurrency", type=int, default=8)
@@ -174,8 +174,8 @@ def _front_parser() -> argparse.ArgumentParser:
     ap.add_argument("-r", "--resume", nargs="?", const="", default=None,
                     help="resume a task (id; the TUI offers a list without one)")
     ap.add_argument("--server", metavar="URL",
-                    help="TUI: drive the tasks of a noeta server (token: MEMEX_SERVER_TOKEN, "
-                         "else ~/.noeta/server-token)")
+                    help="TUI: drive the tasks of a memex server (token: MEMEX_SERVER_TOKEN, "
+                         "else ~/.memex/server-token)")
     add_arguments(ap)
     return ap
 
@@ -221,16 +221,16 @@ def _plugins(cwd: str) -> None:
         print(notice, file=sys.stderr)
 
 
-QUICKSTART_URL = "https://initxy.github.io/noeta/start/quickstart"
+QUICKSTART_URL = "https://initxy.github.io/memex/start/quickstart"
 #: What a start with no model says: a model and a key for its provider.
 NO_MODEL = (
-    "memex: no model configured. noeta needs a model and an API key for its provider:\n"
+    "memex: no model configured. memex needs a model and an API key for its provider:\n"
     "  Anthropic:\n"
     "    export MEMEX_MODEL=sonnet ANTHROPIC_API_KEY=sk-ant-...\n"
     "  an OpenAI-compatible API (DeepSeek here):\n"
     "    export MEMEX_PROVIDER=openai_compat MEMEX_BASE_URL=https://api.deepseek.com/v1\n"
     "    export MEMEX_MODEL=deepseek-flash MEMEX_API_KEY=sk-...\n"
-    "Flags (--model, --provider, --base-url) and ~/.noeta/config.toml work too. "
+    "Flags (--model, --provider, --base-url) and ~/.memex/config.toml work too. "
     f"Quickstart: {QUICKSTART_URL}")
 
 
@@ -260,7 +260,7 @@ def _task_defaults(s: Settings, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _check_serve(args: argparse.Namespace) -> None:
-    """Exit when ``noeta serve``'s flags contradict each other."""
+    """Exit when ``memex serve``'s flags contradict each other."""
     from memex_code.host.http import LOOPBACK_HOSTS
     if args.no_token and args.host not in LOOPBACK_HOSTS:
         sys.exit("memex: --no-token serves only a loopback address")
@@ -310,7 +310,7 @@ def _local_app(args: argparse.Namespace, cwd: str) -> tuple[Any, Settings, Any]:
     return app, s, hooks["callbacks"]
 
 
-#: How long ``noeta serve`` waits on this machine's names (DNS) before it
+#: How long ``memex serve`` waits on this machine's names (DNS) before it
 #: answers only its addresses and hostname.
 MACHINE_NAMES_SECONDS = 5.0
 
@@ -350,7 +350,7 @@ async def _serve(s: Settings, args: argparse.Namespace, cwd: str) -> None:
     server = None if args.no_token else serve_token()
     if server is not None and server.made:
         print(f"memex: made a new bearer token, kept in {HOME / 'server-token'} (owner "
-              "only; noeta --server and noeta acp --server on this machine read it)",
+              "only; memex --server and memex acp --server on this machine read it)",
               file=sys.stderr)
     machine = await _machine_names(host)
     # The plugin refuses bypassPermissions itself, whatever way it is asked.
@@ -397,7 +397,7 @@ async def _worker(s: Settings, queues: list[str], concurrency: int,
     start (``flags``: the command-line flags that gave it, named on stderr:
     a worker runs tasks others created, which keep their own config)."""
     kw: dict[str, Any] = {"lease_seconds": lease} if lease else {}
-    # As noeta serve: bypassPermissions refused in the plugin itself.
+    # As memex serve: bypassPermissions refused in the plugin itself.
     kw["permissions"] = {} if allow_bypass else {"disable_bypass_mode": True}
     if snapshot_every is not None:
         kw["snapshot_every"] = snapshot_every
@@ -458,10 +458,10 @@ def _install_hint(module: str) -> str:
     if extra is not None:
         return (f"; it needs the {extra} extra: {_uv_reinstall(extra)} (name every extra and"
                 " --with you use: a reinstall drops the rest; from a checkout, its path instead"
-                f" of the name), or {_pip(_noeta(extra))}")
+                f" of the name), or {_pip(_memex(extra))}")
     return (f"; install it next to memex: {_uv_reinstall(with_=f' --with {module}')} (name"
             " every extra and --with you use: a reinstall drops the rest; from a checkout, its"
-            f" path instead of the name), or pip install {module} in noeta's"
+            f" path instead of the name), or pip install {module} in memex's"
             " environment; the package's name may differ from the module's")
 
 
@@ -480,7 +480,7 @@ def main(argv: list[str] | None = None) -> None:
             sys.exit(crash_report.crash(exc, words))
         # A uv tool reinstall keeps only the extras it names.
         sys.exit(f"memex: this needs the {extra} extra, which is not installed: "
-                 f"{_pip(_noeta(extra))} (or, for a uv tool install, {_uv_reinstall(extra)}, "
+                 f"{_pip(_memex(extra))} (or, for a uv tool install, {_uv_reinstall(extra)}, "
                  "listing every extra you want: a reinstall drops the ones it does not name)")
     except Exception as exc:  # noqa: BLE001 - any other error: one line and a report
         sys.exit(crash_report.crash(exc, words))
@@ -558,8 +558,8 @@ def _front(argv: list[str]) -> None:
 
     args = _front_parser().parse_args(argv)
     if args.version:
-        from memex_code.host.stream_json import noeta_version
-        print(f"{noeta_version()} (Memex)")
+        from memex_code.host.stream_json import memex_version
+        print(f"{memex_version()} (Memex)")
         return
     cwd = os.path.abspath(args.cwd or os.getcwd())
     if args.permission_mode in MODE_ALIASES:
@@ -569,14 +569,14 @@ def _front(argv: list[str]) -> None:
     if headless.headless(args):
         if args.server:
             sys.exit("memex: -p runs its task here; --server attaches the terminal UI "
-                     "(or noeta acp --server) to a server")
+                     "(or memex acp --server) to a server")
         app, s, hook_callbacks = _local_app(args, cwd)
         sys.exit(asyncio.run(headless.run(app, s, args, cwd=cwd,
                                           hook_callbacks=hook_callbacks)))
     run = front_end("tui")
     from memex_code.cli.config import settings_rows
     from memex_code.host.app import FrontEndStart, LoggedWarnings
-    from memex_code.host.stream_json import noeta_version
+    from memex_code.host.stream_json import memex_version
 
     # The terminal UI's screen covers stderr: what is logged from here on
     # is shown in it instead.
@@ -586,7 +586,7 @@ def _front(argv: list[str]) -> None:
     common: dict[str, Any] = {"cwd": cwd, "resume": args.resume, "warnings": warnings,
                               "continue_last": args.continue_last,
                               "permission_mode": args.permission_mode, "prompt": args.prompt,
-                              "home": str(home_dir.HOME), "version": noeta_version()}
+                              "home": str(home_dir.HOME), "version": memex_version()}
     backend: Any
     if args.server:
         if local := headless.local_app_flags(args):

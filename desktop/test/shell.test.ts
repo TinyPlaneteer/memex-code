@@ -41,7 +41,7 @@ describe("menu", () => {
 
   it("puts Settings in the app menu on macOS", () => {
     const menu = menuTemplate("darwin", false, actions());
-    expect(menu[0].label).toBe("noeta");
+    expect(menu[0].label).toBe("memex");
     expect(items([menu[0]]).some((m) => m.label === "Settings…")).toBe(true);
     expect(items([menu[1]]).some((m) => m.label === "Settings…")).toBe(false);
   });
@@ -56,7 +56,7 @@ describe("links", () => {
     expect(linkTarget("http://127.0.0.1:5000/assets/x.js", app)).toBe("refuse");
   });
   it("opens other web links in the browser", () => {
-    expect(linkTarget("https://github.com/initxy/noeta", app)).toBe("browser");
+    expect(linkTarget("https://github.com/initxy/memex", app)).toBe("browser");
     expect(linkTarget("http://127.0.0.1:5001/", app)).toBe("browser");
   });
   it("refuses other schemes", () => {
@@ -75,8 +75,8 @@ describe("permissions and restarts", () => {
 
 describe("error page", () => {
   it("shows the install line and escapes the server's output", () => {
-    const html = errorPage("noeta is not installed", "not found", "uv tool install noeta", "<b>boom</b>");
-    expect(html).toContain('<pre class="command">uv tool install noeta</pre>');
+    const html = errorPage("memex is not installed", "not found", "uv tool install memex", "<b>boom</b>");
+    expect(html).toContain('<pre class="command">uv tool install memex</pre>');
     expect(html).toContain("&#60;b&#62;boom");
     expect(html).not.toContain("<b>boom");
   });
@@ -84,15 +84,15 @@ describe("error page", () => {
 
 describe("settings", () => {
   it("starts from defaults on a missing or broken file", () => {
-    const dir = mkdtempSync(join(tmpdir(), "noeta-desktop-settings-"));
-    expect(loadSettings(join(dir, "none.json"))).toEqual({ noetaPath: undefined, project: undefined, window: DEFAULT_WINDOW });
+    const dir = mkdtempSync(join(tmpdir(), "memex-desktop-settings-"));
+    expect(loadSettings(join(dir, "none.json"))).toEqual({ memexPath: undefined, project: undefined, window: DEFAULT_WINDOW });
     expect(parseSettings("{nope").window).toEqual(DEFAULT_WINDOW);
   });
 
   it("round-trips and drops bad fields", () => {
-    const dir = mkdtempSync(join(tmpdir(), "noeta-desktop-settings-"));
+    const dir = mkdtempSync(join(tmpdir(), "memex-desktop-settings-"));
     const path = join(dir, "sub", "settings.json");
-    const s = { noetaPath: "/x/noeta", project: "/p", window: { x: 10, y: 20, width: 900, height: 700, maximized: true } };
+    const s = { memexPath: "/x/memex", project: "/p", window: { x: 10, y: 20, width: 900, height: 700, maximized: true } };
     saveSettings(path, s);
     expect(loadSettings(path)).toEqual(s);
     writeFileSync(path, JSON.stringify({ project: 3, window: { width: 10, height: "x" } }));
@@ -102,11 +102,11 @@ describe("settings", () => {
   });
 
   it("reads an older app's file, its allowed folders (`roots`) dropped on the next save", () => {
-    const dir = mkdtempSync(join(tmpdir(), "noeta-desktop-settings-"));
+    const dir = mkdtempSync(join(tmpdir(), "memex-desktop-settings-"));
     const path = join(dir, "settings.json");
     writeFileSync(path, JSON.stringify({ project: "/p", roots: ["/srv/a", "/p"] }));
     const got = loadSettings(path);
-    expect(got).toEqual({ noetaPath: undefined, project: "/p", window: DEFAULT_WINDOW });
+    expect(got).toEqual({ memexPath: undefined, project: "/p", window: DEFAULT_WINDOW });
     saveSettings(path, got);
     expect(readFileSync(path, "utf-8")).not.toContain("roots");
   });

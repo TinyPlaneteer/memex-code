@@ -1,11 +1,11 @@
-"""Where noeta's model-visible texts repeat a run of Claude Code's text: an
+"""Where memex's model-visible texts repeat a run of Claude Code's text: an
 advisory report, never a failure (ADR-020 allows Claude Code's wording where
 it serves parity).
 
     python -m scripts.parity.own_words          # report (make parity); always exits 0
 
 The check reads Claude Code's recordings from outside the repository:
-``$NOETA_PARITY_RECORDINGS`` (default ``~/cc-recordings``), one directory per
+``$MEMEX_PARITY_RECORDINGS`` (default ``~/cc-recordings``), one directory per
 recording named after the Claude Code version under ``parity/`` (``2.1.312``,
 and re-recordings such as ``2.1.312-r2``), each ``<session>/*.json``. With no
 recordings there (CI, a fresh clone) it skips with a one-line notice. Nothing
@@ -19,7 +19,7 @@ results) it takes, in memory, a 5-byte BLAKE2b digest of each :data:`WINDOW`-
 character window starting at every :data:`STRIDE`-th character, whitespace
 collapsed.
 
-It then reads every text in ``noeta/`` the model can see — string literals
+It then reads every text in ``memex/`` the model can see — string literals
 of the Python modules (docstrings and comments left out) and the ``.md`` /
 ``.js`` resources — collapses whitespace the same way, and reports each of
 its windows found in the index. A run of :data:`SHARED` or more characters in
@@ -50,7 +50,7 @@ SHARED = 45
 WINDOW, STRIDE = 43, 3
 DIGEST = 5
 #: Where Claude Code's recordings live, outside the repository.
-RECORDINGS_ENV = "NOETA_PARITY_RECORDINGS"
+RECORDINGS_ENV = "MEMEX_PARITY_RECORDINGS"
 ALLOWED = ROOT / "parity" / "own-words-allowed.txt"
 #: Tool results longer than this are file contents or command output, not
 #: Claude Code's wording.
@@ -141,7 +141,7 @@ def load_index(paths: Iterable[Path]) -> set[bytes]:
     return {raw[i:i + DIGEST] for i in range(0, len(raw), DIGEST)}
 
 
-# ---------------------------------------------------------------- noeta's texts
+# ---------------------------------------------------------------- memex's texts
 
 
 def _docstrings(tree: ast.AST) -> set[int]:
@@ -171,7 +171,7 @@ def python_texts(path: Path) -> Iterator[tuple[int, str]]:
             yield node.lineno, node.value
 
 
-def noeta_texts(root: Path = ROOT / "memex_code") -> Iterator[tuple[str, int, str]]:
+def memex_texts(root: Path = ROOT / "memex_code") -> Iterator[tuple[str, int, str]]:
     """``(file, line, text)`` for every text in ``root`` the model may see."""
     for path in sorted(root.rglob("*")):
         rel = str(path.relative_to(ROOT))
@@ -211,7 +211,7 @@ def matches(text: str, indexed: set[bytes], allow: list[str]) -> list[tuple[int,
 def check(indexed: set[bytes], root: Path = ROOT / "memex_code") -> list[str]:
     allow = allowed()
     problems = []
-    for rel, line, text in noeta_texts(root):
+    for rel, line, text in memex_texts(root):
         if len(text) < WINDOW:
             continue
         for offset, snippet in matches(text, indexed, allow):

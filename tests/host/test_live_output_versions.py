@@ -32,7 +32,7 @@ async def test_a_remote_watch_skips_a_delta_kind_it_does_not_know() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, text=body, headers={"content-type": "text/event-stream"})
 
-    client = RemoteClient("http://noeta", transport=httpx.MockTransport(handler))
+    client = RemoteClient("http://memex", transport=httpx.MockTransport(handler))
     seen: list[Delta] = []
     client.on_delta = lambda _t, d: seen.append(d)
     events = [r async for r in client.watch("t1")]

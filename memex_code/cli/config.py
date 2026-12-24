@@ -1,6 +1,6 @@
-"""Settings for the ``noeta`` command and other ready-made front ends: which
+"""Settings for the ``memex`` command and other ready-made front ends: which
 model, which provider, where tasks are stored, and how the plugins are set.
-Read from ``~/.noeta/config.toml``, then the settings files (``model``,
+Read from ``~/.memex/config.toml``, then the settings files (``model``,
 the effort), then the environment; explicit arguments win. The plugin part of ``config.toml``::
 
     [plugins.shell]            # arguments of a plugin, by its name
@@ -15,7 +15,7 @@ the effort), then the environment; explicit arguments win. The plugin part of ``
     [agents."*"]               # every agent
     add_plugins = []
 
-    [channels.chat_bridge]     # a channel's arguments; run by `noeta worker` / `noeta serve`
+    [channels.chat_bridge]     # a channel's arguments; run by `memex worker` / `memex serve`
     token = "{env:CHAT_TOKEN}"
 
 More providers than the default one (``model`` / ``provider`` / ``base_url`` /
@@ -108,7 +108,7 @@ _KEY_ENV: dict[str, str | None] = {
 
 
 class ConfigError(ValueError):
-    """A setting noeta cannot use; the message names where it is set."""
+    """A setting memex cannot use; the message names where it is set."""
 
 
 class MissingAPIKey(ConfigError):
@@ -147,7 +147,7 @@ def _adapter(family: str, base_url: str | None, api_key: str | None,
         return registry.provider(family, base_url=base_url, api_key=api_key, **kw)
     except registry.UnknownName:
         known = ", ".join(registry.available(registry.PROVIDERS))
-        raise ConfigError(f"there is no provider {family!r} (NOETA_PROVIDER, --provider or "
+        raise ConfigError(f"there is no provider {family!r} (MEMEX_PROVIDER, --provider or "
                           f"provider in {home_dir.HOME / 'config.toml'}); one of: {known}") \
             from None
     except TypeError as exc:
@@ -179,7 +179,7 @@ class Settings:
     effort: str | None = None
     #: The settings files' effort of each model (``/effort`` saves one).
     model_efforts: dict[str, str] = field(default_factory=dict)
-    #: ``effort`` is ``--effort``'s or ``NOETA_EFFORT``'s: it outranks
+    #: ``effort`` is ``--effort``'s or ``MEMEX_EFFORT``'s: it outranks
     #: ``model_efforts``.
     effort_given: bool = False
     #: A JSON file of extra models: ``{"models": [{"id", "context_window",
@@ -240,7 +240,7 @@ class Settings:
 
     def _other_vendor_hint(self) -> str:
         """For a model that does not look like Claude on the default
-        ``anthropic`` provider: how to point noeta at the endpoint that
+        ``anthropic`` provider: how to point memex at the endpoint that
         serves it."""
         real = models.resolve_alias(self.model)
         if self.provider != "anthropic" or not real or "claude" in real.lower() \
@@ -325,7 +325,7 @@ def file_settings(cwd: str | None, *, sources: Collection[str] | None = None,
     (:mod:`memex_code.cli.settings_files`), the project's once it is trusted;
     ``sources`` and ``flag`` are ``--setting-sources`` and ``--settings``."""
     trusted = bool(cwd) and project_trusted(str(cwd))
-    layers = settings_layers(cwd, noeta_home=home_dir.HOME, trusted=trusted, managed=managed_dir(),
+    layers = settings_layers(cwd, memex_home=home_dir.HOME, trusted=trusted, managed=managed_dir(),
                              sources=sources, flag=flag)
     return load_file_settings([p for p, _ in layers], [k for _, k in layers])
 
@@ -349,14 +349,14 @@ def load_settings(*, cwd: str | None = None, sources: Collection[str] | None = N
             log.warning("%s: unknown top-level keys %s; ignored", path, unknown)
         _check_request_limit(data.get("max_request_bytes"), str(path))
     env = {
-        "model": env_get("NOETA_MODEL"),
-        "provider": env_get("NOETA_PROVIDER"),
-        "base_url": env_get("NOETA_BASE_URL"),
-        "api_key": env_get("NOETA_API_KEY"),
-        "store": env_get("NOETA_STORE"),
-        "effort": env_get("NOETA_EFFORT"),
-        "models_file": env_get("NOETA_MODELS_FILE"),
-        "reasoning_continuation": env_get("NOETA_REASONING_CONTINUATION"),
+        "model": env_get("MEMEX_MODEL"),
+        "provider": env_get("MEMEX_PROVIDER"),
+        "base_url": env_get("MEMEX_BASE_URL"),
+        "api_key": env_get("MEMEX_API_KEY"),
+        "store": env_get("MEMEX_STORE"),
+        "effort": env_get("MEMEX_EFFORT"),
+        "models_file": env_get("MEMEX_MODELS_FILE"),
+        "reasoning_continuation": env_get("MEMEX_REASONING_CONTINUATION"),
     }
     # What the settings files say (``/model`` and ``/effort`` save there)
     # outranks config.toml; the environment and the arguments outrank both.
@@ -374,7 +374,7 @@ def load_settings(*, cwd: str | None = None, sources: Collection[str] | None = N
     data["channels"] = _plugin_tables(data.get("channels", {}), "channels")
     data["add_plugins"] = _agent_tables(data.pop("agents", {}))
     data["providers"] = _provider_tables(data.get("providers", {}))
-    # The secrets this config hands to noeta's plugins, channels and
+    # The secrets this config hands to memex's plugins, channels and
     # providers are its own.
     withhold_env_refs([data["plugins"], data["channels"], data["add_plugins"],
                        data["providers"], data.get("api_key"), data.get("extra_headers")])
@@ -410,7 +410,7 @@ def load_settings(*, cwd: str | None = None, sources: Collection[str] | None = N
 
 #: The top-level keys of ``config.toml``: the settings a file sets, and
 #: ``[agents.<name>]`` (read into ``add_plugins``). An unknown one warns
-#: rather than fails, so a key a newer or older noeta reads does not stop
+#: rather than fails, so a key a newer or older memex reads does not stop
 #: this one from starting.
 _TOP_LEVEL_KEYS = frozenset(Settings.__dataclass_fields__) - {
     "add_plugins", "model_providers", "model_efforts", "effort_given"} | {"agents"}
@@ -492,7 +492,7 @@ def _permission_arguments(found: FileSettings) -> dict[str, Any]:
         try:
             plugin(mode=args["mode"])
         except ValueError:
-            log.warning("settings: permission mode %r is not one noeta has; ignored",
+            log.warning("settings: permission mode %r is not one memex has; ignored",
                         args.pop("mode"))
     return args
 
@@ -569,15 +569,15 @@ def _shipped(name: str) -> bool:
 
 
 def load_plugin_files(cwd: str | None, plugin_dirs: Sequence[str | Path] = ()) -> list[str]:
-    """Load the plugin files of ``~/.noeta/plugins``, for a trusted project
-    ``<cwd>/.noeta/plugins``, then ``plugin_dirs`` (``--plugin-dir``: plugin
+    """Load the plugin files of ``~/.memex/plugins``, for a trusted project
+    ``<cwd>/.memex/plugins``, then ``plugin_dirs`` (``--plugin-dir``: plugin
     files, plugin directories or directories of them, for this process only).
     Returns notices for the person: a project's plugin directory left alone
     because it is not trusted."""
     dirs = [home_dir.HOME / "plugins"]
-    notice = untrusted_notice(cwd, ".noeta/plugins")
-    if cwd and notice is None and (Path(cwd).expanduser() / ".noeta" / "plugins").is_dir():
-        dirs.append(Path(cwd).expanduser().resolve() / ".noeta" / "plugins")
+    notice = untrusted_notice(cwd, ".memex/plugins")
+    if cwd and notice is None and (Path(cwd).expanduser() / ".memex" / "plugins").is_dir():
+        dirs.append(Path(cwd).expanduser().resolve() / ".memex" / "plugins")
     registry.load_plugin_files(dirs, admit=plugin_policy(managed_dir()).admits,
                                given=[Path(d).expanduser().resolve() for d in plugin_dirs])
     return [notice] if notice else []
@@ -607,7 +607,7 @@ def _permission_settings(found: FileSettings, cwd: str | None,
 def _base_plugin_settings(found: FileSettings, cwd: str | None,
                           permissions: Mapping[str, Any] | None, *,
                           project: bool) -> dict[str, PluginSetting]:
-    """The built-in plugins' settings from noeta's places and the settings
+    """The built-in plugins' settings from memex's places and the settings
     files; ``project``: the project's MCP servers may load."""
     setting_files = [str(f) for f in found.files]
     permission_args = _permission_settings(found, cwd, permissions)
@@ -651,12 +651,12 @@ def environment_arguments(found: FileSettings) -> dict[str, Any]:
 
 
 #: The skill listing's budget in characters for every task (Claude Code's
-#: ``SLASH_COMMAND_TOOL_CHAR_BUDGET``, under noeta's name).
-SKILL_BUDGET_ENV = "NOETA_SLASH_COMMAND_TOOL_CHAR_BUDGET"
+#: ``SLASH_COMMAND_TOOL_CHAR_BUDGET``, under memex's name).
+SKILL_BUDGET_ENV = "MEMEX_SLASH_COMMAND_TOOL_CHAR_BUDGET"
 
 
 def _skills_settings(found: FileSettings, additional: Sequence[str]) -> dict[str, Any]:
-    """The skills plugin's arguments: the user's places (``~/.noeta/skills``
+    """The skills plugin's arguments: the user's places (``~/.memex/skills``
     and ``commands``, ``~/.agents/skills``), the managed directory's, the
     additional directories, and the listing settings."""
     out: dict[str, Any] = {"trusted": project_trusted,
@@ -707,14 +707,14 @@ def from_settings(settings: Settings, *, cwd: str | None = None,
                   plugin_dirs: Sequence[str | Path] = (),
                   **runtime_kw: Any) -> LocalApp:
     """The default agents on the configured store, model and provider, with
-    the user's plugin files (``~/.noeta/plugins``, and a trusted project's
-    ``<cwd>/.noeta/plugins``), memory (``~/.noeta/projects/<workspace>/memory``), prompt
-    overrides (``~/.noeta/prompts``), the settings files (env, model,
+    the user's plugin files (``~/.memex/plugins``, and a trusted project's
+    ``<cwd>/.memex/plugins``), memory (``~/.memex/projects/<workspace>/memory``), prompt
+    overrides (``~/.memex/prompts``), the settings files (env, model,
     permissions, hooks, MCP consent; :mod:`memex_code.cli.settings_files`) and
-    instruction files (``~/.noeta/NOETA.md`` and ``rules/``, the managed
-    ones), the ``~/.noeta/skills`` skills, the ``.noeta/mcp.json`` servers the
-    settings consent to, agent files (``~/.noeta/agents``, then
-    ``<cwd>/.noeta/agents``; a later file wins a name) and the plugin
+    instruction files (``~/.memex/MEMEX.md`` and ``rules/``, the managed
+    ones), the ``~/.memex/skills`` skills, the ``.memex/mcp.json`` servers the
+    settings consent to, agent files (``~/.memex/agents``, then
+    ``<cwd>/.memex/agents``; a later file wins a name) and the plugin
     settings of ``config.toml``; ``plugins`` (the front end's own) goes over
     those. ``permissions``: the permissions plugin's arguments from the
     command line (``--allowedTools`` …); rule lists and directories are added
@@ -726,8 +726,8 @@ def from_settings(settings: Settings, *, cwd: str | None = None,
     channels ``config.toml`` enables. ``setting_sources`` / ``flag_settings``
     (``--setting-sources`` / ``--settings``) choose the settings layers
     (:func:`file_settings`); a left-out ``user`` source also skips
-    ``~/.noeta/agents``, a left-out ``project`` source the project's agents
-    and its ``.noeta/mcp.json``. ``agent_files`` (``--agents``) come last
+    ``~/.memex/agents``, a left-out ``project`` source the project's agents
+    and its ``.memex/mcp.json``. ``agent_files`` (``--agents``) come last
     and win a name. ``plugin_dirs`` (``--plugin-dir``) are plugin places for
     this process only, read after the others."""
     from memex_code.agents import default_agents
@@ -739,7 +739,7 @@ def from_settings(settings: Settings, *, cwd: str | None = None,
     home_dir.ensure_home()
     notices = home_dir.loose_permissions(settings.store_url)
     notices += load_plugin_files(cwd, plugin_dirs)
-    notices += [n for sub in PROJECT_GATED_DIRS if sub != ".noeta/plugins"
+    notices += [n for sub in PROJECT_GATED_DIRS if sub != ".memex/plugins"
                 if (n := untrusted_notice(cwd, sub)) is not None]
     found = file_settings(cwd, sources=setting_sources, flag=flag_settings)
     apply_env(found)
@@ -803,9 +803,9 @@ def from_settings(settings: Settings, *, cwd: str | None = None,
         if source("user"):
             own += read_agent_dir(home_dir.HOME / "agents")
         if cwd and project_trusted(cwd) and source("project"):
-            own += read_agent_dir(Path(cwd) / ".noeta" / "agents")
+            own += read_agent_dir(Path(cwd) / ".memex" / "agents")
         own += agent_files
-        # Secrets noeta's own agent files hand to plugins are noeta's too.
+        # Secrets memex's own agent files hand to plugins are memex's too.
         withhold_env_refs([f.plugins for f in own])
         files += own
         from_plugins, plugin_notices = plugin_settings(claude)
@@ -815,7 +815,7 @@ def from_settings(settings: Settings, *, cwd: str | None = None,
         table.update({name: False for name in registry.available(registry.PLUGINS)
                       if not policy.admits(name, shipped=_shipped(name))})
         missing = _missing_plugin_notices(settings.plugins, add_plugins)
-        # A plugin that left noeta is a notice, not a start that fails.
+        # A plugin that left memex is a notice, not a start that fails.
         add = {agent: tuple(e for e in entries if e[0] not in MOVED_OUT
                             or e[0] in registry.available(registry.PLUGINS))
                for agent, entries in add_plugins.items()}
@@ -880,7 +880,7 @@ def from_settings(settings: Settings, *, cwd: str | None = None,
         app.main_agent = named.name if named is not None else "main"
         if wanted and named is None:
             notice = (f"agent {wanted!r} (from the settings of "
-                      f"{plugin_agent.get('source') if not found.agent else 'noeta'}) "
+                      f"{plugin_agent.get('source') if not found.agent else 'memex'}) "
                       "is not an agent here; main is used")
             if notice not in notices:
                 notices.append(notice)
@@ -922,7 +922,7 @@ def restart_needed(start: FileSettings, now: FileSettings) -> list[str]:
                if getattr(start, name) != getattr(now, name)]
     if not changed:
         return []
-    return [f"the settings files' {', '.join(changed)} changed: restart noeta to apply "
+    return [f"the settings files' {', '.join(changed)} changed: restart memex to apply "
             f"{'it' if len(changed) == 1 else 'them'}"]
 
 
@@ -973,7 +973,7 @@ def _unjoined_notices(agents: Sequence[Agent],
 def _missing_plugin_notices(tables: Mapping[str, Mapping[str, Any]],
                             add: Mapping[str, Sequence[PluginEntry]]) -> list[str]:
     """One notice per ``[plugins.<name>]`` table (not switched off) and per
-    ``add_plugins`` entry of a plugin that left noeta, naming a plugin not
+    ``add_plugins`` entry of a plugin that left memex, naming a plugin not
     installed here, with how to get it."""
     have = set(registry.available(registry.PLUGINS))
     out = [f"config.toml [plugins.{name}]: {missing_plugin_line(name)}"
@@ -1004,13 +1004,13 @@ def make_channels(tables: Mapping[str, Mapping[str, Any]]) -> list[Channel]:
 
 def claude_plugins(cwd: str | None, plugin_dirs: Sequence[str | Path] = ()
                    ) -> tuple[list[ClaudePlugin], list[str]]:
-    """The Claude Code plugin directories of ``~/.noeta/plugins``, for a
-    trusted project ``<cwd>/.noeta/plugins``, and ``plugin_dirs`` (each one
+    """The Claude Code plugin directories of ``~/.memex/plugins``, for a
+    trusted project ``<cwd>/.memex/plugins``, and ``plugin_dirs`` (each one
     such directory or a directory of them; :mod:`memex_code.cli.claude_plugins`),
     with notices for the person."""
     places = [(home_dir.HOME / "plugins", False)]
     if cwd and project_trusted(cwd):
-        places.append((Path(cwd).expanduser().resolve() / ".noeta" / "plugins", True))
+        places.append((Path(cwd).expanduser().resolve() / ".memex" / "plugins", True))
     data_home = home_dir.HOME / "plugin-data"
     found = find_claude_plugins(places, data_home)
     for given in (Path(d).expanduser().resolve() for d in plugin_dirs):

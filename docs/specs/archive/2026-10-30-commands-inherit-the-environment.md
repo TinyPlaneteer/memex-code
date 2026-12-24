@@ -8,23 +8,23 @@ branch: bench-env
 
 ## Goal
 
-A command noeta starts on this machine (`Bash`, a background job, a command hook, a stdio MCP
-server, an MCP `headersHelper`) inherits noeta's own environment, as Claude Code's do, minus
-noeta's own credentials. Second: a `-p` run whose result takes a while to put together still
+A command memex starts on this machine (`Bash`, a background job, a command hook, a stdio MCP
+server, an MCP `headersHelper`) inherits memex's own environment, as Claude Code's do, minus
+memex's own credentials. Second: a `-p` run whose result takes a while to put together still
 reports it and exits 0.
 
 ## Non-goals
 
 - Claude Code's session markers (`CLAUDECODE=1`, `CLAUDE_CODE_SESSION_ID`, `CLAUDE_PID`,
-  `AI_AGENT`, `CLAUDE_EFFORT`): no need for a noeta equivalent (owner, 2026-10-30).
+  `AI_AGENT`, `CLAUDE_EFFORT`): no need for a memex equivalent (owner, 2026-10-30).
 - Claude Code's opt-in `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` (on by default only in GitHub Actions):
-  noeta's sandbox `credentials.envVars` already unsets named variables for sandboxed commands.
+  memex's sandbox `credentials.envVars` already unsets named variables for sandboxed commands.
 - `ContainerExecEnv`: a command there runs with the image's environment (`docker exec`), never
   the host's; unchanged.
 
 ## Context
 
-SWE-rebench run (DeepSeek V4.1, noeta @54121930 vs Claude Code 2.1.312): `scrub_env` passed only
+SWE-rebench run (DeepSeek V4.1, memex @54121930 vs Claude Code 2.1.312): `scrub_env` passed only
 an allowlist (`PATH`, `HOME`, `LANG`, `LC_ALL`, `TERM`, `TMPDIR`, `PYTHONHASHSEED`, `PYTHONPATH`,
 `VIRTUAL_ENV`), so image variables (`CARGO_HOME`, `RUSTUP_HOME`, `JAVA_HOME`, `GOPATH`, …) never
 reached commands. gleam-5797: `cargo test` failed with "rustup could not choose a version of
@@ -52,37 +52,37 @@ What the others do (read from their code, 2026-10-30):
 ## Decisions
 
 - **Base environment.** Others: Claude Code and pi pass the whole process environment; DeepSeek
-  Harness passes it minus credential-shaped names. noeta: the whole environment minus noeta's
+  Harness passes it minus credential-shaped names. memex: the whole environment minus memex's
   own credentials (`toolkit/local_env.OWN_SECRETS`). Why: toolchains and project settings live
   in the environment (the bench failures); a name-pattern scrub would also drop `GITHUB_TOKEN`,
   `NPM_TOKEN` and the like, which the person's own commands rely on and Claude Code passes.
-- **What noeta withholds.** Others: Claude Code withholds only its own credential channels
-  (OAuth/session tokens), not `ANTHROPIC_API_KEY`. noeta: `NOETA_API_KEY`, `NOETA_STORE`,
-  `NOETA_SERVER_TOKEN`, `NOETA_MCP_CLIENT_SECRET`, `NOETA_WEB_SEARCH_API_KEY` — the variables
-  only noeta reads. Provider variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) pass, as in Claude
-  Code. Why: `NOETA_STORE` on a worker opens every task of the shared store to a command (a
-  multi-machine risk Claude Code does not have); the rest are noeta's credentials, which a
+- **What memex withholds.** Others: Claude Code withholds only its own credential channels
+  (OAuth/session tokens), not `ANTHROPIC_API_KEY`. memex: `MEMEX_API_KEY`, `MEMEX_STORE`,
+  `MEMEX_SERVER_TOKEN`, `MEMEX_MCP_CLIENT_SECRET`, `MEMEX_WEB_SEARCH_API_KEY` — the variables
+  only memex reads. Provider variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) pass, as in Claude
+  Code. Why: `MEMEX_STORE` on a worker opens every task of the shared store to a command (a
+  multi-machine risk Claude Code does not have); the rest are memex's credentials, which a
   project never needs. A host that wants a provider key out of commands sets it through
-  `NOETA_API_KEY` / the config file. `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` pass even when
-  noeta falls back to one as its own key, as Claude Code passes `ANTHROPIC_API_KEY`.
-- **Secrets noeta's config hands to its plugins and channels** (review, 2026-10-30). Others:
+  `MEMEX_API_KEY` / the config file. `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` pass even when
+  memex falls back to one as its own key, as Claude Code passes `ANTHROPIC_API_KEY`.
+- **Secrets memex's config hands to its plugins and channels** (review, 2026-10-30). Others:
   Claude Code has no such config; its plugins' own hook and MCP `{env:}` references pass.
-  noeta: every variable an `{env:NAME}` names in `config.toml`'s `[plugins.*]`,
-  `[channels.*]` and `[agents.*]` tables (read in `load_settings`) and in noeta's own agent
-  files (`~/.noeta/agents`, a trusted project's `.noeta/agents`, `--agents`; read when the
+  memex: every variable an `{env:NAME}` names in `config.toml`'s `[plugins.*]`,
+  `[channels.*]` and `[agents.*]` tables (read in `load_settings`) and in memex's own agent
+  files (`~/.memex/agents`, a trusted project's `.memex/agents`, `--agents`; read when the
   agents are made) is withheld too (`local_env.withhold_env_refs`); a Claude Code plugin's
-  bundled hook / MCP references still pass, as in Claude Code. Why: these are noeta's own
+  bundled hook / MCP references still pass, as in Claude Code. Why: these are memex's own
   credentials — a chat channel's shared secret (`CHAT_HOOK_TOKEN`) in a command's environment
   lets an injected command forge the chat app's requests, approvals among them.
 - **libpq's credentials when the store is Postgres** (review, 2026-10-30). Others: no shared
-  store. noeta: `PGPASSWORD`, `PGPASSFILE`, `PGSERVICE`, `PGSERVICEFILE` withheld once a
+  store. memex: `PGPASSWORD`, `PGPASSFILE`, `PGSERVICE`, `PGSERVICEFILE` withheld once a
   `PostgresStore` is made in the process (`PGHOST`, `PGUSER`… pass); without a Postgres store
-  they pass, so the person's own `psql` keeps working. Why: libpq logs in to noeta's store with
-  them, the same exposure as `NOETA_STORE`.
+  they pass, so the person's own `psql` keeps working. Why: libpq logs in to memex's store with
+  them, the same exposure as `MEMEX_STORE`.
 - **No name-pattern filter on servers.** Others: Claude Code passes every other secret in its
   environment (cloud keys, `GITHUB_TOKEN`, `ANTHROPIC_API_KEY`) and offers an opt-in scrub;
   pi passes everything; DeepSeek Harness drops names matching `KEY|PASSWORD|SECRET|TOKEN`.
-  noeta: Claude Code's behaviour on a worker too — only `OWN_SECRETS` are withheld. Why: a
+  memex: Claude Code's behaviour on a worker too — only `OWN_SECRETS` are withheld. Why: a
   pattern drops variables the person's commands need (`GITHUB_TOKEN`, `NPM_TOKEN`,
   `HF_TOKEN`) and keeps secrets with other names, so it is neither safe nor compatible; an
   operator keeps a secret out with a clean worker environment, the reliable way (sandbox
@@ -90,7 +90,7 @@ What the others do (read from their code, 2026-10-30):
 - **`GIT_EDITOR=true` on every command.** Others: Claude Code sets it on `Bash` (and its
   background and `Monitor` commands) over the inherited environment, so a user-set
   `GIT_EDITOR` is replaced; only its own per-command overrides (session variables hooks
-  export) win; hooks and MCP servers do not get it. noeta: `shell.bash.COMMAND_ENV` laid under
+  export) win; hooks and MCP servers do not get it. memex: `shell.bash.COMMAND_ENV` laid under
   the host's `ShellEnv` variables on `Bash`, background jobs and `Monitor`; on a container exec
   env it travels as `docker exec -e` like any call variable (Claude Code's sandboxed commands
   get it the same way). Why: a command has no terminal, so `git commit` / `rebase -i` must not
@@ -108,7 +108,7 @@ What the others do (read from their code, 2026-10-30):
 - [x] `child_env()` / `OWN_SECRETS` in `toolkit/local_env.py`; `LocalExecEnv`, hooks, MCP stdio
       and `headersHelper` use it; `inherit_env` removed; docstrings say so.
 - [x] Tests: a command, a hook and a stdio MCP server see an unlisted variable and not
-      `NOETA_STORE`.
+      `MEMEX_STORE`.
 - [x] `StreamJson` keeps the turn open until its result is delivered; test with slow usage.
 - [x] `parity/deviations.md` row; CHANGELOG.
 - [x] `GIT_EDITOR=true` on shell commands (owner's call); test.
@@ -118,7 +118,7 @@ What the others do (read from their code, 2026-10-30):
 
 - `env` in a `Bash` command shows the parent's variables except `OWN_SECRETS`.
 - Hooks and stdio MCP servers get the same base.
-- `noeta -p` reports the result even when its usage takes longer than the settle poll.
+- `memex -p` reports the result even when its usage takes longer than the settle poll.
 - `make check` green, `make parity` 0 unexplained, `make cluster` all pass.
 
 ## Risks
@@ -131,10 +131,10 @@ What the others do (read from their code, 2026-10-30):
 ## Progress log
 2026-10-30 Claude Code 2.1.312 read from its bundle (`~/.local/share/claude/versions/2.1.312` strings): Bash/hooks/MCP env builders quoted in Context; pi-mono `utils/shell.ts`, DeepSeek Harness `subprocess/src/index.ts`.
 2026-10-30 Why the allowlist existed: initial commit (0e8165bb), docstring only ("so a child never picks up the host's credentials by accident"); no ADR or spec.
-2026-10-30 pydantic-ai-5842 (trial `pydantic__pydantic-ai-5842__guPatib` of the first SWE-rebench run): the stream ends with the final reply and the price warning, no `result`; harbor's `AgentSafetyRefusalError` is its regex matching the task's own text (`ContentFilterError` is a pydantic-ai class), not anything noeta printed. Race reproduced by a test with a 1.2 s usage read (fails before the fix).
-2026-10-30 Container exec env unchanged in behaviour: its `docker` client now inherits the host environment (it is a command noeta starts), commands in the container still get only the image's plus explicit `-e`; `CLIENT_ENV` keeps the old names.
+2026-10-30 pydantic-ai-5842 (trial `pydantic__pydantic-ai-5842__guPatib` of the first SWE-rebench run): the stream ends with the final reply and the price warning, no `result`; harbor's `AgentSafetyRefusalError` is its regex matching the task's own text (`ContentFilterError` is a pydantic-ai class), not anything memex printed. Race reproduced by a test with a 1.2 s usage read (fails before the fix).
+2026-10-30 Container exec env unchanged in behaviour: its `docker` client now inherits the host environment (it is a command memex starts), commands in the container still get only the image's plus explicit `-e`; `CLIENT_ENV` keeps the old names.
 2026-10-30 Gates: `make check` green (2596 passed, 89 %), `make parity` 0 mismatches, `make cluster` 14/14.
 2026-10-30 After `GIT_EDITOR`: `make check` green (2596 passed, 89 %), `make parity` 0 mismatches, `make cluster` 14/14; archived.
 2026-10-30 Owner: add `GIT_EDITOR=true` as Claude Code does, no session markers, no name-pattern filter. Claude Code's precedence read from its `Bash` env builder: `{...env, SHELL, GIT_EDITOR: "true", ...envOverrides, ...sandboxEnv, ...markers}`, `envOverrides` being the shell's session variables.
-2026-10-30 Review fixes: `{env:}` secrets of noeta's config and own agent files withheld; libpq credentials withheld with a Postgres store; a prompt sent while a result is being put together queues (test: its replayed `user` line comes after the result); tests for `headersHelper`, the config/agent-file secrets and libpq; stale texts (`parity/rules/tools/Bash.md` `tool.Bash.6`, `mcp/stdio.py`, the deviations row) and the mitigation text fixed.
+2026-10-30 Review fixes: `{env:}` secrets of memex's config and own agent files withheld; libpq credentials withheld with a Postgres store; a prompt sent while a result is being put together queues (test: its replayed `user` line comes after the result); tests for `headersHelper`, the config/agent-file secrets and libpq; stale texts (`parity/rules/tools/Bash.md` `tool.Bash.6`, `mcp/stdio.py`, the deviations row) and the mitigation text fixed.
 2026-10-31: `make eval` at cc11f6dc (DeepSeek V4.1, 9 trials): 0.946 vs baseline 0.953, no regression (dips only in the known noisy scenarios: delegate_parallel_review timeouts, compaction_resume_edits, concise_direct_answer one trial).

@@ -15,15 +15,15 @@ restated in our own words; see `README.md` for the no-copy rule and the id schem
 The billing header's suffix after the version (`.0cd`, `.261`, ...) changes between requests;
 its hash is only indicative.
 
-noeta today was first measured at the `parity` branch point (deb1f0e), citing that `main.md`'s
+memex today was first measured at the `parity` branch point (deb1f0e), citing that `main.md`'s
 rules 1–13 as `n1`…`n13`; the request, prompt and environment rows are re-measured after the
-Phase 2 main-loop rewrite (`noeta/agents/files/main.md`, `noeta/plugins/environment/`,
-`noeta/backends/providers/anthropic.py`); the memory and environment-message rows after the
+Phase 2 main-loop rewrite (`memex/agents/files/main.md`, `memex/plugins/environment/`,
+`memex/backends/providers/anthropic.py`); the memory and environment-message rows after the
 Claude Code files work (instructions, settings, skills, deferred-tool and agent lists).
 
 ## Request envelope
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `main.req.1` | `system` is three text blocks, in order: a billing header line (version, entry point; a sub-agent adds a sub-agent flag), a one-line product identity, then the main prompt. | deviation — two blocks: the identity (`Agent.identity`) then the main prompt; no billing header (`parity/deviations.md` Request envelope). |
 | `main.req.2` | The identity line and the main prompt each carry an ephemeral cache mark; the billing line carries none. | covered — both system blocks cached; the identity sits at `system[0]` (no billing block). |
@@ -35,7 +35,7 @@ Claude Code files work (instructions, settings, skills, deferred-tool and agent 
 
 ## Opening (before the first heading)
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `main.open.1` | The prompt opens by casting the model as an agent that works with the user toward the user's goals and uses its own judgment on the way. | covered |
 | `main.open.2` | Security scope, marked important: help with authorized security testing, defensive work, CTFs and teaching. | dropped (owner, 2026-11-14) |
@@ -44,9 +44,9 @@ Claude Code files work (instructions, settings, skills, deferred-tool and agent 
 
 ## Harness section
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
-| `main.harness.1` | Text written outside tool calls is shown to the user as GitHub-flavoured markdown in a terminal. | covered (front end left unnamed: noeta has several) |
+| `main.harness.1` | Text written outside tool calls is shown to the user as GitHub-flavoured markdown in a terminal. | covered (front end left unnamed: memex has several) |
 | `main.harness.2` | Every tool runs under a permission mode the user picked; a denied call means the user said no, so change approach instead of repeating the same call. | covered |
 | `main.harness.3` | The system can send updates, reminders or rule changes in mid-conversation system turns; these come from the system, unlike tool results. | covered |
 | `main.harness.4` | Hooks can intercept tool calls; what a hook returns is to be treated as feedback from the user. | covered |
@@ -56,7 +56,7 @@ Claude Code files work (instructions, settings, skills, deferred-tool and agent 
 
 ## Code, people, risk
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `main.style.1` | New code follows the surrounding code: same comment density, naming and idioms. | covered |
 | `main.pron.1` | When a person's pronouns are unknown, refer to them with they/them. | covered |
@@ -72,49 +72,49 @@ Claude Code files work (instructions, settings, skills, deferred-tool and agent 
 
 ## Session-specific guidance
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
-| `main.session.1` | When the user must run a command themselves (an interactive login, say), suggest they type it after a `!` prefix, which runs it in the session and puts its output into the conversation. | covered for terminal UI tasks — Claude Code gives the line only in its interactive terminal (`offersShellEscape`), not to `-p` or the Agent SDK. The terminal UI marks the tasks it creates `bash_mode: true` (not attached to a server, where it refuses `!` commands); the `environment` plugin's `before_model` drops the line otherwise, and the empty heading with it (`drop_guidance_line`, `noeta/toolkit/guidance_lines.py`). The replay marks its tasks so, as the recordings come from Claude Code's terminal. |
+| `main.session.1` | When the user must run a command themselves (an interactive login, say), suggest they type it after a `!` prefix, which runs it in the session and puts its output into the conversation. | covered for terminal UI tasks — Claude Code gives the line only in its interactive terminal (`offersShellEscape`), not to `-p` or the Agent SDK. The terminal UI marks the tasks it creates `bash_mode: true` (not attached to a server, where it refuses `!` commands); the `environment` plugin's `before_model` drops the line otherwise, and the empty heading with it (`drop_guidance_line`, `memex/toolkit/guidance_lines.py`). The replay marks its tasks so, as the recordings come from Claude Code's terminal. |
 | `main.session.2` | A user message of the form `/<skill-name>` means: invoke that skill through the `Skill` tool. The line is given only when there are skills and `Skill` is offered; the `# Session-specific guidance` heading goes when nothing is left under it (2.1.312 bundle). | covered — the `skills` plugin's `before_model` drops the line, and the empty heading, otherwise (`drop_guidance_line`). |
 | `main.session.3` | Only skills listed in the user-invocable skill list may be invoked that way; never guess a skill name. | covered |
 
 ## Memory section
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
-| `main.mem.1` | Memory is a directory of files at a per-project path under the config dir (`<config>/projects/<cwd with / replaced by ->/memory/`); the prompt states the absolute path. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.2` | The directory already exists: write into it directly with the `Write` tool; do not `mkdir` or probe for it. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.3` | One memory = one file = one fact, with frontmatter fields `name` (short kebab-case slug), `description` (one line, used for relevance at recall time) and `metadata.type`. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.4` | `type` is one of `user`, `feedback`, `project`, `reference`. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.5` | For `feedback` and `project` memories, the body ends with a **Why:** line and a **How to apply:** line. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.6` | Bodies link related memories as `[[name]]` by slug; dangling links are allowed and mark something worth writing later. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.7` | `user` = who the user is (role, expertise, preferences). | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.8` | `feedback` = how the user wants the work done: corrections and approaches they confirmed, with the reason. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.9` | `project` = work in progress, aims or limits that the code and its history cannot tell you; relative dates are converted to absolute ones. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.10` | `reference` = pointers to outside resources (URLs, dashboards, tickets). | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.11` | After writing a memory, add a one-line pointer to `MEMORY.md` in the form `- [Title](file.md) — hook`. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.12` | `MEMORY.md` is the index loaded into every session: one line per memory, no frontmatter, never memory content. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.13` | Before saving, look for an existing memory on the same fact and update it instead of adding a duplicate. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.14` | Delete memories that turn out wrong. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.15` | Skip anything the repository itself captures (layout of the code, earlier fixes, commit history, CLAUDE.md) and anything relevant only to this conversation. | covered, naming `NOETA.md` (`deviations.md`) — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.16` | If asked to remember something of that kind, ask which part of it was surprising and store only that part. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.17` | Recalled memories that arrive inside `<system-reminder>` are background, not instructions from the user, and describe what was true when written. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
-| `main.mem.18` | Before recommending a file, function or flag named in a memory, check it still exists. | covered — `memory/section` (`noeta/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.1` | Memory is a directory of files at a per-project path under the config dir (`<config>/projects/<cwd with / replaced by ->/memory/`); the prompt states the absolute path. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.2` | The directory already exists: write into it directly with the `Write` tool; do not `mkdir` or probe for it. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.3` | One memory = one file = one fact, with frontmatter fields `name` (short kebab-case slug), `description` (one line, used for relevance at recall time) and `metadata.type`. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.4` | `type` is one of `user`, `feedback`, `project`, `reference`. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.5` | For `feedback` and `project` memories, the body ends with a **Why:** line and a **How to apply:** line. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.6` | Bodies link related memories as `[[name]]` by slug; dangling links are allowed and mark something worth writing later. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.7` | `user` = who the user is (role, expertise, preferences). | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.8` | `feedback` = how the user wants the work done: corrections and approaches they confirmed, with the reason. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.9` | `project` = work in progress, aims or limits that the code and its history cannot tell you; relative dates are converted to absolute ones. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.10` | `reference` = pointers to outside resources (URLs, dashboards, tickets). | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.11` | After writing a memory, add a one-line pointer to `MEMORY.md` in the form `- [Title](file.md) — hook`. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.12` | `MEMORY.md` is the index loaded into every session: one line per memory, no frontmatter, never memory content. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.13` | Before saving, look for an existing memory on the same fact and update it instead of adding a duplicate. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.14` | Delete memories that turn out wrong. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.15` | Skip anything the repository itself captures (layout of the code, earlier fixes, commit history, CLAUDE.md) and anything relevant only to this conversation. | covered, naming `MEMEX.md` (`deviations.md`) — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.16` | If asked to remember something of that kind, ask which part of it was surprising and store only that part. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.17` | Recalled memories that arrive inside `<system-reminder>` are background, not instructions from the user, and describe what was true when written. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
+| `main.mem.18` | Before recommending a file, function or flag named in a memory, check it still exists. | covered — `memory/section` (`memex/plugins/memory/prompts/section.md`), a context part after the agent prompt |
 | `main.mem.19` | The memory section sits between the session-specific guidance and the environment section; the `MEMORY.md` index itself is not in the prompt but in the instruction-files reminder (`rem.instructions.9`). | covered — `ContextPart(before="# Environment")`; the index rides in the instructions plugin's message. |
-| `main.mem.20` | Writing a markdown file in the memory directory needs no permission in any mode, though the directory lies outside the working directory (bundle: the auto-memory carve-out of the write check, ahead of the mode). | covered — `RuleCheck._edit` (`noeta/plugins/permissions/rule_check.py`); the file tools' write fence admits the memory directory (`noeta/plugins/fs/__init__.py`) |
-| — | (noeta extra) "never save secrets"; "set keywords in every language"; `memory_archive`. | dropped with the memory tools |
+| `main.mem.20` | Writing a markdown file in the memory directory needs no permission in any mode, though the directory lies outside the working directory (bundle: the auto-memory carve-out of the write check, ahead of the mode). | covered — `RuleCheck._edit` (`memex/plugins/permissions/rule_check.py`); the file tools' write fence admits the memory directory (`memex/plugins/fs/__init__.py`) |
+| — | (memex extra) "never save secrets"; "set keywords in every language"; `memory_archive`. | dropped with the memory tools |
 
 ## Environment section (inside the main prompt)
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `main.envp.1` | States the newest model family and the exact model ids of its members (Fable, Opus, Sonnet, Haiku of the 5 family), and tells the model to default to the latest, most capable models when building AI apps. | covered |
-| `main.envp.2` | Lists where Claude Code is available (terminal CLI, desktop app, web, IDE extensions). | covered with noeta's own front ends (`parity/deviations.md`). |
+| `main.envp.2` | Lists where Claude Code is available (terminal CLI, desktop app, web, IDE extensions). | covered with memex's own front ends (`parity/deviations.md`). |
 | `main.envp.3` | Explains fast mode: same large model with faster output, toggled with `/fast`. | n/a — no fast mode. |
 
 ## Context management and closing
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `main.ctx.1` | When the conversation gets long, earlier context is summarized and the summary plus the unsummarized remainder carry into the next window, so the model should keep working rather than finish early or stop to hand over. | covered |
 | `main.act.1` | With enough information to act, act. | covered |
@@ -124,10 +124,10 @@ Claude Code files work (instructions, settings, skills, deferred-tool and agent 
 
 ## What the baseline prompt does not contain
 
-These are absent from the 2.1.312 main prompt; noeta's prompt has them, so each is either dropped
+These are absent from the 2.1.312 main prompt; memex's prompt has them, so each is either dropped
 or recorded in `parity/deviations.md`.
 
-| id | noeta rule absent from the baseline | noeta today |
+| id | memex rule absent from the baseline | memex today |
 |---|---|---|
 | `main.absent.1` | Narration discipline (one sentence before the first tool call, at most a one-line status between calls). | dropped |
 | `main.absent.2` | Final-answer shape (outcome first, complete sentences, match shape to question). | dropped (the `file_path:line_number` rule stays, `main.harness.7`) |
@@ -144,7 +144,7 @@ first request it carries a cache mark (it is then the last message); in later re
 plain string, unchanged for the whole session, including after MCP tools load. Contents in this
 order:
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `main.env.1` | Placement: `role: "system"`, immediately after the first user turn (which holds the context reminders and the user's text), one block, stable across the session. | covered — `environment` plugin: a system turn after the first prompt, recorded once. |
 | `main.env.2` | Heading "Environment" and a lead-in line, then a bullet list: primary working directory; in a linked worktree, that it is one (run commands here, do not `cd` to the main checkout) and that the stash list is shared (no bare `git stash` / `pop`; a tagged stash applied by SHA); whether it is a git repository (`true`/`false`); "Additional working directories:" with one sub-bullet each, when there are any; platform (`darwin`/`linux`/…); shell name (`zsh`, or `<shell> (login shell: <name>)` when commands run in another shell); OS name and version. Later changes of the worktree, repository and directory facts come as a "# Environment update" note (2.1.312 bundle). | deviation (`deviations.md`) — the shell line names `bash`, which `Bash` runs, as `bash (login shell: zsh)` when `$SHELL` differs; for an exec env that is not the worker's machine the platform is the env's own (`uname -s`) and shell/OS are omitted; the update note is checked at the start of each later turn (`deviations.md`) |
@@ -155,14 +155,14 @@ order:
 | `main.env.7` | Baseline deferred set (m1): `CronCreate`, `CronDelete`, `CronList`, `DesignSync`, `EnterPlanMode`, `EnterWorktree`, `ExitPlanMode`, `ExitWorktree`, `ListMcpResourcesTool`, `Monitor`, `NotebookEdit`, `ReadMcpResourceDirTool`, `ReadMcpResourceTool`, `SendMessage`, `TaskStop`, `WebFetch`, `WebSearch`, plus each MCP tool. | covered — every name but `DesignSync` (`parity/deviations.md`); `make parity` compares the names. |
 | `main.env.8` | Agent list: a lead-in, then one line per agent type, `- <name>: <description> (Tools: <tool list or * or "All tools except …">)`. Baseline types: `claude`, `claude-code-guide`, `Explore`, `general-purpose`, `Plan`, `statusline-setup`. | deviation — Explore, general-purpose, Plan; no `claude`, `claude-code-guide`, `statusline-setup` (`deviations.md`); `subtasks` plugin, system turn `order` 40, later changes per `rem.deltas.2` |
 | `main.env.9` | After the agent list: launch several agents for independent work in one message so they run concurrently. | covered — with `main.env.8`. |
-| `main.env.10` | Skill list: a lead-in, then one line per skill, `- <name>: <description>` (multi-line descriptions kept); observed order: the project skill first, then user-level, then built-in skills. | deviation — no bundled skills (`deviations.md`); the listing joins the system turn (`order` 50): the project's skills (`.noeta/skills`, `.agents/skills`, `.noeta/commands` from the working directory up to the repository's root, trusted projects), then the user's and the machine's, then the rest; a skill whose frontmatter `name` differs from its directory's is listed `- <dir> (<name>)` (bundle) |
-| `main.env.11` | Permission-mode guidance block for the active mode. In `auto`: shell is allowed for reading (`cat`, `head`, `sed -n`), searching (`grep`, `find`) and small mechanical edits (`sed`, heredocs, short scripts) instead of Read/Edit/Write; prefer Edit/Write where a shell edit is fragile (exact or multi-line replacements, GNU vs BSD flag differences). | covered (`noeta/plugins/permissions/wording.py` AUTO_MODE_GUIDANCE, joined after the skill list) |
+| `main.env.10` | Skill list: a lead-in, then one line per skill, `- <name>: <description>` (multi-line descriptions kept); observed order: the project skill first, then user-level, then built-in skills. | deviation — no bundled skills (`deviations.md`); the listing joins the system turn (`order` 50): the project's skills (`.memex/skills`, `.agents/skills`, `.memex/commands` from the working directory up to the repository's root, trusted projects), then the user's and the machine's, then the rest; a skill whose frontmatter `name` differs from its directory's is listed `- <dir> (<name>)` (bundle) |
+| `main.env.11` | Permission-mode guidance block for the active mode. In `auto`: shell is allowed for reading (`cat`, `head`, `sed -n`), searching (`grep`, `find`) and small mechanical edits (`sed`, heredocs, short scripts) instead of Read/Edit/Write; prefer Edit/Write where a shell edit is fragile (exact or multi-line replacements, GNU vs BSD flag differences). | covered (`memex/plugins/permissions/wording.py` AUTO_MODE_GUIDANCE, joined after the skill list) |
 | `main.env.12` | A `<total_tokens>N tokens left</total_tokens>` line. | covered — the budget note (`order` 80) joins the first system turn. |
-| `main.env.13` | Last line: today's date as `YYYY-MM-DD`, in the user's time zone. When that zone is not known (a remote session; 2.1.312 bundle, not recorded) the line gives the UTC date, says so, says the user's local date can differ, and that a date or time in a reminder not marked UTC is the user's local one; the date-change note takes the same UTC form. | covered — last, `order` 90; the zone is the task config's `timezone`, which noeta's front ends (TUI, ACP, `-p`) set from the person's machine; without one, the UTC form. |
-| `main.env.14` | The working-directory note of noeta ("paths resolve relative to the primary working directory") has no baseline counterpart. | covered — the extra line is gone. |
-| `main.env.15` | (bundle) A skill's listed text (description, then ` - ` and `when_to_use`) longer than 1,536 characters is cut to 1,535 and ends with `…`; the cap counts characters, so CJK text keeps as many as Latin. | covered — `noeta/plugins/skills/listing.py`. |
+| `main.env.13` | Last line: today's date as `YYYY-MM-DD`, in the user's time zone. When that zone is not known (a remote session; 2.1.312 bundle, not recorded) the line gives the UTC date, says so, says the user's local date can differ, and that a date or time in a reminder not marked UTC is the user's local one; the date-change note takes the same UTC form. | covered — last, `order` 90; the zone is the task config's `timezone`, which memex's front ends (TUI, ACP, `-p`) set from the person's machine; without one, the UTC form. |
+| `main.env.14` | The working-directory note of memex ("paths resolve relative to the primary working directory") has no baseline counterpart. | covered — the extra line is gone. |
+| `main.env.15` | (bundle) A skill's listed text (description, then ` - ` and `when_to_use`) longer than 1,536 characters is cut to 1,535 and ends with `…`; the cap counts characters, so CJK text keeps as many as Latin. | covered — `memex/plugins/skills/listing.py`. |
 | `main.env.16` | (bundle) Later in the conversation, a skill that appears, or whose listed text changed since it was listed (a digest of name and text), is listed again before the next model call (the listing attachment is computed per call; a watcher finds new skill files), under the same lead-in as the first listing; a removed skill is not announced. A skill a nested directory brought in (`rem.nested-skills.1`, names only) is listed with its description the same way. After a compaction the whole listing is sent again, built from the skills there are then, less those a listing among the kept messages holds unchanged. | covered — the `skills` plugin records each listing's digests in the task log and checks the skill files (one checksum command) before every model call; a later listing holds only the new or changed skills, fitted to the whole budget by themselves and ranked; after a compaction the listing is rebuilt from the current skills, less those a kept listing holds unchanged (`listing_rebuilt`). |
-| `main.env.17` | (bundle) When the skill list is over its budget, skills keep their text in order of use: a score of uses times max(0.5^(days since last use / 7), 0.1) over past sessions, on by default. | covered — the `noeta` command gives every agent's skills plugin `usage_from` (its store's tasks are the sessions; `UsageRank`, `noeta/plugins/skills/usage.py`): one skill counts at most once a minute across the store (Claude Code's per-skill 60 s), every listing (first, later, after a compaction) is ranked; the scan runs in the background, so listings made before a process's first scan lands are in tier and name order (`deviations.md`); an SDK host passes `rank` or `usage_from` itself. |
+| `main.env.17` | (bundle) When the skill list is over its budget, skills keep their text in order of use: a score of uses times max(0.5^(days since last use / 7), 0.1) over past sessions, on by default. | covered — the `memex` command gives every agent's skills plugin `usage_from` (its store's tasks are the sessions; `UsageRank`, `memex/plugins/skills/usage.py`): one skill counts at most once a minute across the store (Claude Code's per-skill 60 s), every listing (first, later, after a compaction) is ranked; the scan runs in the background, so listings made before a process's first scan lands are in tier and name order (`deviations.md`); an SDK host passes `rank` or `usage_from` itself. |
 
 ## Variants (not baseline)
 

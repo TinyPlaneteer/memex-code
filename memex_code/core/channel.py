@@ -1,8 +1,8 @@
 """Channels: listeners that let an outside conversation (a chat thread, a
 webhook) into tasks.
 
-A ``Channel`` runs once per host process that enables it (``noeta worker``,
-``noeta serve``; ``LocalApp(channels=...)``) and posts what arrives through
+A ``Channel`` runs once per host process that enables it (``memex worker``,
+``memex serve``; ``LocalApp(channels=...)``) and posts what arrives through
 the client. Several replicas may run the same channel: :func:`deliver` makes
 an inbound message idempotent (the conversation's task is created once, each
 message posted once by its ``dedupe_key``), so the same delivery reaching two

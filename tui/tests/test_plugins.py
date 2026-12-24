@@ -20,7 +20,7 @@ from memex_code.host.local import LocalApp
 from memex_code.host.plugins import MarketEntry, PluginAdmin
 from memex_code.testing import ScriptedProvider, reply
 from memex_code_tui import plugin_ui
-from memex_code_tui.app import NoetaApp
+from memex_code_tui.app import MemexApp
 from memex_code_tui.widgets import Picker
 
 from support import make_app, plain, ready, settle, shown, type_line
@@ -64,12 +64,12 @@ class Admin:
                            market=lambda notices: [entry])
 
 
-def _picker_title(app: NoetaApp) -> str:
+def _picker_title(app: MemexApp) -> str:
     pickers = app.query(Picker)
     return pickers.first(Picker).title_text if pickers else ""
 
 
-async def _pick(pilot: Any, app: NoetaApp, title: str, label: str) -> None:
+async def _pick(pilot: Any, app: MemexApp, title: str, label: str) -> None:
     """In the picker whose title starts with ``title``, pick ``label``."""
     await settle(pilot, lambda: _picker_title(app).startswith(title))
     options = app.query(Picker).first(Picker).options
@@ -206,7 +206,7 @@ async def test_a_new_screen_switches_its_task_with_the_machines_defaults(
         await settle(pilot, lambda: _logged(app, ["panel", "where"]))
 
 
-async def _logged(app: NoetaApp, off: list[str]) -> bool:
+async def _logged(app: MemexApp, off: list[str]) -> bool:
     return await plugin_ui.logged_off(app) == off
 
 
@@ -238,7 +238,7 @@ async def test_a_server_that_refuses_to_remove_says_why(tmp_path: Path) -> None:
                      plugin_admin=local.plugin_admin)
     remote = RemoteApp("http://127.0.0.1", token="secret",
                        transport=httpx.ASGITransport(app=api))
-    app = NoetaApp(remote, agent="main", model="the server's model", cwd=str(tmp_path),
+    app = MemexApp(remote, agent="main", model="the server's model", cwd=str(tmp_path),
                    task_config={}, on_server=True)
     async with app.run_test(size=(120, 44)) as pilot:
         await settle(pilot, lambda: ready(app))

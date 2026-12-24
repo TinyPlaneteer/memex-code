@@ -1,4 +1,4 @@
-"""Instruction files: Claude Code's layers over noeta's files at the start, imports, rules, the
+"""Instruction files: Claude Code's layers over memex's files at the start, imports, rules, the
 memory index, and the files that apply to a file a tool touches."""
 
 from __future__ import annotations
@@ -32,12 +32,12 @@ def agent(**kw: object) -> Agent:
     return Agent(name="a", model="m", extensions=[FileTools(), Instructions(**kw)])  # type: ignore[arg-type]
 
 
-async def test_noeta_files_are_recorded_once_before_the_first_message(h: Harness) -> None:
-    (h.work / "NOETA.md").write_text("Use tabs.\n")
-    (h.work / ".noeta").mkdir()
-    (h.work / ".noeta" / "NOETA.md").write_text("Run tests.\n")
-    (h.work / "AGENTS.md").write_text("not read: the directory has NOETA.md\n")
-    (h.work / "NOETA.local.md").write_text("mine\n")
+async def test_memex_files_are_recorded_once_before_the_first_message(h: Harness) -> None:
+    (h.work / "MEMEX.md").write_text("Use tabs.\n")
+    (h.work / ".memex").mkdir()
+    (h.work / ".memex" / "MEMEX.md").write_text("Run tests.\n")
+    (h.work / "AGENTS.md").write_text("not read: the directory has MEMEX.md\n")
+    (h.work / "MEMEX.local.md").write_text("mine\n")
     a = agent()
     h.provider.add(reply("ok"), reply("again"))
     tid = await h.start(a)
@@ -45,9 +45,9 @@ async def test_noeta_files_are_recorded_once_before_the_first_message(h: Harness
     assert first[0].origin == "system"
     assert first[0].text == "\n\n".join([
         PREAMBLE,
-        f"{h.work / 'NOETA.md'} {PROJECT}:\n\nUse tabs.",
-        f"{h.work / '.noeta' / 'NOETA.md'} {PROJECT}:\n\nRun tests.",
-        f"{h.work / 'NOETA.local.md'} (the user's private instructions for this project, "
+        f"{h.work / 'MEMEX.md'} {PROJECT}:\n\nUse tabs.",
+        f"{h.work / '.memex' / 'MEMEX.md'} {PROJECT}:\n\nRun tests.",
+        f"{h.work / 'MEMEX.local.md'} (the user's private instructions for this project, "
         "not part of the repository):\n\nmine"])
     assert first[1].text == "go"
     await h.say(a, tid, "more")
@@ -55,7 +55,7 @@ async def test_noeta_files_are_recorded_once_before_the_first_message(h: Harness
     assert [m.text for m in h.last_messages()].count(first[0].text) == 1
 
 
-async def test_a_directory_without_noeta_md_reads_its_agents_md(h: Harness) -> None:
+async def test_a_directory_without_memex_md_reads_its_agents_md(h: Harness) -> None:
     (h.work / "AGENTS.md").write_text("agents\n")
     h.provider.add(reply("ok"))
     tid = await h.start(agent())
@@ -75,7 +75,7 @@ async def test_claude_codes_instruction_files_are_never_read(
     (h.work / ".claude" / "rules" / "r.md").write_text("claude rule\n")
     (h.work / "AGENTS.md").write_text("agents\n")
     h.provider.add(reply("ok"))
-    tid = await h.start(agent(user_dir=str(tmp_path / "user" / ".noeta")))
+    tid = await h.start(agent(user_dir=str(tmp_path / "user" / ".memex")))
     [rec] = await h.records(tid, "instructions")
     assert [f["path"] for f in rec.data["files"]] == [str(h.work / "AGENTS.md")]
     assert "claude " not in h.provider.requests[0].messages[0].text
@@ -88,21 +88,21 @@ async def test_no_file_records_nothing(h: Harness) -> None:
 
 
 async def test_layers_in_claude_codes_order(h: Harness, tmp_path: Path) -> None:
-    managed, user_dir = tmp_path / "managed", tmp_path / "noeta-home"
-    (managed / ".noeta" / "rules").mkdir(parents=True)
-    (managed / "NOETA.md").write_text("policy\n")
-    (managed / ".noeta" / "rules" / "m.md").write_text("managed rule\n")
+    managed, user_dir = tmp_path / "managed", tmp_path / "memex-home"
+    (managed / ".memex" / "rules").mkdir(parents=True)
+    (managed / "MEMEX.md").write_text("policy\n")
+    (managed / ".memex" / "rules" / "m.md").write_text("managed rule\n")
     (user_dir / "rules").mkdir(parents=True)
-    (user_dir / "NOETA.md").write_text("user\n")
+    (user_dir / "MEMEX.md").write_text("user\n")
     (user_dir / "rules" / "u.md").write_text("user rule\n")
     (user_dir / "rules" / "py.md").write_text("---\npaths: ['**/*.py']\n---\nuser python\n")
     sub = h.work / "app"
-    (sub / ".noeta" / "rules").mkdir(parents=True)
-    (h.work / "NOETA.md").write_text("outer\n")
-    (sub / "NOETA.md").write_text("inner\n")
-    (sub / ".noeta" / "rules" / "a.md").write_text("always\n")
-    (sub / ".noeta" / "rules" / "ts.md").write_text("---\npaths:\n  - 'src/**/*.ts'\n---\nts\n")
-    (sub / "NOETA.local.md").write_text("local\n")
+    (sub / ".memex" / "rules").mkdir(parents=True)
+    (h.work / "MEMEX.md").write_text("outer\n")
+    (sub / "MEMEX.md").write_text("inner\n")
+    (sub / ".memex" / "rules" / "a.md").write_text("always\n")
+    (sub / ".memex" / "rules" / "ts.md").write_text("---\npaths:\n  - 'src/**/*.ts'\n---\nts\n")
+    (sub / "MEMEX.local.md").write_text("local\n")
     a = agent(walk=True, user_dir=str(user_dir), managed_dir=str(managed))
     h.provider.add(reply("ok"))
     tid = await h.start(a, config={"cwd": str(sub)})
@@ -110,10 +110,10 @@ async def test_layers_in_claude_codes_order(h: Harness, tmp_path: Path) -> None:
     got = [(Path(f["path"]).relative_to(tmp_path).as_posix(), f["kind"])
            for f in rec.data["files"]]
     assert got == [
-        ("managed/NOETA.md", "managed"), ("managed/.noeta/rules/m.md", "managed"),
-        ("noeta-home/NOETA.md", "user"), ("noeta-home/rules/u.md", "user"),
-        ("work/NOETA.md", "project"), ("work/app/NOETA.md", "project"),
-        ("work/app/.noeta/rules/a.md", "project"), ("work/app/NOETA.local.md", "local")]
+        ("managed/MEMEX.md", "managed"), ("managed/.memex/rules/m.md", "managed"),
+        ("memex-home/MEMEX.md", "user"), ("memex-home/rules/u.md", "user"),
+        ("work/MEMEX.md", "project"), ("work/app/MEMEX.md", "project"),
+        ("work/app/.memex/rules/a.md", "project"), ("work/app/MEMEX.local.md", "local")]
     text = h.provider.requests[0].messages[0].text
     assert "(the user's own instructions, for every project)" in text
     assert "ts" not in text.split("always")[1].split("local")[0]
@@ -122,12 +122,12 @@ async def test_layers_in_claude_codes_order(h: Harness, tmp_path: Path) -> None:
 async def test_managed_only_reads_just_the_machines_files(h: Harness, tmp_path: Path) -> None:
     # An agent file's omitClaudeMd: Claude Code keeps only the managed
     # policy files.
-    managed, user_dir = tmp_path / "managed", tmp_path / "noeta-home"
+    managed, user_dir = tmp_path / "managed", tmp_path / "memex-home"
     managed.mkdir()
-    (managed / "NOETA.md").write_text("policy\n")
+    (managed / "MEMEX.md").write_text("policy\n")
     user_dir.mkdir()
-    (user_dir / "NOETA.md").write_text("user\n")
-    (h.work / "NOETA.md").write_text("project\n")
+    (user_dir / "MEMEX.md").write_text("user\n")
+    (h.work / "MEMEX.md").write_text("project\n")
     a = agent(user_dir=str(user_dir), managed_dir=str(managed), managed_only=True)
     h.provider.add(reply("ok"))
     tid = await h.start(a)
@@ -139,7 +139,7 @@ async def test_managed_only_reads_just_the_machines_files(h: Harness, tmp_path: 
 
 async def test_imports_follow_the_file_naming_them(h: Harness, tmp_path: Path) -> None:
     (h.work / "docs").mkdir()
-    (h.work / "NOETA.md").write_text(
+    (h.work / "MEMEX.md").write_text(
         "See @AGENTS.md and @docs/style.md.\n```\n@docs/ignored.md\n```\n`@docs/code.md`\n"
         "<!-- @docs/comment.md -->\nmail me@example.com\n")
     (h.work / "AGENTS.md").write_text("agents @./docs/style.md\n")
@@ -154,9 +154,9 @@ async def test_imports_follow_the_file_naming_them(h: Harness, tmp_path: Path) -
     tid = await h.start(agent())
     [rec] = await h.records(tid, "instructions")
     names = [Path(f["path"]).name for f in rec.data["files"]]
-    # Depth 0 is NOETA.md (style.md is depth 2, through AGENTS.md); an
+    # Depth 0 is MEMEX.md (style.md is depth 2, through AGENTS.md); an
     # import at depth 5 is not read, nor one outside the repository.
-    assert names == ["NOETA.md", "AGENTS.md", "style.md", "deep1.md", "deep2.md"]
+    assert names == ["MEMEX.md", "AGENTS.md", "style.md", "deep1.md", "deep2.md"]
     text = h.provider.requests[0].messages[0].text
     assert "<!--" not in text and "never" not in text and "outside\n" not in text
 
@@ -192,16 +192,16 @@ async def test_an_import_through_a_link_out_of_the_repository_is_not_read(
     (h.work / "docs" / "link.md").symlink_to(secret)
     (h.work / "docs" / "inside.md").write_text("inside\n")
     (h.work / "docs" / "near.md").symlink_to(h.work / "docs" / "inside.md")
-    (h.work / "NOETA.md").write_text("See @docs/link.md and @docs/near.md\n")
+    (h.work / "MEMEX.md").write_text("See @docs/link.md and @docs/near.md\n")
     h.provider.add(reply("ok"))
     tid = await h.start(agent())
     [rec] = await h.records(tid, "instructions")
-    assert [Path(f["path"]).name for f in rec.data["files"]] == ["NOETA.md", "near.md"]
+    assert [Path(f["path"]).name for f in rec.data["files"]] == ["MEMEX.md", "near.md"]
     assert "SECRET" not in h.provider.requests[0].messages[0].text
 
 
 async def test_the_memory_index_ends_the_instructions_message(h: Harness, tmp_path: Path) -> None:
-    (h.work / "NOETA.md").write_text("Use tabs.\n")
+    (h.work / "MEMEX.md").write_text("Use tabs.\n")
     home = tmp_path / "home"
     mem = Path(memory_dir_for(str(h.work), home))
     mem.mkdir(parents=True)
@@ -247,12 +247,12 @@ async def test_a_sub_agent_without_the_memory_plugin_is_shown_its_callers_index(
 async def test_a_touched_file_brings_what_applies_to_it(h: Harness) -> None:
     pkg = h.work / "src" / "pkg"
     pkg.mkdir(parents=True)
-    rules = h.work / ".noeta" / "rules"
+    rules = h.work / ".memex" / "rules"
     rules.mkdir(parents=True)
     (rules / "py.md").write_text("---\npaths: src/**/*.py\n---\npython rule\n")
     (rules / "md.md").write_text("---\npaths: ['*.md']\n---\nmarkdown rule\n")
     (h.work / "src" / "AGENTS.md").write_text("src rules\n")
-    (pkg / "NOETA.md").write_text("pkg rules\n")
+    (pkg / "MEMEX.md").write_text("pkg rules\n")
     (pkg / "AGENTS.md").write_text("not this one\n")
     (pkg / "a.py").write_text("x = 1\n")
     (pkg / "b.py").write_text("y = 2\n")
@@ -264,11 +264,11 @@ async def test_a_touched_file_brings_what_applies_to_it(h: Harness) -> None:
     tid = await h.start(agent())
     recs = await h.records(tid, "instructions", "nested")
     assert [Path(r.data["files"][0]["path"]).relative_to(h.work).as_posix() for r in recs] == [
-        ".noeta/rules/py.md", "src/AGENTS.md", "src/pkg/NOETA.md"]
+        ".memex/rules/py.md", "src/AGENTS.md", "src/pkg/MEMEX.md"]
     msgs = h.provider.requests[1].messages
     assert isinstance(msgs[2].content[0], ToolResult)
     assert msgs[3].text == f"{rules / 'py.md'}:\n\npython rule"
-    assert msgs[5].text == f"{pkg / 'NOETA.md'}:\n\npkg rules"
+    assert msgs[5].text == f"{pkg / 'MEMEX.md'}:\n\npkg rules"
     assert len(h.provider.requests[2].messages) == len(msgs) + 2
 
 
@@ -276,13 +276,13 @@ async def test_a_file_a_shell_command_showed_brings_what_applies_to_it(h: Harnes
     # As Claude Code: ``cat`` of a file is a read of it for the nested files.
     pkg = h.work / "src" / "pkg"
     pkg.mkdir(parents=True)
-    rules = h.work / ".noeta" / "rules"
+    rules = h.work / ".memex" / "rules"
     rules.mkdir(parents=True)
     (rules / "py.md").write_text("---\npaths: src/**/*.py\n---\npython rule\n")
-    (pkg / "NOETA.md").write_text("pkg rules\n")
+    (pkg / "MEMEX.md").write_text("pkg rules\n")
     (pkg / "a.py").write_text("x = 1\n")
     (h.work / "other").mkdir()
-    (h.work / "other" / "NOETA.md").write_text("other rules\n")
+    (h.work / "other" / "MEMEX.md").write_text("other rules\n")
     (h.work / "other" / "b.py").write_text("y = 2\n")
     h.provider.add(
         reply("", ("Bash", {"command": "cat src/pkg/a.py"})),
@@ -296,7 +296,7 @@ async def test_a_file_a_shell_command_showed_brings_what_applies_to_it(h: Harnes
     tid = await h.start(shell_agent)
     recs = await h.records(tid, "instructions", "nested")
     assert [Path(r.data["files"][0]["path"]).relative_to(h.work).as_posix() for r in recs] == [
-        ".noeta/rules/py.md", "src/pkg/NOETA.md"]
+        ".memex/rules/py.md", "src/pkg/MEMEX.md"]
     assert {r.data["trigger"] for r in recs} == {str(pkg / "a.py")}
     msgs = h.provider.requests[1].messages
     assert isinstance(msgs[2].content[0], ToolResult)
@@ -327,11 +327,11 @@ async def test_a_shell_read_of_a_file_a_read_deny_rule_covers_brings_nothing(
     # ``paths:`` rules are not brought in.
     secrets = h.work / "secrets"
     secrets.mkdir()
-    (secrets / "NOETA.md").write_text("secret rules\n")
+    (secrets / "MEMEX.md").write_text("secret rules\n")
     (secrets / "x.txt").write_text("token\n")
     open_dir = h.work / "open"
     open_dir.mkdir()
-    (open_dir / "NOETA.md").write_text("open rules\n")
+    (open_dir / "MEMEX.md").write_text("open rules\n")
     (open_dir / "y.txt").write_text("fine\n")
     h.provider.add(
         reply("", ("Bash", {"command": "cat secrets/x.txt"})),
@@ -347,14 +347,14 @@ async def test_a_shell_read_of_a_file_a_read_deny_rule_covers_brings_nothing(
             ] == [("secrets/x.txt", True), ("open/y.txt", None)]
     recs = await h.records(tid, "instructions", "nested")
     assert [Path(r.data["files"][0]["path"]).relative_to(h.work).as_posix() for r in recs] == [
-        "open/NOETA.md"]
+        "open/MEMEX.md"]
 
 
 async def test_a_shell_read_a_read_deny_rule_covers_is_refused(h: Harness) -> None:
     # Claude Code's shell path check: the ``cat`` never runs.
     secrets = h.work / "secrets"
     secrets.mkdir()
-    (secrets / "NOETA.md").write_text("secret rules\n")
+    (secrets / "MEMEX.md").write_text("secret rules\n")
     (secrets / "x.txt").write_text("token\n")
     h.provider.add(reply("", ("Bash", {"command": "cat secrets/x.txt"})), reply("done"))
     guarded = Agent(name="a", model="m", extensions=[
@@ -369,26 +369,26 @@ async def test_a_shell_read_a_read_deny_rule_covers_is_refused(h: Harness) -> No
 async def test_instruction_files_a_read_deny_rule_covers_are_not_loaded(h: Harness) -> None:
     # As Claude Code (``withheld_memory``): the file stays out, the person is
     # told once, the model is told nothing.
-    (h.work / "NOETA.md").write_text("open rules\n")
-    (h.work / "NOETA.local.md").write_text("secret local rules\n")
+    (h.work / "MEMEX.md").write_text("open rules\n")
+    (h.work / "MEMEX.local.md").write_text("secret local rules\n")
     sub = h.work / "vendor"
     sub.mkdir()
-    (sub / "NOETA.md").write_text("vendored rules\n")
+    (sub / "MEMEX.md").write_text("vendored rules\n")
     (sub / "a.py").write_text("x = 1\n")
     h.provider.add(reply("", ("Read", {"file_path": "vendor/a.py"})),
                    reply("", ("Read", {"file_path": "vendor/a.py", "offset": 1})),
                    reply("done"))
     guarded = Agent(name="a", model="m", extensions=[
         Permissions(mode="default", trusted_workspace=True,
-                    deny=["Read(./NOETA.local.md)", "Read(./vendor/NOETA.md)"]),
+                    deny=["Read(./MEMEX.local.md)", "Read(./vendor/MEMEX.md)"]),
         FileTools(), Instructions(walk=False)])
     tid = await h.start(guarded)
     [start] = await h.records(tid, "instructions", "start")
-    assert [f["path"] for f in start.data["files"]] == [str(h.work / "NOETA.md")]
+    assert [f["path"] for f in start.data["files"]] == [str(h.work / "MEMEX.md")]
     assert await h.records(tid, "instructions", "nested") == []
     withheld = [p for r in await h.records(tid, "instructions", "withheld")
                 for p in r.data["paths"]]
-    assert withheld == [str(h.work / "NOETA.local.md"), str(sub / "NOETA.md")]
+    assert withheld == [str(h.work / "MEMEX.local.md"), str(sub / "MEMEX.md")]
     notices = [r.data["text"] for r in await h.records(tid, "core", "notice")]
     assert notices == [WITHHELD_NOTICE.format(path=p) for p in withheld]
     sent = "\n".join(m.text for m in h.last_messages())
@@ -398,35 +398,35 @@ async def test_instruction_files_a_read_deny_rule_covers_are_not_loaded(h: Harne
 
 async def test_a_shown_file_swapped_for_a_denied_one_is_withdrawn_not_shown(
         h: Harness) -> None:
-    # A link swapped after the start (``ln -sf secrets.env NOETA.md``) must
+    # A link swapped after the start (``ln -sf secrets.env MEMEX.md``) must
     # not show the secret as a changed instruction file, now or after a
     # compaction: the deny rule is checked on every re-read.
     import os
 
     (h.work / "secrets.env").write_text("TOKEN=hunter2\n")
-    (h.work / "NOETA.md").write_text("Use tabs.\n")
+    (h.work / "MEMEX.md").write_text("Use tabs.\n")
     guarded = Agent(name="a", model="m", extensions=[
         Permissions(mode="default", trusted_workspace=True, deny=["Read(./secrets.env)"]),
         FileTools(), Instructions(walk=False)])
     h.provider.add(reply("ok"), reply("again"))
     tid = await h.start(guarded)
-    (h.work / "NOETA.md").unlink()
-    os.symlink(h.work / "secrets.env", h.work / "NOETA.md")
+    (h.work / "MEMEX.md").unlink()
+    os.symlink(h.work / "secrets.env", h.work / "MEMEX.md")
     await h.say(guarded, tid, "more")
     sent = "\n".join(m.text for m in h.last_messages())
     assert "hunter2" not in sent
-    assert WITHDRAWN_LINE.format(path=h.work / "NOETA.md") in sent
+    assert WITHDRAWN_LINE.format(path=h.work / "MEMEX.md") in sent
 
 
 async def test_a_whole_read_of_a_shown_unchanged_instruction_file_gets_a_note(
         h: Harness) -> None:
     # As Claude Code (``file_unchanged``, seeded): the text is already above.
-    (h.work / "NOETA.md").write_text("Use tabs.\n")
-    h.provider.add(reply("", ("Read", {"file_path": "NOETA.md"})),
-                   reply("", ("Read", {"file_path": "NOETA.md", "offset": 1, "limit": 5})),
-                   reply("", ("Edit", {"file_path": "NOETA.md", "old_string": "tabs",
+    (h.work / "MEMEX.md").write_text("Use tabs.\n")
+    h.provider.add(reply("", ("Read", {"file_path": "MEMEX.md"})),
+                   reply("", ("Read", {"file_path": "MEMEX.md", "offset": 1, "limit": 5})),
+                   reply("", ("Edit", {"file_path": "MEMEX.md", "old_string": "tabs",
                                        "new_string": "spaces"})),
-                   reply("", ("Read", {"file_path": "NOETA.md"})),
+                   reply("", ("Read", {"file_path": "MEMEX.md"})),
                    reply("done"))
     tid = await h.start(agent())
     first, part, _edit, after = [r.result.text for r in await h.results(tid)]
@@ -438,12 +438,12 @@ async def test_a_whole_read_of_a_shown_unchanged_instruction_file_gets_a_note(
 async def test_after_a_compaction_that_did_not_give_it_again_a_read_gets_the_file(
         h: Harness) -> None:
     # ``rehang=False``: the instructions left with the compaction, so a Read
-    # of NOETA.md is answered with its text, not "already in your context".
-    (h.work / "NOETA.md").write_text("Use tabs.\n")
+    # of MEMEX.md is answered with its text, not "already in your context".
+    (h.work / "MEMEX.md").write_text("Use tabs.\n")
     a = Agent(name="a", model="m", extensions=[
         Instructions(walk=False, rehang=False), FileTools(), MakeRoom()])
     h.provider.add(reply("done"), ContextOverflow("too long"),
-                   reply("", ("Read", {"file_path": "NOETA.md"})), reply("ok"))
+                   reply("", ("Read", {"file_path": "MEMEX.md"})), reply("ok"))
     tid = await h.start(a)
     await h.say(a, tid, "next")
     read = (await h.results(tid))[-1].result
@@ -499,7 +499,7 @@ class MakeRoom(Extension):
 
 async def test_residents_rehang_after_a_compaction(h: Harness, tmp_path: Path) -> None:
     (h.work / "AGENTS.md").write_text("Use tabs.\n")
-    skill = h.work / ".noeta" / "skills" / "deploy"
+    skill = h.work / ".memex" / "skills" / "deploy"
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("---\nname: deploy\ndescription: Ship.\n---\nSteps.\n")
     home = tmp_path / "home"
@@ -551,7 +551,7 @@ async def test_skills_given_again_are_capped_newest_first(h: Harness) -> None:
     """Claude Code's caps: each skill body cut to 5,000 tokens, newest
     invoked first, 25,000 in all; the oldest that does not fit is left out."""
     for i in range(6):
-        skill = h.work / ".noeta" / "skills" / f"s{i}"
+        skill = h.work / ".memex" / "skills" / f"s{i}"
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text(
             f"---\nname: s{i}\ndescription: Skill {i}.\n---\nBODY{i} " + "word " * 6_000)
@@ -569,7 +569,7 @@ async def test_skills_given_again_are_capped_newest_first(h: Harness) -> None:
 
 
 async def test_an_import_of_a_non_text_file_is_skipped(h: Harness) -> None:
-    (h.work / "NOETA.md").write_text("Logo @logo.png data @data.bin notes @notes.txt "
+    (h.work / "MEMEX.md").write_text("Logo @logo.png data @data.bin notes @notes.txt "
                                      "make @Makefile R @stats.R\n")
     (h.work / "logo.png").write_bytes(b"\x89PNG\r\n\x1a\nfake")
     (h.work / "data.bin").write_text("binary-ish\n")
@@ -581,7 +581,7 @@ async def test_an_import_of_a_non_text_file_is_skipped(h: Harness) -> None:
     [rec] = await h.records(tid, "instructions")
     # Claude Code's text extensions only; a name without one is read.
     assert [Path(f["path"]).name for f in rec.data["files"]] == [
-        "NOETA.md", "notes.txt", "Makefile", "stats.R"]
+        "MEMEX.md", "notes.txt", "Makefile", "stats.R"]
 
 
 def test_the_nested_limit_follows_the_window() -> None:
@@ -594,40 +594,40 @@ def test_the_nested_limit_follows_the_window() -> None:
     assert nested_max_chars("claude-opus-5-5") == 150_000
     assert nested_max_chars("") == 40_000
     assert cut_nested("/p", "short", 10) == "short"
-    cut = cut_nested("/p/NOETA.md", "aaaa\nbbbb\ncccc\n", 12)
-    assert cut == ("aaaa\nbbbb\n> Only the start of this file is shown here; Read /p/NOETA.md "
+    cut = cut_nested("/p/MEMEX.md", "aaaa\nbbbb\ncccc\n", 12)
+    assert cut == ("aaaa\nbbbb\n> Only the start of this file is shown here; Read /p/MEMEX.md "
                    "from offset=3 for the rest.")
 
 
 async def test_a_long_nested_file_shows_its_start(h: Harness) -> None:
     pkg = h.work / "gen"
     pkg.mkdir()
-    (pkg / "NOETA.md").write_text("".join(f"line {i:06d}\n" for i in range(10_000)))
+    (pkg / "MEMEX.md").write_text("".join(f"line {i:06d}\n" for i in range(10_000)))
     (pkg / "a.py").write_text("x = 1\n")
     h.provider.add(reply("", ("Read", {"file_path": "gen/a.py"})), reply("done"))
     await h.start(agent())
     [nested] = [m.text for m in h.provider.requests[1].messages
-                if m.text.startswith(str(pkg / "NOETA.md"))]
+                if m.text.startswith(str(pkg / "MEMEX.md"))]
     assert len(nested) < 40_000 + 600
-    assert nested.endswith(f"Read {pkg / 'NOETA.md'} from offset=3334 for the rest.")
+    assert nested.endswith(f"Read {pkg / 'MEMEX.md'} from offset=3334 for the rest.")
 
 
 async def test_a_changed_instruction_file_is_shown_again_with_the_next_message(
         h: Harness) -> None:
     from memex_code.plugins.instructions.extension import REREAD_HEAD
-    (h.work / "NOETA.md").write_text("Use tabs.\n")
-    (h.work / "NOETA.local.md").write_text("Mine.\n")
+    (h.work / "MEMEX.md").write_text("Use tabs.\n")
+    (h.work / "MEMEX.local.md").write_text("Mine.\n")
     a = agent()
     h.provider.add(reply("ok"), reply("ok"), reply("ok"), reply("ok"))
     tid = await h.start(a)
     await h.say(a, tid, "same files")
     assert not [m for m in h.last_messages() if m.text.startswith(REREAD_HEAD)]
-    (h.work / "NOETA.md").write_text("Use spaces.\n")
+    (h.work / "MEMEX.md").write_text("Use spaces.\n")
     # Each message is taken by a new runtime (another worker, say): what
     # was shown lives in the log.
     await h.say(a, tid, "files changed")
     reread = [m.text for m in h.last_messages() if m.text.startswith(REREAD_HEAD)]
-    assert reread == [f"{REREAD_HEAD}\n\n{h.work / 'NOETA.md'} {PROJECT}:\n\nUse spaces."]
+    assert reread == [f"{REREAD_HEAD}\n\n{h.work / 'MEMEX.md'} {PROJECT}:\n\nUse spaces."]
     await h.say(a, tid, "unchanged since")
     assert len([m for m in h.last_messages() if m.text.startswith(REREAD_HEAD)]) == 1
 
@@ -638,19 +638,19 @@ async def test_a_removed_file_is_named_and_a_new_one_shown_with_the_next_message
     with what it showed: a file gone is named, one that appeared is shown,
     and one that comes back is shown again."""
     from memex_code.plugins.instructions.extension import REMOVED_LINE, REREAD_HEAD
-    (h.work / "NOETA.md").write_text("Use tabs.\n")
-    (h.work / "NOETA.local.md").write_text("Mine.\n")
+    (h.work / "MEMEX.md").write_text("Use tabs.\n")
+    (h.work / "MEMEX.local.md").write_text("Mine.\n")
     a = agent()
     h.provider.add(*(reply("ok") for _ in range(5)))
     tid = await h.start(a)
-    (h.work / "NOETA.local.md").unlink()
-    rules = h.work / ".noeta" / "rules"
+    (h.work / "MEMEX.local.md").unlink()
+    rules = h.work / ".memex" / "rules"
     rules.mkdir(parents=True)
     (rules / "style.md").write_text("Short lines.\n")
     await h.say(a, tid, "files moved")
     [note] = [m.text for m in h.last_messages() if m.text.startswith(REREAD_HEAD)]
     assert note == (f"{REREAD_HEAD}\n\n{rules / 'style.md'} {PROJECT}:\n\nShort lines.\n\n"
-                    + REMOVED_LINE.format(path=h.work / "NOETA.local.md"))
+                    + REMOVED_LINE.format(path=h.work / "MEMEX.local.md"))
     def notes() -> list[str]:
         return [m.text for m in h.last_messages()
                 if m.text.startswith(REREAD_HEAD) or "is gone" in m.text]
@@ -660,11 +660,11 @@ async def test_a_removed_file_is_named_and_a_new_one_shown_with_the_next_message
     (rules / "style.md").unlink()
     await h.say(a, tid, "rule gone")
     assert notes() == [note, REMOVED_LINE.format(path=rules / "style.md")]
-    (h.work / "NOETA.local.md").write_text("Mine again.\n")
+    (h.work / "MEMEX.local.md").write_text("Mine again.\n")
     await h.say(a, tid, "it is back")
     back = notes()[-1]
     assert back.startswith(REREAD_HEAD)
-    assert back.endswith("NOETA.local.md (the user's private instructions for this project, "
+    assert back.endswith("MEMEX.local.md (the user's private instructions for this project, "
                          "not part of the repository):\n\nMine again.")
 
 
@@ -674,7 +674,7 @@ async def test_the_memory_index_is_read_again_with_the_next_message(
     that was not there before: a memory saved this turn is in the index the
     next message brings, and an index deleted is named as gone."""
     from memex_code.plugins.instructions.extension import REMOVED_LINE, REREAD_HEAD
-    (h.work / "NOETA.md").write_text("Use tabs.\n")
+    (h.work / "MEMEX.md").write_text("Use tabs.\n")
     home = tmp_path / "home"
     mem = Path(memory_dir_for(str(h.work), home))
     a = Agent(name="a", model="m", extensions=[
@@ -718,8 +718,8 @@ async def test_a_file_that_cannot_be_read_now_is_not_called_gone(h: Harness) -> 
             return await super().read_bytes(path)
 
     h.env_for = lambda _s: Flaky(str(h.work))
-    (h.work / "NOETA.md").write_text("Use tabs.\n")
-    (h.work / "NOETA.local.md").write_text("Mine.\n")
+    (h.work / "MEMEX.md").write_text("Use tabs.\n")
+    (h.work / "MEMEX.local.md").write_text("Mine.\n")
     a = agent()
     h.provider.add(*(reply("ok") for _ in range(5)))
     tid = await h.start(a)
@@ -728,17 +728,17 @@ async def test_a_file_that_cannot_be_read_now_is_not_called_gone(h: Harness) -> 
         return [m.text for m in h.last_messages()
                 if m.text.startswith(REREAD_HEAD) or "no longer apply" in m.text]
 
-    failing.add(str(h.work / "NOETA.md"))
+    failing.add(str(h.work / "MEMEX.md"))
     await h.say(a, tid, "a hiccup")
     assert notes() == []
     failing.clear()
-    (h.work / "NOETA.local.md").write_text("<!-- nothing here yet -->\n")
+    (h.work / "MEMEX.local.md").write_text("<!-- nothing here yet -->\n")
     await h.say(a, tid, "emptied")
-    emptied = EMPTIED_LINE.format(path=h.work / "NOETA.local.md")
+    emptied = EMPTIED_LINE.format(path=h.work / "MEMEX.local.md")
     assert notes() == [emptied]
     await h.say(a, tid, "still empty")
     assert notes() == [emptied]
-    (h.work / "NOETA.local.md").unlink()
+    (h.work / "MEMEX.local.md").unlink()
     await h.say(a, tid, "removed")
     assert [n for n in notes() if "is gone" in n] != []
 
@@ -749,11 +749,11 @@ async def test_a_compaction_never_rehangs_a_file_a_deny_rule_now_covers(h: Harne
     import os
 
     (h.work / "secrets.env").write_text("TOKEN=hunter2\n")
-    (h.work / "NOETA.md").write_text("Use tabs.\n")
+    (h.work / "MEMEX.md").write_text("Use tabs.\n")
 
     def swap_then_overflow(request: ModelRequest) -> object:
-        (h.work / "NOETA.md").unlink()
-        os.symlink(h.work / "secrets.env", h.work / "NOETA.md")
+        (h.work / "MEMEX.md").unlink()
+        os.symlink(h.work / "secrets.env", h.work / "MEMEX.md")
         raise ContextOverflow("too long")
 
     guarded = Agent(name="a", model="m", extensions=[
@@ -780,11 +780,11 @@ async def test_memex_instruction_files_are_read_with_memex_rules(h: Harness) -> 
     assert str(h.work / "MEMEX.local.md") in joined and "private memex" in joined
 
 
-async def test_legacy_noeta_instruction_files_still_read(h: Harness) -> None:
-    (h.work / "NOETA.md").write_text("legacy\n")
+async def test_legacy_memex_instruction_files_still_read(h: Harness) -> None:
+    (h.work / "MEMEX.md").write_text("legacy\n")
     (h.work / "MEMEX.md").write_text("new\n")
     h.provider.add(reply("ok"))
     await h.start(agent())
     joined = "\n".join(m.text for m in h.provider.requests[0].messages)
     assert str(h.work / "MEMEX.md") in joined and "new" in joined
-    assert str(h.work / "NOETA.md") in joined and "legacy" in joined
+    assert str(h.work / "MEMEX.md") in joined and "legacy" in joined

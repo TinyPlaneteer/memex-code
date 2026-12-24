@@ -10,7 +10,7 @@
 <text x="130" y="157" class="ntd-mini" text-anchor="middle">--mcp-config、.mcp.json</text>
 <path d="M240 143 C 270 143, 270 140, 302 140" class="ntd-line" marker-end="url(#guide2-mcp-arrow)"/>
 <rect x="20" y="178" width="220" height="50" rx="10" class="ntd-box ntd-dash"/>
-<text x="130" y="199" class="ntd-chiptext" text-anchor="middle">.noeta/mcp.json</text>
+<text x="130" y="199" class="ntd-chiptext" text-anchor="middle">.memex/mcp.json</text>
 <text x="130" y="217" class="ntd-mini" text-anchor="middle">项目已信任且已同意</text>
 <path d="M240 203 C 270 203, 270 156, 302 156" class="ntd-line" marker-end="url(#guide2-mcp-arrow)"/>
 <rect x="20" y="238" width="220" height="50" rx="10" class="ntd-box"/>

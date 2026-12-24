@@ -1,8 +1,8 @@
 """Finding and reading instruction files the way Claude Code does, in
-noeta's own places.
+memex's own places.
 
-An instruction file is a ``NOETA.md`` (or ``.noeta/NOETA.md``,
-``NOETA.local.md``, a rule under ``.noeta/rules``, an imported file) read
+An instruction file is a ``MEMEX.md`` (or ``.memex/MEMEX.md``,
+``MEMEX.local.md``, a rule under ``.memex/rules``, an imported file) read
 whole. Its text is trimmed, a leading YAML frontmatter is cut (a rule's
 ``paths:`` globs come from it) and HTML comments that stand as blocks of
 their own are dropped (Claude Code's markdown lexer: a comment inside a
@@ -12,7 +12,7 @@ it, with the same kind, up to :data:`IMPORT_DEPTH_MAX` levels deep; a path is
 read at most once per discovery. An import from a project or local file must
 stay, links resolved, inside the working directory or the folder of the file
 that began the import chain (Claude Code asks before following one outside
-the working directory; noeta has no such prompt and skips it).
+the working directory; memex has no such prompt and skips it).
 
 Everything is read through an ExecEnv: the task's for repository files, a
 local one for the user's and the machine's own directories.
@@ -44,13 +44,13 @@ LOCAL = "local"
 MEMORY = "memory"
 
 #: The project files (Claude Code's ``CLAUDE.md`` and ``.claude/CLAUDE.md``
-#: in noeta's places), read in each directory from the outermost ancestor of
+#: in memex's places), read in each directory from the outermost ancestor of
 #: the working directory down to it. Claude Code's own files are never read.
-PROJECT_FILES = ("MEMEX.md", ".memex/MEMEX.md", "NOETA.md", ".noeta/NOETA.md")
-LOCAL_FILES = ("MEMEX.local.md", "NOETA.local.md")
+PROJECT_FILES = ("MEMEX.md", ".memex/MEMEX.md", "MEMEX.md", ".memex/MEMEX.md")
+LOCAL_FILES = ("MEMEX.local.md", "MEMEX.local.md")
 #: The managed and user instruction file names, the new one first.
-MANAGED_AND_USER_FILES = ("MEMEX.md", "NOETA.md")
-RULES_DIRS = (".memex/rules", ".noeta/rules")
+MANAGED_AND_USER_FILES = ("MEMEX.md", "MEMEX.md")
+RULES_DIRS = (".memex/rules", ".memex/rules")
 USER_RULES_DIRS = ("rules",)
 #: Read in a directory that has none of :data:`PROJECT_FILES`, the first
 #: non-blank one only: the cross-vendor convention.

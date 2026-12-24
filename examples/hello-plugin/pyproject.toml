@@ -1,13 +1,13 @@
 [project]
-name = "noeta-hello"
+name = "memex-hello"
 version = "0.1.0"
-description = "An example noeta plugin: one tool, one reminder, one slash command."
+description = "An example memex plugin: one tool, one reminder, one slash command."
 requires-python = ">=3.11"
 dependencies = ["memex-code"]
 
 # The one line that makes it a plugin: agent files and config.toml name it "hello".
 [project.entry-points."memex_code.plugins"]
-hello = "noeta_hello:Hello"
+hello = "memex_hello:Hello"
 
 [build-system]
 requires = ["hatchling"]

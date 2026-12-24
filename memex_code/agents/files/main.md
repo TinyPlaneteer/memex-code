@@ -51,7 +51,7 @@ Before an action that is hard to undo or reaches beyond this machine, check with
 
 # Environment
  - The newest Claude models are the Claude 5 family: Fable 5.1 (`claude-fable-5-1`), Opus 5.5 (`claude-opus-5-5`), Sonnet 5.5 (`claude-sonnet-5-5`) and Haiku 5.5 (`claude-haiku-5-5`). When you build an AI application, default to the newest and most capable Claude models.
- - noeta runs as a command-line tool with a terminal UI, as an HTTP server, and inside editors through the Agent Client Protocol.
+ - memex runs as a command-line tool with a terminal UI, as an HTTP server, and inside editors through the Agent Client Protocol.
 
 # Context management
 A long conversation is summarized as it grows: the summary, plus whatever was not summarized, carries into the next context window, so keep working; there is no need to wrap up early or hand the task off partway.

@@ -1,6 +1,6 @@
-// The built app against a real `noeta serve` it starts itself, on the offline
+// The built app against a real `memex serve` it starts itself, on the offline
 // scripted provider (web/e2e/provider). Screenshots go to screenshots/ only
-// with NOETA_SCREENSHOTS=1.
+// with MEMEX_SCREENSHOTS=1.
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -8,10 +8,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const here = resolve(__dirname, "..");
-const SHOTS = process.env.NOETA_SCREENSHOTS ? "screenshots" : "test-results/screenshots";
+const SHOTS = process.env.MEMEX_SCREENSHOTS ? "screenshots" : "test-results/screenshots";
 
 function profile(settings: Record<string, unknown>): { dir: string; work: string } {
-  const dir = mkdtempSync(join(tmpdir(), "noeta-desktop-e2e-"));
+  const dir = mkdtempSync(join(tmpdir(), "memex-desktop-e2e-"));
   const work = join(dir, "work");
   mkdirSync(work);
   mkdirSync(join(dir, "home"));
@@ -20,19 +20,19 @@ function profile(settings: Record<string, unknown>): { dir: string; work: string
   return { dir, work };
 }
 
-async function launch(dir: string, work: string, noeta: string): Promise<{ app: ElectronApplication; page: Page }> {
+async function launch(dir: string, work: string, memex: string): Promise<{ app: ElectronApplication; page: Page }> {
   const app = await electron.launch({
     // No setuid sandbox helper in CI containers; the page keeps its JS sandbox.
     args: [here, "--no-sandbox"],
     env: {
       ...process.env,
-      NOETA_DESKTOP_NOETA: noeta,
-      NOETA_DESKTOP_USER_DATA: join(dir, "profile"),
-      NOETA_HOME: join(dir, "home"),
-      NOETA_STORE: `sqlite:///${join(dir, "store.db")}`,
-      NOETA_MODEL: "claude-sonnet-4-5",
-      NOETA_PROVIDER: "web_e2e",
-      NOETA_WEB_E2E_DIR: work,
+      MEMEX_DESKTOP_MEMEX: memex,
+      MEMEX_DESKTOP_USER_DATA: join(dir, "profile"),
+      MEMEX_HOME: join(dir, "home"),
+      MEMEX_STORE: `sqlite:///${join(dir, "store.db")}`,
+      MEMEX_MODEL: "claude-sonnet-4-5",
+      MEMEX_PROVIDER: "web_e2e",
+      MEMEX_WEB_E2E_DIR: work,
     },
   });
   const page = await app.firstWindow();
@@ -42,19 +42,19 @@ async function launch(dir: string, work: string, noeta: string): Promise<{ app: 
 
 test("the app starts its own server, injects the token, and a session replies", async () => {
   const { dir, work } = profile({});
-  const { app, page } = await launch(dir, work, join(here, "e2e", "noeta"));
+  const { app, page } = await launch(dir, work, join(here, "e2e", "memex"));
   try {
     await expect(page.getByRole("navigation", { name: "Sessions" })).toBeVisible({ timeout: 180_000 });
     // The token came from the preload: no connect form, nothing in the URL.
     expect(page.url()).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
     expect(await page.evaluate(() => typeof (window as { require?: unknown }).require)).toBe("undefined");
-    expect(await page.evaluate(() => typeof (window as { noetaDesktop?: unknown }).noetaDesktop)).toBe("object");
+    expect(await page.evaluate(() => typeof (window as { memexDesktop?: unknown }).memexDesktop)).toBe("object");
     await expect(page.locator(".welcome-project-path")).toHaveText(work);
     await page.getByLabel("Permission mode").selectOption("default");
     await page.screenshot({ path: `${SHOTS}/01-new-session.png` });
 
     const box = page.getByLabel("Message");
-    await box.fill("hello there, noeta");
+    await box.fill("hello there, memex");
     await box.press("Enter");
     await expect(page.locator(".msg.assistant").last()).toContainText("I am the scripted model", { timeout: 30_000 });
     await expect(page.locator(".cwd")).toHaveAttribute("title", work);
@@ -70,10 +70,10 @@ test("the app starts its own server, injects the token, and a session replies", 
 
 test("an installed plugin's web part runs in the window, with the desktop bridge", async () => {
   const { dir, work } = profile({});
-  // Installed as `noeta plugin add` leaves it: a copy in the home's plugins.
+  // Installed as `memex plugin add` leaves it: a copy in the home's plugins.
   const plugin = resolve(here, "..", "examples", "web-panel");
   cpSync(plugin, join(dir, "home", "plugins", "web-panel"), { recursive: true, filter: (p) => !p.includes("node_modules") });
-  const { app, page } = await launch(dir, work, join(here, "e2e", "noeta"));
+  const { app, page } = await launch(dir, work, join(here, "e2e", "memex"));
   try {
     await expect(page.getByRole("navigation", { name: "Sessions" })).toBeVisible({ timeout: 180_000 });
     await page.getByLabel("Permission mode").selectOption("default");
@@ -103,7 +103,7 @@ async function clickMenu(app: ElectronApplication, label: string): Promise<void>
 
 test("the window keeps to the app's page, grants only notifications, and notices a server that dies", async () => {
   const { dir, work } = profile({});
-  const { app, page } = await launch(dir, work, join(here, "e2e", "noeta"));
+  const { app, page } = await launch(dir, work, join(here, "e2e", "memex"));
   try {
     await expect(page.getByRole("navigation", { name: "Sessions" })).toBeVisible({ timeout: 180_000 });
     const root = page.url();
@@ -134,7 +134,7 @@ test("the window keeps to the app's page, grants only notifications, and notices
     // The server dies (not stopped by the app): the window says so, with its output.
     const port = new URL(root).port;
     execFileSync("pkill", ["-KILL", "-f", `serve --host 127.0.0.1 --port ${port}`]);
-    await expect(page.getByRole("heading", { name: "noeta stopped" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: "memex stopped" })).toBeVisible({ timeout: 30_000 });
     await expect(page.locator("pre.output")).toContainText("Uvicorn");
     await page.screenshot({ path: `${SHOTS}/04-server-stopped.png` });
     // View > Reload starts it again.
@@ -146,13 +146,13 @@ test("the window keeps to the app's page, grants only notifications, and notices
   }
 });
 
-test("a missing noeta shows the install line", async () => {
+test("a missing memex shows the install line", async () => {
   const { dir, work } = profile({});
-  const { app, page } = await launch(dir, work, join(dir, "no-such-noeta"));
+  const { app, page } = await launch(dir, work, join(dir, "no-such-memex"));
   try {
-    await expect(page.getByRole("heading", { name: "noeta is not installed" })).toBeVisible();
-    await expect(page.locator("pre.command")).toContainText("noeta[tui,server]");
-    await page.screenshot({ path: `${SHOTS}/03-missing-noeta.png` });
+    await expect(page.getByRole("heading", { name: "memex is not installed" })).toBeVisible();
+    await expect(page.locator("pre.command")).toContainText("memex[tui,server]");
+    await page.screenshot({ path: `${SHOTS}/03-missing-memex.png` });
   } finally {
     await app.close();
   }

@@ -1,4 +1,4 @@
-"""The git worktrees noeta makes (``EnterWorktree``, an agent started with
+"""The git worktrees memex makes (``EnterWorktree``, an agent started with
 ``isolation: "worktree"``): making one on a new branch, telling what removing
 it would lose, and removing it with its branch. A git error is never read as
 "nothing to lose"."""
@@ -17,8 +17,8 @@ __all__ = ["WORKTREES", "add_worktree", "after_jobs", "cancel_after_jobs", "git"
            "job_runs_under", "remove_worktree", "repository_top", "unsaved_work"]
 
 #: Where new worktrees go, under the directory that holds them.
-WORKTREES = ".noeta/worktrees"
-#: Global flags for git noeta runs itself: no hook, no fsmonitor command.
+WORKTREES = ".memex/worktrees"
+#: Global flags for git memex runs itself: no hook, no fsmonitor command.
 GIT_NO_HOOKS = ("-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=")
 
 #: The working directories of this process's running shell jobs, counted by

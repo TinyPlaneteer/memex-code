@@ -1,6 +1,6 @@
 """Facts of one Messages API request — what parity compares, never the text.
 
-A request (Claude Code's, from a recording, or noeta's, from a replay) is
+A request (Claude Code's, from a recording, or memex's, from a replay) is
 reduced to: model-agnostic top-level parameters, the beta header set, system
 block lengths/hashes/cache marks, the tool list with each schema's shape
 (descriptions replaced by length + hash), and the message layout: roles,
@@ -78,7 +78,7 @@ def split_parts(text: str, starts: set[str],
                 patterns: Iterable[re.Pattern[str]] = ()) -> list[str]:
     """A text block cut into parts: a new part begins at a paragraph whose
     raw kind is a known part start (``starts``) or one of :data:`PART_TAGS`,
-    or that one of noeta's ``patterns`` names."""
+    or that one of memex's ``patterns`` names."""
     paras = text.split("\n\n")
     pats = list(patterns)
     parts: list[str] = []
@@ -200,8 +200,8 @@ def is_prompt(text: str, prompt: str) -> bool:
 
 
 class Kinds:
-    """Names text parts: Claude Code's by the shared name table, noeta's by
-    the same table plus its own patterns (``noeta_kinds`` in names.json)."""
+    """Names text parts: Claude Code's by the shared name table, memex's by
+    the same table plus its own patterns (``memex_kinds`` in names.json)."""
 
     def __init__(self, names: Mapping[str, Any] | None = None,
                  prompts: Iterable[str] = (), tasks: Iterable[str] = ()) -> None:
@@ -209,7 +209,7 @@ class Kinds:
         openings of sub-agent task prompts the model wrote (kind ``task``)."""
         names = dict(names if names is not None else load_names())
         self.patterns = [(re.compile(p, re.S), k) for p, k in
-                         (names.pop("noeta_kinds", None) or {}).items()]
+                         (names.pop("memex_kinds", None) or {}).items()]
         self.names: dict[str, str] = {k: v for k, v in names.items() if isinstance(v, str)}
         self.prompts = {p.strip() for p in prompts}
         self.tasks = {t.strip()[:120] for t in tasks if t.strip()}

@@ -177,10 +177,10 @@ def test_selected_tasks_excludes_and_checks_names(tmp_path: Path) -> None:
 
 def test_redaction_replaces_the_key_everywhere(tmp_path: Path) -> None:
     (tmp_path / "a" / "b").mkdir(parents=True)
-    (tmp_path / "a" / "b" / "log.txt").write_text("NOETA_API_KEY=plat_secret_123456 ok")
+    (tmp_path / "a" / "b" / "log.txt").write_text("MEMEX_API_KEY=plat_secret_123456 ok")
     (tmp_path / "clean.txt").write_text("nothing here")
     assert compare.redact_tree(tmp_path, ["plat_secret_123456", ""]) == 1
-    assert (tmp_path / "a" / "b" / "log.txt").read_text() == "NOETA_API_KEY=<redacted> ok"
+    assert (tmp_path / "a" / "b" / "log.txt").read_text() == "MEMEX_API_KEY=<redacted> ok"
 
 
 def test_leftovers_only_touch_finished_trials_of_this_job(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -302,7 +302,7 @@ def test_volumes_count_only_when_mounted_in_this_jobs_containers(tmp_path: Path)
     trial(job, "Task__AbC1234", "memex_code", "task", reward=1.0)
     leftovers = compare.TrialLeftovers(job)
     ev = [{"Type": "container", "Action": "create", "Actor": {"ID": "c1", "Attributes": {"name": "task__abc1234__env-db-1"}}},
-          {"Type": "container", "Action": "create", "Actor": {"ID": "c2", "Attributes": {"name": "noeta-test-123"}}},
+          {"Type": "container", "Action": "create", "Actor": {"ID": "c2", "Attributes": {"name": "memex-test-123"}}},
           {"Type": "volume", "Action": "mount", "Actor": {"ID": "v-ours", "Attributes": {"container": "c1"}}},
           {"Type": "volume", "Action": "mount", "Actor": {"ID": "v-theirs", "Attributes": {"container": "c2"}}},
           {"Type": "volume", "Action": "mount", "Actor": {"ID": "v-unknown", "Attributes": {"container": "c9"}}}]

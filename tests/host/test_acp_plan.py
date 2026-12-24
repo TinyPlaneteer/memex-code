@@ -17,7 +17,7 @@ from memex_code.backends.execenvs.local import LocalExecEnv
 from memex_code.backends.stores.sqlite import SqliteStore
 from memex_code.core.agent import Agent
 from memex_code.host._acp_updates import plan_entries
-from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.acp import MemexAcpAgent
 from memex_code.host.local import LocalApp
 from memex_code.plugins.fs import FileTools
 from memex_code.plugins.permissions import Permissions
@@ -58,7 +58,7 @@ async def test_the_plan_file_is_the_editors_plan(tmp_path: Path,
         PlanMode(plans_dir=str(tmp_path / "plans"))])
     app = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                    env_for=lambda _s: LocalExecEnv(str(tmp_path)))
-    acp_agent = NoetaAcpAgent(app)
+    acp_agent = MemexAcpAgent(app)
     editor = Editor()
     acp_agent.on_connect(editor)
     await acp_agent.initialize(protocol_version=1)
@@ -69,7 +69,7 @@ async def test_the_plan_file_is_the_editors_plan(tmp_path: Path,
     assert editor.plans() == [[("one", "pending"), ("two", "pending")],
                               [("one", "completed"), ("two", "pending")]]
 
-    again = NoetaAcpAgent(app)
+    again = MemexAcpAgent(app)
     loaded = Editor()
     again.on_connect(loaded)
     await again.load_session(cwd=str(tmp_path), session_id=session.session_id)

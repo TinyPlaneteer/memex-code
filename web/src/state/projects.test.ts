@@ -32,7 +32,7 @@ describe("projectWhere", () => {
 
 describe("shortPath", () => {
   it("keeps the last two folders of a long path", () => {
-    expect(shortPath("/home/me/src/noeta/web")).toBe("…/noeta/web");
+    expect(shortPath("/home/me/src/memex/web")).toBe("…/memex/web");
     expect(shortPath("/home/me")).toBe("/home/me");
   });
 });
@@ -56,7 +56,7 @@ describe("projectList", () => {
 });
 
 describe("scratch", () => {
-  const root: Project = { path: "/h/.noeta/scratch", name: "Scratch", saved: false, sessions: 2, scratch: true };
+  const root: Project = { path: "/h/.memex/scratch", name: "Scratch", saved: false, sessions: 2, scratch: true };
 
   it("is the server's scratch entry; an older server's entries have no `scratch` field", () => {
     expect(scratchRoot([project("/w/a"), root])).toBe(root);
@@ -65,11 +65,11 @@ describe("scratch", () => {
   });
 
   it("knows a scratch session's date directory, the root maybe through a symlink", () => {
-    expect(scratchDay("/h/.noeta/scratch/2026-11-09/abcd1234", root)).toBe("2026-11-09");
-    expect(scratchDay("/data/h/.noeta/scratch/2026-11-09/abcd1234", root)).toBe("2026-11-09");
-    expect(scratchDay("/h/.noeta/scratch/notes/abcd1234", root)).toBeNull();
+    expect(scratchDay("/h/.memex/scratch/2026-11-09/abcd1234", root)).toBe("2026-11-09");
+    expect(scratchDay("/data/h/.memex/scratch/2026-11-09/abcd1234", root)).toBe("2026-11-09");
+    expect(scratchDay("/h/.memex/scratch/notes/abcd1234", root)).toBeNull();
     expect(scratchDay("/w/2026-11-09/x", root)).toBeNull();
-    expect(scratchDay("/h/.noeta/scratch/2026-11-09/abcd1234", undefined)).toBeNull();
+    expect(scratchDay("/h/.memex/scratch/2026-11-09/abcd1234", undefined)).toBeNull();
   });
 
   it("labels a date as today, yesterday, or month and day", () => {
@@ -81,7 +81,7 @@ describe("scratch", () => {
   });
 
   it("keeps the scratch root and scratch sessions' folders out of the projects", () => {
-    const list = projectList([project("/w/a"), root], [session("/h/.noeta/scratch/2026-11-09/abcd1234", 3), session("/w/b", 1)]);
+    const list = projectList([project("/w/a"), root], [session("/h/.memex/scratch/2026-11-09/abcd1234", 3), session("/w/b", 1)]);
     expect(list.map((p) => p.path)).toEqual(["/w/a", "/w/b"]);
   });
 });

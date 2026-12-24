@@ -1,7 +1,7 @@
 """What the terminal app shows of a task: the transcript rendered from what
 the task records, live model output streamed into it, approval and question
 cards (sub-agents' too), the task list, the spinner and the footer.
-:class:`TranscriptView` is the base of :class:`~memex_code_tui.app.NoetaApp`,
+:class:`TranscriptView` is the base of :class:`~memex_code_tui.app.MemexApp`,
 which holds this state and handles input."""
 
 from __future__ import annotations
@@ -96,7 +96,7 @@ SPINNER_TICK = 0.12
 #: The agents' list key of a workflow run's line, before its run id.
 WORKFLOW_KEY = "workflow:"
 #: What a stopped turn says.
-INTERRUPTED = "  ⎿  Interrupted · what should noeta do instead?"
+INTERRUPTED = "  ⎿  Interrupted · what should memex do instead?"
 #: What the footer says while the task waits on one of its approval cards.
 WAITING_APPROVAL = "waiting for your approval"
 #: Seconds the plugins' UI is fetched after the task's log advanced: the
@@ -123,7 +123,7 @@ def _short_path(path: str, width: int) -> str:
 
 
 class TranscriptView(App[None]):
-    """Rendering and following; the state is set up by ``NoetaApp``."""
+    """Rendering and following; the state is set up by ``MemexApp``."""
 
     local: Any
     on_server: bool

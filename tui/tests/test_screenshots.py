@@ -1,5 +1,5 @@
 """The screens ``screenshots/README.md`` compares with Claude Code's, saved as
-SVG: into ``tui/screenshots`` with ``NOETA_TUI_SCREENSHOTS=1`` (``make
+SVG: into ``tui/screenshots`` with ``MEMEX_TUI_SCREENSHOTS=1`` (``make
 tui-screenshots``), else into the test's temporary directory."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import pytest
 from memex_code.plugins.permissions import Permissions
 from memex_code.plugins.todos import Todos
 from memex_code.testing import ScriptedProvider, reply
-from memex_code_tui.app import NoetaApp
+from memex_code_tui.app import MemexApp
 from memex_code_tui.widgets import ApprovalCard, Choices, Completions, Picker, ToolCall
 
 from support import Lines, make_app, plain, settle, shown, type_line
@@ -22,12 +22,12 @@ SIZE = (100, 34)
 
 @pytest.fixture
 def shots(tmp_path: Path) -> Path:
-    if os.environ.get("NOETA_TUI_SCREENSHOTS"):
+    if os.environ.get("MEMEX_TUI_SCREENSHOTS"):
         return Path(__file__).parents[1] / "screenshots"
     return tmp_path / "shots"
 
 
-def save(app: NoetaApp, shots: Path, name: str) -> None:
+def save(app: MemexApp, shots: Path, name: str) -> None:
     shots.mkdir(exist_ok=True)
     app.save_screenshot(name, path=str(shots))
     assert (shots / name).stat().st_size > 1000

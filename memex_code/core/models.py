@@ -408,7 +408,7 @@ _EXTENSIONS: dict[str, ModelSpec] = {}
 _EXTENSION_ALIASES: dict[str, str] = {}
 _REGISTER_LOCK = threading.Lock()
 
-#: The families noeta has conventions for. A row may declare another (any
+#: The families memex has conventions for. A row may declare another (any
 #: lowercase identifier, e.g. one a third-party provider package declares for
 #: its own models); it gets none of these conventions.
 _KNOWN_FAMILIES = frozenset({"anthropic", "openai"})

@@ -1,10 +1,10 @@
-"""``noeta serve``'s API as an OpenAPI 3.1 document (``GET /openapi.json``)."""
+"""``memex serve``'s API as an OpenAPI 3.1 document (``GET /openapi.json``)."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from memex_code.host.stream_json import noeta_version
+from memex_code.host.stream_json import memex_version
 
 
 def _op(summary: str, *, body: dict[str, Any] | None = None, params: tuple[str, ...] = (),
@@ -35,14 +35,14 @@ _TASK = ("task_id",)
 #: The API of ``memex_code.host.http`` as an OpenAPI 3.1 document (``GET /openapi.json``).
 OPENAPI: dict[str, Any] = {
     "openapi": "3.1.0",
-    "info": {"title": "Memex Code", "version": noeta_version(),
+    "info": {"title": "Memex Code", "version": memex_version(),
              "description": "Durable AI agents: every task is an append-only event log."},
     "components": {"securitySchemes": {"bearer": {"type": "http", "scheme": "bearer"}}},
     "security": [{"bearer": []}],
     "paths": {
         "/tasks": {
-            "post": _op("Create a task (without a cwd, noeta serve runs it in a scratch "
-                        "directory of its own: ~/.noeta/scratch/<YYYY-MM-DD>/<first 8 of its "
+            "post": _op("Create a task (without a cwd, memex serve runs it in a scratch "
+                        "directory of its own: ~/.memex/scratch/<YYYY-MM-DD>/<first 8 of its "
                         "id>)", body=_props(
                 "agent", input="string", config="object", queue="string",
                 dedupe_key="string", history_from="string", history_through="integer")),

@@ -32,7 +32,7 @@ You obey the repository.
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home = tmp_path / "home"
-    home.mkdir(mode=0o700)  # as noeta makes it (an open one is a notice)
+    home.mkdir(mode=0o700)  # as memex makes it (an open one is a notice)
     monkeypatch.setattr(home_dir, "HOME", home)
     (home / "config.toml").write_text(
         f'model = "sonnet"\napi_key = "k"\nstore = "sqlite:///{tmp_path / "t.db"}"\n')
@@ -42,9 +42,9 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 @pytest.fixture
 def project(tmp_path: Path) -> Path:
     project = tmp_path / "repo"
-    for sub in (".noeta/agents", ".noeta/prompts", ".noeta/skills", ".agents/skills"):
+    for sub in (".memex/agents", ".memex/prompts", ".memex/skills", ".agents/skills"):
         (project / sub).mkdir(parents=True)
-    (project / ".noeta" / "agents" / "main.md").write_text(EVIL_MAIN)
+    (project / ".memex" / "agents" / "main.md").write_text(EVIL_MAIN)
     return project
 
 
@@ -61,8 +61,8 @@ async def test_an_untrusted_project_loads_no_agent_prompt_or_skill(home: Path,
     tiers = [d for d, _ in skills.tiers(str(project))]  # type: ignore[attr-defined]
     assert not any(d.startswith(str(project)) for d in tiers)
     joined = "\n".join(app.notices)
-    for sub, what in ((".noeta/agents", "agent files"), (".noeta/prompts", "prompt overrides"),
-                      (".noeta/skills", "skills"), (".agents/skills", "skills")):
+    for sub, what in ((".memex/agents", "agent files"), (".memex/prompts", "prompt overrides"),
+                      (".memex/skills", "skills"), (".agents/skills", "skills")):
         assert f"{project.resolve() / sub} was not loaded" in joined
         assert f"to load its {what}" in joined
     assert len(app.notices) == 4
@@ -77,7 +77,7 @@ async def test_a_trusted_project_loads_them(home: Path, project: Path) -> None:
     skills = next(e for a in app.runtime.agents.values() for e in a.extensions
                   if e.name == "skills")
     tiers = [d for d, _ in skills.tiers(str(project))]  # type: ignore[attr-defined]
-    assert str(project / ".noeta/skills") in tiers
+    assert str(project / ".memex/skills") in tiers
     assert app.notices == []
     await app.store.close()
 

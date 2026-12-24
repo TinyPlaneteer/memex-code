@@ -1,23 +1,23 @@
-// The main process: one window over a local `noeta serve` it starts and stops.
+// The main process: one window over a local `memex serve` it starts and stops.
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, Notification, screen, shell } from "electron";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { findNoeta, freePort, freshToken, INSTALL_LINE, saveProject, ServerError, startServer, type PageConfig, type Running } from "./server";
+import { findMemex, freePort, freshToken, INSTALL_LINE, saveProject, ServerError, startServer, type PageConfig, type Running } from "./server";
 import { loadSettings, saveSettings, visibleBounds, type Settings } from "./settings";
 import { CHANNELS, errorPage, GRANTED_PERMISSIONS, linkTarget, menuTemplate, type PageCommand } from "./shell";
 
-const DOCS_URL = "https://github.com/initxy/noeta#readme";
+const DOCS_URL = "https://github.com/initxy/memex#readme";
 const dev = !app.isPackaged;
 
 // Tests and side-by-side runs keep their own profile (and so their own instance lock).
-if (process.env.NOETA_DESKTOP_USER_DATA) app.setPath("userData", resolve(process.env.NOETA_DESKTOP_USER_DATA));
+if (process.env.MEMEX_DESKTOP_USER_DATA) app.setPath("userData", resolve(process.env.MEMEX_DESKTOP_USER_DATA));
 const settingsPath = join(app.getPath("userData"), "settings.json");
 let settings: Settings = loadSettings(settingsPath);
 
 /** The built web app: next to the app when packaged, else the sibling web/dist. */
 function webDir(): string {
-  if (process.env.NOETA_DESKTOP_WEB) return resolve(process.env.NOETA_DESKTOP_WEB);
+  if (process.env.MEMEX_DESKTOP_WEB) return resolve(process.env.MEMEX_DESKTOP_WEB);
   return app.isPackaged ? join(process.resourcesPath, "web") : resolve(__dirname, "..", "..", "web", "dist");
 }
 
@@ -34,17 +34,17 @@ function pageConfig(): PageConfig {
 }
 
 async function launch(): Promise<Running> {
-  const configured = process.env.NOETA_DESKTOP_NOETA || settings.noetaPath;
-  const noeta = findNoeta(configured);
-  if (!noeta) {
+  const configured = process.env.MEMEX_DESKTOP_MEMEX || settings.memexPath;
+  const memex = findMemex(configured);
+  if (!memex) {
     throw new ServerError(
       configured
-        ? `noeta was not found at ${configured} (NOETA_DESKTOP_NOETA, or noetaPath in ${settingsPath}). Install it:`
-        : "noeta was not found on PATH. Install it, then open the app again:",
+        ? `memex was not found at ${configured} (MEMEX_DESKTOP_MEMEX, or memexPath in ${settingsPath}). Install it:`
+        : "memex was not found on PATH. Install it, then open the app again:",
     );
   }
   return startServer({
-    noeta,
+    memex,
     port: await freePort(),
     token: freshToken(),
     webDir: webDir(),
@@ -56,11 +56,11 @@ function send(c: PageCommand): void {
   window?.webContents.send(CHANNELS.command, c);
 }
 
-function showError(e: unknown, title = "noeta could not start"): void {
+function showError(e: unknown, title = "memex could not start"): void {
   const err = e instanceof ServerError ? e : new ServerError(String(e));
   const missing = err.message.includes("not found");
   const html = errorPage(
-    missing ? "noeta is not installed" : title,
+    missing ? "memex is not installed" : title,
     err.message,
     missing ? INSTALL_LINE : undefined,
     err.output.trim() || undefined,
@@ -74,7 +74,7 @@ function watchExit(s: Running): void {
   void s.exited.then((how) => {
     if (server !== s) return;
     server = null;
-    showError(new ServerError(`noeta serve stopped (${how}). Sessions are kept; they go on once it runs again.`, s.output()), "noeta stopped");
+    showError(new ServerError(`memex serve stopped (${how}). Sessions are kept; they go on once it runs again.`, s.output()), "memex stopped");
   });
 }
 
@@ -127,7 +127,7 @@ function createWindow(): void {
     ...w,
     minWidth: 480,
     minHeight: 360,
-    title: "noeta",
+    title: "memex",
     show: false,
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#262624" : "#faf9f5",
     webPreferences: {
@@ -185,7 +185,7 @@ function wire(): void {
   });
   ipcMain.on(CHANNELS.notify, (_e, n: { title?: unknown; body?: unknown; taskId?: unknown }) => {
     if (!window || window.isFocused() || !Notification.isSupported()) return;
-    const note = new Notification({ title: String(n.title ?? "noeta"), body: String(n.body ?? "") });
+    const note = new Notification({ title: String(n.title ?? "memex"), body: String(n.body ?? "") });
     note.on("click", () => {
       window?.show();
       window?.focus();

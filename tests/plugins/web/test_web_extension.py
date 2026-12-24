@@ -464,11 +464,11 @@ async def test_domain_filters_and_mode_reach_tavily_and_the_hits(tmp_path: Path)
 
 
 def test_search_is_offered_only_with_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("NOETA_WEB_SEARCH_API_KEY", raising=False)
+    monkeypatch.delenv("MEMEX_WEB_SEARCH_API_KEY", raising=False)
     names = [t.name for t in Web()._tools]
     assert names == ["WebFetch"]
     assert [t.name for t in Web(search_api_key="k")._tools] == ["WebFetch", "WebSearch"]
-    monkeypatch.setenv("NOETA_WEB_SEARCH_API_KEY", "k")
+    monkeypatch.setenv("MEMEX_WEB_SEARCH_API_KEY", "k")
     assert [t.name for t in Web()._tools] == ["WebFetch", "WebSearch"]
 
 
@@ -581,7 +581,7 @@ def test_per_task_bindings_are_bounded() -> None:
 
 
 def test_the_user_agent_points_at_the_project() -> None:
-    assert HttpFetchTransport().user_agent.endswith("(+https://github.com/initxy/noeta)")
+    assert HttpFetchTransport().user_agent.endswith("(+https://github.com/initxy/memex)")
 
 
 async def test_digest_runs_through_the_runner(store: SqliteStore, tmp_path: Path) -> None:

@@ -38,11 +38,11 @@ and describe a different codebase.
 - [003](003-claude-code-is-the-model-visible-contract.md) Claude Code's model-visible behavior is the contract; prompt text is our own words
   (refined by 020)
 - [020](020-claude-code-wording-is-allowed-where-it-serves-parity.md) Claude Code's wording is allowed in prompt text where it serves parity
-- [004](004-noeta-reads-only-its-own-config-places.md) Memex Code reads only its own configuration places, in Claude Code's formats
+- [004](004-memex-reads-only-its-own-config-places.md) Memex Code reads only its own configuration places, in Claude Code's formats
 
 ## Security and operation
 
-- [028](028-no-tenants-in-noeta.md) Memex Code has no tenants; a host that needs them builds them on the extension points;
+- [028](028-no-tenants-in-memex.md) Memex Code has no tenants; a host that needs them builds them on the extension points;
   the model catalog stays kernel data for output ceilings
   (refined by 034)
 - [008](008-sandbox-protected-path-placeholders.md) The sandbox keeps code-running paths read-only and covers missing ones with placeholders

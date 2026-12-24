@@ -1,10 +1,10 @@
 """A host's plugins as front ends show and switch them: the listing
-(:func:`plugin_infos`), each plugin's manifest (``.noeta-plugin/plugin.json``
+(:func:`plugin_infos`), each plugin's manifest (``.memex-plugin/plugin.json``
 beside its code) and web files, a task's UI items (:func:`task_ui`) and calls
 from a plugin's front-end code (:func:`call_plugin`).
 
 What lives on the machine (the default switches for new tasks, installing,
-removing, the marketplaces) is the ``noeta`` command's: it hands those over
+removing, the marketplaces) is the ``memex`` command's: it hands those over
 as a :class:`PluginAdmin`.
 """
 
@@ -50,7 +50,7 @@ SWITCHABLE_BUILTINS = ("web", "workflow", "schedule", "todos", "findings", "titl
                        "quiet_nudge", "memory", "mcp", "checkpoints", "skills", "ask_user",
                        "project_status")
 #: A plugin's manifest, relative to the directory its code is in.
-MANIFEST = Path(".noeta-plugin") / "plugin.json"
+MANIFEST = Path(".memex-plugin") / "plugin.json"
 #: What a plugin may carry.
 PARTS = ("backend", "ui", "web", "skills", "agents", "commands", "hooks", "mcp")
 _SHIPPED = "package memex-code"
@@ -99,7 +99,7 @@ class MarketEntry(TypedDict):
 
 @dataclass
 class PluginAdmin:
-    """What the ``noeta`` command lets front ends do with the machine's
+    """What the ``memex`` command lets front ends do with the machine's
     plugins. Each callable may block (files, git): call it off the loop."""
 
     #: The plugins new tasks start switched off (``plugins_off``).
@@ -213,7 +213,7 @@ def _info(ext: Extension, *, off: Collection[str], fixed: Collection[str]) -> Pl
         if _ui_api_ok(manifest.get("ui_api")):
             web = {"entry": f"/plugins/{ext.name}/web/{entry.name}?v={_digest(entry)}"}
         else:
-            broken = (f"its web part needs ui_api {manifest.get('ui_api')!r}; this noeta runs "
+            broken = (f"its web part needs ui_api {manifest.get('ui_api')!r}; this memex runs "
                       f"{UI_API[0]} to {UI_API[1]}")
     elif manifest.get("web"):
         broken = f"its manifest's web file {manifest['web']!r} is missing"

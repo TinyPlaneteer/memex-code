@@ -92,12 +92,12 @@ def test_notice_fields_as_claude_codes() -> None:
     assert subagent_tokens(end) == 1050
     text = task_notification(agent_id="a1", call_id="k1", status="completed",
                              summary='Agent "dig" finished', result="", ended=end,
-                             duration_ms=5, worktree={"path": "/r/.noeta/worktrees/x",
+                             duration_ms=5, worktree={"path": "/r/.memex/worktrees/x",
                                                       "branch": "worktree-x"})
     assert "<result>" not in text
     assert text.endswith(
         "<usage><subagent_tokens>1050</subagent_tokens><tool_uses>3</tool_uses>"
-        "<duration_ms>5</duration_ms></usage>\n<worktree><worktreePath>/r/.noeta/worktrees/x"
+        "<duration_ms>5</duration_ms></usage>\n<worktree><worktreePath>/r/.memex/worktrees/x"
         "</worktreePath><worktreeBranch>worktree-x</worktreeBranch></worktree>\n"
         "</task-notification>")
 

@@ -1,5 +1,5 @@
-"""Plugins as plain files: ``~/.noeta/plugins`` always, a project's
-``.noeta/plugins`` once trusted; a broken file is named when its plugin is
+"""Plugins as plain files: ``~/.memex/plugins`` always, a project's
+``.memex/plugins`` once trusted; a broken file is named when its plugin is
 asked for; an installed plugin wins a name clash."""
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ def clean_registry() -> Iterator[None]:
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home = tmp_path / "home"
-    home.mkdir(mode=0o700)  # as noeta makes it (an open one is a notice)
+    home.mkdir(mode=0o700)  # as memex makes it (an open one is a notice)
     (home / "plugins").mkdir()
     monkeypatch.setattr(home_dir, "HOME", home)
     (home / "config.toml").write_text(
@@ -118,7 +118,7 @@ def test_a_file_missing_a_package_says_how_to_install_it(home: Path) -> None:
     lines = {line.split(": ", 1)[0]: line for line in broken_plugin_lines()}
     assert "--with some_missing_pkg_xyz " in lines[str(plugins / "needs.py")]
     assert "pip install some_missing_pkg_xyz " in lines[str(plugins / "needs.py")]
-    for path in ("sib", "gone.py", "bad.py"):  # the plugin's own file, noeta's, not a module
+    for path in ("sib", "gone.py", "bad.py"):  # the plugin's own file, memex's, not a module
         assert "install" not in lines[str(plugins / path)]
 
 
@@ -142,8 +142,8 @@ def test_an_installed_plugin_wins_a_name_clash(home: Path) -> None:
 
 async def test_project_plugins_load_only_once_trusted(home: Path, tmp_path: Path) -> None:
     project = tmp_path / "repo"
-    (project / ".noeta" / "plugins").mkdir(parents=True)
-    _write(project / ".noeta" / "plugins" / "waver.py", "waver")
+    (project / ".memex" / "plugins").mkdir(parents=True)
+    _write(project / ".memex" / "plugins" / "waver.py", "waver")
     with pytest.raises(registry.UnknownName):
         from_settings(load_settings(), cwd=str(project))
     assert trust_project(str(project)) == str(project.resolve())
@@ -155,33 +155,33 @@ async def test_project_plugins_load_only_once_trusted(home: Path, tmp_path: Path
 
 async def test_an_untrusted_project_is_a_notice(home: Path, tmp_path: Path) -> None:
     project = tmp_path / "repo"
-    (project / ".noeta" / "plugins").mkdir(parents=True)
+    (project / ".memex" / "plugins").mkdir(parents=True)
     (home / "config.toml").write_text(
         f'model = "sonnet"\napi_key = "k"\nstore = "sqlite:///{tmp_path / "t.db"}"\n')
     app = from_settings(load_settings(), cwd=str(project))
     [notice] = app.notices
-    assert "not trusted" in notice and "noeta trust" in notice
+    assert "not trusted" in notice and "memex trust" in notice
     await app.store.close()
 
 
 def test_the_trust_and_plugins_commands(home: Path, tmp_path: Path,
                                         capsys: pytest.CaptureFixture[str]) -> None:
     project = tmp_path / "repo"
-    (project / ".noeta" / "plugins").mkdir(parents=True)
-    _write(project / ".noeta" / "plugins" / "waver.py", "waver")
+    (project / ".memex" / "plugins").mkdir(parents=True)
+    _write(project / ".memex" / "plugins" / "waver.py", "waver")
     main.main(["--cwd", str(project), "trust"])
     assert ("prompt overrides, skills and Claude-Code-format settings load"
             in capsys.readouterr().out)
     main.main(["--cwd", str(project), "plugins"])
     out = capsys.readouterr().out
     assert "web\tpackage memex-code" in out
-    assert f"waver\t{project.resolve() / '.noeta' / 'plugins' / 'waver.py'}" in out
+    assert f"waver\t{project.resolve() / '.memex' / 'plugins' / 'waver.py'}" in out
 
 
 def test_the_example_plugin_works_as_a_plain_directory(home: Path) -> None:
     import shutil
 
-    example = Path(__file__).parents[2] / "examples" / "hello-plugin" / "src" / "noeta_hello"
+    example = Path(__file__).parents[2] / "examples" / "hello-plugin" / "src" / "memex_hello"
     shutil.copytree(example, home / "plugins" / "hello",
                     ignore=shutil.ignore_patterns("__pycache__"))
     assert registry.load_plugin_files([home / "plugins"]) == ["hello"]
@@ -253,7 +253,7 @@ async def test_reload_plugins_runs_the_new_code_from_the_next_turn(home: Path,
 
 async def test_the_machine_policy_allows_and_blocks_plugins(
         home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    managed = tmp_path / "etc-noeta"
+    managed = tmp_path / "etc-memex"
     managed.mkdir()
     monkeypatch.setattr(config, "managed_dir", lambda: managed)
     (managed / "config.toml").write_text(
@@ -391,7 +391,7 @@ async def test_a_python_plugin_directory_ships_skills_commands_and_agents(
 
 def test_an_init_file_in_a_plugin_place_hides_none_of_its_plugins(home: Path) -> None:
     # Only a --plugin-dir path is read as one plugin; a stray __init__.py
-    # in ~/.noeta/plugins leaves the files beside it loading.
+    # in ~/.memex/plugins leaves the files beside it loading.
     (home / "plugins" / "__init__.py").write_text("")
     _write(home / "plugins" / "waver.py", "waver")
     assert registry.load_plugin_files([home / "plugins"]) == ["waver"]

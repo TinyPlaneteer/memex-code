@@ -5,7 +5,7 @@
 # 总函数数: 7
 # File Name: textual_input_compat.py
 # File Path: /opt/memex-code/tui/src/memex_code_tui/textual_input_compat.py
-# 项目: noeta-tui
+# 项目: memex-tui
 # 基于: 最优解方案 v1 C1 与 Textual 8.2.8 linux_driver
 # ------------------------------------------------------------------------------
 # 函数清单:
@@ -89,11 +89,11 @@ def strip_x10_reports(text: str) -> tuple[str, str]:
 
 
 def mouse_report_mode() -> str:
-    """Return on / off / auto for MEMEX_MOUSE_REPORT (legacy NOETA_* fallback)."""
+    """Return on / off / auto for MEMEX_MOUSE_REPORT (legacy MEMEX_* fallback)."""
     raw = ""
     try:
         from memex_code.toolkit.env_compat import env_get
-        raw = env_get("NOETA_MOUSE_REPORT", "") or ""
+        raw = env_get("MEMEX_MOUSE_REPORT", "") or ""
     except Exception:  # noqa: BLE001
         raw = ""
     value = str(raw).strip().lower()
@@ -316,7 +316,7 @@ def install() -> None:
 # 总函数数: 7
 # File Name: textual_input_compat.py
 # File Path: /opt/memex-code/tui/src/memex_code_tui/textual_input_compat.py
-# 项目: noeta-tui
+# 项目: memex-tui
 # 基于: 最优解方案 v1 C1 与 Textual 8.2.8 linux_driver
 # ------------------------------------------------------------------------------
 # 函数清单:

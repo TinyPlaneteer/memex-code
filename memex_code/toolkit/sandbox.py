@@ -119,7 +119,7 @@ class SandboxSettings:
         rules to the writable paths, ``Read(...)`` deny rules to the
         unreadable ones, ``WebFetch(domain:...)`` allow rules to the
         allowed domains. ``credentials`` entries in ``deny`` mode (and
-        ``mask``, which noeta treats as ``deny``) hide the file or unset the
+        ``mask``, which memex treats as ``deny``) hide the file or unset the
         variable."""
         data = data if isinstance(data, Mapping) else {}
 

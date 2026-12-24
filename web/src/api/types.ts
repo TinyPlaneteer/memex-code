@@ -1,5 +1,5 @@
-// The JSON noeta serve speaks (noeta/core/events.py, noeta/core/types.py,
-// noeta/host/_http_routes.py). Only the fields the app reads are typed.
+// The JSON memex serve speaks (memex/core/events.py, memex/core/types.py,
+// memex/host/_http_routes.py). Only the fields the app reads are typed.
 
 export type Block =
   | { type: "text"; text: string }
@@ -173,7 +173,7 @@ export interface RewindPoint {
   files: string[];
 }
 
-/** A plugin as the server lists it (`GET /plugins`; noeta/host/plugins.py). */
+/** A plugin as the server lists it (`GET /plugins`; memex/host/plugins.py). */
 export interface PluginInfo {
   name: string;
   version: string;

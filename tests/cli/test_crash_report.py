@@ -1,5 +1,5 @@
-"""An error the ``noeta`` command did not expect prints one line and where its
-report went, not a traceback; ``--verbose`` / ``NOETA_DEBUG=1`` print the
+"""An error the ``memex`` command did not expect prints one line and where its
+report went, not a traceback; ``--verbose`` / ``MEMEX_DEBUG=1`` print the
 traceback too; Ctrl-C exits 130 quietly."""
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from memex_code.cli import home_dir
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     where = tmp_path / "home"
     monkeypatch.setattr(home_dir, "HOME", where)
-    monkeypatch.delenv("NOETA_DEBUG", raising=False)
+    monkeypatch.delenv("MEMEX_DEBUG", raising=False)
     return where
 
 
@@ -43,19 +43,19 @@ def test_an_unexpected_error_prints_one_line_and_writes_a_report(
     assert lines[0] == "memex: unexpected error: RuntimeError: the disk is on fire"
     reports = list((home / "logs").glob("crash-*.txt"))
     assert len(reports) == 1 and str(reports[0]) in lines[1]
-    assert "NOETA_DEBUG=1" in lines[1]
+    assert "MEMEX_DEBUG=1" in lines[1]
     text = reports[0].read_text("utf-8")
     assert "Traceback" in text and "RuntimeError: the disk is on fire" in text
-    assert "serve --port 1" in text and text.startswith("noeta ")
+    assert "serve --port 1" in text and text.startswith("memex ")
     assert reports[0].stat().st_mode & 0o777 == 0o600
 
 
 @pytest.mark.parametrize(("argv", "env"), [(["-p", "hi", "--verbose"], ""), (["-p", "hi"], "1")])
-def test_verbose_or_noeta_debug_prints_the_traceback(
+def test_verbose_or_memex_debug_prints_the_traceback(
         argv: list[str], env: str, monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str]) -> None:
     if env:
-        monkeypatch.setenv("NOETA_DEBUG", env)
+        monkeypatch.setenv("MEMEX_DEBUG", env)
     monkeypatch.setattr(cli, "_main", _raise(KeyError("x")))
     assert _exit(argv) == 1
     err = capsys.readouterr().err

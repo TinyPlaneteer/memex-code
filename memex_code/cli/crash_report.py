@@ -1,6 +1,6 @@
-"""What the ``noeta`` command does with an error it did not expect: one line
+"""What the ``memex`` command does with an error it did not expect: one line
 naming it and a report file (traceback, version, command line) under
-``~/.noeta/logs/``, instead of a Python traceback on the terminal."""
+``~/.memex/logs/``, instead of a Python traceback on the terminal."""
 
 from __future__ import annotations
 
@@ -15,23 +15,23 @@ from memex_code.cli import home_dir
 from memex_code.toolkit.env_compat import env_get
 
 #: Set to a true value, the traceback is printed on the terminal too.
-DEBUG_ENV = "NOETA_DEBUG"
+DEBUG_ENV = "MEMEX_DEBUG"
 
 
 def debug(argv: list[str]) -> bool:
     """Whether the person asked for tracebacks: ``--verbose`` on the command
-    line or ``NOETA_DEBUG`` set (``-v`` is ``--version``, as in Claude Code)."""
+    line or ``MEMEX_DEBUG`` set (``-v`` is ``--version``, as in Claude Code)."""
     flag = (env_get(DEBUG_ENV, "") or "").strip().lower()
     return "--verbose" in argv or flag not in ("", "0", "false", "no")
 
 
 def write_report(exc: BaseException, argv: list[str]) -> Path | None:
-    """The crash report of ``exc`` written under ``~/.noeta/logs/`` (owner
+    """The crash report of ``exc`` written under ``~/.memex/logs/`` (owner
     only), or ``None`` when it cannot be written."""
-    from memex_code.host.stream_json import noeta_version
+    from memex_code.host.stream_json import memex_version
 
     text = "".join(traceback.format_exception(exc))
-    body = (f"noeta {noeta_version()}\n"
+    body = (f"memex {memex_version()}\n"
             f"python {platform.python_version()} on {platform.platform()}\n"
             f"argv: {sys.argv[0]} {' '.join(argv)}\n"
             f"time: {time.strftime('%Y-%m-%d %H:%M:%S %z')}\n\n{text}")

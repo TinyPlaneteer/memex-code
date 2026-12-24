@@ -90,8 +90,8 @@ export function projectList(server: Project[] | null, sessions: TaskSummary[], p
   return out;
 }
 
-const PROJECT_KEY = "noeta.project";
-const FOLDED_KEY = "noeta.folded";
+const PROJECT_KEY = "memex.project";
+const FOLDED_KEY = "memex.folded";
 
 export function loadLastProject(): string {
   try {

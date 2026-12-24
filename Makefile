@@ -68,7 +68,7 @@ tui:
 
 ## the screenshots tui/screenshots/README.md compares with Claude Code's
 tui-screenshots:
-	cd tui && rm -rf /tmp/memex_code-demo && NOETA_TUI_SCREENSHOTS=1 uv run pytest -q --basetemp=/tmp/memex_code-demo tests/test_screenshots.py
+	cd tui && rm -rf /tmp/memex_code-demo && MEMEX_TUI_SCREENSHOTS=1 uv run pytest -q --basetemp=/tmp/memex_code-demo tests/test_screenshots.py
 
 ## every front end's own tests
 frontends: tui web desktop
@@ -96,7 +96,7 @@ e2e:
 
 ## prompt-regression eval against a real model (opt-in, never in check);
 ## exits 1 when a scenario falls below evals/baseline.json by more than its tolerance
-## the model: EVAL_MODEL if given, else NOETA_LIVE_MODEL from the git-ignored .env
+## the model: EVAL_MODEL if given, else MEMEX_LIVE_MODEL from the git-ignored .env
 ## (the baseline is recorded on DeepSeek V4.1 Flash)
 eval:
 	uv run python -m evals $(if $(EVAL_MODEL),--model $(EVAL_MODEL))
@@ -114,12 +114,12 @@ parity:
 	uv run python -m scripts.parity.replay
 
 ## several worker processes on one Postgres (a throwaway postgres:16 container,
-## or NOETA_TEST_POSTGRES_DSN) under random SIGKILL / SIGSTOP, offline with a
-## scripted provider (tests/cluster); NOETA_CLUSTER_SEED replays a run (never in check).
+## or MEMEX_TEST_POSTGRES_DSN) under random SIGKILL / SIGSTOP, offline with a
+## scripted provider (tests/cluster); MEMEX_CLUSTER_SEED replays a run (never in check).
 ## `python -m pytest` so the run's interpreter sees the scripted package; a skipped
-## cluster test fails the run (NOETA_CLUSTER_REQUIRED)
+## cluster test fails the run (MEMEX_CLUSTER_REQUIRED)
 cluster:
-	NOETA_CLUSTER_REQUIRED=1 uv run --all-extras --with-editable ./tests/cluster/scripted python -m pytest -m cluster -p no:cacheprovider -s -v tests/cluster
+	MEMEX_CLUSTER_REQUIRED=1 uv run --all-extras --with-editable ./tests/cluster/scripted python -m pytest -m cluster -p no:cacheprovider -s -v tests/cluster
 
 ## the built web app copied into the package (memex_code/host/web_dist, kept out of the
 ## repository), so the wheel carries it and memex_code serve serves it;
@@ -142,7 +142,7 @@ build: web-bundle
 
 ## every automated gate — CI's test job runs this same target. CI-only on top:
 ## the Postgres params of the store contract tests (skipped unless
-## NOETA_TEST_POSTGRES_DSN points at a live server) and the Python 3.11-3.13 matrix.
+## MEMEX_TEST_POSTGRES_DSN points at a live server) and the Python 3.11-3.13 matrix.
 check:
 	uv sync -q --all-extras
 	$(MAKE) --no-print-directory lint

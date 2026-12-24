@@ -10,21 +10,21 @@ Claude Code 2.1.312 · baseline `m1` · rules in our words (see `../README.md`).
 ## Purpose
 
 Lists the agents the model can address with `SendMessage`. Always loaded (no `defer_loading`);
-position 5 of 13 in the baseline list. Never called in the recordings. noeta's is
-`ListAgentsTool` (`noeta/plugins/subtasks/tool.py`).
+position 5 of 13 in the baseline list. Never called in the recordings. memex's is
+`ListAgentsTool` (`memex/plugins/subtasks/tool.py`).
 
 ## Parameters
 
 `additionalProperties: false`; nothing required.
 
-| id | name | type | required | enum / default / limits | noeta today |
+| id | name | type | required | enum / default / limits | memex today |
 |---|---|---|---|---|---|
 | `tool.ListAgents.p.channel` | `channel` | string | no | maxLength 256; documented as unavailable in this build — leave unset | covered |
 | `tool.ListAgents.p.q` | `q` | string | no | maxLength 256; documented as unavailable in this build — leave unset | covered |
 
 ## Rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.ListAgents.1` | Lists every agent reachable by `SendMessage`: sub-agents this session spawned, teammates, other local Claude Code sessions on the machine, the user's cloud sessions (when the session has cloud access) and, with Remote Control connected, the account's sessions on other machines; each row is labelled with its kind. | covered (sub-agents and the store's open root tasks; cloud/remote rows n/a) |
 | `tool.ListAgents.2` | A cloud session receives messages but cannot reply yet; do not ask it to answer — read its answer in its own transcript. | n/a (cloud feature) |
@@ -33,9 +33,9 @@ position 5 of 13 in the baseline list. Never called in the recordings. noeta's i
 
 ## Result shape
 
-| id | shape (observed) | noeta today |
+| id | shape (observed) | memex today |
 |---|---|---|
-| `tool.ListAgents.r.1` | Not observed (never called in m1–m4, s1). | n/a (not observed; noeta's result: `subtasks/tool.py` `ListAgentsTool`) |
+| `tool.ListAgents.r.1` | Not observed (never called in m1–m4, s1). | n/a (not observed; memex's result: `subtasks/tool.py` `ListAgentsTool`) |
 
 ## Variants
 

@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2026-11-09
 - Supersedes: [ADR-013](013-server-token-kept-as-a-digest.md)
-- Refines: [ADR-009](009-serve-requires-a-token.md), [ADR-028](028-no-tenants-in-noeta.md)
+- Refines: [ADR-009](009-serve-requires-a-token.md), [ADR-028](028-no-tenants-in-memex.md)
 
 ## Context
 

@@ -1,5 +1,5 @@
 {
- "what": "Main-loop request of `-p \"say ok\" --effort high --permission-mode bypassPermissions` against a local fake Messages endpoint, 2026-10-30. Claude Code 2.1.312 with CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000; noeta at bench-fixes with the benchmark's models manifest (the other model: 1M window, 128000 output, efforts [high], family anthropic). Prompt texts, ids and keys left out.",
+ "what": "Main-loop request of `-p \"say ok\" --effort high --permission-mode bypassPermissions` against a local fake Messages endpoint, 2026-10-30. Claude Code 2.1.312 with CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000; memex at bench-fixes with the benchmark's models manifest (the other model: 1M window, 128000 output, efforts [high], family anthropic). Prompt texts, ids and keys left out.",
  "requests": [
   {
    "client": "claude-code-2.1.312",
@@ -99,7 +99,7 @@
    "total_tokens_occurrences": 2
   },
   {
-   "client": "noeta-bench-fixes",
+   "client": "memex-bench-fixes",
    "selector": "gateway/other-model",
    "model": "gateway/other-model",
    "max_tokens": 128000,
@@ -149,7 +149,7 @@
    "total_tokens_occurrences": 0
   },
   {
-   "client": "noeta-bench-fixes",
+   "client": "memex-bench-fixes",
    "selector": "claude-opus-5-5",
    "model": "claude-opus-5-5",
    "max_tokens": 128000,
@@ -199,8 +199,8 @@
    "total_tokens_occurrences": 2
   }
  ],
- "noeta_before_fix": {
-  "client": "noeta-54121930",
+ "memex_before_fix": {
+  "client": "memex-54121930",
   "selector": "gateway/other-model",
   "model": "gateway/other-model",
   "max_tokens": 128000,

@@ -21,7 +21,7 @@ from memex_code.core.types import ToolUse
 from memex_code.host.app import FrontEndStart
 from memex_code.host.local import LocalApp
 from memex_code.plugins.fs import FileTools
-from memex_code_tui.app import NoetaApp
+from memex_code_tui.app import MemexApp
 
 
 def png(width: int = 2, height: int = 2) -> bytes:
@@ -133,8 +133,8 @@ class AskBash(Extension):
 
 
 def make_app(tmp_path: Path, provider: Any, *exts: Extension, tools: Sequence[Any] = (),
-             settings: Any = None, **start: Any) -> NoetaApp:
-    """``start``: more of what the ``noeta`` command hands the app
+             settings: Any = None, **start: Any) -> MemexApp:
+    """``start``: more of what the ``memex`` command hands the app
     (``FrontEndStart``'s ``permission_mode``, ``trust``, ``prompt``)."""
     work = tmp_path / "w"
     work.mkdir(exist_ok=True)
@@ -146,6 +146,6 @@ def make_app(tmp_path: Path, provider: Any, *exts: Extension, tools: Sequence[An
                           home=str(tmp_path / "home"),
                           settings=settings or (lambda: [("store", "sqlite:///t.db")]),
                           **start)
-    return NoetaApp(local, agent="main", model=MODEL, cwd=str(work),
+    return MemexApp(local, agent="main", model=MODEL, cwd=str(work),
                     permission_mode=start.get("permission_mode"),
                     resume=start.get("resume"), start=front)

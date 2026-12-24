@@ -23,7 +23,7 @@ with a reason, not built.
 
 Open after v1-finish: TUI — `N% until auto-compact` (the compaction plugin publishes no
 threshold), Tab-to-amend, Ctrl+R across sessions, `/mcp` `/hooks` `/init` `/review`, Tab
-completion inside a command word, `noeta -c` with nothing to continue starts a new session.
+completion inside a command word, `memex -c` with nothing to continue starts a new session.
 Web — no session search, archive or delete; no auto-compact indicator. Eval —
 `compaction_resume_edits` times out 3 of 6 trials at the eighth file with no compaction, on
 `main` before v1-finish too.
@@ -31,14 +31,14 @@ Web — no session search, archive or delete; no auto-compact indicator. Eval �
 ## Decisions
 
 - D1 The compaction plugin publishes its threshold as a record front ends may read (a typed
-  reader in `noeta/toolkit/plugin_records.py`), so both front ends compute "N% until
+  reader in `memex/toolkit/plugin_records.py`), so both front ends compute "N% until
   auto-compact" the same way.
 - D2 `/init` and `/review` are prompt commands every front end gets through `AppAPI.commands`,
   not TUI code. `/mcp` and `/hooks` show what the task has (servers and their state; hooks
   configured), read-only.
-- D3 Prompt history across sessions is kept by noeta in its own home (as Claude Code keeps
+- D3 Prompt history across sessions is kept by memex in its own home (as Claude Code keeps
   its history file), per project.
-- D4 (B) Archive is the `archive` signal (`{"archived": bool}`, `noeta/toolkit/signals.py`),
+- D4 (B) Archive is the `archive` signal (`{"archived": bool}`, `memex/toolkit/signals.py`),
   not a plugin record or a store column: an ended task is never claimed again, so nothing
   could record a signal it is sent; the inbox keeps every post, so `root_summaries` reads the
   last `archive` signal from the inbox (incrementally, cached by inbox seq). Search is
@@ -64,7 +64,7 @@ Web — no session search, archive or delete; no auto-compact indicator. Eval �
 
 ## Risks
 
-- A and B both touch `noeta/host`; B starts on its own routes and takes A's reader after A
+- A and B both touch `memex/host`; B starts on its own routes and takes A's reader after A
   merges.
 
 ## Progress log

@@ -1,26 +1,26 @@
-"""``noeta plugin``: install plugins into ``~/.noeta/plugins``, pinned.
+"""``memex plugin``: install plugins into ``~/.memex/plugins``, pinned.
 
-    noeta plugin add <git-url>@<commit>           a git repository at one commit
-    noeta plugin add <path>                       a local plugin file or directory (copied)
-    noeta plugin add <name>                       a plugin a configured marketplace lists
-    noeta plugin add --marketplace <src> <name>   a plugin a Claude Code marketplace lists
-    noeta plugin list                             what was installed this way, and from where
-    noeta plugin configure <name>                 set a Claude Code plugin's userConfig values
-    noeta plugin remove <name>
-    noeta plugin marketplace add|list|remove      the marketplaces a bare name is looked up in
+    memex plugin add <git-url>@<commit>           a git repository at one commit
+    memex plugin add <path>                       a local plugin file or directory (copied)
+    memex plugin add <name>                       a plugin a configured marketplace lists
+    memex plugin add --marketplace <src> <name>   a plugin a Claude Code marketplace lists
+    memex plugin list                             what was installed this way, and from where
+    memex plugin configure <name>                 set a Claude Code plugin's userConfig values
+    memex plugin remove <name>
+    memex plugin marketplace add|list|remove      the marketplaces a bare name is looked up in
 
-A plugin is a noeta plugin file or directory, or a Claude Code plugin
+A plugin is a memex plugin file or directory, or a Claude Code plugin
 directory (``memex_code.cli.claude_plugins``). A git source must name a full commit
 (``@<sha>``): what is installed never changes under the person. A
 marketplace (``<root>/.claude-plugin/marketplace.json``: a local path,
 ``<git-url>@<commit>``, or a git URL read at its default branch) is only
 read, to find where its plugin comes from; its entry must pin a ``sha`` (or
 give ``--commit``), and a path entry is pinned only by a marketplace that is
-local or at a commit. Each entry may carry a ``noeta`` object (``ui_api``,
+local or at a commit. Each entry may carry a ``memex`` object (``ui_api``,
 ``parts``). Installing runs nothing from the plugin: no install scripts, no
 git hooks, no dependency install. What was installed is recorded in
-``~/.noeta/plugin-sources.json``, the configured marketplaces in
-``~/.noeta/marketplaces.json`` (the official one until it is removed).
+``~/.memex/plugin-sources.json``, the configured marketplaces in
+``~/.memex/marketplaces.json`` (the official one until it is removed).
 
 A Claude Code plugin whose manifest declares ``userConfig`` is configured as
 it is added, as Claude Code does when a plugin is enabled: each value is
@@ -61,12 +61,12 @@ MARKETPLACES_FILE = "marketplaces.json"
 #: Marketplaces read from a repository, kept between reads.
 MARKET_CACHE = "marketplace-cache"
 #: The official marketplace: configured until the person removes it.
-OFFICIAL_MARKETPLACE = "noeta-plugins"
-OFFICIAL_SOURCE = "https://github.com/initxy/noeta-plugins"
+OFFICIAL_MARKETPLACE = "memex-plugins"
+OFFICIAL_SOURCE = "https://github.com/initxy/memex-plugins"
 #: Seconds a marketplace read at its default branch is used before it is
 #: read again (one at a commit never changes).
 MARKET_TTL = 3600.0
-#: Plugins that were part of noeta and now come from the official marketplace.
+#: Plugins that were part of memex and now come from the official marketplace.
 MOVED_OUT = frozenset({"repetition_guard"})
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 #: What may be meant as a commit after ``@`` (a short one is refused with a
@@ -101,7 +101,7 @@ def add_parser(sub: Any) -> None:
         parser.add_argument("--config", action="append", default=[], metavar="KEY=VALUE",
                             help="a userConfig value (repeatable); the others are asked for "
                                  "on a terminal")
-    cmds.add_parser("list", help="the plugins installed with noeta plugin add")
+    cmds.add_parser("list", help="the plugins installed with memex plugin add")
     remove = cmds.add_parser("remove", help="remove an installed plugin")
     remove.add_argument("name")
     market = cmds.add_parser("marketplace", help="the marketplaces plugin names are looked "
@@ -236,7 +236,7 @@ def _sources_locked() -> Iterator[None]:
 
 
 def _place(found: Path, name: str, record: dict[str, Any]) -> Path:
-    """Copy ``found`` (a file or directory) into ``~/.noeta/plugins`` as
+    """Copy ``found`` (a file or directory) into ``~/.memex/plugins`` as
     ``name`` and record where it came from."""
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name):
         raise PluginInstallError(f"{name!r} is not a usable plugin name")
@@ -244,7 +244,7 @@ def _place(found: Path, name: str, record: dict[str, Any]) -> Path:
     target = plugins / (f"{name}.py" if found.is_file() else name)
     with _sources_locked():
         if target.exists() or (plugins / name).exists() or (plugins / f"{name}.py").exists():
-            raise PluginInstallError(f"{name} is already in {plugins}; noeta plugin remove "
+            raise PluginInstallError(f"{name} is already in {plugins}; memex plugin remove "
                                      f"{name} first")
         plugins.mkdir(parents=True, exist_ok=True)
         if found.is_file():
@@ -387,7 +387,7 @@ def marketplaces(notices: list[str] | None = None) -> dict[str, str]:
             raise ValueError("not a JSON object of marketplaces")
     except (OSError, ValueError) as exc:
         _notice(notices, f"{path} is unreadable ({exc}); the official marketplace is used "
-                         "until it is fixed (noeta plugin marketplace add|remove rewrites it)")
+                         "until it is fixed (memex plugin marketplace add|remove rewrites it)")
         return {OFFICIAL_MARKETPLACE: OFFICIAL_SOURCE}
     table = data.get("marketplaces") or {}
     return {str(name): str(item["source"]) for name, item in table.items()
@@ -434,7 +434,7 @@ def _listing(source: str, *, refresh: bool = False) -> _Market:
     kept = _cached(source) if remote and not refresh else None
     if kept is not None and (kept[0].kind == "pinned" or time.time() - kept[1] < MARKET_TTL):
         return kept[0]
-    with tempfile.TemporaryDirectory(prefix="noeta-marketplace-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="memex-marketplace-") as tmp:
         m = _read_market(source, Path(tmp))
     if remote:
         _write_json(_cache_file(source), {
@@ -466,7 +466,7 @@ def _market_entry(market: str, m: _Market, entry: dict[str, Any],
         commit = str(src["sha"]).lower() if src.get("sha") else None
     else:
         source = "(unreadable)"
-    extra = entry.get("noeta")
+    extra = entry.get("memex")
     if not isinstance(extra, dict):
         extra = entry.get("memex_code")
     if not isinstance(extra, dict):
@@ -487,7 +487,7 @@ def market_entries(notices: list[str] | None = None, *,
     """Every plugin the configured marketplaces list, as MarketEntry dicts:
     ``marketplace``, ``name``, ``description``, ``version``, ``source``,
     ``commit`` (its pin, ``None`` for an entry that pins none), ``parts``
-    and ``ui_api`` (from the entry's ``noeta`` object), ``installed``. A
+    and ``ui_api`` (from the entry's ``memex`` object), ``installed``. A
     marketplace that cannot be read is listed as last read, if it ever
     was, else left out; either way with a line in ``notices`` (in the log
     when none is given)."""
@@ -516,9 +516,9 @@ def missing_plugin_line(name: str) -> str:
     """What to tell the person about a plugin a setting names that is not
     installed here."""
     if name in MOVED_OUT:
-        return (f"{name} is no longer part of noeta; it is in the {OFFICIAL_MARKETPLACE} "
-                f"marketplace: noeta plugin add {name}")
-    return f"no plugin {name} is installed here (noeta plugins lists them)"
+        return (f"{name} is no longer part of memex; it is in the {OFFICIAL_MARKETPLACE} "
+                f"marketplace: memex plugin add {name}")
+    return f"no plugin {name} is installed here (memex plugins lists them)"
 
 
 def _bare_name(spec: str) -> bool:
@@ -531,7 +531,7 @@ def _resolve(name: str) -> str:
     found = sorted({str(e["marketplace"]) for e in market_entries(notices) if e["name"] == name})
     if len(found) > 1:
         raise PluginInstallError(f"several marketplaces list {name!r} ({', '.join(found)}); "
-                                 f"name one: noeta plugin add {name} --marketplace <name>")
+                                 f"name one: memex plugin add {name} --marketplace <name>")
     if not found:
         why = f" ({'; '.join(notices)})" if notices else ""
         raise PluginInstallError(f"{name}: no such file or directory, and no configured "
@@ -545,7 +545,7 @@ def install(spec: str, *, marketplace: str | None = None,
     where it now is."""
     if marketplace is None and _bare_name(spec):
         marketplace = _resolve(spec)
-    with tempfile.TemporaryDirectory(prefix="noeta-plugin-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="memex-plugin-") as tmp:
         work = Path(tmp)
         if marketplace is not None:
             # A configured marketplace by its name, else a path or a URL.
@@ -576,7 +576,7 @@ def install(spec: str, *, marketplace: str | None = None,
 def _list() -> int:
     records = _records()
     if not records:
-        print("no plugins installed with noeta plugin add (noeta plugins lists every plugin)")
+        print("no plugins installed with memex plugin add (memex plugins lists every plugin)")
     for name, rec in sorted(records.items()):
         origin = rec.get("source") or f"{rec.get('plugin')} from {rec.get('marketplace')}"
         commit = f"@{rec['commit']}" if rec.get("commit") else ""
@@ -681,7 +681,7 @@ def _marketplace_list() -> int:
     entries = market_entries(notices)
     table = marketplaces([])
     if not table:
-        print("no marketplaces (noeta plugin marketplace add <path | git-url[@commit]>)")
+        print("no marketplaces (memex plugin marketplace add <path | git-url[@commit]>)")
     for name, source in table.items():
         print(f"{name}\t{source}")
         for e in (e for e in entries if e["marketplace"] == name):
@@ -697,7 +697,7 @@ def _marketplace_remove(name: str) -> int:
     table = _configured()
     source = table.pop(name, None)
     if source is None:
-        print(f"memex: no marketplace {name} (noeta plugin marketplace list)", file=sys.stderr)
+        print(f"memex: no marketplace {name} (memex plugin marketplace list)", file=sys.stderr)
         return 1
     _save_marketplaces(table)
     _cache_file(source).unlink(missing_ok=True)
@@ -706,7 +706,7 @@ def _marketplace_remove(name: str) -> int:
 
 
 def run(args: argparse.Namespace, cwd: str) -> int:
-    """Run ``noeta plugin <command>``; the exit status."""
+    """Run ``memex plugin <command>``; the exit status."""
     if args.plugin_command == "marketplace":
         if args.market_command == "add":
             return _marketplace_add(args.source)

@@ -1,12 +1,12 @@
-"""Compare noeta's requests with the Claude Code contract and write the report.
+"""Compare memex's requests with the Claude Code contract and write the report.
 
-Pairs each of noeta's main-loop calls with Claude Code's call at the same
+Pairs each of memex's main-loop calls with Claude Code's call at the same
 scenario step and position, each sub-agent's and compaction's first call
 with Claude Code's, and lists every difference in the facts
 (``facts.request_facts``): parameters, beta headers, system blocks, tools and
 their schemas over the session, each request's tool list in order, text kinds, roles, cache-mark positions, the side requests
-Claude Code makes that noeta does not, and what the replay itself had to
-bend (tool renames, tools noeta does not offer, steps with no recorded turn).
+Claude Code makes that memex does not, and what the replay itself had to
+bend (tool renames, tools memex does not offer, steps with no recorded turn).
 
 A difference seen in many requests is one mismatch with a count; the report
 lists each where it first appears. A mismatch whose id appears in
@@ -66,12 +66,12 @@ class Findings:
 
 #: Within a category, what makes a difference matter more (first match wins).
 _SEVERITY = [
-    ("deferred tools noeta does not offer", 2), ("tools noeta does not offer", 4),
-    ("never did", 4), ("auto-mode-classifier", 4), ("fields noeta does not send", 4),
-    ("system blocks", 3), ("role system", 3), ("parameters missing in noeta", 3),
-    ("only noeta offers", 3), ("no command", 2), ("interrupted", 2),
-    ("Claude Code sends, noeta does not", 2), ("max_tokens", 2),
-    ("parameters only noeta has", 2), ("$schema", -2), ("additionalProperties", -2),
+    ("deferred tools memex does not offer", 2), ("tools memex does not offer", 4),
+    ("never did", 4), ("auto-mode-classifier", 4), ("fields memex does not send", 4),
+    ("system blocks", 3), ("role system", 3), ("parameters missing in memex", 3),
+    ("only memex offers", 3), ("no command", 2), ("interrupted", 2),
+    ("Claude Code sends, memex does not", 2), ("max_tokens", 2),
+    ("parameters only memex has", 2), ("$schema", -2), ("additionalProperties", -2),
     (" default:", -1),
 ]
 
@@ -113,14 +113,14 @@ def diff_params(cc: Mapping[str, Any], no: Mapping[str, Any]) -> list[str]:
     missing = sorted(set(cc["keys"]) - set(no["keys"]))
     extra = sorted(set(no["keys"]) - set(cc["keys"]))
     if missing:
-        out.append(f"top-level fields noeta does not send: {', '.join(missing)}")
+        out.append(f"top-level fields memex does not send: {', '.join(missing)}")
     if extra:
-        out.append(f"top-level fields only noeta sends: {', '.join(extra)}")
+        out.append(f"top-level fields only memex sends: {', '.join(extra)}")
     for k in sorted(set(cc) | set(no)):
         if k == "keys" or k in missing or k in extra:
             continue
         if cc.get(k) != no.get(k):
-            out.append(f"{k}: Claude Code {_short(cc.get(k))}, noeta {_short(no.get(k))}")
+            out.append(f"{k}: Claude Code {_short(cc.get(k))}, memex {_short(no.get(k))}")
     return out
 
 
@@ -129,12 +129,12 @@ def diff_headers(cc: Mapping[str, Any], no: Mapping[str, Any]) -> list[str]:
     missing = sorted(set(cc["betas"]) - set(no["betas"]))
     extra = sorted(set(no["betas"]) - set(cc["betas"]))
     if missing:
-        out.append(f"anthropic-beta noeta does not send: {', '.join(missing)}")
+        out.append(f"anthropic-beta memex does not send: {', '.join(missing)}")
     if extra:
-        out.append(f"anthropic-beta only noeta sends: {', '.join(extra)}")
+        out.append(f"anthropic-beta only memex sends: {', '.join(extra)}")
     if cc.get("anthropic-version") != no.get("anthropic-version"):
         out.append(f"anthropic-version: Claude Code {cc.get('anthropic-version')}, "
-                   f"noeta {no.get('anthropic-version')}")
+                   f"memex {no.get('anthropic-version')}")
     return out
 
 
@@ -144,26 +144,26 @@ def _sys_line(blocks: list[Mapping[str, Any]]) -> str:
 
 def diff_system(cc: list[Mapping[str, Any]], no: list[Mapping[str, Any]]) -> list[str]:
     a, b = _sys_line(cc), _sys_line(no)
-    return [] if a == b else [f"system blocks: Claude Code {a}, noeta {b}"]
+    return [] if a == b else [f"system blocks: Claude Code {a}, memex {b}"]
 
 
 def schema_diff(a: Any, b: Any, path: str) -> list[str]:
     if not isinstance(a, Mapping) or not isinstance(b, Mapping):
-        return [] if a == b else [f"{path}: Claude Code {_short(a)}, noeta {_short(b)}"]
+        return [] if a == b else [f"{path}: Claude Code {_short(a)}, memex {_short(b)}"]
     out = []
     for k in sorted((set(a) | set(b)) - _SKIP_SCHEMA_KEYS):
         if k == "additionalProperties" and isinstance(a.get(k), Mapping) \
                 and isinstance(b.get(k), Mapping):
             out += schema_diff(a[k], b[k], f"{path}{{*}}")  # a schema: our own wording
         elif a.get(k) != b.get(k):
-            out.append(f"{path} {k}: Claude Code {_short(a.get(k))}, noeta {_short(b.get(k))}")
+            out.append(f"{path} {k}: Claude Code {_short(a.get(k))}, memex {_short(b.get(k))}")
     pa, pb = a.get("properties") or {}, b.get("properties") or {}
     missing = [k for k in pa if k not in pb]
     extra = [k for k in pb if k not in pa]
     if missing:
-        out.append(f"{path}: parameters missing in noeta: {', '.join(missing)}")
+        out.append(f"{path}: parameters missing in memex: {', '.join(missing)}")
     if extra:
-        out.append(f"{path}: parameters only noeta has: {', '.join(extra)}")
+        out.append(f"{path}: parameters only memex has: {', '.join(extra)}")
     for k in pa:
         if k in pb:
             out += schema_diff(pa[k], pb[k], f"{path}.{k}")
@@ -177,25 +177,25 @@ def diff_tools(cc: list[Mapping[str, Any]], no: list[Mapping[str, Any]],
     out = []
     by_cc = {t["name"]: t for t in cc}
     by_no = {t["name"]: t for t in no}
-    alias = {renames.get(n, n): n for n in by_cc}  # noeta name -> Claude Code name
+    alias = {renames.get(n, n): n for n in by_cc}  # memex name -> Claude Code name
     absent = [n for n in by_cc if renames.get(n, n) not in by_no]
     loaded = [n for n in absent if not by_cc[n].get("defer_loading")]
     deferred = [n for n in absent if by_cc[n].get("defer_loading")]
     if loaded:
-        out.append(f"tools noeta does not offer: {', '.join(loaded)}")
+        out.append(f"tools memex does not offer: {', '.join(loaded)}")
     if deferred:
-        out.append(f"deferred tools noeta does not offer: {', '.join(deferred)}")
+        out.append(f"deferred tools memex does not offer: {', '.join(deferred)}")
     extra = [n for n in by_no if n not in alias]
     if extra:
-        out.append(f"tools only noeta offers: {', '.join(extra)}")
+        out.append(f"tools only memex offers: {', '.join(extra)}")
     for n in by_cc:
         if renames.get(n, n) != n and renames[n] in by_no:
-            out.append(f"tool {n} is called {renames[n]} in noeta")
+            out.append(f"tool {n} is called {renames[n]} in memex")
     common_cc = [n for n in by_cc if renames.get(n, n) in by_no]
     common_no = [n for n in by_no if n in alias]
     if [renames.get(n, n) for n in common_cc] != common_no:
         out.append("tool order differs: Claude Code " + ", ".join(common_cc)
-                   + " / noeta " + ", ".join(common_no))
+                   + " / memex " + ", ".join(common_no))
     # The same schema difference on several tools is one line naming them all.
     shared: dict[str, list[str]] = {}
     for n in common_cc:
@@ -203,7 +203,7 @@ def diff_tools(cc: list[Mapping[str, Any]], no: list[Mapping[str, Any]],
         for k in ("defer_loading", "cache_control", "strict", "type"):
             if a.get(k) != b.get(k):
                 shared.setdefault(f" {k}: Claude Code {_short(a.get(k))}, "
-                                  f"noeta {_short(b.get(k))}", []).append(n)
+                                  f"memex {_short(b.get(k))}", []).append(n)
         for d in schema_diff(a["input_schema"], b["input_schema"], ""):
             shared.setdefault(d, []).append(n)
     for rest, names in shared.items():
@@ -226,21 +226,21 @@ def diff_request_tools(cc: list[Mapping[str, Any]], no: list[Mapping[str, Any]],
     only_cc = [n for n in a if n not in b]
     only_no = [n for n in b if n not in a]
     if only_cc:
-        out.append("tools this request carries in Claude Code, not in noeta: "
+        out.append("tools this request carries in Claude Code, not in memex: "
                    + ", ".join(only_cc))
     if only_no:
-        out.append("tools this request carries only in noeta: " + ", ".join(only_no))
+        out.append("tools this request carries only in memex: " + ", ".join(only_no))
     common_a = [n for n in a if n in b]
     common_b = [n for n in b if n in a]
     if common_a != common_b:
         out.append("tool order in the request differs: Claude Code " + ", ".join(common_a)
-                   + " / noeta " + ", ".join(common_b))
+                   + " / memex " + ", ".join(common_b))
     deferred_a = {renames.get(t["name"], t["name"]) for t in cc if t.get("defer_loading")}
     deferred_b = {t["name"] for t in no if t.get("defer_loading")}
     for n in common_a:
         if (n in deferred_a) != (n in deferred_b):
             out.append(f"tool {n} in the request: Claude Code "
-                       f"{'defers' if n in deferred_a else 'loads'} it, noeta "
+                       f"{'defers' if n in deferred_a else 'loads'} it, memex "
                        f"{'defers' if n in deferred_b else 'loads'} it")
     def mark(name: str, control: Any) -> str:
         ttl = control.get("ttl") if isinstance(control, Mapping) else None
@@ -251,7 +251,7 @@ def diff_request_tools(cc: list[Mapping[str, Any]], no: list[Mapping[str, Any]],
     marked_b = [mark(t["name"], t["cache_control"]) for t in no if t.get("cache_control")]
     if marked_a != marked_b:
         out.append("cache marks in the request's tool list: Claude Code "
-                   + (", ".join(marked_a) or "none") + " / noeta "
+                   + (", ".join(marked_a) or "none") + " / memex "
                    + (", ".join(marked_b) or "none"))
     return out
 
@@ -259,7 +259,7 @@ def diff_request_tools(cc: list[Mapping[str, Any]], no: list[Mapping[str, Any]],
 def _tool_facts(tools: list[Mapping[str, Any]], renames: Mapping[str, str]
                 ) -> dict[str, tuple[str, str]]:
     """Each tool of one request: its description (length and hash) and its
-    schema, as comparable strings, by noeta's name."""
+    schema, as comparable strings, by memex's name."""
     return {renames.get(t["name"], t["name"]): (
         json.dumps(t.get("description"), sort_keys=True),
         json.dumps(t.get("input_schema"), sort_keys=True)) for t in tools}
@@ -284,7 +284,7 @@ def diff_tool_changes(cc_prev: list[Mapping[str, Any]] | None, cc: list[Mapping[
             ca, cb = a0[n][i] != a1[n][i], b0[n][i] != b1[n][i]
             if ca != cb:
                 out.append(f"tool {n}'s {what} changes at this request in "
-                           f"{'Claude Code' if ca else 'noeta'} only")
+                           f"{'Claude Code' if ca else 'memex'} only")
     return out
 
 
@@ -328,42 +328,42 @@ def diff_layout(cc: Mapping[str, Any], no: Mapping[str, Any]) -> list[tuple[str,
     out: list[tuple[str, str]] = []
     kc, kn = kinds_of(cc["messages"]), kinds_of(no["messages"])
     for k in sorted(kc - kn):
-        out.append(("context", f"text kind Claude Code sends, noeta does not: {k}"))
+        out.append(("context", f"text kind Claude Code sends, memex does not: {k}"))
     for k in sorted(kn - kc):
-        out.append(("context", f"text kind only noeta sends: {k}"))
+        out.append(("context", f"text kind only memex sends: {k}"))
     rc, rn = roles(cc["messages"]), roles(no["messages"])
     for r in sorted(set(rc) | set(rn)):
         if r.startswith(("system", "user(str)", "assistant(str)")) and \
                 bool(rc.get(r)) != bool(rn.get(r)):
             out.append(("layout", f"messages with role {r}: Claude Code "
-                                  f"{'uses' if rc.get(r) else 'never uses'} them, noeta "
+                                  f"{'uses' if rc.get(r) else 'never uses'} them, memex "
                                   f"{'does' if rn.get(r) else 'does not'}"))
     mc = cache_marks(cc["system"], cc["messages"])
     mn = cache_marks(no["system"], no["messages"])
     if mc != mn:
-        out.append(("cache", f"cache marks: Claude Code {mc}, noeta {mn}"))
+        out.append(("cache", f"cache marks: Claude Code {mc}, memex {mn}"))
     if cc["messages"] and no["messages"]:
         a, b = cc["messages"][0], no["messages"][0]
         a, b = a.replace("*", ""), b.replace("*", "")
         if a != b:
-            out.append(("layout", f"first message: Claude Code `{a}`, noeta `{b}`"))
+            out.append(("layout", f"first message: Claude Code `{a}`, memex `{b}`"))
     out += [("layout", d) for d in diff_shapes(cc["messages"], no["messages"])]
     dc, dn = cc.get("deferred") or [], no.get("deferred") or []
     if bool(dc) != bool(dn):
         out.append(("tools", f"deferred-tool list: Claude Code {'sends' if dc else 'omits'} "
-                             f"it, noeta {'sends' if dn else 'omits'} it"))
+                             f"it, memex {'sends' if dn else 'omits'} it"))
     elif dc != dn:
         only_cc = [n for n in dc if n not in dn]
         only_no = [n for n in dn if n not in dc]
         if only_cc:
-            out.append(("tools", "deferred-tool list: names noeta does not list: "
+            out.append(("tools", "deferred-tool list: names memex does not list: "
                                  + ", ".join(only_cc)))
         if only_no:
-            out.append(("tools", "deferred-tool list: names only noeta lists: "
+            out.append(("tools", "deferred-tool list: names only memex lists: "
                                  + ", ".join(only_no)))
         if [n for n in dc if n in dn] != [n for n in dn if n in dc]:
             out.append(("tools", "deferred-tool list order differs: Claude Code "
-                                 + ", ".join(dc) + " / noeta " + ", ".join(dn)))
+                                 + ", ".join(dc) + " / memex " + ", ".join(dn)))
     return out
 
 
@@ -385,7 +385,7 @@ def diff_shapes(cc: list[str], no: list[str]) -> list[str]:
     for op, i1, i2, j1, j2 in matcher.get_opcodes():
         if op != "equal":
             out.append("message shape: Claude Code " + _short(" / ".join(a[i1:i2]) or "-", 240)
-                       + ", noeta " + _short(" / ".join(b[j1:j2]) or "-", 240))
+                       + ", memex " + _short(" / ".join(b[j1:j2]) or "-", 240))
     return out
 
 
@@ -399,7 +399,7 @@ def _by(rows: Iterable[Mapping[str, Any]], kind: str) -> dict[tuple[str, int], M
 
 def _number_interrupted(rows: Iterable[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
     """Claude Code's main-loop request the person interrupted gets the call
-    number it had in its step, as noeta's stalled request has one, so the
+    number it had in its step, as memex's stalled request has one, so the
     two are compared."""
     out: list[Mapping[str, Any]] = []
     calls: dict[str, int] = {}
@@ -422,10 +422,10 @@ def compare_session(name: str, cc: Mapping[str, Any], no: Mapping[str, Any],
     for r in no_rows:
         for pair in r.get("renamed") or []:
             a, b = pair.split("->")
-            found.add("run", f"replay renamed Claude Code tool {a} to noeta's {b}",
+            found.add("run", f"replay renamed Claude Code tool {a} to memex's {b}",
                       f"{name}/{r['step']}#{r.get('call')}")
         for t in r.get("unoffered") or []:
-            found.add("run", f"the recorded model called {t}, which noeta does not offer",
+            found.add("run", f"the recorded model called {t}, which memex does not offer",
                       f"{name}/{r['step']}#{r.get('call')}")
     for note in no.get("notes") or []:
         step, _, text = note.partition(": ")
@@ -452,12 +452,12 @@ def compare_session(name: str, cc: Mapping[str, Any], no: Mapping[str, Any],
         a, b = cc_main.get(key), no_main.get(key)
         if a is None:
             assert b is not None
-            found.add("run", "noeta made a main-loop call Claude Code did not make "
+            found.add("run", "memex made a main-loop call Claude Code did not make "
                              "(no recorded turn to answer with)", where)
             prev = None
             continue
         if b is None:
-            found.add("run", "Claude Code made a main-loop call noeta did not make", where)
+            found.add("run", "Claude Code made a main-loop call memex did not make", where)
             prev = None
             continue
         _compare_pair(a, b, where, found, cc_tools=cc_tools, no_tools=no_tools)
@@ -469,7 +469,7 @@ def compare_session(name: str, cc: Mapping[str, Any], no: Mapping[str, Any],
         a_calls = [r for r in cc_rows if r["kind"] == kind and r.get("status", 200) == 200]
         b_calls = [r for r in no_rows if r.get("kind") == kind]
         if not b_calls:
-            found.add("subagent", f"{kind}: noeta made no such sub-agent call",
+            found.add("subagent", f"{kind}: memex made no such sub-agent call",
                       f"{name}/{a_calls[0]['step']}")
             continue
         prev = None
@@ -480,14 +480,14 @@ def compare_session(name: str, cc: Mapping[str, Any], no: Mapping[str, Any],
             _changes(prev, a, b, where, found, cc_tools, no_tools, prefix=f"{kind}: ")
             prev = (a, b)
         if len(a_calls) != len(b_calls):
-            found.add("subagent", f"{kind}: Claude Code made {len(a_calls)} calls, noeta "
+            found.add("subagent", f"{kind}: Claude Code made {len(a_calls)} calls, memex "
                                   f"{len(b_calls)}", f"{name}/{a_calls[0]['step']}")
 
     # compaction
     cc_comp = [r for r in cc_rows if r["kind"] == "compaction" and r.get("status") == 200]
     no_comp = [r for r in no_rows if str(r.get("kind", "")).startswith("compaction")]
     if cc_comp and not no_comp:
-        found.add("compaction", f"Claude Code compacted ({len(cc_comp)} requests), noeta "
+        found.add("compaction", f"Claude Code compacted ({len(cc_comp)} requests), memex "
                                 "never did", f"{name}/{cc_comp[0]['step']}")
     elif cc_comp and no_comp:
         # A retry of the same summarize call (same messages) counts once.
@@ -497,7 +497,7 @@ def compare_session(name: str, cc: Mapping[str, Any], no: Mapping[str, Any],
             _compare_pair(a, b, f"{name}/{b['step']}", found, prefix="compaction: ",
                           cc_tools=cc_tools, no_tools=no_tools)
         if len(cc_comp) != len(no_comp):
-            found.add("compaction", f"Claude Code compacted {len(cc_comp)} times, noeta "
+            found.add("compaction", f"Claude Code compacted {len(cc_comp)} times, memex "
                                     f"{len(no_comp)}", f"{name}/{cc_comp[0]['step']}")
 
     # side requests
@@ -509,13 +509,13 @@ def compare_session(name: str, cc: Mapping[str, Any], no: Mapping[str, Any],
                        key=lambda s: _step_order(cc, s))
         if kind not in no_side:
             for s in steps:
-                found.add("side-requests", f"Claude Code makes a {kind} request, noeta does "
+                found.add("side-requests", f"Claude Code makes a {kind} request, memex does "
                                            "not", f"{name}/{s}")
     for kind in sorted(no_side - side - {"main", "compaction"}):
         if not kind.startswith("subagent:"):
             for r in no_rows:
                 if r.get("kind") == kind:
-                    found.add("side-requests", f"noeta makes a {kind} request Claude Code "
+                    found.add("side-requests", f"memex makes a {kind} request Claude Code "
                                                "does not", f"{name}/{r['step']}")
 
 
@@ -568,13 +568,13 @@ def _compare_pair(a: Mapping[str, Any], b: Mapping[str, Any], where: str, found:
     if bool(a.get("toolset")) != bool(b.get("toolset")):
         sends = {True: "sends", False: "omits"}
         found.add("tools", prefix + f"tool list: Claude Code {sends[bool(a.get('toolset'))]} "
-                  f"it, noeta {sends[bool(b.get('toolset'))]} it", where)
+                  f"it, memex {sends[bool(b.get('toolset'))]} it", where)
     elif a.get("toolset") and cc_tools is not None and no_tools is not None:
         missing = []
         if a["toolset"] not in cc_tools:
             missing.append(f"Claude Code's {a['toolset']}")
         if b["toolset"] not in no_tools:
-            missing.append(f"noeta's {b['toolset']}")
+            missing.append(f"memex's {b['toolset']}")
         if missing:
             found.add("run", prefix + "tool list not in tools.json: " + ", ".join(missing),
                       where)
@@ -600,8 +600,8 @@ def render(version: str, found: Findings, skipped: Mapping[str, str], ok_ids: se
         c = counts.setdefault(m.category, [0, 0])
         c[0] += 1
         c[1] += len(m.where)
-    lines = [f"# Parity report: noeta vs Claude Code {version}", "",
-             "Written by `make parity` (`scripts/parity/`): noeta replayed through the "
+    lines = [f"# Parity report: memex vs Claude Code {version}", "",
+             "Written by `make parity` (`scripts/parity/`): memex replayed through the "
              "recorded scenarios, each request compared with Claude Code's at the same step. "
              "Each line is one difference; the count is how many requests show it.", "",
              f"**{len(items)} mismatches** ({len(ok_ids)} accepted deviations not counted).",
@@ -633,18 +633,18 @@ def _first_index(items: list[Mismatch], place: str) -> int:
     return min((i for i, m in enumerate(items) if m.where[0].startswith(place)), default=0)
 
 
-def compare_all(contract_dir: Path, noeta: Mapping[str, Any],
+def compare_all(contract_dir: Path, memex: Mapping[str, Any],
                 deviations: Path | None = None) -> tuple[str, int]:
     """The markdown report and the number of (not accepted) mismatches."""
     cc_tools = json.loads((contract_dir / "tools.json").read_text("utf-8"))
     found = Findings()
     skipped: dict[str, str] = {}
-    for name, data in noeta["sessions"].items():
+    for name, data in memex["sessions"].items():
         if "skipped" in data:
             skipped[name] = data["skipped"]
             continue
         cc = json.loads((contract_dir / f"{name}.json").read_text("utf-8"))
-        compare_session(name, cc, data, cc_tools, noeta["toolsets"], found)
+        compare_session(name, cc, data, cc_tools, memex["toolsets"], found)
     ok_ids = accepted(deviations or contract_dir.parent / "deviations.md")
     return render(contract_dir.name, found, skipped, ok_ids)
 

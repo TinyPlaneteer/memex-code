@@ -36,9 +36,9 @@ async def bash(h: Harness, command: str, tool: BashTool | None = None, **extra: 
 
 
 async def test_echo_captures_stdout(h: Harness) -> None:
-    out = await bash(h, "printf hello-noeta")
+    out = await bash(h, "printf hello-memex")
     assert not out.is_error
-    assert text_of(out) == "hello-noeta"
+    assert text_of(out) == "hello-memex"
     assert out.meta["exit_code"] == 0
 
 
@@ -241,9 +241,9 @@ async def test_no_record_when_the_directory_did_not_move(h: Harness) -> None:
 async def test_output_and_exit_status_are_untouched_by_tracking(h: Harness) -> None:
     out = await bash(h, "printf hi; exit 3")
     assert text_of(out) == "Exit code 3\nhi"
-    assert "NOETA" not in text_of(await bash(h, "echo out; echo err >&2"))
+    assert "MEMEX" not in text_of(await bash(h, "echo out; echo err >&2"))
     # A command that sends its stdout to stderr still reports its directory.
-    assert "NOETA" not in text_of(await bash(h, "mkdir s2; cd s2; exec 1>&2; echo moved"))
+    assert "MEMEX" not in text_of(await bash(h, "mkdir s2; cd s2; exec 1>&2; echo moved"))
     assert h.shell.cwd == str(h.root / "s2")
 
 

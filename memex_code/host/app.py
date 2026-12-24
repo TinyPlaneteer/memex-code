@@ -1,7 +1,7 @@
 """What every front end (the TUI, ACP, stream-json) runs on: the client
 plus what only the side running the agents can answer — the agents' names,
 their slash commands, and what fills a task's next request. ``LocalApp``
-answers it in process, ``RemoteApp`` over HTTP from a ``noeta serve``
+answers it in process, ``RemoteApp`` over HTTP from a ``memex serve``
 server, so a front end is the same code on one machine or against many."""
 
 from __future__ import annotations
@@ -82,11 +82,11 @@ class AppAPI(Protocol):
 
     async def install_plugin(self, source: str, marketplace: str | None = None,
                              commit: str | None = None) -> PluginInfo:
-        """Install a plugin as ``noeta plugin add`` does, then load it."""
+        """Install a plugin as ``memex plugin add`` does, then load it."""
         ...
 
     async def remove_plugin(self, name: str) -> None:
-        """Remove a plugin as ``noeta plugin remove`` does, then reload."""
+        """Remove a plugin as ``memex plugin remove`` does, then reload."""
         ...
 
     async def market(self, notices: list[str] | None = None) -> list[MarketEntry]:
@@ -124,7 +124,7 @@ class AppAPI(Protocol):
 
 @dataclass
 class FrontEndStart:
-    """What the ``noeta`` command hands a front end it opens: one found by
+    """What the ``memex`` command hands a front end it opens: one found by
     name in the entry-point group ``memex_code.frontends`` (``tui``), called
     ``run(app, start)`` with the :class:`AppAPI` it built, returning when
     the person quits."""
@@ -146,16 +146,16 @@ class FrontEndStart:
     permission_mode: str | None = None
     #: ``app`` is a server's: tasks run in its directories, not ``cwd``.
     on_server: bool = False
-    #: The noeta home directory (``~/.noeta``: its settings and ``NOETA.md``).
+    #: The memex home directory (``~/.memex``: its settings and ``MEMEX.md``).
     home: str = ""
     #: ``(name, value)`` rows of the settings in effect, for showing.
     settings: Callable[[], list[tuple[str, str]]] = lambda: []
-    #: The installed noeta's version.
+    #: The installed memex's version.
     version: str = ""
     #: Set when the project at ``cwd`` is not trusted: trusts it and loads
     #: what only a trusted project loads (the front end asks first).
     trust: Callable[[], None] | None = None
-    #: The person's first message (``noeta "<prompt>"``), sent as if typed
+    #: The person's first message (``memex "<prompt>"``), sent as if typed
     #: once the task opens.
     prompt: str | None = None
     #: The warnings logged since the start, for the front end to show: its

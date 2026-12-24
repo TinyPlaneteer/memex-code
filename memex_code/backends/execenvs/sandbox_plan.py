@@ -14,16 +14,16 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from memex_code.toolkit.paths import noeta_home
+from memex_code.toolkit.paths import memex_home
 from memex_code.toolkit.protected_paths import PROTECTED_DIRS, PROTECTED_FILES, PROTECTED_NESTED
 from memex_code.toolkit.sandbox import DEFAULT_DENY_READ, SandboxSettings
 
-#: Inside noeta's home (otherwise unreadable: tokens, the task store), what
+#: Inside memex's home (otherwise unreadable: tokens, the task store), what
 #: a command may still read: spilled tool output, project memory and the
 #: images the person pasted.
 HOME_ALLOW_READ = ("tool-results", "projects", "image-cache")
 #: Paths under a writable directory a confined command may not change: the
-#: permissions plugin's protected directories and files (noeta's project
+#: permissions plugin's protected directories and files (memex's project
 #: directory, editor tasks, hook runners, shell and package-manager
 #: settings) and git's hooks and config — code that would later run outside
 #: the sandbox — with what points git at other ones: ``commondir`` (another
@@ -44,7 +44,7 @@ PROTECTED = (
 REMOVED_AFTER = (".git/commondir",)
 #: The protected names a command must not create when missing: what is
 #: executed on the next ordinary command without a confirmation step —
-#: noeta's own directory, git's hooks and config, and the settings a
+#: memex's own directory, git's hooks and config, and the settings a
 #: package manager or build tool runs code from (``yarnPath``, npm's
 #: ``node-options``, a pnpmfile, bun's preload, cargo's and maven's
 #: extensions, bazel's flags and the bazelisk download). The other protected
@@ -55,12 +55,12 @@ REMOVED_AFTER = (".git/commondir",)
 #: The configured hooks directory is always placeheld, and a hook runner's
 #: other configs (:data:`HOOK_RUNNER_CONFIGS`) once it is in use.
 PLACEHOLDERS = frozenset({
-    ".noeta", ".git/hooks", ".git/config", ".git/config.worktree", ".git/modules",
+    ".memex", ".git/hooks", ".git/config", ".git/config.worktree", ".git/modules",
     ".npmrc", ".yarnrc", ".yarnrc.yml", ".yarn", ".pnpmfile.cjs", ".pnp.cjs",
     ".pnp.loader.mjs", "bunfig.toml", ".bunfig.toml", ".cargo", ".mvn", ".bazelrc",
     ".bazelversion", ".bazeliskrc"})
 #: The :data:`PLACEHOLDERS` that are directories; the rest are files.
-_PLACEHELD_DIRS = frozenset({".noeta", ".git/hooks", ".git/modules", ".yarn", ".cargo",
+_PLACEHELD_DIRS = frozenset({".memex", ".git/hooks", ".git/modules", ".yarn", ".cargo",
                              ".mvn"})
 #: A hook runner's configs: when one is present the hooks run it, and a
 #: missing one (a ``-local`` override) is read on the next commit.
@@ -299,7 +299,7 @@ def plan_paths(settings: SandboxSettings, root: str, tmpdir: str,
     """The paths of :class:`Plan` for a command whose working directory is
     ``root``."""
     base = root
-    home = str(noeta_home())
+    home = str(memex_home())
     deny_read = _expand(settings, [*DEFAULT_DENY_READ, home, *settings.deny_read], base)
     projects = [os.path.realpath(p) for p in (root, *writable)]
     # A linked worktree's git data (git commits there), unless it lies in a

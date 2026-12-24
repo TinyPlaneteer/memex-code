@@ -357,9 +357,9 @@ def test_descriptions_are_the_servers_own_capped(monkeypatch: pytest.MonkeyPatch
     assert loaded == "é" * 5000
     listed, loaded = describe_tool("x" * 20_000)
     assert loaded == "x" * 16_384 + "… [truncated]"
-    monkeypatch.setenv("NOETA_MAX_MCP_DESCRIPTION_LENGTH", "10")
+    monkeypatch.setenv("MEMEX_MAX_MCP_DESCRIPTION_LENGTH", "10")
     assert describe_tool("y" * 50) == ("y" * 10 + "… [truncated]",) * 2
-    monkeypatch.setenv("NOETA_MAX_MCP_DESCRIPTION_LENGTH", "nonsense")
+    monkeypatch.setenv("MEMEX_MAX_MCP_DESCRIPTION_LENGTH", "nonsense")
     assert describe_tool("y" * 50) == ("y" * 50,) * 2
 
 
@@ -391,7 +391,7 @@ def test_a_tool_named_in_the_terminal_list_needs_no_reply(
     tool = McpTool(name="mcp__s__t", alias="s", remote="t", description="", input_schema={},
                    invoke=invoke)
     assert tool.flags.silent_reply_after is None
-    monkeypatch.setenv("NOETA_TERMINAL_MCP_TOOLS", "mcp__x__y, mcp__s__t")
+    monkeypatch.setenv("MEMEX_TERMINAL_MCP_TOOLS", "mcp__x__y, mcp__s__t")
     assert tool.flags.silent_reply_after == "success"
 
 

@@ -24,7 +24,7 @@ branch: v1-history
 
 ## Context
 
-`TaskState.history` / `history_seqs` (`noeta/core/loop/state.py`) are read by the memory plugin
+`TaskState.history` / `history_seqs` (`memex/core/loop/state.py`) are read by the memory plugin
 (memory pages already read), todos (turns since a TodoWrite / reminder), compaction (person
 message count, recent files, the saved transcript file), permissions modes (has the model
 replied), checkpoints (message to log seq for rewind), tool_search (tools loaded), and

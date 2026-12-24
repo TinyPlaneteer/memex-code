@@ -256,7 +256,7 @@ class OpenAICompatProvider:
             body["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {
-                    "name": "noeta_output",
+                    "name": "memex_output",
                     "schema": dict(request.output_schema),
                 },
             }

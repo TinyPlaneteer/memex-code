@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 #
-# noeta for servers: `noeta worker` (the default command) and `noeta serve`, with the
+# memex for servers: `memex worker` (the default command) and `memex serve`, with the
 # postgres and server extras, built from this checkout. Build from the repository root:
 #
-#   docker build -f deploy/Dockerfile -t noeta .
+#   docker build -f deploy/Dockerfile -t memex .
 #
-# deploy/compose.yaml runs Postgres, one `noeta serve` and several workers from it;
+# deploy/compose.yaml runs Postgres, one `memex serve` and several workers from it;
 # docs/guides/docker.md explains both.
 
 ARG PYTHON_VERSION=3.12
@@ -30,9 +30,9 @@ ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 RUN uv export --frozen --no-dev --package memex-code --no-emit-workspace --no-hashes \
         $(for e in $EXTRAS; do printf -- '--extra %s ' "$e"; done) -o /tmp/requirements.txt \
  && uv build --wheel --out-dir /tmp/dist \
- && uv venv /opt/noeta \
- && uv pip install --python /opt/noeta/bin/python --no-cache -r /tmp/requirements.txt \
- && uv pip install --python /opt/noeta/bin/python --no-cache --no-deps /tmp/dist/memex_code-*.whl
+ && uv venv /opt/memex \
+ && uv pip install --python /opt/memex/bin/python --no-cache -r /tmp/requirements.txt \
+ && uv pip install --python /opt/memex/bin/python --no-cache --no-deps /tmp/dist/memex_code-*.whl
 
 # -------------------------------------------------------------- runtime
 FROM python:${PYTHON_VERSION}-slim-bookworm
@@ -48,19 +48,19 @@ RUN apt-get update \
 
 ARG UID=1000
 ARG GID=1000
-RUN groupadd --gid "$GID" noeta \
- && useradd --uid "$UID" --gid "$GID" --create-home --shell /bin/bash noeta \
- && mkdir -p /workspace /home/noeta/.noeta \
- && chown noeta:noeta /workspace /home/noeta/.noeta \
- && chmod 700 /home/noeta/.noeta
+RUN groupadd --gid "$GID" memex \
+ && useradd --uid "$UID" --gid "$GID" --create-home --shell /bin/bash memex \
+ && mkdir -p /workspace /home/memex/.memex \
+ && chown memex:memex /workspace /home/memex/.memex \
+ && chmod 700 /home/memex/.memex
 
-COPY --from=build /opt/noeta /opt/noeta
+COPY --from=build /opt/memex /opt/memex
 
-ENV PATH=/opt/noeta/bin:$PATH \
+ENV PATH=/opt/memex/bin:$PATH \
     PYTHONUNBUFFERED=1 \
-    NOETA_HOME=/home/noeta/.noeta
+    MEMEX_HOME=/home/memex/.memex
 
-USER noeta
+USER memex
 WORKDIR /workspace
 EXPOSE 8642
 

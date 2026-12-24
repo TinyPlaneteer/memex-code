@@ -9,17 +9,17 @@ as the MCP authorization spec and Claude Code do it:
    authorization server; its metadata (RFC 8414, else OpenID discovery)
    names the endpoints. ``oauth.authServerMetadataUrl`` skips both. A server
    without resource metadata is its own authorization server.
-2. **Client.** ``oauth.clientId`` (with a secret stored by ``noeta mcp add
+2. **Client.** ``oauth.clientId`` (with a secret stored by ``memex mcp add
    --client-secret``), else a client registered once (RFC 7591) and kept.
 3. **Authorization code with PKCE (S256).** The person opens the
    authorization URL; the browser comes back to
    ``http://localhost:<port>/callback`` on a listener of this process, or
    the person pastes that URL (:meth:`SignIn.submit`) when the browser
-   cannot reach it. The port is ``NOETA_MCP_OAUTH_CALLBACK_PORT``, else
+   cannot reach it. The port is ``MEMEX_MCP_OAUTH_CALLBACK_PORT``, else
    ``oauth.callbackPort`` when free, else a free one. Nobody signing in
    within :data:`SIGN_IN_TIMEOUT_S` ends the attempt.
 4. **Tokens** are kept per server (and connection scope) under
-   ``$NOETA_HOME/mcp-auth`` (directory 0700, files 0600), renewed with the
+   ``$MEMEX_HOME/mcp-auth`` (directory 0700, files 0600), renewed with the
    refresh token shortly before they expire or when the server answers 401.
 
 Tokens and secrets never reach the task log.
@@ -57,7 +57,7 @@ from memex_code.plugins.mcp.oauth_discovery import (
 )
 from memex_code.toolkit.env_compat import env_get
 from memex_code.toolkit.http import DIRECT_LOOPBACK
-from memex_code.toolkit.paths import noeta_home
+from memex_code.toolkit.paths import memex_home
 
 __all__ = [
     "AUTH_DIR",
@@ -71,9 +71,9 @@ __all__ = [
     "store_for",
 ]
 
-#: Where tokens live, under noeta's home.
+#: Where tokens live, under memex's home.
 AUTH_DIR = "mcp-auth"
-CALLBACK_PORT_ENV = "NOETA_MCP_OAUTH_CALLBACK_PORT"
+CALLBACK_PORT_ENV = "MEMEX_MCP_OAUTH_CALLBACK_PORT"
 #: How long a sign-in waits for the browser to come back.
 SIGN_IN_TIMEOUT_S = 300.0
 #: A token this close to its expiry is renewed before use.
@@ -185,7 +185,7 @@ def store_for(server: McpServer, scope: str | None = None,
     """The token file of ``server`` in connection ``scope``: one per server
     url, so two scopes never share a sign-in."""
     digest = hashlib.sha256(f"{scope or ''}\n{server.url}".encode()).hexdigest()[:16]
-    return TokenStore((home or noeta_home()) / AUTH_DIR / f"{server.alias}-{digest}.json")
+    return TokenStore((home or memex_home()) / AUTH_DIR / f"{server.alias}-{digest}.json")
 
 
 # ---------------------------------------------------------------- tokens
@@ -356,7 +356,7 @@ class SignIn:
 
     def __init__(self, server: McpServer, store: TokenStore, *,
                  http: httpx.AsyncClient | None = None, challenge: str = "",
-                 timeout: float = SIGN_IN_TIMEOUT_S, client_name: str = "noeta") -> None:
+                 timeout: float = SIGN_IN_TIMEOUT_S, client_name: str = "memex") -> None:
         self.server = server
         self.store = store
         self.challenge = challenge

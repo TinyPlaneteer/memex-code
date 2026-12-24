@@ -1,4 +1,4 @@
-"""Warnings noeta logs, on stderr as ``memex: warning: …`` lines: coloured on
+"""Warnings memex logs, on stderr as ``memex: warning: …`` lines: coloured on
 a terminal, plain otherwise or under ``NO_COLOR``; once, however often the
 command installs it; info lines stay out."""
 

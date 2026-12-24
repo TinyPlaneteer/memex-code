@@ -11,7 +11,7 @@
 <text x="129" y="112" class="ntd-mini" text-anchor="middle">Edit allow rules · $TMPDIR</text>
 <rect x="24" y="160" width="210" height="90" rx="10" class="ntd-chip"/>
 <text x="129" y="188" class="ntd-chiptext" text-anchor="middle">read-only</text>
-<text x="129" y="212" class="ntd-mini" text-anchor="middle">.git/hooks · .noeta · .npmrc …</text>
+<text x="129" y="212" class="ntd-mini" text-anchor="middle">.git/hooks · .memex · .npmrc …</text>
 <text x="129" y="232" class="ntd-mini" text-anchor="middle">missing ones: empty placeholder</text>
 <rect x="24" y="280" width="210" height="90" rx="10" class="ntd-chip ntd-chip-red"/>
 <text x="129" y="308" class="ntd-chiptext" text-anchor="middle">unreadable</text>
@@ -23,7 +23,7 @@
 <path d="M 244 318 L 256 332 M 256 318 L 244 332" class="ntd-line-red"/>
 <rect x="676" y="168" width="200" height="70" rx="10" class="ntd-chip ntd-chip-cyan"/>
 <text x="776.0" y="197.0" class="ntd-chiptext" text-anchor="middle">filtering proxy</text>
-<text x="776.0" y="219.0" class="ntd-mini" text-anchor="middle">outside, in noeta&#x27;s process</text>
+<text x="776.0" y="219.0" class="ntd-mini" text-anchor="middle">outside, in memex&#x27;s process</text>
 <path d="M 572 203 H 674" class="ntd-line" marker-end="url(#guide2-sandbox-arrow)"/>
 <text x="623" y="195" class="ntd-mini" text-anchor="middle">all traffic</text>
 <rect x="676" y="40" width="200" height="70" rx="10" class="ntd-chip ntd-chip-cyan"/>

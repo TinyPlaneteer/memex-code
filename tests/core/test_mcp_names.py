@@ -1,5 +1,5 @@
 """MCP tools' old names (``memex_code.core.mcp_names``): settings written under
-noeta's earlier naming (alias lower-cased and cut to 32 characters, names
+memex's earlier naming (alias lower-cased and cut to 32 characters, names
 cut to 64 with a hash) keep reaching the tool they named."""
 
 from __future__ import annotations
@@ -134,7 +134,7 @@ def test_a_terminal_mcp_tool_named_the_old_way(monkeypatch: pytest.MonkeyPatch) 
     async def invoke(*_a: Any) -> Any:
         raise AssertionError
 
-    monkeypatch.setenv("NOETA_TERMINAL_MCP_TOOLS", "mcp__github__done")
+    monkeypatch.setenv("MEMEX_TERMINAL_MCP_TOOLS", "mcp__github__done")
     tool = McpTool(name="mcp__GitHub__done", alias="GitHub", remote="done", description="d",
                    input_schema={}, invoke=invoke)
     assert tool.flags.silent_reply_after == "success"

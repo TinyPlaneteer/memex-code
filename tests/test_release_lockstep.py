@@ -26,7 +26,7 @@ def test_the_terminal_ui_ships_the_same_license() -> None:
     assert (ROOT / "tui" / "LICENSE").read_text() == (ROOT / "LICENSE").read_text()
 
 
-def test_the_web_packages_carry_noetas_version() -> None:
+def test_the_web_packages_carry_memexs_version() -> None:
     version = _project(ROOT / "pyproject.toml")["version"]
     web = ROOT / "web"
     sdk = json.loads((web / "sdk" / "package.json").read_text())

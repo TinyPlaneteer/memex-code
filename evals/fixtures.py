@@ -416,7 +416,7 @@ def notes(ws: Path) -> None:
 
 
 # --------------------------------------------------------------------------- #
-# Skills: project skills in .noeta/skills, one relevant to migrations
+# Skills: project skills in .memex/skills, one relevant to migrations
 # --------------------------------------------------------------------------- #
 
 MIGRATION_SKILL = """---
@@ -469,9 +469,9 @@ def shop_with_skills(ws: Path) -> None:
     write_tree(ws, {
         **SHOP,
         **MIGRATIONS,
-        ".noeta/skills/db-migration/SKILL.md": MIGRATION_SKILL,
-        ".noeta/skills/release-notes/SKILL.md": RELEASE_SKILL,
-        ".noeta/skills/deploy-docs/SKILL.md": DOCS_SKILL,
+        ".memex/skills/db-migration/SKILL.md": MIGRATION_SKILL,
+        ".memex/skills/release-notes/SKILL.md": RELEASE_SKILL,
+        ".memex/skills/deploy-docs/SKILL.md": DOCS_SKILL,
     })
 
 

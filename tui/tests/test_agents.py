@@ -18,7 +18,7 @@ from memex_code.plugins.fs import FileTools
 from memex_code.plugins.subtasks import SubagentSpec, Subtasks
 from memex_code.testing import reply
 from memex_code_tui.agents import AgentsPanel, AgentView
-from memex_code_tui.app import NoetaApp
+from memex_code_tui.app import MemexApp
 
 from support import MODEL, plain, ready, settle, shown, type_line
 
@@ -48,7 +48,7 @@ def listed(panel: AgentsPanel) -> str:
     return "\n".join(f"{r.name} {r.extra} {r.activity} {r.stats}" for r in panel.rows)
 
 
-def make_app(tmp_path: Path, provider: Routed) -> NoetaApp:
+def make_app(tmp_path: Path, provider: Routed) -> MemexApp:
     work = tmp_path / "w"
     work.mkdir(exist_ok=True)
     (work / "a.py").write_text("x = 1\n")
@@ -59,7 +59,7 @@ def make_app(tmp_path: Path, provider: Routed) -> NoetaApp:
                      env_for=lambda _s: LocalExecEnv(str(work)), own_tasks_only=True)
     front = FrontEndStart(agent="main", cwd=str(work), model=MODEL, version="1.2.3",
                           home=str(tmp_path / "home"), settings=lambda: [])
-    return NoetaApp(local, agent="main", model=MODEL, cwd=str(work), start=front)
+    return MemexApp(local, agent="main", model=MODEL, cwd=str(work), start=front)
 
 
 def script(tmp_path: Path) -> Routed:

@@ -236,7 +236,7 @@ class OpenAIResponsesProvider:
             body["text"] = {
                 "format": {
                     "type": "json_schema",
-                    "name": "noeta_output",
+                    "name": "memex_output",
                     "schema": dict(request.output_schema),
                 }
             }

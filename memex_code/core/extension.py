@@ -516,8 +516,8 @@ GatePhase = Literal["model", "user"]
 
 class Extension:
     name: str = ""
-    #: The agents a plugin *file* (``~/.noeta/plugins``, a trusted project's
-    #: ``.noeta/plugins``) joins by itself when found (``"*"``: every agent),
+    #: The agents a plugin *file* (``~/.memex/plugins``, a trusted project's
+    #: ``.memex/plugins``) joins by itself when found (``"*"``: every agent),
     #: after the agent's own plugins; an installed package's is ignored, and
     #: ``enabled = false`` in the host's setting still turns it off.
     add_to: ClassVar[tuple[str, ...]] = ()

@@ -83,10 +83,10 @@ def clean_registry() -> Iterator[None]:
 
 def _panel_plugin(root: Path, *, ui_api: int = 1) -> Extension:
     plugin = root / "plugins" / "panel"
-    (plugin / ".noeta-plugin").mkdir(parents=True)
+    (plugin / ".memex-plugin").mkdir(parents=True)
     (plugin / "web").mkdir()
     (plugin / "__init__.py").write_text(PANEL)
-    (plugin / ".noeta-plugin" / "plugin.json").write_text(json.dumps({
+    (plugin / ".memex-plugin" / "plugin.json").write_text(json.dumps({
         "name": "panel", "version": "0.2.0", "description": "A panel", "ui_api": ui_api,
         "web": "web/index.js"}))
     (plugin / "web" / "index.js").write_text("export function activate(ctx) {}\n")

@@ -2,7 +2,7 @@
 
 - Status: superseded by ADR-034
 - Date: 2026-10-28
-- Refined by: [ADR-028](028-no-tenants-in-noeta.md) (one token, no tenant tokens)
+- Refined by: [ADR-028](028-no-tenants-in-memex.md) (one token, no tenant tokens)
 - Refines: [ADR-009](009-serve-requires-a-token.md)
 
 ## Context

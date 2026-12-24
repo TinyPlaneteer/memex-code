@@ -1,12 +1,12 @@
-// The web app against a real `noeta serve` on the scripted provider
+// The web app against a real `memex serve` on the scripted provider
 // (e2e/provider: the prompt's keyword picks the script). Screenshots go to
-// screenshots/ (the README there) only with NOETA_SCREENSHOTS=1.
+// screenshots/ (the README there) only with MEMEX_SCREENSHOTS=1.
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { TOKEN } from "../playwright.config";
 
-const SHOTS = process.env.NOETA_SCREENSHOTS ? "screenshots" : "test-results/screenshots";
+const SHOTS = process.env.MEMEX_SCREENSHOTS ? "screenshots" : "test-results/screenshots";
 const shot = (page: Page, name: string) => page.screenshot({ path: `${SHOTS}/${name}.png` });
 
 async function newSession(page: Page, mode = "default") {
@@ -25,7 +25,7 @@ test.describe.configure({ mode: "serial" });
 // The server's working directory, saved as a project and picked: the scripted
 // model writes there and @ mentions complete from it. A session without a
 // project gets a scratch folder of its own (the scratch test).
-const WORK = join(process.env.NOETA_E2E_DIR!, "work");
+const WORK = join(process.env.MEMEX_E2E_DIR!, "work");
 const auth = { authorization: `Bearer ${TOKEN}` };
 
 test.beforeAll(async ({ request }) => {
@@ -35,7 +35,7 @@ test.beforeAll(async ({ request }) => {
 test.beforeEach(async ({ page }) => {
   // Picked on the first load only: a reload keeps what the test picked since.
   await page.addInitScript((work) => {
-    if (!sessionStorage.getItem("e2e.started")) localStorage.setItem("noeta.project", work);
+    if (!sessionStorage.getItem("e2e.started")) localStorage.setItem("memex.project", work);
     sessionStorage.setItem("e2e.started", "1");
   }, WORK);
   await page.goto(`/#token=${TOKEN}`);
@@ -55,12 +55,12 @@ test("a new session streams a markdown reply", async ({ page }) => {
   await expect(page.getByLabel("Permission mode")).toHaveValue("acceptEdits");
   await page.getByLabel("Permission mode").selectOption("default");
   await shot(page, "01-new-session");
-  await say(page, "hello there, noeta");
-  await expect(page.locator(".msg.user").first()).toContainText("hello there, noeta");
+  await say(page, "hello there, memex");
+  await expect(page.locator(".msg.user").first()).toContainText("hello there, memex");
   await expect(page.locator(".msg.assistant").last()).toContainText("I am the scripted model", { timeout: 20_000 });
-  await expect(page.locator(".msg.assistant pre code")).toContainText("print('hello from noeta')");
+  await expect(page.locator(".msg.assistant pre code")).toContainText("print('hello from memex')");
   await expect(page.getByRole("button", { name: /Thought/ })).toBeVisible();
-  await expect(page.locator(".session.active")).toContainText("hello there, noeta");
+  await expect(page.locator(".session.active")).toContainText("hello there, memex");
   await expect(page.locator(".usage")).toContainText("tokens");
   await shot(page, "02-streamed-reply");
 });
@@ -127,7 +127,7 @@ test("the stop button interrupts a reply", async ({ page }) => {
 
 test("the mode picker switches a running session to plan mode, and the plan is reviewed", async ({ page }) => {
   await newSession(page);
-  await say(page, "hello again, noeta");
+  await say(page, "hello again, memex");
   await expect(page.locator(".msg.assistant").last()).toContainText("scripted model");
   await page.getByLabel("Permission mode").selectOption("plan");
   await expect(page.getByLabel("Permission mode")).toHaveValue("plan");
@@ -207,7 +207,7 @@ test("rename, rewind, dark theme and a phone-sized screen", async ({ page }) => 
 });
 
 test("a new session's first message may be a slash command", async ({ page }) => {
-  const commands = join(process.env.NOETA_E2E_DIR!, "home", "commands");
+  const commands = join(process.env.MEMEX_E2E_DIR!, "home", "commands");
   mkdirSync(commands, { recursive: true });
   writeFileSync(join(commands, "greet.md"), "---\ndescription: Greet the team\n---\nSay hello to the team.\n");
   await newSession(page, "acceptEdits");
@@ -298,7 +298,7 @@ test("near the auto-compact threshold the status bar counts down to it", async (
 });
 
 test("a project added from the folder picker gets its own sessions", async ({ page }) => {
-  const dir = join(process.env.NOETA_E2E_DIR!, "work", "proj-e2e");
+  const dir = join(process.env.MEMEX_E2E_DIR!, "work", "proj-e2e");
   mkdirSync(dir, { recursive: true });
   const nav = page.getByRole("navigation", { name: "Sessions" });
   await nav.getByRole("button", { name: "Add project" }).click();

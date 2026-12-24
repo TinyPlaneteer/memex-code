@@ -3,8 +3,8 @@ task's exec env, each named to the model in one line (``[Image source:
 <path>]``, Claude Code's form): the model sees the image either way, but
 only a file can be copied into the repository or passed to a command.
 
-Where: on a local exec env ``<noeta home>/image-cache/<task>/`` (a sandboxed
-command may read it), elsewhere ``<temp>/noeta-images-<uid>/<task>/`` inside
+Where: on a local exec env ``<memex home>/image-cache/<task>/`` (a sandboxed
+command may read it), elsewhere ``<temp>/memex-images-<uid>/<task>/`` inside
 the env. Directories are made 0700 and must be real directories owned by
 the user, files are created 0600 and never through a symlink, all by one
 script run in the env (so a container is written from inside).
@@ -31,7 +31,7 @@ from memex_code.core.types import Image, Message, Text
 from memex_code.plugins.fs.mentions import new_prompts
 from memex_code.plugins.fs.state import FS, KIND_IMAGES, current_fs_state
 from memex_code.toolkit.local_env import is_local
-from memex_code.toolkit.paths import noeta_home
+from memex_code.toolkit.paths import memex_home
 
 __all__ = ["IMAGE_KEEP_S", "image_note", "remove_task_images", "save_pasted_images"]
 
@@ -45,7 +45,7 @@ CHECKED_MESSAGES = 20
 
 _EXT = {"image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp"}
 
-#: ``$1`` the base directory (empty: ``<temp>/noeta-images-<uid>``, ``<temp>``
+#: ``$1`` the base directory (empty: ``<temp>/memex-images-<uid>``, ``<temp>``
 #: the first usable of ``$2``, ``$TMPDIR``, ``/var/tmp``, ``/tmp``); ``$3`` the
 #: task's directory name; ``$4`` the action: ``save <name>`` (stdin: the
 #: bytes; an existing regular file is kept), ``sweep <minutes>`` or ``remove``.
@@ -56,7 +56,7 @@ if [ -z "$d" ]; then
   for c in "$2" "${TMPDIR:-}" /var/tmp; do
     if [ -n "$c" ] && [ -d "$c" ] && [ -w "$c" ]; then b=$c; break; fi
   done
-  d="$b/noeta-images-$(id -u)"
+  d="$b/memex-images-$(id -u)"
 fi
 mine() { [ ! -L "$1" ] && [ -d "$1" ] && [ -O "$1" ]; }
 case $4 in
@@ -89,7 +89,7 @@ def image_note(paths: Sequence[str]) -> str:
 def _base(view: TaskView) -> tuple[str, str]:
     """The base directory argument and the temp directory hint."""
     if is_local(view.env):
-        return str(noeta_home() / "image-cache"), os.environ.get("TMPDIR") or ""
+        return str(memex_home() / "image-cache"), os.environ.get("TMPDIR") or ""
     return "", ""
 
 

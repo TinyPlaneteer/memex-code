@@ -72,7 +72,7 @@ class Environment(Extension):
     * ``model_name`` — include the model line.
     * ``git_status`` — put the git snapshot in the first user turn.
     * ``git_refresh`` — give the snapshot again at the start of a later turn
-      when the branch or HEAD moved since the previous turn ended (noeta's
+      when the branch or HEAD moved since the previous turn ended (memex's
       stand-in for Claude Code's re-announce on resume).
     * ``attribution`` — put the commit / PR attribution note there.
     * ``attribution_commit`` / ``attribution_pr`` — the settings'

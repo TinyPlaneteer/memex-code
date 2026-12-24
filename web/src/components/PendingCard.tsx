@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ApiError, type Api } from "../api/client";
 import type { Pending, Question } from "../api/types";
-import { requestSlot, Slot, type PendingRequest } from "@initxy/noeta-web-sdk";
+import { requestSlot, Slot, type PendingRequest } from "@initxy/memex-web-sdk";
 
 /** What the card about `p` shows of its call: the `request:<Tool>` slot,
  * where the plugin that offers the tool shows it (a command, a diff, a
@@ -15,7 +15,7 @@ function Request({ p, children }: { p: Pending; children?: ReactNode }) {
   );
 }
 
-/** Answers an approval with one of its choices, as noeta.host.pending.answer_choice does. */
+/** Answers an approval with one of its choices, as memex.host.pending.answer_choice does. */
 export async function answerChoice(api: Api, p: Pending, choice: string, message = ""): Promise<void> {
   if (choice === "deny") await api.answer(p.task_id, p.request_id, "deny", { data: message ? { message } : null });
   else if (choice === "always") await api.answer(p.task_id, p.request_id, "allow", { always: true });
@@ -115,7 +115,7 @@ function ApprovalCard({ p, api, done, focus }: { p: Pending; api: Api; done: () 
         <div className="deny-feedback">
           <textarea
             autoFocus
-            placeholder="Tell noeta what to do differently (optional)"
+            placeholder="Tell memex what to do differently (optional)"
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
             onKeyDown={(e) => {

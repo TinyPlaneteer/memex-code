@@ -95,7 +95,7 @@ _CLAIMABLE = ("(status = 'ready' OR status = 'running'"
               " OR (status = 'waiting' AND (ready_at IS NOT NULL OR lease_until IS NOT NULL)))")
 
 _SCHEMA = """
-CREATE TABLE IF NOT EXISTS {s}.noeta_schema (version INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS {s}.memex_schema (version INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS {s}.tasks (
     task_id        TEXT PRIMARY KEY,
     parent_id      TEXT,
@@ -162,7 +162,7 @@ class PostgresStore:
         self,
         dsn: str,
         *,
-        schema: str = "noeta",
+        schema: str = "memex",
         pool_size: int = 8,
         connect_timeout: float = 10.0,
         listen_check_interval: float = 15.0,
@@ -170,14 +170,14 @@ class PostgresStore:
         self.shared_changes = True
         if not _NAME.match(schema):
             raise ValueError(f"schema must match {_NAME.pattern}: {schema!r}")
-        # libpq logs in with these too: noeta's store credentials from now on.
+        # libpq logs in with these too: memex's store credentials from now on.
         withhold(POSTGRES_SECRETS)
         self.dsn = dsn
         self.schema = schema
         self.connect_timeout = connect_timeout
         self._feed = ChangeFeed(dsn, schema, connect_timeout=connect_timeout,
                                 listen_check_interval=listen_check_interval)
-        self._conns = Connections(dsn, name=f"noeta-{schema}", pool_size=pool_size,
+        self._conns = Connections(dsn, name=f"memex-{schema}", pool_size=pool_size,
                                   connect_timeout=connect_timeout, feed=self._feed,
                                   setup=self._create_schema)
 
@@ -194,17 +194,17 @@ class PostgresStore:
                                (_LOCK_CLASS, self.schema))
             await conn.execute(self._q('CREATE SCHEMA IF NOT EXISTS {s}'))
             await conn.execute(self._q(
-                "CREATE TABLE IF NOT EXISTS {s}.noeta_schema (version INTEGER NOT NULL)"))
-            cur = await conn.execute(self._q("SELECT max(version) FROM {s}.noeta_schema"))
+                "CREATE TABLE IF NOT EXISTS {s}.memex_schema (version INTEGER NOT NULL)"))
+            cur = await conn.execute(self._q("SELECT max(version) FROM {s}.memex_schema"))
             row = await cur.fetchone()
             version = row[0] if row else None
             if version is not None and version > SCHEMA_VERSION:
                 raise StoreUnavailable(
-                    f"schema {self.schema!r} is at version {version}; this noeta knows "
+                    f"schema {self.schema!r} is at version {version}; this memex knows "
                     f"{SCHEMA_VERSION} (stop every worker and upgrade)")
             await conn.execute(self._q(_SCHEMA))
             if version is None:
-                await conn.execute(self._q("INSERT INTO {s}.noeta_schema VALUES (%s)"),
+                await conn.execute(self._q("INSERT INTO {s}.memex_schema VALUES (%s)"),
                                    (SCHEMA_VERSION,))
             elif version < SCHEMA_VERSION:
                 # Older holds tables (0.6's ``holds``, a development build's
@@ -214,7 +214,7 @@ class PostgresStore:
                 await conn.execute(self._q(
                     "DROP TABLE IF EXISTS {s}.holds; DROP TABLE IF EXISTS {s}.tree_holds;"
                     " DROP INDEX IF EXISTS {s}.tasks_claimable"))
-                await conn.execute(self._q("UPDATE {s}.noeta_schema SET version = %s"),
+                await conn.execute(self._q("UPDATE {s}.memex_schema SET version = %s"),
                                    (SCHEMA_VERSION,))
 
     async def _notify(self, conn: Conn, changes: Sequence[tuple[str, ChangeKind]]) -> None:

@@ -56,16 +56,16 @@ _venv: Path | None = None
 
 
 def isolate_home() -> Path:
-    """Point ``NOETA_HOME`` at a fresh directory for this process (once), so
-    what noeta keeps in its home never touches the user's. It is process-wide
-    (noeta reads the variable when it needs the home), so concurrent trials
+    """Point ``MEMEX_HOME`` at a fresh directory for this process (once), so
+    what memex keeps in its home never touches the user's. It is process-wide
+    (memex reads the variable when it needs the home), so concurrent trials
     share it; each trial's plan files and memory have their own directories
     under its root."""
     global _home
     with _home_lock:
         if _home is None:
-            _home = Path(tempfile.mkdtemp(prefix="noeta-eval-home-"))
-            os.environ["NOETA_HOME"] = str(_home)
+            _home = Path(tempfile.mkdtemp(prefix="memex-eval-home-"))
+            os.environ["MEMEX_HOME"] = str(_home)
         return _home
 
 
@@ -337,7 +337,7 @@ def _plugins(cfg: EvalConfig, sc: Scenario, dirs: TrialDirs) -> dict[str, Any]:
 
 def run_trial(cfg: EvalConfig, sc: Scenario) -> tuple[Trace, dict[str, Any], Path]:
     isolate_home()
-    root = Path(tempfile.mkdtemp(prefix="noeta-eval-next-"))
+    root = Path(tempfile.mkdtemp(prefix="memex-eval-next-"))
     ws = root / "ws"
     ws.mkdir()
     # Where the memory plugin puts a project's memory under a home: the

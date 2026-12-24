@@ -16,7 +16,7 @@ body still over the limit is never sent, and a failure names the sizes.
 
 - Dropping an older read of the same path first. Claude Code drops oldest first whatever the
   path; so does this.
-- Changing when old tool results are cleared (`noeta/plugins/compaction/clearing.py`) or the
+- Changing when old tool results are cleared (`memex/plugins/compaction/clearing.py`) or the
   per-image token estimate (`IMAGE_TOKENS`): tokens and bytes are separate budgets.
 - Guessing from a dropped connection that the request was too large, or learning a limit from a
   413. The size is known before sending.
@@ -26,7 +26,7 @@ body still over the limit is never sent, and a failure names the sizes.
 
 ## Context
 
-Incident, 2026-11-23 (a host on noeta 1.2.3, `anthropic` family through a relay): a task read 44
+Incident, 2026-11-23 (a host on memex 1.2.3, `anthropic` family through a relay): a task read 44
 rendered PNGs over two hours, 0.2-1.3 MB each in base64, 33.79 MB together, every one resent on
 every call. By tokens the context was about 290K, far from compaction. The body reached
 34.64 MB; the relay refuses over 32 MiB by the declared length and closes the connection, so
@@ -34,7 +34,7 @@ the client saw `httpx.ReadError` with an empty message instead of the 413. That 
 `Transient`: nine attempts, then `llm_error: ReadError: `. The image sizes of that request are
 the regression data (`tests/backends/providers/`).
 
-What is missing in noeta 1.2.4:
+What is missing in memex 1.2.4:
 
 1. Nothing measures a request in bytes. Compaction and clearing count tokens, an image 2,000.
 2. A refusal that arrives as a dropped connection is retried as a network failure; the
@@ -49,22 +49,22 @@ placeholder until at most 14 MiB remain; when they number more than 100 (600 on 
 larger window) the oldest go until 80 remain. A decision depends only on the messages before
 it, so appending messages never changes an earlier one and the prompt cache breaks once per
 cut. It applies the byte cap only against Anthropic's own API and relies on the server's
-"too large" answer elsewhere; noeta's providers are mostly relays, where that answer often
+"too large" answer elsewhere; memex's providers are mostly relays, where that answer often
 does not arrive, so here the cap applies to every provider (owner, 2026-11-23).
 
 ## Decisions
 
-- **Where.** In the provider adapters (`noeta/backends/providers/`), on the way to the wire:
+- **Where.** In the provider adapters (`memex/backends/providers/`), on the way to the wire:
   everything any caller sends is covered (the main request, a summary, a plugin's own call) with
   that endpoint's own limit, and the task's log and state are untouched. Shared code in
-  `noeta/backends/providers/_request_size.py`.
+  `memex/backends/providers/_request_size.py`.
 - **Limit.** `max_request_bytes`, a constructor argument of the three adapters, default
   33,554,432 (32 MiB, Claude Code's constant). `config.toml` takes it at top level (the default
   provider) and in a `[providers.<name>]` table, like `prompt_cache_ttl`; a positive integer.
 - **Media budget.** Derived from the limit: cap `limit * 3 // 4`, and a cut goes down to
   `cap - min(10 MiB, cap // 2)`; with the default that is Claude Code's 24 MiB and 14 MiB. Item
   cap 100, or 600 when the model's context window is over 200,000 tokens; a cut leaves 20 fewer.
-- **Measure.** An image counts its base64 length (`noeta.core.images.base64_size`). noeta has no
+- **Measure.** An image counts its base64 length (`memex.core.images.base64_size`). memex has no
   document blocks; PDF pages are images already.
 - **The sweep** (Claude Code's `gJn`): images in conversation order, top-level ones and those in
   tool results alike, but only the ones the adapter sends: Chat Completions sends a tool result
@@ -91,7 +91,7 @@ does not arrive, so here the cap applies to every provider (owner, 2026-11-23).
   `json=`: `json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False)` in
   UTF-8) and sends it as `content=` with `Content-Type: application/json`. Over the limit:
   nothing is sent and `RequestTooLarge` is raised, a `ContextOverflow` subclass
-  (`noeta/core/errors.py`) carrying `body_bytes`, `limit_bytes`, `media_bytes`. Its message:
+  (`memex/core/errors.py`) carrying `body_bytes`, `limit_bytes`, `media_bytes`. Its message:
   `Request too large: 34.6 MB, over the 32.0 MB request limit (24.1 MB of it images)`.
 - **Recovery.** `RequestTooLarge` takes the existing overflow path (`_on_overflow`, compaction),
   except when `body_bytes - media_bytes > limit_bytes`: the text alone does not fit, a summary
@@ -105,7 +105,7 @@ does not arrive, so here the cap applies to every provider (owner, 2026-11-23).
 ## Plan
 
 - [x] `_request_size.py`: the budgets, the sweep (`cap_media`), `fit_request`, `encode_body`;
-      `RequestTooLarge` in `noeta/core/errors.py`. Unit tests, with the incident's sizes.
+      `RequestTooLarge` in `memex/core/errors.py`. Unit tests, with the incident's sizes.
 - [x] The three adapters: `max_request_bytes`, the cap in `build_body`, the body sent as
       `content=` after the check, sizes in the 413 and transport messages. Adapter tests.
 - [x] `_on_overflow`: the fail-once case. Runner test.

@@ -1,5 +1,5 @@
 """``EnterWorktree`` / ``ExitWorktree``: the shell moves into a worktree
-under ``.noeta/worktrees/`` and back; only the worktree the tool made is
+under ``.memex/worktrees/`` and back; only the worktree the tool made is
 ever removed, and not with unsaved work unless told to."""
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ class Driver:
 async def test_enter_then_remove_a_clean_worktree(repo: Path) -> None:
     s = Driver(repo)
     err, text = await s.call(EnterWorktreeTool(), {"name": "feature"})
-    path = str(repo / ".noeta" / "worktrees" / "feature")
+    path = str(repo / ".memex" / "worktrees" / "feature")
     assert not err and path in text
     assert s.state.cwd == path and Path(path, "a.txt").is_file()
     assert _git(Path(path), "branch", "--show-current") == "worktree-feature"
@@ -74,7 +74,7 @@ async def test_enter_then_remove_a_clean_worktree(repo: Path) -> None:
 async def test_a_branch_git_will_not_delete_is_reported_kept(repo: Path) -> None:
     s = Driver(repo)
     await s.call(EnterWorktreeTool(), {"name": "w"})
-    tree = repo / ".noeta" / "worktrees" / "w"
+    tree = repo / ".memex" / "worktrees" / "w"
     assert s.state.worktree is not None
     # ``main`` is checked out in the repository itself: ``git branch -D`` refuses.
     s.state = dataclasses.replace(s.state, worktree={**s.state.worktree, "branch": "main"})
@@ -87,7 +87,7 @@ async def test_a_branch_git_will_not_delete_is_reported_kept(repo: Path) -> None
 async def test_remove_refuses_unsaved_work_unless_discarded(repo: Path) -> None:
     s = Driver(repo)
     await s.call(EnterWorktreeTool(), {"name": "w"})
-    tree = repo / ".noeta" / "worktrees" / "w"
+    tree = repo / ".memex" / "worktrees" / "w"
     (tree / "new.txt").write_text("x")
     err, text = await s.call(ExitWorktreeTool(), {"action": "remove"})
     assert err and "1 uncommitted file" in text and tree.exists()
@@ -98,7 +98,7 @@ async def test_remove_refuses_unsaved_work_unless_discarded(repo: Path) -> None:
 async def test_remove_refuses_while_a_background_job_runs_in_it(repo: Path) -> None:
     s = Driver(repo)
     await s.call(EnterWorktreeTool(), {"name": "w"})
-    tree = repo / ".noeta" / "worktrees" / "w"
+    tree = repo / ".memex" / "worktrees" / "w"
     ended = job_runs_in(s.env, str(tree / "sub"))
     try:
         err, text = await s.call(ExitWorktreeTool(),
@@ -114,7 +114,7 @@ async def test_remove_refuses_while_a_background_job_runs_in_it(repo: Path) -> N
 async def test_remove_refuses_when_git_cannot_say_what_would_be_lost(repo: Path) -> None:
     s = Driver(repo)
     await s.call(EnterWorktreeTool(), {"name": "w"})
-    tree = repo / ".noeta" / "worktrees" / "w"
+    tree = repo / ".memex" / "worktrees" / "w"
     assert s.state.worktree is not None
     # A base git no longer knows: ``rev-list`` fails, so nothing is known.
     s.state = dataclasses.replace(s.state, worktree={**s.state.worktree, "base": "0" * 40})
@@ -174,7 +174,7 @@ async def test_a_worktree_entered_from_a_subdirectory_is_usable(repo: Path) -> N
     s = Driver(pkg)
     err, text = await s.call(EnterWorktreeTool(), {"name": "sub"})
     assert not err, text
-    tree = pkg / ".noeta" / "worktrees" / "sub"
+    tree = pkg / ".memex" / "worktrees" / "sub"
     assert s.state.cwd == str(tree / "pkg") and (tree / "pkg" / "b.txt").is_file()
     ws = await Workspace.of(s.env)
     assert path_within(s.state.cwd, ws.root)
@@ -186,8 +186,8 @@ async def test_a_worktree_entered_from_a_subdirectory_is_usable(repo: Path) -> N
 async def test_the_made_worktree_is_removed_after_two_switches(repo: Path) -> None:
     s = Driver(repo)
     await s.call(EnterWorktreeTool(), {"name": "made"})
-    made = repo / ".noeta" / "worktrees" / "made"
-    others = [repo / ".noeta" / "worktrees" / n for n in ("b", "c")]
+    made = repo / ".memex" / "worktrees" / "made"
+    others = [repo / ".memex" / "worktrees" / n for n in ("b", "c")]
     for other in others:
         _git(repo, "worktree", "add", "-q", "-b", other.name, str(other))
     for other in others:

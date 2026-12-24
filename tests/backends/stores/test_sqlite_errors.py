@@ -66,13 +66,13 @@ def test_concurrent_first_open(tmp_path: Path) -> None:
     assert results == ["ok"] * len(results)
 
 
-async def test_a_store_from_a_newer_noeta_is_refused(tmp_path: Path) -> None:
+async def test_a_store_from_a_newer_memex_is_refused(tmp_path: Path) -> None:
     path = str(tmp_path / "t.db")
     store = SqliteStore(path)
     await store.create(NewTask(task_id="t", created=TaskCreated(agent="a")))
     await store.close()
     conn = sqlite3.connect(path)
-    conn.execute("UPDATE noeta_schema SET version = ?", (SCHEMA_VERSION + 1,))
+    conn.execute("UPDATE memex_schema SET version = ?", (SCHEMA_VERSION + 1,))
     conn.commit()
     conn.close()
     newer = SqliteStore(path)
@@ -93,7 +93,7 @@ async def test_a_version_1_store_is_upgraded_in_place(tmp_path: Path) -> None:
     conn.execute("CREATE TABLE holds (root_id TEXT PRIMARY KEY, worker TEXT NOT NULL,"
                  " until REAL NOT NULL)")
     conn.execute("INSERT INTO holds VALUES ('R', 'w-old', 1e12)")
-    conn.execute("UPDATE noeta_schema SET version = 1")
+    conn.execute("UPDATE memex_schema SET version = 1")
     conn.commit()
     conn.close()
     store = SqliteStore(path)
@@ -102,7 +102,7 @@ async def test_a_version_1_store_is_upgraded_in_place(tmp_path: Path) -> None:
     assert await store.snapshot("R") == Snapshot(seq=1, version="v", data=b"x")
     await store.close()
     conn = sqlite3.connect(path)
-    assert conn.execute("SELECT version FROM noeta_schema").fetchall() == [(SCHEMA_VERSION,)]
+    assert conn.execute("SELECT version FROM memex_schema").fetchall() == [(SCHEMA_VERSION,)]
     assert conn.execute("SELECT name FROM sqlite_master WHERE name LIKE '%holds%'"
                         ).fetchall() == []
     conn.close()

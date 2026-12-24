@@ -1,5 +1,5 @@
 """memex_code's home holds the store, tokens and settings: made owner-only when
-noeta creates it; an existing one keeps its mode, with a notice when it is
+memex creates it; an existing one keeps its mode, with a notice when it is
 open to other users."""
 
 from __future__ import annotations
@@ -25,9 +25,9 @@ def _mode(path: Path) -> int:
     return stat.S_IMODE(path.stat().st_mode)
 
 
-def test_a_home_noeta_makes_is_owner_only(tmp_path: Path,
+def test_a_home_memex_makes_is_owner_only(tmp_path: Path,
                                           monkeypatch: pytest.MonkeyPatch) -> None:
-    home = tmp_path / "user" / ".noeta"
+    home = tmp_path / "user" / ".memex"
     monkeypatch.setattr(home_dir, "HOME", home)
     home_dir.device_id()
     assert _mode(home) == 0o700

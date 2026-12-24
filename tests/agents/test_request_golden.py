@@ -5,7 +5,7 @@ provider adapter and compared with ``golden/requests.json`` (a hash per
 request, and the full body of each agent's last request).
 
 A change that alters what the model sees fails here. When the change is
-intended, rerun with ``NOETA_UPDATE_GOLDEN=1`` and review the diff.
+intended, rerun with ``MEMEX_UPDATE_GOLDEN=1`` and review the diff.
 """
 
 from __future__ import annotations
@@ -86,8 +86,8 @@ async def test_default_agent_requests_match_golden(tmp_path: Path,
         "---\nname: release-notes\ndescription: Draft release notes from git log.\n---\n"
         "Read git log and summarize.\n")
     (work / "notes.txt").write_text("the secret word is tangerine\n")
-    noeta_home = tmp_path / "noeta-home"
-    mem = Path(memory_dir_for(str(work), noeta_home))
+    memex_home = tmp_path / "memex-home"
+    mem = Path(memory_dir_for(str(work), memex_home))
     mem.mkdir(parents=True)
     (mem / "deploy-steps.md").write_text(
         "---\nname: deploy-steps\ndescription: How we deploy.\nmetadata:\n  type: project\n"
@@ -114,7 +114,7 @@ async def test_default_agent_requests_match_golden(tmp_path: Path,
     ]
     router = Router(main, child)
     store = SqliteStore(str(tmp_path / "t.db"))
-    agents = default_agents(MODEL, plugins={"memory": {"home": str(noeta_home)}})
+    agents = default_agents(MODEL, plugins={"memory": {"home": str(memex_home)}})
     rt = Runtime(store=store, agents={a.name: a for a in agents},
                  provider_for=lambda _m: router,  # type: ignore[arg-type,return-value]
                  env_for=lambda s: LocalExecEnv(str(s.config.get("cwd") or work)),
@@ -149,7 +149,7 @@ async def test_default_agent_requests_match_golden(tmp_path: Path,
                    for who, body in bodies],
         "last": last,
     })
-    if os.environ.get("NOETA_UPDATE_GOLDEN") == "1":
+    if os.environ.get("MEMEX_UPDATE_GOLDEN") == "1":
         GOLDEN.parent.mkdir(exist_ok=True)
         GOLDEN.write_text(text + "\n")
     assert text + "\n" == GOLDEN.read_text(), "requests changed; see module docstring"

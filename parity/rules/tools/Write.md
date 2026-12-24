@@ -13,20 +13,20 @@ Writes a whole file, creating or overwriting it. Always loaded; last of the alwa
 in the baseline list (after `DeferredToolPlaceholder` in the first request; once any deferred tool
 is loaded, `Write` moves before `DeferredToolPlaceholder`).
 
-noeta equivalent: `noeta/plugins/fs/write.py`, description `noeta/plugins/fs/descriptions/write.md`.
+memex equivalent: `memex/plugins/fs/write.py`, description `memex/plugins/fs/descriptions/write.md`.
 
 ## Parameters
 
 JSON Schema 2020-12, `additionalProperties: false`, a description on each property.
 
-| id | name | type | required | enum / default / limits | noeta today |
+| id | name | type | required | enum / default / limits | memex today |
 |---|---|---|---|---|---|
 | `tool.Write.p.file_path` | `file_path` | string | yes | absolute path; the property text stresses absolute, not relative | covered (stated; relative paths still accepted) |
-| `tool.Write.p.content` | `content` | string | yes | full file content | covered (noeta also caps the size) |
+| `tool.Write.p.content` | `content` | string | yes | full file content | covered (memex also caps the size) |
 
 ## Rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.Write.1` | Purpose line: writes a file, overwriting any existing one. | covered |
 | `tool.Write.2` | Use it to create a file or to replace a file already read in full. | covered |
@@ -39,7 +39,7 @@ JSON Schema 2020-12, `additionalProperties: false`, a description on each proper
 
 ## Result shape
 
-| id | case | shape | noeta today |
+| id | case | shape | memex today |
 |---|---|---|---|
 | `tool.Write.r.1` | new file | `File created successfully at:` + absolute path, then the parenthesised "file state is current, no need to read it back" note | covered |
 | `tool.Write.r.2` | overwrite | same wording as `Edit`'s success: the file (absolute path) was updated successfully, plus the same note | covered |

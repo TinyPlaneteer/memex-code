@@ -27,9 +27,9 @@ stay" in `docs/specs/2026-10-29-open-source-follow-ups.md`.
 - D1 Schema version 4 drops `tasks.tenant`, its index and `tenant_usage` on open (sqlite below
   3.35 keeps the unread column). Older binaries refuse a version 4 store.
 - D2 `TaskCreated.tenant` is gone; old logs still decode (msgspec ignores the unknown field).
-- D3 One token: `create_app(token=)` or `create_app(token_sha256=)`; `noeta token` and
-  `~/.noeta/tokens.json` / `~/.noeta/tenants/` are gone; `[server]` settings and
-  `noeta worker --server-dir` existed only to hide the server from tenants and are gone.
+- D3 One token: `create_app(token=)` or `create_app(token_sha256=)`; `memex token` and
+  `~/.memex/tokens.json` / `~/.memex/tenants/` are gone; `[server]` settings and
+  `memex worker --server-dir` existed only to hide the server from tenants and are gone.
 - D4 No fence: `TenantFence`, `LocalExecEnv(fence=, temp_dir=)`, the tenant sandbox fields and
   `run_in_tenant_sandbox` go; callers run through `env.run` as for every other task.
 - D5 No budgets (`budget_spent`, `BudgetSpent`) and no per-tenant provider; the runtime's
@@ -46,13 +46,13 @@ stay" in `docs/specs/2026-10-29-open-source-follow-ups.md`.
 - [x] Toolkit, exec envs and sandbox: fence, tenant temp dirs, tenant sandbox fields.
 - [x] Plugins: permissions, MCP, memory, skills, compaction, fs, environment, workflow,
   checkpoints, shell, schedule.
-- [x] Host and CLI: HTTP guard, routes, stream-json, ACP, TUI, `noeta serve` / `worker`,
-  `noeta token`, config.
+- [x] Host and CLI: HTTP guard, routes, stream-json, ACP, TUI, `memex serve` / `worker`,
+  `memex token`, config.
 - [x] Tests and store contract; docs (CONTEXT, architecture, server, README, CHANGELOG, ADRs).
 
 ## Acceptance criteria
 
-- `grep -ri tenant noeta tests` finds only the version 4 migration and the classifier prompt's
+- `grep -ri tenant memex tests` finds only the version 4 migration and the classifier prompt's
   own wording about cloud tenants.
 - `make check` green; `make parity` 0; `make cluster` passes; store tests pass on Postgres.
 

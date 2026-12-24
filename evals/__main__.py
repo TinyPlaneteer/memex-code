@@ -4,7 +4,7 @@
     make eval-baseline    same run, then rewrite evals/baseline.json from it
 
 Credentials: the repo-root ``.env`` read by ``evals/live_env.py``
-(``NOETA_LIVE_BASE_URL`` / ``NOETA_LIVE_API_KEY`` / ``NOETA_LIVE_MODEL``).
+(``MEMEX_LIVE_BASE_URL`` / ``MEMEX_LIVE_API_KEY`` / ``MEMEX_LIVE_MODEL``).
 Exit status 1 when a scenario (or the overall mean) falls below its baseline by
 more than the tolerance recorded in the baseline file.
 """
@@ -45,7 +45,7 @@ def _git_rev() -> str:
             ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=_HERE
         )
         dirty = subprocess.run(
-            ["git", "status", "--porcelain", "--", "noeta"], capture_output=True, text=True, cwd=_HERE
+            ["git", "status", "--porcelain", "--", "memex"], capture_output=True, text=True, cwd=_HERE
         )
         return out.stdout.strip() + ("+dirty" if dirty.stdout.strip() else "")
     except OSError:
@@ -59,7 +59,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument("--only", nargs="*", default=None, help="scenario names (default: all)")
     ap.add_argument("--provider", choices=("anthropic", "openai_compat", "responses"),
                     default="anthropic")
-    ap.add_argument("--model", default=None, help="default: NOETA_LIVE_MODEL")
+    ap.add_argument("--model", default=None, help="default: MEMEX_LIVE_MODEL")
     ap.add_argument("--baseline", type=Path, default=BASELINE)
     ap.add_argument("--write-baseline", action="store_true", help="rewrite the baseline from this run")
     ap.add_argument(
@@ -117,7 +117,7 @@ def _compare(
         return regressions, verdict
     tol = baseline.get("tolerance", _DEFAULT_TOLERANCE)
     base = baseline.get("scenarios", {})
-    # A known gap scores what a noeta defect lets it: it is shown, never a
+    # A known gap scores what a memex defect lets it: it is shown, never a
     # regression, and kept out of the overall mean on both sides.
     gaps = baseline.get("known_gaps", {})
     for name, s in summary.items():
@@ -164,11 +164,11 @@ def _table(summary: dict[str, dict[str, Any]], overall: float, verdict: dict[str
 
 
 def main(argv: list[str] | None = None) -> int:
-    stderr_log.install()  # noeta's warnings read as the noeta command shows them
+    stderr_log.install()  # memex's warnings read as the memex command shows them
     args = _parse(argv)
     model = args.model or _live_env.live_model()
     if not (_live_env.have_live_env() and model):
-        print("evals: need NOETA_LIVE_BASE_URL / NOETA_LIVE_API_KEY / NOETA_LIVE_MODEL (repo-root .env)")
+        print("evals: need MEMEX_LIVE_BASE_URL / MEMEX_LIVE_API_KEY / MEMEX_LIVE_MODEL (repo-root .env)")
         return 2
     prompt = args.system_prompt_file.read_text(encoding="utf-8") if args.system_prompt_file else None
     cfg = EvalConfig(model=model, provider=args.provider, system_prompt=prompt)

@@ -4,16 +4,16 @@
 # 更新时间: 2026-12-21 08:51:08 UTC+8
 # 总函数数: 3
 # File Name: doctor_command.py
-# File Path: /opt/memex-code/noeta/cli/doctor_command.py
+# File Path: /opt/memex-code/memex/cli/doctor_command.py
 # 项目: memex-code
-# 基于: Python 3.11+;argparse 子命令模式同 noeta/cli/mcp_command.py
+# 基于: Python 3.11+;argparse 子命令模式同 memex/cli/mcp_command.py
 # ------------------------------------------------------------------------------
 # 函数清单:
 # 1. add_parser() - 注册 doctor 子命令
 # 2. format_report() - 生成只读诊断行(不输出任何环境变量值)
 # 3. run() - 打印诊断行并返回 0
 # 技术栈: Python 3.11+
-# 相关文件: noeta/cli/main.py, tests/cli/test_doctor.py
+# 相关文件: memex/cli/main.py, tests/cli/test_doctor.py
 # 变更日志:
 #   v1.0.1-20261221085108 (2026-12-21 08:51:08 UTC+8) 新建 doctor 子命令
 # ==============================================================================
@@ -39,8 +39,8 @@ def add_parser(sub: Any) -> argparse.ArgumentParser:
 def format_report() -> list[str]:
     """Diagnostic lines; never prints environment variable values."""
     try:
-        from memex_code.host.stream_json import noeta_version
-        version = noeta_version()
+        from memex_code.host.stream_json import memex_version
+        version = memex_version()
     except Exception:  # noqa: BLE001
         version = "?"
     lang = os.environ.get("LC_ALL") or os.environ.get("LC_CTYPE") or os.environ.get("LANG") or ""
@@ -59,7 +59,7 @@ def format_report() -> list[str]:
         term_state = "ok"
     try:
         from memex_code.toolkit.env_compat import env_get
-        raw = (env_get("NOETA_MOUSE_REPORT", "") or "").strip().lower()
+        raw = (env_get("MEMEX_MOUSE_REPORT", "") or "").strip().lower()
     except Exception:  # noqa: BLE001
         raw = ""
     mouse = raw if raw in ("on", "off") else "auto"

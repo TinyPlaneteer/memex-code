@@ -1,6 +1,6 @@
 """Regressions from the re-review (front ends): a typed answer to the real
 AskUserQuestion is accepted, sub-agents' approvals and questions reach the
-TUI and ``noeta -p`` (which refuses them, as Claude Code's headless mode does), a task whose agent
+TUI and ``memex -p`` (which refuses them, as Claude Code's headless mode does), a task whose agent
 this front end lacks opens read-only, and ``-p`` streams partial messages
 without a failed attempt's fragments."""
 

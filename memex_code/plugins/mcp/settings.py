@@ -20,11 +20,11 @@ elicitation modes. ``${VAR}`` and ``${VAR:-default}`` are filled from the
 environment in ``command``, ``args``, ``env``, ``url``, ``headers`` and
 ``headersHelper``.
 
-A workspace's ``.noeta/mcp.json`` (Claude Code's ``.mcp.json``, in noeta's
+A workspace's ``.memex/mcp.json`` (Claude Code's ``.mcp.json``, in memex's
 place) uses the same format, but a server in it starts only in a trusted
 workspace and with the user's consent for that workspace, given with Claude
 Code's keys in one of the workspace's own settings files
-(``.noeta/settings.local.json``, as Claude Code keeps it per project):
+(``.memex/settings.local.json``, as Claude Code keeps it per project):
 ``enableAllProjectMcpServers: true``, or the server's name in
 ``enabledMcpjsonServers``. A name in ``disabledMcpjsonServers`` of any file
 keeps it off. Consent given elsewhere (the user's settings) is not consent
@@ -156,7 +156,7 @@ def servers_from(data: Mapping[str, Any], source: str,
 def read_servers(settings_files: Sequence[str | Path],
                  project_dirs: Iterable[str] = ()) -> list[McpServer]:
     """The servers of ``settings_files`` (lowest precedence first) and of
-    ``project_dirs``' ``.noeta/mcp.json`` that the project's own settings
+    ``project_dirs``' ``.memex/mcp.json`` that the project's own settings
     files (among ``settings_files``) consent to, highest precedence first
     (:func:`memex_code.toolkit.mcp_sources.mcp_sources`: managed > local >
     project > user); the first of an alias wins. A host passes only trusted

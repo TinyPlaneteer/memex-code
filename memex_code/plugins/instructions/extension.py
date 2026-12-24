@@ -1,6 +1,6 @@
 """The ``Instructions`` extension: Claude Code's instruction-file layering,
-in its order, over noeta's own files (``NOETA.md`` where Claude Code reads
-``CLAUDE.md``, ``.noeta/`` where it reads ``.claude/``; Claude Code's files
+in its order, over memex's own files (``MEMEX.md`` where Claude Code reads
+``CLAUDE.md``, ``.memex/`` where it reads ``.claude/``; Claude Code's files
 are never read).
 
 When a runner first picks the task up it reads, in this order, and records
@@ -8,12 +8,12 @@ as one message before the first prompt (a line saying these instructions
 override default behavior, then each file's absolute path and kind, then
 its text):
 
-1. the machine's managed ``NOETA.md`` and ``.noeta/rules`` (``managed_dir``);
-2. the user's ``NOETA.md`` and ``rules/`` (``user_dir``, ``~/.noeta``);
+1. the machine's managed ``MEMEX.md`` and ``.memex/rules`` (``managed_dir``);
+2. the user's ``MEMEX.md`` and ``rules/`` (``user_dir``, ``~/.memex``);
 3. for every directory from the outermost ancestor of the working directory
-   down to it: ``NOETA.md`` and ``.noeta/NOETA.md`` (or, in a directory
-   with neither, its ``AGENTS.md``), the rules under ``.noeta/rules``, then
-   ``NOETA.local.md``;
+   down to it: ``MEMEX.md`` and ``.memex/MEMEX.md`` (or, in a directory
+   with neither, its ``AGENTS.md``), the rules under ``.memex/rules``, then
+   ``MEMEX.local.md``;
 4. the auto memory index (``MEMORY.md``) when the agent runs the memory
    plugin before this one: that plugin records the directory, this one
    reads the index from it; a sub-agent without the memory plugin is shown
@@ -76,7 +76,7 @@ __all__ = ["DEFAULT_INSTRUCTIONS_FILENAMES", "Instructions", "render_file",
 
 log = logging.getLogger(__name__)
 
-#: Read in a directory with no ``NOETA.md`` / ``.noeta/NOETA.md``.
+#: Read in a directory with no ``MEMEX.md`` / ``.memex/MEMEX.md``.
 DEFAULT_INSTRUCTIONS_FILENAMES = FALLBACK_FILES
 
 PREAMBLE = ("Below are instructions from the codebase and the user. Follow them: they "
@@ -126,7 +126,7 @@ SHELL_READ = (pr.FS, "read", "Bash")
 
 async def _read_rules(reader: Reader, directory: str, kind: str, *,
                       match: str | None = None) -> list[InstructionFile]:
-    """Read rules from .memex/rules and legacy .noeta/rules (new first)."""
+    """Read rules from .memex/rules and legacy .memex/rules (new first)."""
     out: list[InstructionFile] = []
     for rel in RULES_DIRS:
         out += await reader.rules(posixpath.join(directory, rel), kind, match=match)
@@ -134,7 +134,7 @@ async def _read_rules(reader: Reader, directory: str, kind: str, *,
 
 
 async def _read_local(reader: Reader, directory: str) -> list[InstructionFile]:
-    """Read MEMEX.local.md and legacy NOETA.local.md (new first)."""
+    """Read MEMEX.local.md and legacy MEMEX.local.md (new first)."""
     out: list[InstructionFile] = []
     for name in LOCAL_FILES:
         out += await reader.file(posixpath.join(directory, name), LOCAL)
@@ -143,7 +143,7 @@ async def _read_local(reader: Reader, directory: str) -> list[InstructionFile]:
 
 async def _read_user_rules(reader: Reader, directory: str, *,
                            match: str | None = None) -> list[InstructionFile]:
-    """Read the user's rules/ (user_dir is already ~/.memex or ~/.noeta)."""
+    """Read the user's rules/ (user_dir is already ~/.memex or ~/.memex)."""
     out: list[InstructionFile] = []
     for rel in USER_RULES_DIRS:
         out += await reader.rules(posixpath.join(directory, rel), USER, match=match)
@@ -222,12 +222,12 @@ class Instructions(Extension):
     * ``discovery`` — show the files that apply to a file a tool touches
       (``instructions_discovery``).
     * ``filenames`` — read, the first non-blank one, in a directory with no
-      ``NOETA.md`` / ``.noeta/NOETA.md``.
-    * ``user_dir`` — the user's directory (``~/.noeta``): its ``NOETA.md``
+      ``MEMEX.md`` / ``.memex/MEMEX.md``.
+    * ``user_dir`` — the user's directory (``~/.memex``): its ``MEMEX.md``
       and ``rules/``; ``None`` reads none.
-    * ``managed_dir`` — the machine's managed directory (``NOETA.md`` and
-      ``.noeta/rules``); ``None`` reads none.
-    * ``local`` — read ``NOETA.local.md`` files.
+    * ``managed_dir`` — the machine's managed directory (``MEMEX.md`` and
+      ``.memex/rules``); ``None`` reads none.
+    * ``local`` — read ``MEMEX.local.md`` files.
     * ``walk`` — read the working directory's ancestors too, not only it.
     * ``rehang`` — put the files (read again) ahead of a compaction's
       summary (``lead_resident``).

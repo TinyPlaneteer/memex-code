@@ -1,7 +1,7 @@
 // The page's own instances of the modules plugins share (index.html's import
 // map resolves each to a shared/<name>.js re-exporting from here).
-import * as ui from "@initxy/noeta-ui";
-import * as sdk from "@initxy/noeta-web-sdk";
+import * as ui from "@initxy/memex-ui";
+import * as sdk from "@initxy/memex-web-sdk";
 import * as React from "react";
 import * as ReactDOM from "react-dom";
 import * as ReactDOMClient from "react-dom/client";
@@ -9,7 +9,7 @@ import * as JSXDevRuntime from "react/jsx-dev-runtime";
 import * as JSXRuntime from "react/jsx-runtime";
 
 declare global {
-  var __noetaShared: Record<string, unknown> | undefined;
+  var __memexShared: Record<string, unknown> | undefined;
 }
 
 type JsxDev = (type: unknown, props: unknown, key?: unknown, isStaticChildren?: boolean) => unknown;
@@ -27,13 +27,13 @@ export function devRuntime(dev: { Fragment: unknown; jsxDEV?: unknown } = JSXDev
 
 /** Puts the shared modules where the shims find them; before any plugin loads. */
 export function provideSharedModules(): void {
-  globalThis.__noetaShared = {
+  globalThis.__memexShared = {
     react: React,
     "react-dom": ReactDOM,
     "react-dom/client": ReactDOMClient,
     "react/jsx-runtime": JSXRuntime,
     "react/jsx-dev-runtime": devRuntime(),
-    "@initxy/noeta-web-sdk": sdk,
-    "@initxy/noeta-ui": ui,
+    "@initxy/memex-web-sdk": sdk,
+    "@initxy/memex-ui": ui,
   };
 }

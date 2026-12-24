@@ -31,7 +31,7 @@ def test_unknown_names() -> None:
     with pytest.raises(ValueError, match="unknown store url"):
         registry.store("mysql://x")
 
-def test_new_entry_point_groups_read_legacy_noeta_groups() -> None:
+def test_new_entry_point_groups_read_legacy_memex_groups() -> None:
     assert registry.PLUGINS == "memex_code.plugins"
     assert registry.PROVIDERS == "memex_code.providers"
     assert registry.available(registry.PLUGINS)

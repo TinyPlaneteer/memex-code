@@ -2,7 +2,7 @@
 The style file is read once, when a task starts, and recorded: a task resumed
 later or on another worker sends the same system prompt bytes even if the
 file changed. A reminder restates the reply language on each of the person's
-turns. Copy this file to ~/.noeta/plugins/."""
+turns. Copy this file to ~/.memex/plugins/."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ class HouseStyle(Extension):
     name = "house_style"
     add_to = ("*",)
 
-    def __init__(self, file: str = "~/.noeta/output-styles/house.md",
+    def __init__(self, file: str = "~/.memex/output-styles/house.md",
                  language: str = "") -> None:
         self.file, self.language = file, language
 

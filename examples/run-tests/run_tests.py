@@ -1,7 +1,7 @@
 """run_tests: a RunTests tool that runs the project's test command where the
 task's commands run (this machine or a container), keeps the last result in
 the task log, and reminds the model once when files changed since the last
-run. Copy this file to ~/.noeta/plugins/; it joins the main agent by itself."""
+run. Copy this file to ~/.memex/plugins/; it joins the main agent by itself."""
 
 from __future__ import annotations
 

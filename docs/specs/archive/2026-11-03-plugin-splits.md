@@ -22,13 +22,13 @@ the default plugins (`make parity` 0 mismatches, golden requests unchanged).
 
 ## Context
 
-Before: plan mode, budget caps and the repetition guard lived in `noeta/plugins/permissions`;
-the empty-reply re-ask in the kernel (`noeta/core/runner/closing.py`). The kernel folds a record
+Before: plan mode, budget caps and the repetition guard lived in `memex/plugins/permissions`;
+the empty-reply re-ask in the kernel (`memex/core/runner/closing.py`). The kernel folds a record
 only into the extension of the same name.
 
 ## Decisions
 
-- Plan mode is `noeta/plugins/plan_mode` (`PlanMode`, name `plan_mode`), placed right after
+- Plan mode is `memex/plugins/plan_mode` (`PlanMode`, name `plan_mode`), placed right after
   `permissions` in every built-in agent and in `DEFAULT_PLUGINS`, so the reminders' order and the
   tool order are unchanged.
 - The task's mode stays the `permissions` `mode` / `plan_exit` records: front ends read them
@@ -65,33 +65,33 @@ only into the extension of the same name.
   approval is the tool's own question; bypass does not skip a tool that needs the person).
   `EnterPlanMode` is not asked about (nothing is without the permissions plugin).
 
-- Budget caps are `noeta/plugins/budget.py` (`BudgetCaps`, name `budget`), on by default after
+- Budget caps are `memex/plugins/budget.py` (`BudgetCaps`, name `budget`), on by default after
   `plan_mode` in every built-in agent (Claude Code's SDK has `maxTurns` / `maxBudgetUsd`; its
   only cap set by default, the sub-agent depth of 3, was on before too). Flat arguments, so
   `[plugins.budget]` sets them. Its counts are its own records; it folds `permissions` too, where
   a log from before the split has them (`step`, `tool_call`, `cost`).
-- The repetition guard is `noeta/plugins/repetition_guard.py` (`RepetitionGuard`, name
+- The repetition guard is `memex/plugins/repetition_guard.py` (`RepetitionGuard`, name
   `repetition_guard`). Owner's rule for model-crutch plugins is "follow Claude Code", which has
   no repetition guard: the built-in agents name it but keep it off until a host sets
   `[plugins.repetition_guard]` (`OFF_UNLESS_SET`, as memory and MCP). It was already off by
   default (`repetition_threshold=0`), so no default behavior changes and parity is unaffected.
   Stateless (reads the conversation). Its ask is its own (`by: repetition_guard`), so a host's
   `can_use_tool` on the permissions plugin no longer answers it.
-- The empty-reply re-ask is `noeta/plugins/empty_reply.py` (`EmptyReply`, name `empty_reply`), on
+- The empty-reply re-ask is `memex/plugins/empty_reply.py` (`EmptyReply`, name `empty_reply`), on
   by default (placed before `compaction`): Claude Code 2.1.312 re-asks (its bundle carries the
   exact nudge text). Moving it out needs a kernel hook, `Extension.on_empty_reply(view, response)
   -> Message | None` (first message wins; none ends the turn quietly, which is what an agent
   without the plugin does on the first empty reply). The kernel still writes the `continue` /
   `turn_done` records (reason `empty_reply`) with the same shape, and `empty_nudged` stays in its
   fold, derived from them, so old logs replay the same. The nudge text moved to
-  `noeta/toolkit/empty_reply.py`, where the Anthropic adapter still finds it by its words. The
+  `memex/toolkit/empty_reply.py`, where the Anthropic adapter still finds it by its words. The
   kernel keeps a hard stop: after `MAX_EMPTY_REPLIES` (3) empty replies in a row the turn ends
   whatever the extensions say, and a failing `on_empty_reply` counts as no opinion.
 
 ## Plan
 
 - [x] `Extension.folds` in the kernel fold
-- [x] `noeta/plugins/plan_mode` (state, notes, tools, extension); permissions keeps only what may
+- [x] `memex/plugins/plan_mode` (state, notes, tools, extension); permissions keeps only what may
       run while planning and the auto-mode notes
 - [x] agents, settings (`useAutoModeDuringPlan`), compaction's plan-file read, evals' plans_dir
 - [x] tests: plan mode alone, permissions alone, neither, an old log replayed

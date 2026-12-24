@@ -25,7 +25,7 @@ from memex_code.toolkit.permission_rules import Rule, parse_rule
 
 log = logging.getLogger("memex_code.hooks")
 
-#: The events noeta fires, with Claude Code's names.
+#: The events memex fires, with Claude Code's names.
 EVENTS = (
     "PreToolUse", "PostToolUse", "PostToolUseFailure", "PostToolBatch", "UserPromptSubmit",
     "Stop", "StopFailure", "SubagentStart", "SubagentStop", "SessionStart", "SessionEnd",
@@ -188,7 +188,7 @@ def _hook(event: str, h: Mapping[str, Any], *, callbacks: bool = False) -> HookC
             else COMMAND_TIMEOUT_S
         return HookCommand(type="callback", callback_id=h["callback_id"], timeout=timeout)
     if kind not in HOOK_TYPES:
-        log.warning("%s: %r hooks do not run in noeta; skipped", where, kind)
+        log.warning("%s: %r hooks do not run in memex; skipped", where, kind)
         return None
     if kind == "agent" and event == "PermissionRequest":
         log.warning("%s: an agent hook answers ok or not, never the allow / deny a "
@@ -248,7 +248,7 @@ def _hook(event: str, h: Mapping[str, Any], *, callbacks: bool = False) -> HookC
 
 def parse_hooks(config: Mapping[str, Any], *,
                 callbacks: bool = False) -> dict[str, list[Matcher]]:
-    """Claude Code's ``hooks`` object -> matchers per event. Events noeta
+    """Claude Code's ``hooks`` object -> matchers per event. Events memex
     does not fire and hook types it does not run are skipped with a
     warning; a malformed entry raises ``ValueError``. ``callbacks``: the
     hooks a client registered (only ``callback`` ones)."""
@@ -256,7 +256,7 @@ def parse_hooks(config: Mapping[str, Any], *,
     for event, groups in config.items():
         if event not in EVENTS:
             if event in UNSUPPORTED_EVENTS:
-                log.warning("hooks: noeta does not fire %s; its hooks are skipped", event)
+                log.warning("hooks: memex does not fire %s; its hooks are skipped", event)
             else:
                 log.warning("hooks: unknown event %r skipped", event)
             continue

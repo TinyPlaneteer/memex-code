@@ -1,4 +1,4 @@
-"""``noeta worker``: its options reach the runtime it serves with; the
+"""``memex worker``: its options reach the runtime it serves with; the
 effort and permission mode only the tasks its channels start, as it says."""
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def test_worker_lease(argv: list[str], lease: float | None, tmp_path: Path,
         seen.update(kw)
         return _App()
 
-    monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MEMEX_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(cli, "_app", app)
     cli.main(["--model", "m", "--store", f"sqlite:///{tmp_path}/t.db",
               "worker", "--concurrency", "3", *argv])
@@ -57,7 +57,7 @@ def _worker_permissions(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
     home = tmp_path / "home"
     home.mkdir(exist_ok=True)
     (home / "config.toml").write_text(config)
-    monkeypatch.setenv("NOETA_HOME", str(home))
+    monkeypatch.setenv("MEMEX_HOME", str(home))
     monkeypatch.setattr(cli.home_dir, "HOME", home)
     monkeypatch.setattr(cli, "_app", app)
     monkeypatch.chdir(tmp_path)
@@ -78,7 +78,7 @@ def test_a_worker_refuses_bypass_like_serve(argv: list[str], disabled: bool, tmp
 def test_a_worker_sweeps_saved_outputs_once(tmp_path: Path,
                                              monkeypatch: pytest.MonkeyPatch) -> None:
     """A process that only runs tasks removes ended tasks' old saved tool
-    outputs as ``noeta serve`` does: one sweep loop, on the app's spill root."""
+    outputs as ``memex serve`` does: one sweep loop, on the app's spill root."""
     from memex_code.backends.stores.sqlite import SqliteStore
     from memex_code.host import spill_sweep
     from memex_code.host.local import LocalApp
@@ -95,7 +95,7 @@ def test_a_worker_sweeps_saved_outputs_once(tmp_path: Path,
         return LocalApp(SqliteStore(str(tmp_path / "t.db")), [], ScriptedProvider([]),
                         spill_root=str(tmp_path / "spill"))
 
-    monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MEMEX_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(spill_sweep, "keep_spills_swept", sweeping)
     monkeypatch.setattr(cli, "_app", app)
     cli.main(["--model", "m", "--store", f"sqlite:///{tmp_path}/t.db", "worker"])
@@ -114,7 +114,7 @@ def test_a_workers_effort_and_mode_are_for_the_tasks_it_starts(
         made[-1].channels = channels
         return made[-1]
 
-    monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MEMEX_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(cli, "_app", app)
     cli.main(["--model", "m", "--store", f"sqlite:///{tmp_path}/t.db", "--effort", "low",
               "--permission-mode", "acceptEdits", "worker"])

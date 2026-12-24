@@ -139,7 +139,7 @@ class ChangeFeed:
                     await conn.close()
                 raise
             except Exception as e:  # noqa: BLE001 — any failure means reconnect
-                log.warning("noeta change listener lost its connection (%s); reconnecting", e)
+                log.warning("memex change listener lost its connection (%s); reconnecting", e)
                 if conn is not None:
                     with contextlib.suppress(Exception):
                         await conn.close()

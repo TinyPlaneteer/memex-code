@@ -18,14 +18,14 @@ placed alphabetically among the built-in tools (between `ToolSearch` and `Workfl
 loaded for the rest of the conversation, across compaction (`m1/0059`) and `--continue`
 (`m4/0001`).
 
-noeta equivalent: `noeta/plugins/web/fetch.py`, description `noeta/plugins/web/descriptions/webfetch.md`.
-noeta defers it the same way.
+memex equivalent: `memex/plugins/web/fetch.py`, description `memex/plugins/web/descriptions/webfetch.md`.
+memex defers it the same way.
 
 ## Parameters
 
 JSON Schema 2020-12, `additionalProperties: false`, a description on each property.
 
-| id | name | type | required | enum / default / limits | noeta today |
+| id | name | type | required | enum / default / limits | memex today |
 |---|---|---|---|---|---|
 | `tool.WebFetch.p.url` | `url` | string, `format: uri` | yes | the URL to fetch | covered |
 | `tool.WebFetch.p.prompt` | `prompt` | string | yes | what to ask about the fetched content | covered |
@@ -33,7 +33,7 @@ JSON Schema 2020-12, `additionalProperties: false`, a description on each proper
 
 ## Rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.WebFetch.1` | Fetches the URL, converts it to Markdown and answers `prompt` with a small fast model. | covered |
 | `tool.WebFetch.2` | Authenticated or private URLs fail; for those use an authenticated MCP tool or `gh`. | covered |
@@ -47,7 +47,7 @@ JSON Schema 2020-12, `additionalProperties: false`, a description on each proper
 
 ## Result shape
 
-| id | case | shape | noeta today |
+| id | case | shape | memex today |
 |---|---|---|---|
 | `tool.WebFetch.r.1` | success | only the small model's answer text (`Example Domain`), no header, no URL/title lines, no source warning | covered |
 | `tool.WebFetch.r.3` | error status (4xx/5xx) | not an error result: the status and its reason phrase, a `Retry-After` line when the server sent a numeric one, that the body was not read, and to use a signed-in tool (`gh`, an MCP fetch tool) for a page behind a sign-in (2.1.312 bundle) | covered |
@@ -59,5 +59,5 @@ JSON Schema 2020-12, `additionalProperties: false`, a description on each proper
 ## Variants
 
 - `s1` (OAuth subscriber) appends to `tool.WebFetch.2` that claude.ai artifact links must be read
-  with the `Artifact` tool, not WebFetch or curl. Not baseline; n/a for noeta (no claude.ai
+  with the `Artifact` tool, not WebFetch or curl. Not baseline; n/a for memex (no claude.ai
   artifacts, spec Non-goals). Schema identical.

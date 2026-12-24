@@ -1,7 +1,7 @@
 """The ``Permissions`` extension: Claude Code's permission system over every
 tool call — modes, ``allow`` / ``deny`` / ``ask`` rules, the working
 directories, protected paths, the auto-mode classifier and what plan mode
-may run (plan mode itself is the plan-mode plugin's) — plus noeta's own
+may run (plan mode itself is the plan-mode plugin's) — plus memex's own
 guards (host PreToolUse rules, ``can_use_tool``). The budget caps are a
 plugin of their own."""
 
@@ -84,7 +84,7 @@ DENIED_BY_HUMAN = "denied by human"
 
 class UntrustedProjectShellAllowlistWarning(UserWarning):
     """Kept for hosts that filter it; the project allowlist file is gone
-    (Claude Code keeps remembered rules in ``.noeta/settings.local.json``)."""
+    (Claude Code keeps remembered rules in ``.memex/settings.local.json``)."""
 
 
 def _directory(entry: object) -> str:
@@ -95,7 +95,7 @@ def _directory(entry: object) -> str:
 
 class Permissions(Extension):
     """Constructor arguments. The first group is Claude Code's ``permissions``
-    settings object as plain data (a host reading ``.noeta/settings*.json``
+    settings object as plain data (a host reading ``.memex/settings*.json``
     passes ``defaultMode`` as ``mode``, ``additionalDirectories`` as
     ``additional_directories`` and ``autoMode`` as ``auto_mode``; the rule
     lists of every settings file concatenated):
@@ -131,15 +131,15 @@ class Permissions(Extension):
     nor a shell tool, which the person answers; any other plan leaves every
     ask to the person, and its requests carry no auto-mode betas.
 
-    The rest are noeta's own:
+    The rest are memex's own:
 
     * ``classifier_model`` — the auto-mode classifier's model (default:
       ``claude-sonnet-5`` when the task runs a Claude model, else the task's
       model; a failing classifier model falls back to the task's).
     * ``plans_dir`` — the plan files' directory, written and read without
-      asking (default ``<noeta home>/plans``, as the plan-mode plugin's).
+      asking (default ``<memex home>/plans``, as the plan-mode plugin's).
     * ``trusted_workspace`` / ``remember_to_project`` — "always" answers are
-      also written to the project's ``.noeta/settings.local.json`` (trusted
+      also written to the project's ``.memex/settings.local.json`` (trusted
       workspaces only). Only in a trusted workspace do the instruction files
       count as the person's intent to the auto-mode classifier. A callable
       ``(cwd) -> bool`` decides it for each task's working directory.
@@ -358,7 +358,7 @@ class Permissions(Extension):
             "choices": choices(decision), "classify": decision.classify})
 
     def _guards(self, view: TaskView, call: ToolUse) -> Gate | None:
-        """noeta's own guards: the risk ceiling and the host's PreToolUse
+        """memex's own guards: the risk ceiling and the host's PreToolUse
         rules."""
         name = call.name
         risk = self.risk.get(name, self.default_risk)
@@ -528,7 +528,7 @@ def _updated_input(view: TaskView, call: ToolUse) -> dict[str, Any] | None:
 
 
 async def _append_project(view: TaskView, rules: Sequence[str]) -> None:
-    """Add ``rules`` to the project's ``.noeta/settings.local.json``."""
+    """Add ``rules`` to the project's ``.memex/settings.local.json``."""
     path = os.path.join(view.cwd or os.getcwd(), p.LOCAL_SETTINGS)
     raw = await _read(view, path)
     text = p.add_allow_rules(raw, rules)

@@ -8,27 +8,27 @@ import re
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-#: noeta's own credentials: variables only noeta reads (its provider key,
+#: memex's own credentials: variables only memex reads (its provider key,
 #: its store's DSN, its server and MCP client secrets, its search key). A
-#: process noeta starts never gets them; everything else it inherits, as in
+#: process memex starts never gets them; everything else it inherits, as in
 #: Claude Code, which likewise withholds only its own credential variables.
 OWN_SECRETS = frozenset(
     {
-        "NOETA_API_KEY", "MEMEX_API_KEY",
-        "NOETA_STORE", "MEMEX_STORE",
-        "NOETA_SERVER_TOKEN", "MEMEX_SERVER_TOKEN",
-        "NOETA_MCP_CLIENT_SECRET", "MEMEX_MCP_CLIENT_SECRET",
-        "NOETA_WEB_SEARCH_API_KEY", "MEMEX_WEB_SEARCH_API_KEY",
+        "MEMEX_API_KEY",
+        "MEMEX_STORE",
+        "MEMEX_SERVER_TOKEN",
+        "MEMEX_MCP_CLIENT_SECRET",
+        "MEMEX_WEB_SEARCH_API_KEY",
     }
 )
 
 
-#: libpq's credential variables: withheld once noeta's own store is on
+#: libpq's credential variables: withheld once memex's own store is on
 #: Postgres (they log in to it), passed otherwise.
 POSTGRES_SECRETS = frozenset({"PGPASSWORD", "PGPASSFILE", "PGSERVICE", "PGSERVICEFILE"})
 
 _ENV_REF = re.compile(r"\{env:([^{}]+)\}")
-#: Further variables of noeta's own, learnt from its configuration.
+#: Further variables of memex's own, learnt from its configuration.
 _withheld: set[str] = set()
 
 
@@ -39,7 +39,7 @@ def withhold(names: Iterable[str]) -> None:
 
 def withhold_env_refs(config: Any) -> None:
     """Withhold every variable an ``{env:NAME}`` reference in ``config``
-    names, at any nesting: noeta's configuration hands those secrets to its
+    names, at any nesting: memex's configuration hands those secrets to its
     own plugins and channels, so they are its credentials too. (A Claude
     Code plugin's own hooks and MCP servers name theirs; those pass.)"""
     withhold(env_refs(config))
@@ -65,11 +65,14 @@ def env_refs(config: Any) -> set[str]:
 
 
 def child_env() -> dict[str, str]:
-    """The environment a process noeta starts on this machine (a command, a
+    """The environment a process memex starts on this machine (a command, a
     hook, a stdio MCP server) begins with: this process's, without
     :data:`OWN_SECRETS` and what :func:`withhold` named."""
-    return {key: value for key, value in os.environ.items()
-            if key not in OWN_SECRETS and key not in _withheld}
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if key not in OWN_SECRETS and key not in _withheld
+    }
 
 
 def is_local(env: object) -> bool:

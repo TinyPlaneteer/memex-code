@@ -1,4 +1,4 @@
-"""``noeta service``: the systemd user unit and the launchd LaunchAgent it
+"""``memex service``: the systemd user unit and the launchd LaunchAgent it
 writes (pure text, compared whole), and the commands it runs through its one
 runner (a fake here)."""
 
@@ -17,15 +17,15 @@ from memex_code.cli import home_dir, main, service_command
 from memex_code.cli.service_command import Service
 
 UNIT = """\
-# Written by noeta service install; run it again to change this unit.
+# Written by memex service install; run it again to change this unit.
 [Unit]
-Description=noeta serve (the HTTP API and the web app)
+Description=memex serve (the HTTP API and the web app)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/opt/noeta/bin/noeta --model "my model" serve --host 0.0.0.0 --allow-host 100%%.example "--allow-origin" "a$$b\\"c"
+ExecStart=/opt/memex/bin/memex --model "my model" serve --host 0.0.0.0 --allow-host 100%%.example "--allow-origin" "a$$b\\"c"
 WorkingDirectory=/home/me
 EnvironmentFile=/home/me/.config/systemd/user/memex_code.env
 Restart=on-failure
@@ -37,7 +37,7 @@ WantedBy=default.target
 
 
 def test_the_unit_runs_the_command_with_its_words_taken_literally() -> None:
-    argv = ["/opt/noeta/bin/noeta", "--model", "my model", "serve", "--host", "0.0.0.0",
+    argv = ["/opt/memex/bin/memex", "--model", "my model", "serve", "--host", "0.0.0.0",
             "--allow-host", "100%.example", "--allow-origin", 'a$b"c']
     got = service_command.systemd_unit(argv, home="/home/me",
                                        env_file="/home/me/.config/systemd/user/memex_code.env")
@@ -47,18 +47,18 @@ def test_the_unit_runs_the_command_with_its_words_taken_literally() -> None:
 
 
 def test_the_env_file_and_what_it_takes_from_the_shell() -> None:
-    environ = {"NOETA_MODEL": "sonnet", "ANTHROPIC_API_KEY": "sk-1", "OPENAI_BASE_URL": "u",
+    environ = {"MEMEX_MODEL": "sonnet", "ANTHROPIC_API_KEY": "sk-1", "OPENAI_BASE_URL": "u",
                "DEEPSEEK_API_KEY": "d", "https_proxy": "http://p:1", "NO_PROXY": "localhost",
                "PATH": "/usr/bin", "HOME": "/home/me", "TERM": "xterm", "AWS_KEY": "no",
-               "NOETA_ODD": 'a"b\\c', "NOETA_LINES": "a\nb"}
+               "MEMEX_ODD": 'a"b\\c', "MEMEX_LINES": "a\nb"}
     env = service_command.service_env(environ)
-    assert set(env) == {"NOETA_MODEL", "ANTHROPIC_API_KEY", "OPENAI_BASE_URL",
+    assert set(env) == {"MEMEX_MODEL", "ANTHROPIC_API_KEY", "OPENAI_BASE_URL",
                         "DEEPSEEK_API_KEY", "https_proxy", "NO_PROXY", "PATH", "HOME",
-                        "NOETA_ODD", "NOETA_LINES"}
+                        "MEMEX_ODD", "MEMEX_LINES"}
     assert service_command.systemd_env_file(env) == (
-        "# Written by noeta service install: the installing shell's variables.\n"
+        "# Written by memex service install: the installing shell's variables.\n"
         'ANTHROPIC_API_KEY="sk-1"\nDEEPSEEK_API_KEY="d"\nHOME="/home/me"\n'
-        'NOETA_MODEL="sonnet"\nNOETA_ODD="a\\"b\\\\c"\nNO_PROXY="localhost"\n'
+        'MEMEX_MODEL="sonnet"\nMEMEX_ODD="a\\"b\\\\c"\nNO_PROXY="localhost"\n'
         'OPENAI_BASE_URL="u"\nPATH="/usr/bin"\nhttps_proxy="http://p:1"\n')
 
 
@@ -76,15 +76,15 @@ def test_the_variables_config_toml_refers_to_go_along(
     assert service_command.config_env_refs() == set()
 
 
-def test_the_launch_agent_keeps_the_server_running_and_logs_to_noetas_home() -> None:
+def test_the_launch_agent_keeps_the_server_running_and_logs_to_memexs_home() -> None:
     data = service_command.launchd_plist(["/n", "serve"], home="/Users/me",
-                                         env={"PATH": "/bin"}, log="/Users/me/.noeta/logs/serve.log")
+                                         env={"PATH": "/bin"}, log="/Users/me/.memex/logs/serve.log")
     assert plistlib.loads(data) == {
-        "Label": "dev.noeta.serve", "ProgramArguments": ["/n", "serve"],
+        "Label": "dev.memex.serve", "ProgramArguments": ["/n", "serve"],
         "WorkingDirectory": "/Users/me", "EnvironmentVariables": {"PATH": "/bin"},
         "RunAtLoad": True, "KeepAlive": True,
-        "StandardOutPath": "/Users/me/.noeta/logs/serve.log",
-        "StandardErrorPath": "/Users/me/.noeta/logs/serve.log"}
+        "StandardOutPath": "/Users/me/.memex/logs/serve.log",
+        "StandardErrorPath": "/Users/me/.memex/logs/serve.log"}
 
 
 class Fake(service_command.Runner):
@@ -106,8 +106,8 @@ class Fake(service_command.Runner):
 
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    monkeypatch.setattr(home_dir, "HOME", tmp_path / "noeta-home")
-    monkeypatch.delenv("NOETA_SERVER_TOKEN", raising=False)
+    monkeypatch.setattr(home_dir, "HOME", tmp_path / "memex-home")
+    monkeypatch.delenv("MEMEX_SERVER_TOKEN", raising=False)
     monkeypatch.setattr(sys, "argv", [str(tmp_path / "bin" / "memex_code")])
     (tmp_path / "bin").mkdir()
     (tmp_path / "bin" / "memex_code").write_text("#!/bin/sh\n")
@@ -129,7 +129,7 @@ def test_install_writes_the_unit_starts_it_and_shows_where_to_open_it(
     fake = Fake({("systemctl", "--user", "is-active"): (0, "active\n"),
                  ("loginctl",): (0, "no\n")})
     service = _systemd(home, fake)
-    environ = {"NOETA_MODEL": "m", "PATH": "/usr/bin", "SECRET_ELSEWHERE": "x"}
+    environ = {"MEMEX_MODEL": "m", "PATH": "/usr/bin", "SECRET_ELSEWHERE": "x"}
     assert _service(["--model", "m", "service", "install", "--port", "18642",
                      "--web", "dist"], service, environ) == 0
     memex_code = str(home / "bin" / "memex_code")
@@ -137,12 +137,12 @@ def test_install_writes_the_unit_starts_it_and_shows_where_to_open_it(
     assert service.argv() == [memex_code, "--model", "m", "serve", "--port", "18642",
                               "--web", os.path.abspath("dist")]
     assert stat.S_IMODE(service.env_path.stat().st_mode) == 0o600
-    assert service.env() == {"NOETA_MODEL": "m", "PATH": "/usr/bin"}
+    assert service.env() == {"MEMEX_MODEL": "m", "PATH": "/usr/bin"}
     assert fake.ran[:3] == [["systemctl", "--user", "daemon-reload"],
                             ["systemctl", "--user", "enable", "memex_code.service"],
                             ["systemctl", "--user", "restart", "memex_code.service"]]
     out = capsys.readouterr().out
-    token = (home / "noeta-home" / "server-token").read_text().strip()
+    token = (home / "memex-home" / "server-token").read_text().strip()
     assert f"memex: at http://127.0.0.1:18642/#token={token}" in out
     assert "installed" in out and "active" in out
     assert "loginctl enable-linger me" in out
@@ -159,7 +159,7 @@ def test_status_logs_control_and_uninstall(
     service = _systemd(home, fake)
     assert _service(["service", "status"], service, {}) == 1
     assert "not installed" in capsys.readouterr().err
-    _service(["service", "install", "--no-token"], service, {"NOETA_SERVER_TOKEN": "tok"})
+    _service(["service", "install", "--no-token"], service, {"MEMEX_SERVER_TOKEN": "tok"})
     assert "linger" not in capsys.readouterr().out
     assert _service(["service", "status"], service, {}) == 0
     out = capsys.readouterr().out
@@ -186,8 +186,8 @@ def test_the_configured_token_is_the_one_status_shows(
         home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     service = _systemd(home, Fake({("loginctl",): (0, "yes\n")}))
     _service(["service", "install", "--host", "127.0.0.1"], service,
-             {"NOETA_SERVER_TOKEN": "a b"})
-    assert not (home / "noeta-home" / "server-token").exists()
+             {"MEMEX_SERVER_TOKEN": "a b"})
+    assert not (home / "memex-home" / "server-token").exists()
     _service(["service", "status"], service, {})
     assert "#token=a b" in capsys.readouterr().out
 
@@ -200,13 +200,13 @@ def test_a_failing_step_is_reported(home: Path, capsys: pytest.CaptureFixture[st
 
 
 def test_launchd_install_and_the_rest(home: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    fake = Fake({("launchctl", "print"): (0, "gui/501/dev.noeta.serve = {\n\tstate = running\n")})
+    fake = Fake({("launchctl", "print"): (0, "gui/501/dev.memex.serve = {\n\tstate = running\n")})
     agents = home / "Library" / "LaunchAgents"
     service = Service("launchd", fake, agents, str(home), 501, "me")
     assert _service(["service", "install"], service, {"PATH": "/bin"}) == 0
     assert stat.S_IMODE(service.path.stat().st_mode) == 0o600
     assert service.env() == {"PATH": "/bin"}
-    assert fake.ran[:2] == [["launchctl", "bootout", "gui/501/dev.noeta.serve"],
+    assert fake.ran[:2] == [["launchctl", "bootout", "gui/501/dev.memex.serve"],
                             ["launchctl", "bootstrap", "gui/501", str(service.path)]]
     assert "running" in capsys.readouterr().out
     fake.ran.clear()
@@ -215,10 +215,10 @@ def test_launchd_install_and_the_rest(home: Path, capsys: pytest.CaptureFixture[
     _service(["service", "logs", "--no-follow"], service, {})
     _service(["service", "uninstall"], service, {})
     assert [r for r in fake.ran if r[:2] != ["launchctl", "print"]] == [
-        ["launchctl", "bootout", "gui/501/dev.noeta.serve"],
-        ["launchctl", "kickstart", "-k", "gui/501/dev.noeta.serve"],
-        ["tail", "-n", "200", str(home / "noeta-home" / "logs" / "serve.log")],
-        ["launchctl", "bootout", "gui/501/dev.noeta.serve"]]
+        ["launchctl", "bootout", "gui/501/dev.memex.serve"],
+        ["launchctl", "kickstart", "-k", "gui/501/dev.memex.serve"],
+        ["tail", "-n", "200", str(home / "memex-home" / "logs" / "serve.log")],
+        ["launchctl", "bootout", "gui/501/dev.memex.serve"]]
     assert not service.path.exists()
 
 
@@ -240,7 +240,7 @@ def test_detect_finds_the_user_instance(monkeypatch: pytest.MonkeyPatch) -> None
     found = service_command.detect(Fake(), platform="linux", home="/h")
     assert found is not None and found.path == Path("/h/.config/systemd/user/memex_code.service")
     mac = service_command.detect(Fake(), platform="darwin", home="/h")
-    assert mac is not None and mac.path == Path("/h/Library/LaunchAgents/dev.noeta.serve.plist")
+    assert mac is not None and mac.path == Path("/h/Library/LaunchAgents/dev.memex.serve.plist")
 
 
 def test_install_refuses_what_serve_refuses(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -4,7 +4,7 @@ import { Api, ApiError, BYPASS_REFUSED, bypassRefused, forgetConnection, initial
 afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
-  delete window.NOETA_CONFIG;
+  delete window.MEMEX_CONFIG;
 });
 
 describe("parseSse", () => {
@@ -179,9 +179,9 @@ describe("Api.watch reconnecting", () => {
 
 describe("initialConnection", () => {
   it("prefers the embedding shell's, then the URL fragment, then what was saved", () => {
-    window.NOETA_CONFIG = { server: "http://desk:9", token: "shell" };
+    window.MEMEX_CONFIG = { server: "http://desk:9", token: "shell" };
     expect(initialConnection()).toEqual({ server: "http://desk:9", token: "shell" });
-    delete window.NOETA_CONFIG;
+    delete window.MEMEX_CONFIG;
     history.replaceState(null, "", "/#token=frag&server=http://x:1");
     expect(initialConnection()).toEqual({ server: "http://x:1", token: "frag" });
     expect(window.location.hash).toBe("");

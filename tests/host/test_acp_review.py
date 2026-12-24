@@ -1,4 +1,4 @@
-"""Regressions from the front-end review: ``noeta -p`` waits for its
+"""Regressions from the front-end review: ``memex -p`` waits for its
 sub-agents, ACP and the TUI follow only their own turn and show questions,
 a retry drops the failed attempt's output, front ends serve only their own
 tasks, and the server's event stream always ends."""
@@ -33,7 +33,7 @@ from memex_code.core.extension import Ask, Extension, TaskView
 from memex_code.core.store import Post
 from memex_code.core.tool import Park, ToolContext, ToolOutput, text_output
 from memex_code.core.types import Delta, ModelRequest, ModelResponse, ToolUse
-from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.acp import MemexAcpAgent
 from memex_code.host.local import LocalApp
 from memex_code.plugins.ask_user import AskUser
 from memex_code.testing import ScriptedProvider, reply
@@ -79,8 +79,8 @@ def local(tmp_path: Path, provider: Any, *agents: Agent, **kw: Any) -> LocalApp:
                     env_for=lambda _s: None, sleep=_no_sleep, **kw)
 
 
-async def acp_session(app: LocalApp, tmp_path: Path) -> tuple[NoetaAcpAgent, FakeEditor, str]:
-    agent = NoetaAcpAgent(app)
+async def acp_session(app: LocalApp, tmp_path: Path) -> tuple[MemexAcpAgent, FakeEditor, str]:
+    agent = MemexAcpAgent(app)
     editor = FakeEditor()
     agent.on_connect(editor)
     await agent.initialize(protocol_version=1)
@@ -230,7 +230,7 @@ async def test_acp_puts_a_sub_agents_approval_to_the_editor(tmp_path: Path) -> N
     provider = ScriptedProvider([reply("", ("Task", {})), reply("", ("Echo", {})),
                                  reply("child done"), reply("final")])
     app = local(tmp_path, provider, *with_worker(AskEcho()))
-    agent = NoetaAcpAgent(app)
+    agent = MemexAcpAgent(app)
     editor = AllowingEditor()
     agent.on_connect(editor)
     await agent.initialize(protocol_version=1)

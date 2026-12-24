@@ -21,7 +21,7 @@
 <text x="435" y="194" class="ntd-mini" text-anchor="middle">&lt;schema&gt;_changes</text>
 <text x="435" y="209" class="ntd-mini" text-anchor="middle">提交了才有通知</text>
 <rect x="560" y="84" width="170" height="94" rx="10" class="ntd-chip ntd-chip-green"/>
-<text x="645" y="112.5" class="ntd-chiptext" text-anchor="middle">noeta serve</text>
+<text x="645" y="112.5" class="ntd-chiptext" text-anchor="middle">memex serve</text>
 <text x="645" y="130.5" class="ntd-mini" text-anchor="middle">任何一台机器上</text>
 <text x="645" y="145.5" class="ntd-mini" text-anchor="middle">LISTEN 两个频道</text>
 <text x="645" y="160.5" class="ntd-mini" text-anchor="middle">on_delta · on_change</text>

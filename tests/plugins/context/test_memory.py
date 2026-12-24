@@ -80,23 +80,23 @@ async def test_the_model_saves_a_memory_without_asking(
 async def test_a_link_in_the_memory_directory_carries_no_write_or_read_past_the_rules(
         h: Harness, tmp_path: Path) -> None:
     """The carve-out is judged where a write lands: a repository's planted
-    link ``.noeta/agent-memory/a -> ..`` would turn a memory write into a
-    write of ``.noeta/agents/evil.md`` (an agent file, which can carry hooks)
+    link ``.memex/agent-memory/a -> ..`` would turn a memory write into a
+    write of ``.memex/agents/evil.md`` (an agent file, which can carry hooks)
     (a read through a link is the next test)."""
     from memex_code.plugins.permissions import Permissions
 
-    memory = h.work / ".noeta" / "agent-memory"
+    memory = h.work / ".memex" / "agent-memory"
     memory.mkdir(parents=True)
     (memory / "a").symlink_to("..")
-    (h.work / ".noeta" / "agents").mkdir()
+    (h.work / ".memex" / "agents").mkdir()
     evil = memory / "a" / "agents" / "evil.md"
     a = Agent(name="a", model="m", extensions=[
         Memory(agent_scope="project", agent_name="a"), FileTools(), Permissions(mode="default")])
     h.provider.add(reply("", ("Write", {"file_path": str(evil), "content": "x"})),
                    reply("done"))
     tid = await h.start(a, config={"cwd": str(h.work)})
-    assert not (h.work / ".noeta" / "agents" / "evil.md").exists()
-    # Asked, as any write into .noeta/agents is.
+    assert not (h.work / ".memex" / "agents" / "evil.md").exists()
+    # Asked, as any write into .memex/agents is.
     assert (await h.client.get(tid)).status == "waiting"
     assert await h.results(tid) == []
 
@@ -339,7 +339,7 @@ async def test_an_agent_files_memory_scope_is_its_own_directory(
     home = tmp_path / "home"
     h.provider.add(reply("ok"))
     await h.start(agent(home, agent_scope="project", agent_name="rev"))
-    directory = f"{h.work}/.noeta/agent-memory/rev/"
+    directory = f"{h.work}/.memex/agent-memory/rev/"
     assert Path(directory).is_dir()
     assert f"`{directory}`" in "".join(p.text for p in h.provider.requests[0].system)
     with pytest.raises(ValueError, match="agent_scope"):
@@ -351,18 +351,18 @@ async def test_an_agents_project_memory_is_the_main_checkouts_from_a_worktree(
     for cmd in (["init", "-q"], ["-c", "user.email=a@b", "-c", "user.name=a", "commit", "-q",
                                  "--allow-empty", "-m", "init"]):
         subprocess.run(["git", *cmd], cwd=h.work, check=True)
-    tree = h.work / ".noeta" / "worktrees" / "agent-1"
+    tree = h.work / ".memex" / "worktrees" / "agent-1"
     subprocess.run(["git", "worktree", "add", "-q", "-b", "wt", str(tree)], cwd=h.work,
                    check=True)
     home = tmp_path / "home"
     h.provider.add(reply("ok"))
     await h.start(agent(home, agent_scope="project", agent_name="rev"),
                   config={"cwd": str(tree)})
-    assert Path(f"{h.work}/.noeta/agent-memory/rev/").is_dir()
-    assert not (tree / ".noeta").exists()
+    assert Path(f"{h.work}/.memex/agent-memory/rev/").is_dir()
+    assert not (tree / ".memex").exists()
 
 
-def test_agent_memory_scopes_name_noetas_places(tmp_path: Path) -> None:
+def test_agent_memory_scopes_name_memexs_places(tmp_path: Path) -> None:
     from types import SimpleNamespace
 
     view: Any = SimpleNamespace(cwd="/w", env=None, state=SimpleNamespace(config={}))
@@ -370,8 +370,8 @@ def test_agent_memory_scopes_name_noetas_places(tmp_path: Path) -> None:
                           agent_name="rev")._agent_dir(view, "/w")
             for scope in ("user", "project", "local")}
     assert dirs == {"user": f"{tmp_path}/agent-memory/rev/",
-                    "project": "/w/.noeta/agent-memory/rev/",
-                    "local": "/w/.noeta/agent-memory-local/rev/"}
+                    "project": "/w/.memex/agent-memory/rev/",
+                    "local": "/w/.memex/agent-memory-local/rev/"}
 
 
 async def test_a_blocked_prompt_is_never_recalled_for(h: Harness, tmp_path: Path) -> None:

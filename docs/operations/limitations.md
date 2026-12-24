@@ -21,7 +21,7 @@ page picks the ones you are most likely to notice.
 
 A store and a server serve one party. Whoever holds the server token drives every task, and
 tools run as the worker's OS user. There are no tenants, users or per-user quotas
-([ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-noeta.md)). To
+([ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-memex.md)). To
 keep parties apart, give each its own server and store schema, or build the separation in host
 code ([run it as a server](../guides/server.md)).
 

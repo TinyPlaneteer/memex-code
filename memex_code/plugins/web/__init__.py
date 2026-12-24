@@ -63,7 +63,7 @@ class Web(Extension):
     * ``webfetch_model`` — the model that digests fetched pages (0.6's
       ``Options.webfetch_model``); ``None`` uses the task's model.
     * ``search_api_key`` — the Tavily key; ``None`` falls back to
-      ``NOETA_WEB_SEARCH_API_KEY``, and with neither ``WebSearch`` is not
+      ``MEMEX_WEB_SEARCH_API_KEY``, and with neither ``WebSearch`` is not
       offered.
     * ``digest`` — a model call for the digest instead of the runner's.
     * ``fetch_transport`` / ``search_transport`` — replace the httpx

@@ -14,7 +14,7 @@ from memex_code.core.extension import TaskView
 from memex_code.core.tool import ToolContext, ToolFlags, ToolOutput, text_output
 from memex_code.core.types import Message
 from memex_code.plugins.workflow.engine import EngineMissing
-from memex_code.toolkit.paths import noeta_home
+from memex_code.toolkit.paths import memex_home
 from memex_code.toolkit.tools import SCHEMA_DIALECT, load_description, save_spilled, task_spill_dir
 
 if TYPE_CHECKING:
@@ -24,7 +24,7 @@ TOOL = "Workflow"
 RUN_ID = re.compile(r"^wf_[a-z0-9-]{6,}$")
 MAX_SCRIPT_CHARS = 524_288
 #: Saved workflows in the project; the user's are under ``<home>/workflows``.
-PROJECT_WORKFLOWS = ".noeta/workflows"
+PROJECT_WORKFLOWS = ".memex/workflows"
 
 NO_ENGINE = ("Workflow cannot run scripts on the worker that runs this task: its embedded "
              "JavaScript engine does not load here ({reason}). Nothing was started. Use the "
@@ -51,8 +51,8 @@ class WorkflowTool:
                 "description, phases }` (a pure literal, nothing computed), then the body "
                 "using agent() / parallel() / pipeline() / phase().")},
             "name": {"type": "string", "description": (
-                "The name of a saved workflow (in the project's .noeta/workflows/ or "
-                "~/.noeta/workflows/ as <name>.js), which supplies the script.")},
+                "The name of a saved workflow (in the project's .memex/workflows/ or "
+                "~/.memex/workflows/ as <name>.js), which supplies the script.")},
             "description": {"type": "string", "description": (
                 "Ignored: the description lives in the script's `meta`.")},
             "title": {"type": "string", "description": (
@@ -97,7 +97,7 @@ class WorkflowTool:
             except (OSError, UnicodeDecodeError):
                 pass
             try:
-                return (self.ext.home or noeta_home()).joinpath(
+                return (self.ext.home or memex_home()).joinpath(
                     "workflows", f"{name}.js").read_text("utf-8")
             except (OSError, UnicodeDecodeError):
                 pass
@@ -120,7 +120,7 @@ class WorkflowTool:
         except (OSError, FileNotFoundError):
             pass
         try:
-            names += [p.name for p in (self.ext.home or noeta_home()).joinpath(
+            names += [p.name for p in (self.ext.home or memex_home()).joinpath(
                 "workflows").iterdir()]
         except OSError:
             pass

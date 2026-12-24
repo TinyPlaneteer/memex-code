@@ -5,7 +5,7 @@
 # 总函数数: 3
 # File Name: test_regressions_extra.py
 # File Path: /opt/memex-code/tui/tests/test_regressions_extra.py
-# 项目: noeta-tui
+# 项目: memex-tui
 # 基于: P2A-2B1b 门1 F-06 / 门3 C7
 # ------------------------------------------------------------------------------
 # 函数清单:

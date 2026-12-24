@@ -1,5 +1,5 @@
-"""``noeta acp`` as a real subprocess, driven over stdio by the ACP SDK's own
-client, against a live model (``-m live``; needs NOETA_LIVE_* in the repo
+"""``memex acp`` as a real subprocess, driven over stdio by the ACP SDK's own
+client, against a live model (``-m live``; needs MEMEX_LIVE_* in the repo
 .env)."""
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ def _live_env() -> dict[str, str]:
             if "=" in line and not line.lstrip().startswith("#"):
                 k, _, v = line.partition("=")
                 env[k.strip()] = v.strip().strip('"')
-    env.update({k: v for k, v in os.environ.items() if k.startswith("NOETA_LIVE_")})
+    env.update({k: v for k, v in os.environ.items() if k.startswith("MEMEX_LIVE_")})
     return env
 
 
@@ -45,17 +45,17 @@ class Editor:
             outcome=schema.AllowedOutcome(outcome="selected", option_id="allow"))
 
 
-async def test_noeta_acp_over_stdio(tmp_path: Path) -> None:
+async def test_memex_acp_over_stdio(tmp_path: Path) -> None:
     live = _live_env()
-    if not live.get("NOETA_LIVE_MODEL"):
+    if not live.get("MEMEX_LIVE_MODEL"):
         pytest.skip("no live model configured")
     (tmp_path / "notes.txt").write_text("the secret word is tangerine\n")
     env = {
         **os.environ,
-        "NOETA_MODEL": live["NOETA_LIVE_MODEL"],
-        "NOETA_BASE_URL": live["NOETA_LIVE_BASE_URL"],
-        "NOETA_API_KEY": live["NOETA_LIVE_API_KEY"],
-        "NOETA_HOME": str(tmp_path / "home"),
+        "MEMEX_MODEL": live["MEMEX_LIVE_MODEL"],
+        "MEMEX_BASE_URL": live["MEMEX_LIVE_BASE_URL"],
+        "MEMEX_API_KEY": live["MEMEX_LIVE_API_KEY"],
+        "MEMEX_HOME": str(tmp_path / "home"),
     }
     editor = Editor()
     async with acp.spawn_agent_process(lambda _agent: editor, sys.executable, "-m",

@@ -10,17 +10,17 @@ branch: ctx-reaudit-closure
 
 Every model-visible difference from Claude Code (CC) 2.1.312 that a second, independent audit
 of local main @c5d3647a found without a written reason is closed: matched to CC (preferred),
-or kept as a deviation written here as others (CC, pi, dsh) / noeta / why, with numbers where
+or kept as a deviation written here as others (CC, pi, dsh) / memex / why, with numbers where
 they can be measured, plus a row in `parity/deviations.md`. Every uncertain item is resolved
 from the recorded CC data and bundle, or names the evidence that is missing. Every wrong rule
-row is corrected and every missing `noeta today` cell filled. The replay (`make parity`) sees
+row is corrected and every missing `memex today` cell filled. The replay (`make parity`) sees
 the per-request tool order it missed.
 
 ## Non-goals
 
 - Features CC does not have, beyond what multi-machine operation or the extension mechanism
   needs.
-- A whole CC feature noeta lacks, or a second main prompt for older Claude models: main's
+- A whole CC feature memex lacks, or a second main prompt for older Claude models: main's
   behaviour stays, a deviation row says why, and the item is an owner question below.
 - Undoing a decision of `docs/specs/archive/2026-11-02-context-audit-closure.md` (CLO).
 - Pushing, releasing, touching another program's data, uploading anything.
@@ -33,7 +33,7 @@ the per-request tool order it missed.
   K rule catalogue, L leftovers are this spec's.
 - CC evidence: the recordings (`~/cc-recordings/2.1.312*`, derived data in `parity/2.1.312/`)
   and the 2.1.312 bundle's strings (read locally, never committed). No-copy rule
-  (`parity/rules/README.md`): noeta's texts say the same thing in noeta's words; protocol
+  (`parity/rules/README.md`): memex's texts say the same thing in memex's words; protocol
   literals (tags, names, formats) are kept exact.
 - pi `badlogic/pi-mono` @ e7a0df27, dsh `deepseek-ai/DeepSeek-Harness` @ f3803c96 (the
   columns in `parity/deviations.md`).
@@ -41,25 +41,25 @@ the per-request tool order it missed.
 
 ## Items
 
-Each item: the difference (CC / noeta), the planned resolution — **match**, **row** (a
+Each item: the difference (CC / memex), the planned resolution — **match**, **row** (a
 deviation with a reason), **owner** (main's behaviour kept, row written, owner question),
 **resolve** (an uncertain item settled from evidence) — and the work branch.
 
 ### Replay tool (`rr-parity-tools`)
 - **K0** `scripts/parity/compare.py` compares the union of a session's tools, never each
   request's tool order (CC request `035d2a4552f1` `… Workflow, DeferredToolPlaceholder, Write`,
-  noeta `… Workflow, Write, DeferredToolPlaceholder`). Compare per request, in order; also any
+  memex `… Workflow, Write, DeferredToolPlaceholder`). Compare per request, in order; also any
   other blind spot the report names. New mismatches are fixed or become rows.
 
 ### System prompt and request envelope (`rr-prompt-env`)
 - **P1** Older Claude models (Sonnet 5, Sonnet 4.x, Haiku 4.5) get CC's full prompt, harness
-  notes as `<system-reminder>` in the user turn, the full auto-mode text; noeta sends one lean
+  notes as `<system-reminder>` in the user turn, the full auto-mode text; memex sends one lean
   prompt and `role: "system"` turns to every model. **owner**.
 - **P2** `max_tokens` = CC's per-model default (64,000 / 32,000), effort = the model's default,
-  every model has a knowledge cutoff, Sonnet 4.6 window 200K; noeta sends the ceiling, `medium`,
+  every model has a knowledge cutoff, Sonnet 4.6 window 200K; memex sends the ceiling, `medium`,
   one cutoff, 1M. **match**.
 - **P3** Per-model paragraphs (Fable identity, Haiku 5.5 early stopping). **match** where the
-  model is in noeta's catalog, else row.
+  model is in memex's catalog, else row.
 - **P4** "# Session-specific guidance" skill line only when skills exist and `Skill` is offered.
   **match**.
 - **P5** `outputStyle` (prompt opening + "# Output Style") and `language` (environment note).
@@ -69,12 +69,12 @@ deviation with a reason), **owner** (main's behaviour kept, row written, owner q
 - **P9** Beta order, `safeguards.classifier_context`. **resolve**.
 
 ### Environment and git (`rr-prompt-env`)
-- **E1** A model switch is announced before the next call; noeta never re-tells the model.
+- **E1** A model switch is announced before the next call; memex never re-tells the model.
   **match**.
 - **E2** "Additional working directories:" list. **match**.
 - **E3** Linked worktree lines (git worktree; shared stash). **match**.
 - **E4** MCP server instructions after the agent list. **match** (order).
-- **E5** Shell line: CC bare names `bash (login shell: fish)`; noeta full paths, own wording.
+- **E5** Shell line: CC bare names `bash (login shell: fish)`; memex full paths, own wording.
   **match** CC's format (CLO E4 kept: name the shell commands run in).
 - **E6** Model line uses the short display name ("Opus 5.5"), the trailer the full one.
   **match**.
@@ -127,12 +127,12 @@ deviation with a reason), **owner** (main's behaviour kept, row written, owner q
   **match**.
 - **S2** No `description` → first body line (≤100 chars). **match**.
 - **S3** Only `skills/<dir>/SKILL.md`, one level. **match**.
-- **S4** Skill folders from cwd up to home, managed folder, `--add-dir` dirs. **match** (noeta's
+- **S4** Skill folders from cwd up to home, managed folder, `--add-dir` dirs. **match** (memex's
   own folder names).
-- **S5** `.noeta/commands/*.md` (project/user) are listed and model-callable via `Skill`.
+- **S5** `.memex/commands/*.md` (project/user) are listed and model-callable via `Skill`.
   **match**.
 - **S6** Frontmatter `model`, `effort`, `disallowed-tools`, `hooks`, `shell`,
-  `user-invocable`. **match** each that maps onto noeta; row for any left.
+  `user-invocable`. **match** each that maps onto memex; row for any left.
 - **S7** After compaction the listing is rebuilt from current skills. **match**; fixes
   `main.env.16`.
 - **S8** Mid-conversation new skills fitted against a fresh budget, ranked. **match**.
@@ -183,7 +183,7 @@ deviation with a reason), **owner** (main's behaviour kept, row written, owner q
 - **T14** WebFetch of preapproved hosts not asked. **owner** (CLO Q6), row.
 - **T15** SendMessage `to` patterns, `message` default. **resolve**.
 - **T16** ScheduleWakeup cache wording on every provider. **resolve**.
-- **K-results** 40 result-shape rows in 14 tool files lack `noeta today`. Fill.
+- **K-results** 40 result-shape rows in 14 tool files lack `memex today`. Fill.
 
 ### Sub-agents, plan mode, classifier (`rr-agents`)
 - **A1** Hand-back reviewed as its own message; a flagged report delivered under a warning.
@@ -200,10 +200,10 @@ deviation with a reason), **owner** (main's behaviour kept, row written, owner q
   **match**.
 - **A11** Plan agent prompt steps. **match**.
 - **A12** `subagent_tokens` computation. **match**.
-- **A13** Classifier stage-2 error after a stage-1 block. **match**; noeta's
+- **A13** Classifier stage-2 error after a stage-1 block. **match**; memex's
   `untrusted_instructions` variant → row.
 - **A14** EnterPlanMode allowed without asking. **resolve**.
-- **K-cls** `auto-mode-classifier.md` gets a `noeta today` column (130 rows).
+- **K-cls** `auto-mode-classifier.md` gets a `memex today` column (130 rows).
 
 ### Rule catalogue (each branch, for its area)
 - **K1** Wrong `covered` rows: `rem.git-status.3`, `main.env.5`, `main.env.16`, `main.env.17`,
@@ -227,34 +227,34 @@ deviation with a reason), **owner** (main's behaviour kept, row written, owner q
 Matched items need no entry: CC's way, with a test each (the branches' commits name them).
 Resolved items, with the evidence that settled them:
 
-- **P9** One recorded beta order; a beta noeta adds goes in at CC's place. `classifier_context` is
+- **P9** One recorded beta order; a beta memex adds goes in at CC's place. `classifier_context` is
   server-side input the model never reads (its field differences: rr-final).
 - **E10** The bundle (`XTn` / `Ekt` / `Rkt`) recomputes the environment once per prompt and sends
   "# Environment update" for cwd, worktree, repository, extra directories (and scratchpad, `gh`,
-  proxy, which noeta does not show). Matched for noeta's facts; scope below.
+  proxy, which memex does not show). Matched for memex's facts; scope below.
 - **R21** `criticalSystemReminder_EXPERIMENTAL` is an `--agents` / SDK agent field sent with every
   call (matched); `mcp_dropped_tools_delta` is CC's schema check of MCP tools (owner).
 - **S12** CC's skill discovery and `paths:` unlock run only from `Read` / `Write` / `Edit` (bundle
-  offsets 26229228, 27949542, 29441476), not from shell reads: CLO Q3 was wrong for skills; noeta
+  offsets 26229228, 27949542, 29441476), not from shell reads: CLO Q3 was wrong for skills; memex
   now matches (and `NotebookEdit` no longer finds skills).
 - **S16** CC loads managed, user, project (nearest first), additional directories, legacy
   commands, plugins, first name wins. Matched.
-- **M6** The bundle's `oVe` cuts frontmatter from every instruction file (noeta already did).
-- **M7** CC's recall is gated off by default (`tengu_moth_copse` / `CLAUDE_MEMORY_STORES`); noeta's
+- **M6** The bundle's `oVe` cuts frontmatter from every instruction file (memex already did).
+- **M7** CC's recall is gated off by default (`tengu_moth_copse` / `CLAUDE_MEMORY_STORES`); memex's
   is off unless `recall_model` is set. Match.
 - **C5, C6** see rows below.
 - **T15** `to` one line, at most 300 characters; `message` default `""`. Matched.
 - **T16** Three ScheduleWakeup variants keyed to the Anthropic cache TTL; row below.
-- **A1** CC reviews `SubagentHandback` as an ordinary transcript entry (m1/0035), as noeta did;
+- **A1** CC reviews `SubagentHandback` as an ordinary transcript entry (m1/0035), as memex did;
   `<subagent_hand_back>` with severity scoring is CC's end-of-run review of an agent that ended
   without handing back (owner). A flagged hand-back is now delivered under a warning (matched).
 - **A3** The bundle applies `useAutoModeDuringPlan` to any plan while its account-level auto-mode
-  gate is open, bypass not available (`nvo`, `y1n`, `_Lt`, `gPe`); review P1-1 narrowed noeta's
+  gate is open, bypass not available (`nvo`, `y1n`, `_Lt`, `gPe`); review P1-1 narrowed memex's
   to plans begun in auto mode (row below). CC does not tell the classifier it is in plan mode.
-- **A5** CC builds a "Previous: …" line but never sends it (dead code in `Li()`); noeta sends none.
+- **A5** CC builds a "Previous: …" line but never sends it (dead code in `Li()`); memex sends none.
 - **A14** CC's `EnterPlanMode` asks only in diskless (remote) sessions; row below.
 - **cls.input.12 / .13** CC's meta and outcome lines sit behind switches that are off by default
-  (`vJe`, `J1r`, `thn`); noeta writes none, as CC's default. **cls.input.16** CC's `autoMode`
+  (`vJe`, `J1r`, `thn`); memex writes none, as CC's default. **cls.input.16** CC's `autoMode`
   lists replace their section's built-in text (`"$defaults"` keeps it; `iAn`, `Mg`): matched.
 - **UserPromptSubmit `continue: false`** CC keeps the prompt (`promptKept: true`, `TRr`), adds
   "Operation stopped by hook" and makes no model call: matched.
@@ -269,7 +269,7 @@ Resolved items, with the evidence that settled them:
   git root, including it (`getProjectDirsUpToHome`); `verify` / `code-review` scan git's changed
   files (a set of those two names, logged "Changed files not searched for nested skills").
   `tool_reference`s to tools a request does not offer are filtered out, with a note when none is
-  left; noeta's note is in its own words.
+  left; memex's note is in its own words.
 
 Kept differences (each also a `parity/deviations.md` row; pi `badlogic/pi-mono`, dsh
 `deepseek-ai/DeepSeek-Harness`):
@@ -277,17 +277,17 @@ Kept differences (each also a `parity/deviations.md` row; pi `badlogic/pi-mono`,
 - **P1 / R7 (full text) / R10 one lean prompt for every model.** CC: models without
   `lean_prompt` (Sonnet 5, Sonnet 4.6, Haiku 4.5) get the full prompt, `<system-reminder>`
   carriers and the full auto-mode text; older Claude models get the `Task*` tools and
-  `task_reminder`. pi: one prompt, no task tools. dsh: one prompt per deployment. noeta: one lean
+  `task_reminder`. pi: one prompt, no task tools. dsh: one prompt per deployment. memex: one lean
   prompt, plus the Fable 5.1 and Haiku 5.5 paragraphs. Why: a second prompt, a second reminder
   carrier and four tools are whole features for models the replay never runs. Owner question 1.
 - **P5 `outputStyle`** read and ignored. CC: a different prompt opening and `# Output Style`. pi,
   dsh: none. Why: a whole feature (style files, picker); a plugin's prompt part does it
   (`examples/house-style`). Owner question 2.
-- **P6 identity line**: one noeta line; CC's variants name Claude Code. **P7** "rendered as
-  markdown", not a terminal: noeta's output also goes to HTTP clients, editors and channels.
-- **E7 managed attribution** lines are not told apart: noeta has no organization policy.
+- **P6 identity line**: one memex line; CC's variants name Claude Code. **P7** "rendered as
+  markdown", not a terminal: memex's output also goes to HTTP clients, editors and channels.
+- **E7 managed attribution** lines are not told apart: memex has no organization policy.
 - **E10 scope**: CC re-sends the environment when platform, shell or OS change; pi none; dsh cwd and
-  time. noeta tells repository, worktree and directory changes only. Why: a durable task may wake
+  time. memex tells repository, worktree and directory changes only. Why: a durable task may wake
   on another worker of the same deployment while commands run in the task's exec env; re-sending
   one worker's OS release would break the prompt cache for no change.
 - **R2 / R3 switches**: `ultrathink` raises effort when the task is interactive and the model is
@@ -306,7 +306,7 @@ Kept differences (each also a `parity/deviations.md` row; pi `badlogic/pi-mono`,
   edits makes working around it likelier on an unattended server. Owner question 10.
 - **R21 MCP schema check** not built (CC drops tools whose schema the API would reject and tells
   the model). Owner question 3.
-- **T2 `TaskStop`** by id only: noeta has no agent teams and `Agent` has no `name` (nor has CC's
+- **T2 `TaskStop`** by id only: memex has no agent teams and `Agent` has no `name` (nor has CC's
   baseline schema); dsh's `job_kill` is by id too. **T11** the steer decision is recorded in the
   task log (CC: in memory per session), so every worker sends the same description.
 - **T13 `Write` 8 MB cap.** CC, pi: none; dsh: none found. Why: a call's content is logged and
@@ -321,12 +321,12 @@ Kept differences (each also a `parity/deviations.md` row; pi `badlogic/pi-mono`,
 - **T6** a fruitless `ToolSearch` names down servers and the `mcp` plugin lists them again once a
   turn; CC reconnects inside the call and also names connecting and policy-blocked servers. pi:
   plain "no match". dsh: no search tool. Why: the tool set is fixed per turn in the log, so any
-  worker can serve the next step; noeta has no managed policy.
+  worker can serve the next step; memex has no managed policy.
 - **T9** `WebSearch` keeps CC's frame with Tavily snippets where CC's search model writes a
   summary (pi: none; dsh: hits and excerpts): a summary would cost a second model call per search.
 - **T14 preapproved `WebFetch` hosts** still asked per domain (CC: not asked; pi: no WebFetch;
   dsh: per request). Owner question 4 (CLO Q6).
-- **T16** the 5-minute cache wording on every model (CC: by Anthropic TTL; pi, dsh: none): noeta's
+- **T16** the 5-minute cache wording on every model (CC: by Anthropic TTL; pi, dsh: none): memex's
   Anthropic requests use the 5-minute TTL and other providers cache as long or longer.
 - **S1 directory-name characters**: letters, digits, marks, `_`, `.`, `-` (CC: any up to 256
   characters without control characters or `<>`; pi `[a-z0-9-]`; dsh checked names). Why: `:`
@@ -338,43 +338,43 @@ Kept differences (each also a `parity/deviations.md` row; pi `badlogic/pi-mono`,
 - **S9 usage ranking** from the store's 200 newest tasks in a background scan (CC: its config
   file; pi, dsh: none). Why: every worker ranks alike; waiting for the scan cost 2.9 s on a new
   conversation's first reply.
-- **S10 listing settings**: `NOETA_SLASH_COMMAND_TOOL_CHAR_BUDGET`, no `skillOverrides` (pi: no
-  budget; dsh: an off switch). Why: noeta reads its own names; a per-skill switch table is a
+- **S10 listing settings**: `MEMEX_SLASH_COMMAND_TOOL_CHAR_BUDGET`, no `skillOverrides` (pi: no
+  budget; dsh: an off switch). Why: memex reads its own names; a per-skill switch table is a
   settings feature. Owner question 6.
 - **M5 `@import` boundary** row reworded: the working directory or the folder of the chain's
   first file, for project and local files.
 - **C5 threshold compaction for every window.** CC skips the threshold for a window no setting
   chose and for a 1M window not set by settings, compacting only after the API refuses the prompt.
   pi: threshold plus overflow; dsh: threshold plus overflow. Why: a refused 1M-token request costs a
-  full round trip, and a gateway overflow error noeta cannot recognize would fail the turn.
+  full round trip, and a gateway overflow error memex cannot recognize would fail the turn.
 - **C6 unknown-model window** 128,000 / 16,384 (CC 200,000 / 32,000; pi 128,000 / 16,384; dsh
-  1M with 256K or 128K output). Why: noeta serves gateway and self-hosted models, many with 128K;
+  1M with 256K or 128K output). Why: memex serves gateway and self-hosted models, many with 128K;
   a 200K assumption overflows before compaction fires. `register_models` or
-  `NOETA_AUTO_COMPACT_WINDOW` give real numbers.
+  `MEMEX_AUTO_COMPACT_WINDOW` give real numbers.
 - **A1 end-of-run review** not built (CC: one more severity-scored classifier call over the
   transcript of an auto-mode agent that ended without handing back; pi, dsh: no classifier). Why:
   its text is not delivered anyway and every action was classified when it ran. Owner question 7.
 - **A2 headless**: a transcript too long for the classifier falls back to the ask in every host
-  (CC aborts a headless agent): noeta hosts answer asks their own way.
+  (CC aborts a headless agent): memex hosts answer asks their own way.
 - **A5 progress-label timing** at model-call boundaries against recorded times (CC: a 30 s timer):
   works across workers.
 - **A13 `<untrusted_instructions>`** outside a trusted workspace (CC: always `<user_claude_md>`;
-  pi, dsh: no classifier). Why: CC runs only in folders its trust dialog accepted; noeta runs in
-  repositories nobody vetted, where a planted NOETA.md would speak for the person.
+  pi, dsh: no classifier). Why: CC runs only in folders its trust dialog accepted; memex runs in
+  repositories nobody vetted, where a planted MEMEX.md would speak for the person.
 - **Classifier context rule shape**: permission rules go as plain strings (CC: objects
-  `{rule, source, …}`; pi, dsh: no classifier). Why: the host passes noeta merged rule lists with no
+  `{rule, source, …}`; pi, dsh: no classifier). Why: the host passes memex merged rule lists with no
   settings source, so a source would be invented; with an API key the server does not run the
   check, so the field is unread.
 - **A3 plan mode with the classifier only when begun in auto mode.** CC: any plan while its
   account-level auto-mode gate is open (server switch, supported model, no `disableAutoMode`).
-  pi: no plan mode. dsh: no classifier. Why: noeta has no account gate to stand for "auto mode
+  pi: no plan mode. dsh: no classifier. Why: memex has no account gate to stand for "auto mode
   available", and a person who switched to default chose to be asked: safer on unattended
   servers, and no classifier calls (falling back to the main model) on non-Anthropic hosts.
 - **Former names answer settings** (review P1-2). CC never renamed MCP tools or skills, so it has
-  no old names. noeta: an MCP tool's former name (server lower-cased and cut to 32, names over 64
+  no old names. memex: an MCP tool's former name (server lower-cased and cut to 32, names over 64
   cut with a hash) and a skill's frontmatter `name` keep answering permission rules (deny and ask
   always; allow only while unambiguous), hook matchers and `if` conditions, tool lists, preloads,
-  the prompt tool and `NOETA_TERMINAL_MCP_TOOLS`, each match logged once; the model sees only
+  the prompt tool and `MEMEX_TERMINAL_MCP_TOOLS`, each match logged once; the model sees only
   CC's names. Why: a deny rule that silently stops matching lets the tool run in bypass or auto
   mode. pi, dsh: no rename to carry.
 - **Legacy names narrow, never widen** (confirm review N-P1-1). An MCP tool's old name never
@@ -390,7 +390,7 @@ Kept differences (each also a `parity/deviations.md` row; pi `badlogic/pi-mono`,
   override ends with its turn however the turn ends. **The hand-back review key** written by the
   permission layer never equals what the model wrote (a trailing newline on a tie).
 - **A skill's `model` of another provider family is ignored** with a warning. CC switches always
-  (it speaks to one provider). pi, dsh: no per-skill model. Why: noeta's aliases are Claude ids; on
+  (it speaks to one provider). pi, dsh: no per-skill model. Why: memex's aliases are Claude ids; on
   an OpenAI-compatible or DeepSeek deployment the switch would fail every request of the turn.
 - **A command file never takes a plugin skill's or scoped skill's name.** CC lists skill-directory
   commands first, so `.claude/commands/sp/brain.md` would shadow plugin `sp:brain`. pi, dsh: no
@@ -400,7 +400,7 @@ Kept differences (each also a `parity/deviations.md` row; pi `badlogic/pi-mono`,
   (CC has no such note; its unavailable-tools note covers rejected schemas only): the model reads
   one name per tool, and a server lost to a long name is not read as a missing capability.
 - **A14 `EnterPlanMode` asks** in `default` / `acceptEdits` (CC asks only in remote sessions; pi:
-  no plan mode; dsh: only the person's `/plan`). Why: noeta runs server-side like CC's remote
+  no plan mode; dsh: only the person's `/plan`). Why: memex runs server-side like CC's remote
   sessions. Owner question 8.
 
 ## Open questions (owner)
@@ -419,7 +419,7 @@ Kept differences (each also a `parity/deviations.md` row; pi `badlogic/pi-mono`,
 9. `--effort ultracode` and `--settings` in the CLI? Recommended: not until asked (task config
    covers HTTP and SDK hosts).
 10. R5: send CC's shell-first note in `bypassPermissions` too? Recommended: no (eval above).
-11. Sonnet 4.6 now has CC's 200K window and noeta no 1M option for it; add CC's 1M selector?
+11. Sonnet 4.6 now has CC's 200K window and memex no 1M option for it; add CC's 1M selector?
     Recommended: only when a host asks.
 12. A model calling a not-yet-loaded MCP tool by its OpenAI short name gets "unknown tool", not
     the not-loaded hint. Recommended: leave.
@@ -445,7 +445,7 @@ Kept differences (each also a `parity/deviations.md` row; pi `badlogic/pi-mono`,
    `parity/deviations.md` row; owner items also appear under Open questions.
 2. `compare.py` compares each request's tool order; `make parity` 0 mismatches.
 3. The K1 / K2 rows are correct; `auto-mode-classifier.md` and every result-shape row carry
-   noeta's status.
+   memex's status.
 4. `make check` green, `make cluster` and `make e2e` green; the eval shows no regression
    outside the known-noisy scenarios.
 

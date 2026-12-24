@@ -1,5 +1,5 @@
 """``EnterWorktree`` / ``ExitWorktree``: move the shell into a git worktree
-under ``.noeta/worktrees/`` and back.
+under ``.memex/worktrees/`` and back.
 
 The shell's working directory is what moves (``shell`` / ``cwd``, which
 ``Bash`` starts in): the task's root — its environment note, the file tools'

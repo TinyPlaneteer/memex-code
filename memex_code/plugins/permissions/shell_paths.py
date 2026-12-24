@@ -28,7 +28,7 @@ def unwrap(words: Args) -> tuple[list[Word], str | None]:
     """``words`` without leading assignments and the programs that only run
     the rest: Claude Code's (``time``, ``nohup``, ``timeout <duration>``,
     ``nice``, ``stdbuf``, ``env``, ``command``, ``builtin``, ``noglob``) and
-    noeta's own (``xargs``, ``sudo``, ``doas``), each with its options; and
+    memex's own (``xargs``, ``sudo``, ``doas``), each with its options; and
     the directory an ``env -C`` moves to (``None``: none)."""
     w = list(words)
     chdir: str | None = None
@@ -381,7 +381,7 @@ READERS: dict[str, Callable[[Args], list[Word]]] = {
 }
 
 #: Programs whose operands are held to ``Edit`` deny rules: Claude Code's,
-#: and ``ln`` and ``install`` (noeta: every operand, as for ``cp``).
+#: and ``ln`` and ``install`` (memex: every operand, as for ``cp``).
 WRITERS = frozenset({"mkdir", "touch", "rm", "rmdir", "mv", "cp", "sed", "tee", "ln", "install"})
 
 _DEVICES = frozenset({"/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty"})

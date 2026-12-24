@@ -16,7 +16,7 @@ from memex_code.toolkit.shell import (
 )
 
 #: Programs that delete or overwrite the paths they are given (Claude Code
-#: backs a prefix rule on these with a protected-path check noeta lacks) and
+#: backs a prefix rule on these with a protected-path check memex lacks) and
 #: interpreters, whose ``-c`` / ``-e`` runs any code: an approval of one is
 #: remembered as the exact command.
 EXACT_ONLY_PROGRAMS = frozenset({

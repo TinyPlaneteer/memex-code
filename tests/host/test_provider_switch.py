@@ -21,7 +21,7 @@ from memex_code.backends.providers.routing import Endpoint, ProviderRouter
 from memex_code.backends.stores.sqlite import SqliteStore
 from memex_code.core import models
 from memex_code.core.agent import Agent
-from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.acp import MemexAcpAgent
 from memex_code.host.local import LocalApp
 from memex_code.host.stream_json import HeadlessOptions, StreamJson, drive
 from memex_code.testing import ScriptedProvider, reply
@@ -65,7 +65,7 @@ async def test_an_acp_pick_moves_the_task_to_the_other_provider(tmp_path: Path) 
     gateway, claude = ScriptedProvider([reply("from the gateway")]), \
         ScriptedProvider([reply("from claude")])
     app = routed_app(tmp_path, gateway, claude)
-    agent = NoetaAcpAgent(app)
+    agent = MemexAcpAgent(app)
     agent.on_connect(Editor())
     await agent.initialize(protocol_version=1)
     session = await agent.new_session(cwd=str(tmp_path))
@@ -90,7 +90,7 @@ async def test_an_acp_pick_moves_the_task_to_the_other_provider(tmp_path: Path) 
     # Another app on the same store, the same configuration, nothing remembered.
     gateway2, claude2 = ScriptedProvider(), ScriptedProvider([reply("resumed on claude")])
     again = routed_app(tmp_path, gateway2, claude2)
-    resumed = NoetaAcpAgent(again)
+    resumed = MemexAcpAgent(again)
     resumed.on_connect(Editor())
     await resumed.initialize(protocol_version=1)
     await resumed.load_session(cwd=str(tmp_path), session_id=sid)

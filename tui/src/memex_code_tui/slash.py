@@ -4,7 +4,7 @@ Claude Code has them: ``/help``, ``/status``, ``/model``, ``/effort``, ``/contex
 ``/rewind``, ``/clear``, ``/plugins``, ``/reload-plugins``, and ``/mcp`` ``/hooks`` (what
 the MCP and hooks plugins say, shown as a panel). Each takes the app and what
 was typed after the name; what it shows goes to the transcript, never to
-the model. Plugins' commands (``/compact``, skills, ``.noeta/commands``)
+the model. Plugins' commands (``/compact``, skills, ``.memex/commands``)
 run through ``AppAPI.run_command``."""
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from memex_code_tui.transcript import SERVER_DIRECTORY
 from memex_code_tui.widgets import Option, Picker
 
 if TYPE_CHECKING:
-    from memex_code_tui.app import NoetaApp
+    from memex_code_tui.app import MemexApp
 
 __all__ = ["COMMANDS", "matches", "resume_picker", "run", "trust_picker"]
 
@@ -70,7 +70,7 @@ REWIND_WHAT = [Option("both", "Restore code and conversation"),
                Option("code", "Restore code"), Option("", "Never mind")]
 
 
-def matches(app: NoetaApp, typed: str) -> list[tuple[str, str, str]]:
+def matches(app: MemexApp, typed: str) -> list[tuple[str, str, str]]:
     """The slash menu for ``/typed``: built-in and plugin commands whose
     name starts with it (then contains it)."""
     found = [(name, help_) for name, help_ in COMMANDS.items()]
@@ -82,7 +82,7 @@ def matches(app: NoetaApp, typed: str) -> list[tuple[str, str, str]]:
     return [(f"/{name}", f"/{name}", help_) for name, help_ in first + then]
 
 
-async def run(app: NoetaApp, name: str, arg: str) -> bool:
+async def run(app: MemexApp, name: str, arg: str) -> bool:
     """Run ``/name arg`` if it is one of :data:`COMMANDS`; ``False`` if not."""
     handler = globals().get(f"_{name.replace('-', '_')}")
     if name not in COMMANDS or handler is None:
@@ -100,7 +100,7 @@ def _rows(title: str, rows: list[tuple[str, str]]) -> Text:
     return out
 
 
-async def _help(app: NoetaApp, arg: str) -> None:
+async def _help(app: MemexApp, arg: str) -> None:
     out = Text().append(f"Memex v{app.start.version}".rstrip() + "\n\n", style="bold")
     out.append("Shortcuts\n", style="bold")
     out.append(Text.from_markup(_shortcuts()))
@@ -124,7 +124,7 @@ def _shortcuts() -> str:
     return "\n".join("  " + line for line in SHORTCUTS.splitlines())
 
 
-async def _status(app: NoetaApp, arg: str) -> None:
+async def _status(app: MemexApp, arg: str) -> None:
     rows = [("version", app.start.version or "?"),
             ("task", app.task_id or "(none yet: the first message starts it)"),
             ("agent", app.agent), ("model", app.model), ("effort", app.effort_said()),
@@ -141,7 +141,7 @@ async def _status(app: NoetaApp, arg: str) -> None:
 PANEL_MARKS = {"✔": "green", "✘": "red", "△": "yellow"}
 
 
-async def _plugin_panel(app: NoetaApp, name: str, empty: str) -> None:
+async def _plugin_panel(app: MemexApp, name: str, empty: str) -> None:
     """The plugin command ``/name``'s text as a panel: its first line the
     title (``empty`` when no plugin of the agent offers it)."""
     try:
@@ -156,27 +156,27 @@ async def _plugin_panel(app: NoetaApp, name: str, empty: str) -> None:
     await app.say_text(out)
 
 
-async def _mcp(app: NoetaApp, arg: str) -> None:
+async def _mcp(app: MemexApp, arg: str) -> None:
     await _plugin_panel(app, "mcp", "No MCP servers configured.")
 
 
-async def _hooks(app: NoetaApp, arg: str) -> None:
+async def _hooks(app: MemexApp, arg: str) -> None:
     await _plugin_panel(app, "hooks", "No hooks configured.")
 
 
-async def _clear(app: NoetaApp, arg: str) -> None:
+async def _clear(app: MemexApp, arg: str) -> None:
     await app.new_task()
 
 
-async def _new(app: NoetaApp, arg: str) -> None:
+async def _new(app: MemexApp, arg: str) -> None:
     await app.new_task()
 
 
-async def _plugins(app: NoetaApp, arg: str) -> None:
+async def _plugins(app: MemexApp, arg: str) -> None:
     await plugin_ui.menu(app, arg)
 
 
-async def _reload_plugins(app: NoetaApp, arg: str) -> None:
+async def _reload_plugins(app: MemexApp, arg: str) -> None:
     reload = getattr(app.local, "reload_plugins", None)
     if reload is None:
         await app.say_notice("attached to a server: its workers load plugins when they start, "
@@ -188,7 +188,7 @@ async def _reload_plugins(app: NoetaApp, arg: str) -> None:
     await app.say_notice("plugins reloaded, in effect from the next turn: " + "; ".join(lines))
 
 
-async def _model(app: NoetaApp, arg: str) -> None:
+async def _model(app: MemexApp, arg: str) -> None:
     if arg:
         await set_model(app, arg)
         return
@@ -206,7 +206,7 @@ async def _model(app: NoetaApp, arg: str) -> None:
                               index=current), "/model")
 
 
-async def set_model(app: NoetaApp, name: str) -> None:
+async def set_model(app: MemexApp, name: str) -> None:
     real = models.resolve_alias(name)
     note = await prepare_model(app.local, real)
     changes: dict[str, str | None] = {"model": real}
@@ -246,7 +246,7 @@ SAVED_EFFORTS = EFFORTS[:-1]
 AUTO = ("auto", "default")
 
 
-async def _effort(app: NoetaApp, arg: str) -> None:
+async def _effort(app: MemexApp, arg: str) -> None:
     if arg:
         await set_effort(app, arg)
         return
@@ -264,7 +264,7 @@ async def _effort(app: NoetaApp, arg: str) -> None:
                               picked, index=index), "/effort")
 
 
-async def set_effort(app: NoetaApp, level: str) -> None:
+async def set_effort(app: MemexApp, level: str) -> None:
     if level in AUTO:
         saved = _save(app.start.save_effort, app.model, None, done="")
         effort_for = app.start.effort_for
@@ -285,7 +285,7 @@ async def set_effort(app: NoetaApp, level: str) -> None:
     await app.say_notice(f"effort set to {level} from the next request on{saved}")
 
 
-async def _change(app: NoetaApp, changes: dict[str, str | None]) -> None:
+async def _change(app: MemexApp, changes: dict[str, str | None]) -> None:
     """The task's config changed (``None`` removes a key); the tasks this
     screen starts later (``/clear``) start with it too."""
     if app.task_id:
@@ -294,7 +294,7 @@ async def _change(app: NoetaApp, changes: dict[str, str | None]) -> None:
     app.task_config = {k: v for k, v in config.items() if v is not None}
 
 
-async def _picker(app: NoetaApp, picker: Picker, what: str = "that") -> None:
+async def _picker(app: MemexApp, picker: Picker, what: str = "that") -> None:
     """``picker`` in place of the prompt; a failure of what its pick does
     is shown as ``<what> failed: …``."""
     picked = picker.on_pick_cb
@@ -309,7 +309,7 @@ async def _picker(app: NoetaApp, picker: Picker, what: str = "that") -> None:
     await overlay.mount(picker)
 
 
-async def _context(app: NoetaApp, arg: str) -> None:
+async def _context(app: MemexApp, arg: str) -> None:
     found = await app.local.context(await app.ensure_task())
     if found is None:
         await app.say_notice("this task's agent is not one this front end runs")
@@ -317,13 +317,13 @@ async def _context(app: NoetaApp, arg: str) -> None:
     await app.say_text(render.context_grid(found))
 
 
-async def _cost(app: NoetaApp, arg: str) -> None:
+async def _cost(app: MemexApp, arg: str) -> None:
     if app.task_id:
         total = await tree_usage(app.local.client, app.task_id)
         await app.say_text(Text(cost_text(total)))
 
 
-async def _copy(app: NoetaApp, arg: str) -> None:
+async def _copy(app: MemexApp, arg: str) -> None:
     if arg and not (arg.isdigit() and int(arg) >= 1):
         await app.say_notice("/copy copies the last reply, /copy N the Nth-latest")
         return
@@ -340,7 +340,7 @@ async def _copy(app: NoetaApp, arg: str) -> None:
     await app.say_notice(f"Copied {which} ({len(text)} character{'' if len(text) == 1 else 's'})")
 
 
-async def _replies(app: NoetaApp) -> list[str]:
+async def _replies(app: MemexApp) -> list[str]:
     """What the model said in the task's replies, oldest first (a reply of
     tool calls only says nothing)."""
     if not app.task_id:
@@ -356,7 +356,7 @@ def _ordinal(n: int) -> str:
     return f"{n}{suffix}"
 
 
-async def _permissions(app: NoetaApp, arg: str) -> None:
+async def _permissions(app: MemexApp, arg: str) -> None:
     mode = app.mode or app.permission_mode or ""
     rows = [("mode", f"{mode} — {MODE_NAMES.get(mode, '')}".rstrip(" —") or "(not recorded)"),
             ("cycle", " → ".join(app.modes.cycle) or "(the task's plugin publishes it)")]
@@ -368,18 +368,18 @@ async def _permissions(app: NoetaApp, arg: str) -> None:
     await app.say_text(out)
 
 
-async def _agents(app: NoetaApp, arg: str) -> None:
+async def _agents(app: MemexApp, arg: str) -> None:
     names = await app.local.agent_names()
     out = Text().append("Agents\n", style="bold")
     for name in names:
         out.append(f"  {'❯' if name == app.agent else ' '} {name}\n",
                    style="bold" if name == app.agent else "")
-    out.append("  agent files: ~/.noeta/agents/*.md, .noeta/agents/*.md; noeta --agent NAME "
+    out.append("  agent files: ~/.memex/agents/*.md, .memex/agents/*.md; memex --agent NAME "
                "starts with another", style="dim")
     await app.say_text(out)
 
 
-async def _memory_dir(app: NoetaApp) -> str | None:
+async def _memory_dir(app: MemexApp) -> str | None:
     if not app.task_id:
         return None
     for rec in await app.local.client.events(app.task_id):
@@ -390,11 +390,11 @@ async def _memory_dir(app: NoetaApp) -> str | None:
     return None
 
 
-def _home(app: NoetaApp) -> Path:
+def _home(app: MemexApp) -> Path:
     return Path(app.start.home) if app.start.home else default_home()
 
 
-async def memory_files(app: NoetaApp) -> list[tuple[str, Path]]:
+async def memory_files(app: MemexApp) -> list[tuple[str, Path]]:
     """The instruction and memory files /memory offers, existing or not."""
     cwd = Path(app.cwd)
 
@@ -402,19 +402,19 @@ async def memory_files(app: NoetaApp) -> list[tuple[str, Path]]:
         return (label, new if (new.exists() or not old.exists()) else old)
 
     files = [_pick("user instructions", _home(app) / "MEMEX.md",
-                   _home(app) / "NOETA.md"),
-             _pick("project instructions", cwd / "MEMEX.md", cwd / "NOETA.md"),
+                   _home(app) / "MEMEX.md"),
+             _pick("project instructions", cwd / "MEMEX.md", cwd / "MEMEX.md"),
              _pick("project instructions (.memex)",
-                   cwd / ".memex" / "MEMEX.md", cwd / ".noeta" / "NOETA.md"),
+                   cwd / ".memex" / "MEMEX.md", cwd / ".memex" / "MEMEX.md"),
              _pick("local instructions (not checked in)",
-                   cwd / "MEMEX.local.md", cwd / "NOETA.local.md")]
+                   cwd / "MEMEX.local.md", cwd / "MEMEX.local.md")]
     memory = await _memory_dir(app)
     if memory:
         files.append(("auto memory index", Path(memory) / "MEMORY.md"))
     return files
 
 
-def open_in_editor(app: NoetaApp, path: Path) -> str | None:
+def open_in_editor(app: MemexApp, path: Path) -> str | None:
     """Edit ``path`` in ``$VISUAL`` / ``$EDITOR`` with the UI suspended; the
     reason when that could not be done."""
     editor = os.environ.get("VISUAL") or os.environ.get("EDITOR")
@@ -429,7 +429,7 @@ def open_in_editor(app: NoetaApp, path: Path) -> str | None:
     return None
 
 
-async def _memory(app: NoetaApp, arg: str) -> None:
+async def _memory(app: MemexApp, arg: str) -> None:
     files = await memory_files(app)
     if arg.isdigit() and 1 <= int(arg) <= len(files):
         _, path = files[int(arg) - 1]
@@ -441,7 +441,7 @@ async def _memory(app: NoetaApp, arg: str) -> None:
     await app.say_markdown("**Memory**\n" + "\n".join(lines) + "\n\n`/memory <n>` opens one.")
 
 
-async def _config(app: NoetaApp, arg: str) -> None:
+async def _config(app: MemexApp, arg: str) -> None:
     words = arg.split()
     if words[:1] == ["edit"]:
         where = words[1] if len(words) > 1 else "user"
@@ -470,7 +470,7 @@ def _point_label(point: RewindPoint) -> str:
     return first + (f" — {len(point.files)} file(s) changed since" if point.files else "")
 
 
-async def _rewind(app: NoetaApp, arg: str) -> None:
+async def _rewind(app: MemexApp, arg: str) -> None:
     if not app.task_id:
         return
     points = await rewind_points(app.local.client, app.task_id)
@@ -510,7 +510,7 @@ async def _rewind(app: NoetaApp, arg: str) -> None:
     await rewind_to(app, points, n, what)
 
 
-async def rewind_to(app: NoetaApp, points: list[RewindPoint], n: int, what: str) -> None:
+async def rewind_to(app: MemexApp, points: list[RewindPoint], n: int, what: str) -> None:
     """The files now (by the task rewound); the conversation is shown up to
     the point at once, its task made with the first message sent."""
     point = points[n - 1]
@@ -570,7 +570,7 @@ async def _earliest_prompt(client: Any, created: TaskCreated) -> str:
     return next((said for events in reversed(heads) if (said := first_prompt(events))), "")
 
 
-async def _listed(app: NoetaApp, row: Any) -> Listed:
+async def _listed(app: MemexApp, row: Any) -> Listed:
     from memex_code_tui.app import first_prompt
 
     client = app.local.client
@@ -605,7 +605,7 @@ def _superseded(listed: list[Listed]) -> set[str]:
             if x.row.task_id in latest and latest[x.row.task_id] > x.row.updated_at}
 
 
-async def resume_picker(app: NoetaApp, *, everywhere: bool = False) -> None:
+async def resume_picker(app: MemexApp, *, everywhere: bool = False) -> None:
     """``/resume``: the conversations to pick from, the latest first, each
     with its first prompt, as Claude Code lists them: those started in this
     directory (a last choice lists every directory's), one conversation
@@ -654,13 +654,13 @@ async def resume_picker(app: NoetaApp, *, everywhere: bool = False) -> None:
 TRUST_QUESTION = (
     "Accessing workspace:\n\n{cwd}\n\nQuick safety check: Is this a project you created or "
     "one you trust? (Like your own code, a well-known open source project, or work from your "
-    "team). If not, take a moment to review what's in this folder first.\n\nnoeta will be "
+    "team). If not, take a moment to review what's in this folder first.\n\nmemex will be "
     "able to read, edit, and execute files here, and load the project's plugins, agents, "
     "prompts, skills and settings.")
 TRUST_OPTIONS = [Option("", "No, exit"), Option("trust", "Yes, I trust this folder")]
 
 
-async def trust_picker(app: NoetaApp, then: Callable[[], Awaitable[None]]) -> None:
+async def trust_picker(app: MemexApp, then: Callable[[], Awaitable[None]]) -> None:
     """The folder is not trusted: ask before anything runs in it; ``then``
     once it is, else quit."""
     trust = app.start.trust

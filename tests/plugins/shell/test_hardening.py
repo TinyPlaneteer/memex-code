@@ -55,11 +55,11 @@ def test_quoted_or_escaped_expansion_stays_allowlisted(command: str) -> None:
         "git log",
         "git log --oneline -n 20",
         "git log -5 --stat",
-        "git log -p noeta/core",
+        "git log -p memex/core",
         "git log --name-only --no-merges",
         "git diff",
         "git diff --stat",
-        "git diff -- noeta/core",
+        "git diff -- memex/core",
     ],
 )
 def test_representative_invocations_match(command: str) -> None:

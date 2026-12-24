@@ -1,4 +1,4 @@
-# Claude Code local config of contributors (not part of noeta)
+# Claude Code local config of contributors (not part of memex)
 .claude/
 
 # Live-test secrets (never committed)
@@ -31,7 +31,7 @@ node_modules/
 !examples/*/web/dist/
 
 # the built web app the wheel carries (make web-bundle), built, never committed
-/noeta/host/web_dist/
+/memex/host/web_dist/
 
 # web/ test output
 web/test-results/
@@ -63,7 +63,7 @@ Thumbs.db
 
 # Local host config that may hold an api_key — ignored so a local copy can
 # never be committed.
-/noeta.config.json
+/memex.config.json
 
 # prompt-regression eval run outputs
 evals/results/

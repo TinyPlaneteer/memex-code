@@ -5,7 +5,7 @@
 # 总函数数: 13
 # File Name: test_textual_input_compat.py
 # File Path: /opt/memex-code/tui/tests/test_textual_input_compat.py
-# 项目: noeta-tui
+# 项目: memex-tui
 # 基于: 最优解方案 v1 C3 与 Textual 8.2.8 linux_driver
 # ------------------------------------------------------------------------------
 # 函数清单:
@@ -113,7 +113,7 @@ def test_exit_restore_writes_sequences(
         def fileno(self) -> int:
             return 0
 
-    class _FakeNoetaApp:
+    class _FakeMemexApp:
         def __init__(self, *args: object, **kwargs: object) -> None:
             self.crashed: Exception | None = None
             self.return_code = 0
@@ -129,7 +129,7 @@ def test_exit_restore_writes_sequences(
     monkeypatch.setattr(
         termios, "tcflush", lambda fd, queue: flush_calls.append((fd, queue))
     )
-    monkeypatch.setattr(app_module, "NoetaApp", _FakeNoetaApp)
+    monkeypatch.setattr(app_module, "MemexApp", _FakeMemexApp)
     start = FrontEndStart(agent="test", cwd=".", model="test")
 
     memex_code_tui.run(object(), start)
@@ -152,7 +152,7 @@ def test_exit_restore_writes_sequences(
 # 总函数数: 13
 # File Name: test_textual_input_compat.py
 # File Path: /opt/memex-code/tui/tests/test_textual_input_compat.py
-# 项目: noeta-tui
+# 项目: memex-tui
 # 基于: 最优解方案 v1 C3 与 Textual 8.2.8 linux_driver
 # ------------------------------------------------------------------------------
 # 函数清单:
@@ -188,7 +188,7 @@ def test_mouse_report_split_chunk_pending() -> None:
 def test_mouse_report_mode_env(monkeypatch) -> None:
     from memex_code_tui import textual_input_compat as compat
     monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
-    monkeypatch.delenv("NOETA_MOUSE_REPORT", raising=False)
+    monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
     assert compat.mouse_report_mode() == "auto"
     monkeypatch.setenv("MEMEX_MOUSE_REPORT", "on")
     assert compat.mouse_report_mode() == "on"
@@ -234,7 +234,7 @@ def test_x10_mouse_reports_stripped_in_auto_and_on(monkeypatch) -> None:
     for mode in ("auto", "on", "off"):
         if mode == "auto":
             monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
-            monkeypatch.delenv("NOETA_MOUSE_REPORT", raising=False)
+            monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
         else:
             monkeypatch.setenv("MEMEX_MOUSE_REPORT", mode)
         parser = XTermParser()
@@ -246,7 +246,7 @@ def test_x10_mouse_reports_stripped_in_auto_and_on(monkeypatch) -> None:
 def test_x10_mouse_report_split_chunks_stripped(monkeypatch) -> None:
     from textual._xterm_parser import XTermParser
     monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
-    monkeypatch.delenv("NOETA_MOUSE_REPORT", raising=False)
+    monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
     parser = XTermParser()
     messages = list(parser.feed("ab\x1b[M !"))
     messages.extend(parser.feed("xcd"))
@@ -258,7 +258,7 @@ def test_sgr_mouse_report_kept_in_auto(monkeypatch) -> None:
     from textual import events
     from textual._xterm_parser import XTermParser
     monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
-    monkeypatch.delenv("NOETA_MOUSE_REPORT", raising=False)
+    monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
     parser = XTermParser()
     messages = list(parser.feed("ab\x1b[<0;10;20Mcd"))
     characters = "".join(getattr(message, "character", "") for message in messages)
@@ -298,7 +298,7 @@ def test_run_clears_pending_mouse_before_start_when_stdin_is_tty(monkeypatch) ->
             calls.append("run")
     monkeypatch.setattr(memex_code_tui.sys, "stdin", _TTYStdin())
     monkeypatch.setattr(textual_input_compat, "clear_pending_mouse", lambda: calls.append("clear"))
-    monkeypatch.setattr(app_module, "NoetaApp", _FakeApp)
+    monkeypatch.setattr(app_module, "MemexApp", _FakeApp)
     monkeypatch.setattr(memex_code_tui, "_restore_terminal", lambda: calls.append("restore"))
     memex_code_tui.run(object(), FrontEndStart(agent="test", cwd=".", model="test"))
     assert calls == ["clear", "run", "restore"]

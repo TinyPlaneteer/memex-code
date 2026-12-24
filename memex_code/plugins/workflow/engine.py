@@ -39,7 +39,7 @@ MAX_MEMORY_BYTES = 256 * 1024 * 1024
 MAX_ITEMS = 4096
 #: Process-wide V8 flags: no eval() or Function() from strings in any context.
 V8_FLAGS = ("--disallow-code-generation-from-strings",)
-#: How to install the engine (the ``workflow`` extra), as the ``noeta``
+#: How to install the engine (the ``workflow`` extra), as the ``memex``
 #: command words its other extras' install lines.
 INSTALL_LINE = ("pip install 'memex-code[workflow]', or for a uv tool install uv tool install "
                 "--reinstall 'memex-code[workflow]', naming every extra you use (a reinstall drops "
@@ -74,7 +74,7 @@ def _mini_racer() -> ModuleType:
         import py_mini_racer
     except ImportError as exc:
         raise EngineMissing(
-            f"the mini-racer package is not installed ({exc}); it comes with noeta's workflow "
+            f"the mini-racer package is not installed ({exc}); it comes with memex's workflow "
             f"extra: {INSTALL_LINE}") from exc
     try:
         py_mini_racer.init_mini_racer(flags=(*py_mini_racer.DEFAULT_V8_FLAGS, *V8_FLAGS),

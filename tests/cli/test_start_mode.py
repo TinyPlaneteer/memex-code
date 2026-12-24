@@ -1,5 +1,5 @@
 """The permission mode a new task starts in, by the settings files, as the
-``noeta`` command tells its front ends and its server's guard: a settings
+``memex`` command tells its front ends and its server's guard: a settings
 ``disableBypassPermissionsMode`` refuses ``bypassPermissions`` there as the
 ``--disable-bypass-permissions`` flag does, and follows a reload."""
 
@@ -25,7 +25,7 @@ async def test_the_settings_say_what_mode_a_task_starts_in(
         f'model = "m"\napi_key = "k"\nstore = "sqlite:///{tmp_path / "t.db"}"\n')
     app = from_settings(load_settings(), cwd=str(tmp_path))
     try:
-        # What noeta serve's guard asks at each request.
+        # What memex serve's guard asks at each request.
         guard = GuardedClient(app.client, cwd=None, allow_bypass=lambda: bypass_allowed(app))
         bypass = {"permission_mode": "bypassPermissions"}
         assert start_mode(app, None) == "bypassPermissions" and guard.check_config(bypass)

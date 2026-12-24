@@ -1,13 +1,13 @@
-"""``noeta update``: upgrade noeta in place to the latest release on PyPI,
+"""``memex update``: upgrade memex in place to the latest release on PyPI,
 keeping what it was installed with.
 
 * a uv tool install (``uv-receipt.toml`` in its environment): ``uv tool install
   --reinstall`` with the receipt's extras, ``--with`` packages, Python and index,
-  noeta's version pin dropped (a reinstall keeps only what it names);
+  memex's version pin dropped (a reinstall keeps only what it names);
 * a pip install: ``pip install -U 'memex-code[<the extras installed>]'``;
 * a source checkout or an editable install: the commands to run, nothing changed.
 
-After an upgrade an installed ``noeta service`` is restarted onto the new code."""
+After an upgrade an installed ``memex service`` is restarted onto the new code."""
 
 from __future__ import annotations
 
@@ -27,15 +27,15 @@ from typing import Any
 
 from memex_code.cli import service_command
 
-PYPI_JSON = "https://pypi.org/pypi/noeta/json"
+PYPI_JSON = "https://pypi.org/pypi/memex/json"
 
 
 def add_parser(sub: Any) -> None:
-    sub.add_parser("update", help="upgrade noeta to the latest release, keeping its extras")
+    sub.add_parser("update", help="upgrade memex to the latest release, keeping its extras")
 
 
 def latest_version(timeout: float = 15.0) -> str:
-    """The latest version of noeta on PyPI (proxies from the environment,
+    """The latest version of memex on PyPI (proxies from the environment,
     as httpx reads them). Raises ``httpx.HTTPError`` or ``ValueError``."""
     import httpx
 
@@ -66,7 +66,7 @@ def _distribution() -> importlib.metadata.Distribution | None:
 
 
 def direct_url() -> dict[str, Any] | None:
-    """Where noeta was installed from when that is source (PEP 610's
+    """Where memex was installed from when that is source (PEP 610's
     ``direct_url.json`` naming a directory, editable or not, or a git
     repository), else ``None`` (an index, or a wheel or sdist file, which
     an update replaces from PyPI). ``{}`` when no installed distribution is
@@ -88,7 +88,7 @@ _EXTRA = re.compile(r"""extra\s*==\s*["']([^"']+)["']""")
 
 
 def installed_extras() -> list[str]:
-    """The extras of noeta whose every requirement is installed here."""
+    """The extras of memex whose every requirement is installed here."""
     dist = _distribution()
     if dist is None:
         return []
@@ -126,7 +126,7 @@ def _with(entry: dict[str, Any]) -> str:
 
 @dataclass
 class Plan:
-    """How this noeta is updated: ``kind`` (``uv``, ``pip`` or ``source``)
+    """How this memex is updated: ``kind`` (``uv``, ``pip`` or ``source``)
     and the command (shown only, for ``source``)."""
 
     kind: str
@@ -134,7 +134,7 @@ class Plan:
     note: str = ""
 
 
-#: uv asks the index again for noeta's packages: a cached listing from before a
+#: uv asks the index again for memex's packages: a cached listing from before a
 #: release would reinstall the version already there.
 REFRESH = ("--refresh-package", "memex-code", "--refresh-package", "memex-code-tui")
 
@@ -158,7 +158,7 @@ def uv_plan(receipt: Path) -> Plan:
 
 
 def plan() -> Plan:
-    """How the noeta running now is updated."""
+    """How the memex running now is updated."""
     extras = installed_extras()
     source = direct_url()
     if source is not None:
@@ -181,7 +181,7 @@ def _shown(cmd: list[str]) -> str:
 
 
 def _reported_version() -> str:
-    """The version the noeta installed now reports (a new process: this one
+    """The version the memex installed now reports (a new process: this one
     still runs the old code)."""
     try:
         out = subprocess.run([sys.executable, "-m", "memex_code.cli.main", "--version"],
@@ -194,9 +194,9 @@ def _reported_version() -> str:
 def run(_args: argparse.Namespace) -> int:
     import httpx
 
-    from memex_code.host.stream_json import noeta_version
+    from memex_code.host.stream_json import memex_version
 
-    installed = noeta_version()
+    installed = memex_version()
     how = plan()
     if how.kind == "source":
         where = f" ({how.note})" if how.note else ""
@@ -232,7 +232,7 @@ def run(_args: argparse.Namespace) -> int:
     print(f"memex update: now at {now or latest}")
     restarted = service_command.restart_if_installed()
     if restarted is not None:
-        print("memex update: restarted noeta service" if restarted else
-              "memex update: could not restart noeta service; run noeta service restart",
+        print("memex update: restarted memex service" if restarted else
+              "memex update: could not restart memex service; run memex service restart",
               file=sys.stdout if restarted else sys.stderr)
     return 0

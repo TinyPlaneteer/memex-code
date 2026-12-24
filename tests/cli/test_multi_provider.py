@@ -62,7 +62,7 @@ class Worker:
 @pytest.fixture
 def homes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
     monkeypatch.setattr(config, "managed_dir", lambda: tmp_path / "managed")
-    for var in ("NOETA_MODEL", "NOETA_PROVIDER", "NOETA_STORE", "NOETA_BASE_URL"):
+    for var in ("MEMEX_MODEL", "MEMEX_PROVIDER", "MEMEX_STORE", "MEMEX_BASE_URL"):
         monkeypatch.delenv(var, raising=False)
     store = tmp_path / "shared.db"
     a, b = tmp_path / "a", tmp_path / "b"
@@ -193,7 +193,7 @@ async def test_a_sub_agent_on_another_model_records_its_own_route(
 async def test_one_provider_logs_no_route(tmp_path: Path,
                                           monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(config, "managed_dir", lambda: tmp_path / "managed")
-    for var in ("NOETA_MODEL", "NOETA_PROVIDER", "NOETA_STORE", "NOETA_BASE_URL"):
+    for var in ("MEMEX_MODEL", "MEMEX_PROVIDER", "MEMEX_STORE", "MEMEX_BASE_URL"):
         monkeypatch.delenv(var, raising=False)
     home = tmp_path / "one"
     home.mkdir()

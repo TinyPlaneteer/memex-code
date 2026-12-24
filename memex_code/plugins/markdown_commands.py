@@ -42,7 +42,7 @@ First learn the project: its README and build files, how it is built, linted and
 instructions other tools keep here too, such as AGENTS.md, .cursorrules, .cursor/rules/ and \
 .github/copilot-instructions.md.
 
-Then write NOETA.md at the project's root; when NOETA.md or AGENTS.md is already there, \
+Then write MEMEX.md at the project's root; when MEMEX.md or AGENTS.md is already there, \
 improve that file instead of adding another. Keep it short and about this project only:
 - the commands to build, lint and test, and how to run a single test;
 - the design that only shows when reading several files together;
@@ -66,7 +66,7 @@ Change no files."""
 #: The prompt commands every front end offers: name -> (description, argument
 #: hint, body).
 BUILTIN: dict[str, tuple[str, str, str]] = {
-    "init": ("Write a NOETA.md with what agents need to know about this codebase", "",
+    "init": ("Write a MEMEX.md with what agents need to know about this codebase", "",
              INIT_PROMPT),
     "review": ("Review the current changes, a branch or a pull request for bugs",
                "[PR number | branch | paths]", REVIEW_PROMPT),

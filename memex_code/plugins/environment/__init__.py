@@ -18,7 +18,7 @@ switch, so when the repository's own config (local or worktree scope)
 defines any filter driver the status is skipped. The capture is recorded
 when the task first starts, and taken again for a compaction (which starts
 the conversation over from its summary, as Claude Code does); in between it
-never changes under the prompt cache. noeta's
+never changes under the prompt cache. memex's
 own trigger for taking it again: Claude Code re-announces a changed session
 context when a session resumes (a new process); a durable task has no resume
 moment, so at the start of each later turn the branch and HEAD commit are

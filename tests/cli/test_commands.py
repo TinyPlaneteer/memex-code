@@ -15,7 +15,7 @@ from memex_code.backends.stores.sqlite import SqliteStore
 from memex_code.core.agent import Agent
 from memex_code.core.commands import expand_command, list_commands, parse_command
 from memex_code.core.extension import Command, CommandContext, Extension
-from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.acp import MemexAcpAgent
 from memex_code.host.local import LocalApp
 from memex_code.plugins.mcp import Mcp, McpPool, McpServer
 from memex_code.plugins.skills import Skills
@@ -90,7 +90,7 @@ class FakeEditor:
 async def test_acp_announces_and_expands(tmp_path: Path) -> None:
     provider = ScriptedProvider([reply("hello")])
     app = _app(tmp_path, provider)
-    agent = NoetaAcpAgent(app)
+    agent = MemexAcpAgent(app)
     editor = FakeEditor()
     agent.on_connect(editor)
     await agent.initialize(protocol_version=1)

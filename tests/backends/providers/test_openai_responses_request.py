@@ -495,7 +495,7 @@ async def test_output_schema_maps_to_text_format_json_schema() -> None:
     schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
     await make_provider().complete(_reasoning_request(output_schema=schema))
     assert sent_body(route)["text"] == {
-        "format": {"type": "json_schema", "name": "noeta_output", "schema": schema}
+        "format": {"type": "json_schema", "name": "memex_output", "schema": schema}
     }
 
 

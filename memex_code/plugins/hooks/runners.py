@@ -82,20 +82,20 @@ Complete = Callable[[ModelRequest], Awaitable[ModelResponse]]
 def _project_vars(text: str, cwd: str | None) -> str:
     if not cwd:
         return text
-    return re.sub(r"\$\{(CLAUDE|NOETA)_PROJECT_DIR\}", lambda _m: cwd, text)
+    return re.sub(r"\$\{(CLAUDE|MEMEX)_PROJECT_DIR\}", lambda _m: cwd, text)
 
 
 async def run_command(hook: HookCommand, payload: dict[str, Any], cwd: str | None) -> HookResult:
     """Run a command hook: ``sh -c command`` (or, with ``args``, the
     program ``command`` with those arguments and no shell), the payload as
-    JSON on stdin, this process's environment (minus noeta's own
+    JSON on stdin, this process's environment (minus memex's own
     credentials, ``child_env``) plus the hook's ``env``,
-    ``NOETA_PROJECT_DIR`` and ``CLAUDE_PROJECT_DIR``; killed after its
+    ``MEMEX_PROJECT_DIR`` and ``CLAUDE_PROJECT_DIR``; killed after its
     timeout."""
     env = child_env()
     env.update(hook.env)
     if cwd:
-        env["NOETA_PROJECT_DIR"] = env["CLAUDE_PROJECT_DIR"] = cwd
+        env["MEMEX_PROJECT_DIR"] = env["CLAUDE_PROJECT_DIR"] = cwd
     argv = [_project_vars(hook.command, cwd), *(_project_vars(a, cwd) for a in hook.args)] \
         if hook.args is not None else ["sh", "-c", hook.command]
     try:

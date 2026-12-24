@@ -69,7 +69,7 @@ DEFAULT_RISK: Mapping[str, str] = {
     "TaskList": "low",
     # Claude Code asks for none of these (CronCreate only goes to the auto-mode
     # classifier); its EnterWorktree asks only for a worktree that moves write
-    # access, which noeta's never does.
+    # access, which memex's never does.
     "CronCreate": "low",
     "CronList": "low",
     "CronDelete": "low",
@@ -103,11 +103,11 @@ HARNESS_TOOLS: frozenset[str] = frozenset({"StructuredOutput"})
 SHELL_COMPANION_TOOLS: frozenset[str] = frozenset({"Monitor", "TaskStop"})
 
 WEBFETCH_TOOL = "WebFetch"
-#: A shell command naming this directory asks (noeta's own config).
-CONFIG_DIR = ".noeta"
-#: Where "always" answers are kept in a trusted project (noeta's place for
+#: A shell command naming this directory asks (memex's own config).
+CONFIG_DIR = ".memex"
+#: Where "always" answers are kept in a trusted project (memex's place for
 #: Claude Code's local settings file, in its format).
-LOCAL_SETTINGS = ".noeta/settings.local.json"
+LOCAL_SETTINGS = ".memex/settings.local.json"
 
 #: Programs whose prefix rule would let any code run (interpreters): auto
 #: mode ignores such an allow rule, as Claude Code drops rules that would

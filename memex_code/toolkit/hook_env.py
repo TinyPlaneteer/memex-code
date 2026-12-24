@@ -1,4 +1,4 @@
-"""The ``env`` field of a hook in Claude Code's ``hooks`` format is noeta's
+"""The ``env`` field of a hook in Claude Code's ``hooks`` format is memex's
 own, for a Claude Code plugin's options: the places a person or an agent
 file writes hooks in never set it."""
 

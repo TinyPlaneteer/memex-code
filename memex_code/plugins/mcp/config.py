@@ -9,10 +9,10 @@ already safe keeps its plain form), so one awkward name never costs the rest
 of the server's tools. A full name over :data:`NAME_MAX` characters (the
 Messages API's limit) is not offered: the server's log says so and its other
 tools stay. A provider with a shorter limit maps names in its adapter
-(``noeta/backends/providers/_common.py`` ``wire_tool_name``). ``mcp__`` is a
-reserved prefix. Settings and task histories written under noeta's earlier
+(``memex/backends/providers/_common.py`` ``wire_tool_name``). ``mcp__`` is a
+reserved prefix. Settings and task histories written under memex's earlier
 naming (alias lower-cased and cut to 32, names cut to 64) keep naming the
-tool their way (``noeta/core/mcp_names.py``).
+tool their way (``memex/core/mcp_names.py``).
 """
 
 from __future__ import annotations
@@ -55,14 +55,14 @@ MCP_PREFIX = "mcp__"
 #: HTTP+SSE pair, a WebSocket.
 TRANSPORTS = ("stdio", "http", "sse", "ws")
 
-#: initialize / list / prompts / resources budget unless ``NOETA_MCP_TIMEOUT``
+#: initialize / list / prompts / resources budget unless ``MEMEX_MCP_TIMEOUT``
 #: (milliseconds) says otherwise (Claude Code's default; its ``MCP_TIMEOUT``
-#: under noeta's prefix).
+#: under memex's prefix).
 DEFAULT_TIMEOUT_S = 30.0
 
 #: ``tools/call``'s budget when neither the server (``call_timeout``, or
 #: ``timeout`` in milliseconds in a settings file) nor
-#: ``NOETA_MCP_TOOL_TIMEOUT`` sets one: Claude Code's 1e8 ms, in effect no limit.
+#: ``MEMEX_MCP_TOOL_TIMEOUT`` sets one: Claude Code's 1e8 ms, in effect no limit.
 DEFAULT_TOOL_TIMEOUT_S = 100_000.0
 
 #: The longest timeout Claude Code accepts (a 32-bit millisecond count).
@@ -80,33 +80,33 @@ def _env_ms(name: str) -> float | None:
 
 def request_timeout_s() -> float:
     """The budget of every MCP request but ``tools/call``."""
-    ms = _env_ms("NOETA_MCP_TIMEOUT")
+    ms = _env_ms("MEMEX_MCP_TIMEOUT")
     return min(ms / 1000, MAX_TIMEOUT_S) if ms is not None else DEFAULT_TIMEOUT_S
 
 
 def tool_timeout_s(server_timeout: float | None) -> float:
     """One ``tools/call``'s budget: the server's own, else
-    ``NOETA_MCP_TOOL_TIMEOUT`` (milliseconds), else the default; between 1 s and
+    ``MEMEX_MCP_TOOL_TIMEOUT`` (milliseconds), else the default; between 1 s and
     :data:`MAX_TIMEOUT_S`."""
     if server_timeout is not None:
         seconds = server_timeout
     else:
-        ms = _env_ms("NOETA_MCP_TOOL_TIMEOUT")
+        ms = _env_ms("MEMEX_MCP_TOOL_TIMEOUT")
         seconds = ms / 1000 if ms is not None else DEFAULT_TOOL_TIMEOUT_S
     return min(max(seconds, 1.0), MAX_TIMEOUT_S)
 
 def terminal_tools() -> frozenset[str]:
-    """``NOETA_TERMINAL_MCP_TOOLS`` (Claude Code's
+    """``MEMEX_TERMINAL_MCP_TOOLS`` (Claude Code's
     ``CLAUDE_CODE_TERMINAL_MCP_TOOLS``): MCP tools, by their full names,
     whose successful result ends the turn: no reply need follow one."""
-    raw = env_get("NOETA_TERMINAL_MCP_TOOLS", "") or ""
+    raw = env_get("MEMEX_TERMINAL_MCP_TOOLS", "") or ""
     return frozenset(n.strip() for n in raw.split(",") if n.strip())
 
 
 #: Claude Code's caps on server-written text the model reads on every request
 #: (a tool's description, a server's instructions), in characters: a deferred
 #: tool, sent only once ``ToolSearch`` has loaded it, gets the larger one.
-#: ``NOETA_MAX_MCP_DESCRIPTION_LENGTH`` (its
+#: ``MEMEX_MAX_MCP_DESCRIPTION_LENGTH`` (its
 #: ``CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH``) replaces both.
 DESCRIPTION_MAX_CHARS = 4096
 LOADED_DESCRIPTION_MAX_CHARS = 16_384
@@ -237,11 +237,11 @@ class McpServer:
 
 
 def description_max_chars(*, loaded: bool = False) -> int:
-    """``NOETA_MAX_MCP_DESCRIPTION_LENGTH`` when it is a positive number, else
+    """``MEMEX_MAX_MCP_DESCRIPTION_LENGTH`` when it is a positive number, else
     :data:`LOADED_DESCRIPTION_MAX_CHARS` for a ``loaded`` description and
     :data:`DESCRIPTION_MAX_CHARS` otherwise."""
     try:
-        value = int(env_get("NOETA_MAX_MCP_DESCRIPTION_LENGTH", "") or "")
+        value = int(env_get("MEMEX_MAX_MCP_DESCRIPTION_LENGTH", "") or "")
     except ValueError:
         value = 0
     if value > 0:

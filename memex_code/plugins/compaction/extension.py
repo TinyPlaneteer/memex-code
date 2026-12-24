@@ -82,7 +82,7 @@ from memex_code.plugins.compaction.window import (
 from memex_code.toolkit import plugin_records as pr
 from memex_code.toolkit.local_env import is_local
 from memex_code.toolkit.memory_index import MEMORY_DIR_KEY, MEMORY_INDEX_FILE
-from memex_code.toolkit.paths import file_name_part, noeta_home, project_dir
+from memex_code.toolkit.paths import file_name_part, memex_home, project_dir
 
 log = logging.getLogger("memex_code.compaction")
 
@@ -233,11 +233,11 @@ class Compaction(Extension):
     since they shape the request bytes):
 
     - ``auto_compact_window``: cap, in tokens, on the window the threshold
-      derives from; default ``$NOETA_AUTO_COMPACT_WINDOW``, else the
+      derives from; default ``$MEMEX_AUTO_COMPACT_WINDOW``, else the
       model's window.
     - ``auto_compact_percent``: fire at this percentage of the effective
       window when that is lower than the default threshold; default
-      ``$NOETA_AUTOCOMPACT_PCT_OVERRIDE``.
+      ``$MEMEX_AUTOCOMPACT_PCT_OVERRIDE``.
     - ``auto``: compact automatically (``/compact`` works either way).
     - ``compaction_model``: another model for the summarize call only.
     - ``restore_files`` / ``read_tool``: re-read recently used files after
@@ -959,7 +959,7 @@ class Compaction(Extension):
             return None
         cwd = str(state.config.get("cwd") or view.env.cwd)
         name = file_name_part(view.task_id, "task")
-        path = project_dir(cwd, self.home or noeta_home()) / f"{name}.jsonl"
+        path = project_dir(cwd, self.home or memex_home()) / f"{name}.jsonl"
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"".join(msgspec.json.encode(m) + b"\n" for m in messages))

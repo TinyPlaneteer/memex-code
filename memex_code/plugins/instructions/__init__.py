@@ -1,6 +1,6 @@
-"""Instruction files: Claude Code's layers in noeta's places (``NOETA.md``:
+"""Instruction files: Claude Code's layers in memex's places (``MEMEX.md``:
 managed, user, project and local, with ``@path`` imports and
-``.noeta/rules``), the cross-vendor ``AGENTS.md``, and the auto memory
+``.memex/rules``), the cross-vendor ``AGENTS.md``, and the auto memory
 index."""
 
 from memex_code.plugins.instructions.extension import (

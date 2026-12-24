@@ -1,4 +1,4 @@
-"""``scripts/parity/own_words.py`` reports where noeta's model-visible texts
+"""``scripts/parity/own_words.py`` reports where memex's model-visible texts
 repeat Claude Code's recorded text; it is advisory (ADR-020) and never
 fails."""
 

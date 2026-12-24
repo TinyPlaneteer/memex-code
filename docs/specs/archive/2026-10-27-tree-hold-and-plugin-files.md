@@ -16,20 +16,20 @@ ask the person a question or tell them something, and front ends depend on no pl
 
 - Adopting a job from another worker (reading or killing it there): a local env on another
   machine is unreachable, and a parked task has nobody watching for the job's end.
-- Hot reload, `noeta plugin install`, more hook points, custom UI components, services between
+- Hot reload, `memex plugin install`, more hook points, custom UI components, services between
   plugins, dependencies for plugin files (a plugin with dependencies is a package).
 - OS-level sandboxing, rewind, timers, log snapshots for long tasks, the 1.0 benchmark: each its
   own spec.
 
 ## Context
 
-- Background jobs are process-local (`noeta/plugins/shell/jobs.py`). A task releases its claim
+- Background jobs are process-local (`memex/plugins/shell/jobs.py`). A task releases its claim
   whenever it waits, so another worker may pick it up next and can neither read nor stop the job;
   the shell docstring tells deployments to route a tree to one worker by queue by hand.
 - Plugins come only from installed distributions (entry points); pi loads a TypeScript file
   dropped in `~/.pi/agent/extensions/`, project ones only once the project is trusted.
-- The TUI and ACP import `noeta.plugins.ask_user` (question helpers) and ACP imports
-  `noeta.plugins.mcp` (editor servers). A tool can already park on a question
+- The TUI and ACP import `memex.plugins.ask_user` (question helpers) and ACP imports
+  `memex.plugins.mcp` (editor servers). A tool can already park on a question
   (`Park(on="question", detail=...)`) and front ends render it from the detail alone; only the
   helpers live in the plugin.
 
@@ -47,16 +47,16 @@ ask the person a question or tell them something, and front ends depend on no pl
   running job missing from this worker's table is lost: the claim itself shows its worker no
   longer holds the tree. The `elsewhere` path and the PID probe go. A crashed worker's tree waits
   up to one hold (60 s by default) before another worker takes it.
-- **Plugin files.** `~/.noeta/plugins/` holds `*.py` files and directories with `__init__.py`
+- **Plugin files.** `~/.memex/plugins/` holds `*.py` files and directories with `__init__.py`
   (one level). Each `Extension` subclass defined there with a `name` registers under it. A
-  project's `.noeta/plugins/` loads only when the project directory is listed in
-  `~/.noeta/trusted.json` (`noeta trust` adds the current one; a file noeta writes, as Claude
+  project's `.memex/plugins/` loads only when the project directory is listed in
+  `~/.memex/trusted.json` (`memex trust` adds the current one; a file memex writes, as Claude
   Code keeps trust in `~/.claude.json`, since `config.toml` is the user's to edit); otherwise a
   notice says it was skipped. An installed package wins a name clash (the file is skipped with a warning). A file
   that fails to import is remembered, and an agent naming its plugin fails with that error.
   Files load once per process. Each worker loads its own home directory; packages remain the way
-  to deploy plugins to many machines. `noeta plugins` lists every plugin and where it comes from.
-- **Questions are a kernel form.** `noeta/core/questions.py` holds the question shape
+  to deploy plugins to many machines. `memex plugins` lists every plugin and where it comes from.
+- **Questions are a kernel form.** `memex/core/questions.py` holds the question shape
   (`{"questions": [{id, question, header?, options?, multiSelect?}]}`, answers
   `{id: {"selected": [...]} | {"other": text}}`), `ask` (builds the park), `read_answer` (checks
   an answer against the same `ask` result in `resume`), `next_question`, `typed_answer` and
@@ -66,15 +66,15 @@ ask the person a question or tell them something, and front ends depend on no pl
   model; the TUI shows it as a notice, ACP as an agent message.
 - **Front ends import no plugin.** `Mcp` takes Claude Code's `mcpServers` mapping as plain data,
   so ACP passes the editor's servers through plugin settings. An import-linter contract forbids
-  `noeta.apps` → `noeta.plugins`.
+  `memex.apps` → `memex.plugins`.
 
 ## Plan
 
 - [x] Tree hold: `holds` table, `hold` / `unhold` and the claim filter in SQLite and Postgres
       (contract tests, Postgres run locally), `Runtime` renewal, `ToolContext.hold`
 - [x] Shell jobs hold their root; the lost rule on start; two-runtime tests
-- [x] Plugin files: registry sources, `trusted.json`, `noeta trust`, `noeta plugins`
-- [x] `noeta/core/questions.py`, `ask_user` on it, `TaskView.notify`, MCP servers as data,
+- [x] Plugin files: registry sources, `trusted.json`, `memex trust`, `memex plugins`
+- [x] `memex/core/questions.py`, `ask_user` on it, `TaskView.notify`, MCP servers as data,
       the apps ↛ plugins contract
 - [x] The example plugin asks a question and sends a notice
 - [x] README / CONTEXT / CHANGELOG
@@ -85,9 +85,9 @@ ask the person a question or tell them something, and front ends depend on no pl
 - Two runtimes on one store: a tree with a running job is not claimed by the other runtime while
   the job's worker lives; once that worker is gone and its hold has run out, the other takes the
   tree and the model is told the job was lost.
-- A plugin in `~/.noeta/plugins/x.py` is usable through `add_plugins` without packaging; a
-  project's `.noeta/plugins/` is ignored until trusted.
-- `lint-imports` forbids `noeta.apps` → `noeta.plugins` and passes.
+- A plugin in `~/.memex/plugins/x.py` is usable through `add_plugins` without packaging; a
+  project's `.memex/plugins/` is ignored until trusted.
+- `lint-imports` forbids `memex.apps` → `memex.plugins` and passes.
 - A third-party tool asks the person a question and gets the answer through the TUI and ACP with
   no front-end code for that plugin.
 
@@ -103,7 +103,7 @@ ask the person a question or tell them something, and front ends depend on no pl
   local postgres:16 container (40 + 28). Friction: the renewal loop first used `Runtime.sleep`,
   which tests replace with a no-op, and spun; it now sleeps in real time. A lost job now tells
   the model (it was a silent record).
-- 2026-10-27: step 3 done (plugin files, `noeta trust`, `noeta plugins`); `make check` 1360
+- 2026-10-27: step 3 done (plugin files, `memex trust`, `memex plugins`); `make check` 1360
   passed. One run failed `test_tui_shows_and_answers_a_sub_agents_approval` (also seen on main
   after the merge): the wait after allowing a sub-agent's approval ran its full 20 s, so it is a
   stall, not a tight timeout. 24 concurrent single runs and 6 `-n 8` runs of `tests/apps` did not

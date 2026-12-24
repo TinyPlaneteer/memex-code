@@ -21,7 +21,7 @@ from textual.widgets import Static
 
 from memex_code.testing import ScriptedProvider, reply
 from memex_code_tui import clipboard, render, selection
-from memex_code_tui.app import SHORTCUTS, NoetaApp
+from memex_code_tui.app import SHORTCUTS, MemexApp
 from memex_code_tui.widgets import AssistantMessage, PromptInput
 
 from support import Lines, make_app, plain, settle, shown, type_line
@@ -64,7 +64,7 @@ def copies(monkeypatch: pytest.MonkeyPatch) -> Copies:
     return seen
 
 
-def static_with(app: NoetaApp, text: str) -> Widget:
+def static_with(app: MemexApp, text: str) -> Widget:
     """The first line of the screen (a ``Static``) that shows ``text``."""
     return next(w for w in app.query(Static) if text in plain(w))
 

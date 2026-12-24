@@ -9,7 +9,7 @@ branch: v1-extend
 ## Goal
 
 Close the gaps a review of the 1.0 layout found between "everything is a plugin" and what a user
-or a host can actually do without editing noeta: set and switch plugins from config, add a plugin
+or a host can actually do without editing memex: set and switch plugins from config, add a plugin
 to an agent without copying its file, use MCP from the terminal, reach a plugin's slash commands,
 and prove a separately installed plugin package works.
 
@@ -40,12 +40,12 @@ nothing; the third-party path is tested only with a monkeypatched entry point.
 - Plugin commands: `Extension.commands(ctx)` is async and takes a `CommandContext` (cwd, task
   id), since MCP prompts are listed over the network and skills depend on the workspace. A
   command either has a `template` (filled with `{args}`) or the extension's `run_command`
-  returns the message text. `noeta.core.commands` lists and expands them for every front end;
+  returns the message text. `memex.core.commands` lists and expands them for every front end;
   the front end's own commands win on a name, then the first extension offering it.
-- The `noeta.providers` entry points are `<family>_provider`: importing the submodule
+- The `memex.providers` entry points are `<family>_provider`: importing the submodule
   `anthropic` rebinds the package attribute `anthropic`, so a second `registry.provider` call
   loaded a module (found while testing `from_settings`).
-- MCP servers in Claude Code's `mcpServers` format: user servers from `~/.noeta/settings.json`;
+- MCP servers in Claude Code's `mcpServers` format: user servers from `~/.memex/settings.json`;
   a workspace's `.mcp.json` only with Claude Code's consent keys
   (`enableAllProjectMcpServers`, `enabledMcpjsonServers`, `disabledMcpjsonServers`) — a cloned
   repository must not start processes by itself.
@@ -54,7 +54,7 @@ nothing; the third-party path is tested only with a monkeypatched entry point.
 
 - [x] One plugin table in `build_agents` / `default_agents`; `config.toml` `[plugins.<name>]`
       and `[agents.<name>] add_plugins`; `from_settings` merges front end, config and caller
-- [x] MCP servers from `~/.noeta/settings.json` and consented `.mcp.json` for the CLI and TUI
+- [x] MCP servers from `~/.memex/settings.json` and consented `.mcp.json` for the CLI and TUI
 - [x] Plugin slash commands reachable from the TUI and ACP (or the interface removed)
 - [x] An example plugin package under `examples/`, installed and run in CI
 - [x] README / CONTEXT updated
@@ -64,7 +64,7 @@ nothing; the third-party path is tested only with a monkeypatched entry point.
 - `make check` green; the request golden unchanged.
 - A `config.toml` can switch a built-in plugin off, pass it arguments, and add a third-party
   plugin to `main`, with tests.
-- `noeta` in a terminal starts the MCP servers of `~/.noeta/settings.json`.
+- `memex` in a terminal starts the MCP servers of `~/.memex/settings.json`.
 - CI installs the example plugin package and an agent naming it runs its tool.
 
 ## Risks

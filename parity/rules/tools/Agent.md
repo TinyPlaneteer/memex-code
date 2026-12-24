@@ -10,14 +10,14 @@ Claude Code 2.1.312 · baseline `m1` · rules in our words (see `../README.md`).
 ## Purpose
 
 Starts a sub-agent (fresh, or a fork of the caller) for multi-step work. Always loaded (no
-`defer_loading`); position 1 of 13 in the baseline list (tools sorted by name). noeta's
-counterpart is `Agent` (`noeta/plugins/subtasks/tool.py`, `descriptions/agent.md`).
+`defer_loading`); position 1 of 13 in the baseline list (tools sorted by name). memex's
+counterpart is `Agent` (`memex/plugins/subtasks/tool.py`, `descriptions/agent.md`).
 
 ## Parameters
 
 `additionalProperties: false`; required: `description`, `prompt`.
 
-| id | name | type | required | enum / default / limits | noeta today |
+| id | name | type | required | enum / default / limits | memex today |
 |---|---|---|---|---|---|
 | `tool.Agent.p.description` | `description` | string | yes | a 3–5 word label of the task | covered |
 | `tool.Agent.p.prompt` | `prompt` | string | yes | the task text for the agent | covered |
@@ -29,7 +29,7 @@ counterpart is `Agent` (`noeta/plugins/subtasks/tool.py`, `descriptions/agent.md
 
 ## Rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.Agent.1` | The tool launches an agent for complex, multi-step work; each agent type has its own capabilities and tool set. | covered |
 | `tool.Agent.2` | The list of agent types is not in the tool definition; it is announced in the conversation (the `role: "system"` message, see `main-prompt.md`). | covered |
@@ -50,22 +50,22 @@ counterpart is `Agent` (`noeta/plugins/subtasks/tool.py`, `descriptions/agent.md
 | `tool.Agent.17` | Never invent or predict a pending agent's result; the completion notice is never something the model writes itself; if the user asks before it arrives, say it is still running. | covered (background ack says not to fabricate) |
 | `tool.Agent.18` | The user does not see the agent's final report; the caller passes on the parts that matter. | covered |
 | `tool.Agent.19` | `SendMessage` with the agent's id or name continues a finished agent with its context; a new `Agent` call starts fresh (except a fork, which inherits). | covered |
-| `tool.Agent.20` | Model, effort and tools of an agent type come from its definition (the frontmatter of `.claude/agents/*.md`, or an agent defined through the SDK). | covered — `.noeta/agents/` (`deviations.md`) |
+| `tool.Agent.20` | Model, effort and tools of an agent type come from its definition (the frontmatter of `.claude/agents/*.md`, or an agent defined through the SDK). | covered — `.memex/agents/` (`deviations.md`) |
 | `tool.Agent.21` | `isolation: "worktree"` runs the agent in its own git worktree, removed automatically when left unchanged. | covered |
 | `tool.Agent.22` | Several independent agents go out as several `Agent` calls in one response so they run concurrently (stated in the agent-list message, not here). | covered (in the agent list) |
-| `tool.Agent.23` | One response may carry any number of `Agent` calls (no per-response cap in the bundle); only the 20 agents running at once are counted. | covered — `batch_refusal` (`noeta/plugins/subtasks/tool.py`) |
+| `tool.Agent.23` | One response may carry any number of `Agent` calls (no per-response cap in the bundle); only the 20 agents running at once are counted. | covered — `batch_refusal` (`memex/plugins/subtasks/tool.py`) |
 
 ## Result shape
 
-| id | shape (observed) | noeta today |
+| id | shape (observed) | memex today |
 |---|---|---|
 | `tool.Agent.r.1` | The call returns at once (both `Explore` in m1 and `general-purpose` in s1): one `text` block in a list, stating the agent was launched asynchronously and that the result block is internal metadata never to be quoted to the user. | covered (`subtasks` launch result, in our wording) |
 | `tool.Agent.r.2` | The ack carries `agentId: <id>` (`a` + 16 hex chars), marked internal, plus how to continue it: `SendMessage` with `to: '<id>'` and a 5–10 word `summary`. | covered (the agent id is `a` + 16 hex characters) |
 | `tool.Agent.r.3` | The ack says the agent works in the background, a notification will arrive automatically, nothing is known about its result until then (do not report, assume or predict it), and the caller should do other work or answer the user meanwhile. | covered, in our wording |
 | `tool.Agent.r.4` | The ack tells the caller not to duplicate the agent's work (avoid the same files or topics). | covered, in our wording |
-| `tool.Agent.r.5` | The ack ends with `output_file: <tmp>/claude-<uid>/<project-slug>/<session-id>/tasks/<id>.output` and a warning not to read or tail that file through the shell (it is the full JSONL transcript and would flood the context); if asked for progress, say it is still running. | covered with noeta's path (r.7); no line when the host has no spill directory |
+| `tool.Agent.r.5` | The ack ends with `output_file: <tmp>/claude-<uid>/<project-slug>/<session-id>/tasks/<id>.output` and a warning not to read or tail that file through the shell (it is the full JSONL transcript and would flood the context); if asked for progress, say it is still running. | covered with memex's path (r.7); no line when the host has no spill directory |
 | `tool.Agent.r.6` | Completion comes later as two user-role pieces: the agent's `SubagentHandback` report wrapped in `<agent-message from="<id>">` (see `SubagentHandback.md`, `subagent.md`), and a `<task-notification>` in a `<system-reminder>` with `task-id`, `tool-use-id`, `output-file`, `status` `completed`, `summary` `Agent "<description>" finished`, a note that the same id may notify again, a `result` that points at the hand-back message instead of repeating it, and `usage` (`subagent_tokens`, `tool_uses`, `duration_ms`). See `reminders.md`. | covered (`subtasks` hand-back and notice: `SubagentHandback.md` r.2, `reminders.md`) |
-| `tool.Agent.r.7` | noeta today: r.1–r.6. The transcript file is `<spill root>/<root task id>/tasks/<agent id>.output` (the host's spill directory for large tool outputs), one JSON line (`type`, `message`) per message of the agent's conversation, rewritten from its log as it changes; a host with no spill directory has no file, and then neither the ack nor the notice names one. | see the shape cell |
+| `tool.Agent.r.7` | memex today: r.1–r.6. The transcript file is `<spill root>/<root task id>/tasks/<agent id>.output` (the host's spill directory for large tool outputs), one JSON line (`type`, `message`) per message of the agent's conversation, rewritten from its log as it changes; a host with no spill directory has no file, and then neither the ack nor the notice names one. | see the shape cell |
 
 ## Variants
 

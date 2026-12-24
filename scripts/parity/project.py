@@ -1,11 +1,11 @@
-"""The scenario project both Claude Code (when recording) and noeta (when
+"""The scenario project both Claude Code (when recording) and memex (when
 replaying) work in: a tiny git repo with a project instruction file, a skill
 that takes arguments, an MCP server and a data file for the compaction
 scenario.
 
 Claude Code's copy has its files in its places (``CLAUDE.md``, ``.claude/``,
-``.mcp.json``); noeta's copy (``noeta=True``) has the same files in noeta's
-own places (:data:`NOETA_PLACES`), since noeta never reads Claude Code's.
+``.mcp.json``); memex's copy (``memex=True``) has the same files in memex's
+own places (:data:`MEMEX_PLACES`), since memex never reads Claude Code's.
 
 The files live here as data rather than as a directory, because a checked-in
 ``CLAUDE.md`` / ``.claude/`` / ``.mcp.json`` would be picked up by whatever
@@ -80,17 +80,17 @@ HOOK_SETTINGS = {"hooks": {"PreToolUse": [{"matcher": "*", "hooks": [{
 }]}]}}
 
 
-#: Claude Code's project places and noeta's for the same file (a file name,
+#: Claude Code's project places and memex's for the same file (a file name,
 #: or a directory prefix ending in ``/``).
-NOETA_PLACES = (("CLAUDE.md", "NOETA.md"), (".mcp.json", ".noeta/mcp.json"),
-                (".claude/", ".noeta/"))
+MEMEX_PLACES = (("CLAUDE.md", "MEMEX.md"), (".mcp.json", ".memex/mcp.json"),
+                (".claude/", ".memex/"))
 #: The hook command's project variable, as each tool names it.
-NOETA_ENV = (("$CLAUDE_PROJECT_DIR", "$NOETA_PROJECT_DIR"),)
+MEMEX_ENV = (("$CLAUDE_PROJECT_DIR", "$MEMEX_PROJECT_DIR"),)
 
 
-def noeta_place(rel: str) -> str:
-    """Where noeta keeps the project file Claude Code keeps at ``rel``."""
-    for theirs, ours in NOETA_PLACES:
+def memex_place(rel: str) -> str:
+    """Where memex keeps the project file Claude Code keeps at ``rel``."""
+    for theirs, ours in MEMEX_PLACES:
         if rel == theirs or (theirs.endswith("/") and rel.startswith(theirs)):
             return ours + rel[len(theirs):]
     return rel
@@ -98,12 +98,12 @@ def noeta_place(rel: str) -> str:
 
 def write_project(dest: Path, *, data: bool = False, hooks: bool = False,
                   python: str = "python3", git_user: str = "parity",
-                  noeta: bool = False) -> Path:
+                  memex: bool = False) -> Path:
     """Write the project under ``dest/proj`` (committed as ``init calc``) and
     the MCP server beside it; returns the project directory. With ``data``,
     ``data.txt`` is added after the commit, untracked, as the recording had it;
     with ``hooks``, ``.claude/settings.json`` holds :data:`HOOK_SETTINGS`;
-    with ``noeta``, every file is in noeta's place (:func:`noeta_place`)."""
+    with ``memex``, every file is in memex's place (:func:`memex_place`)."""
     dest = dest.resolve()
     proj = dest / "proj"
     files = {
@@ -115,10 +115,10 @@ def write_project(dest: Path, *, data: bool = False, hooks: bool = False,
     }
     if hooks:
         files[".claude/settings.json"] = json.dumps(HOOK_SETTINGS, indent=2) + "\n"
-    if noeta:
-        for theirs, ours in NOETA_ENV:
+    if memex:
+        for theirs, ours in MEMEX_ENV:
             files = {rel: text.replace(theirs, ours) for rel, text in files.items()}
-        files = {noeta_place(rel): text for rel, text in files.items()}
+        files = {memex_place(rel): text for rel, text in files.items()}
     for rel, text in files.items():
         path = proj / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -140,10 +140,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--data", action="store_true", help="add data.txt (auto-compaction scenario)")
     ap.add_argument("--hooks", action="store_true", help="add a logging PreToolUse hook")
     ap.add_argument("--python", default="python3", help="interpreter .mcp.json starts the server with")
-    ap.add_argument("--noeta", action="store_true", help="put the files in noeta's places")
+    ap.add_argument("--memex", action="store_true", help="put the files in memex's places")
     args = ap.parse_args(argv)
     print(write_project(args.dest.expanduser(), data=args.data, hooks=args.hooks,
-                        python=args.python, noeta=args.noeta))
+                        python=args.python, memex=args.memex))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 // How a transcript folds runs of tool calls, Claude Code's way and the
-// TUI's (tui/src/noeta_tui/render.py): pure, over a front end's items. It
+// TUI's (tui/src/memex_tui/render.py): pure, over a front end's items. It
 // names Claude Code's tools, as Claude Code's own rules do; the page's own
 // files name none (web/src/plugins/boundary.test.ts).
 //

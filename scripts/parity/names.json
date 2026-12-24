@@ -49,12 +49,12 @@
   "p:9c096242": "silence-nudge",
   "p:9df5c46b": "date-changed",
   "p:7f95bdd9": "mid-turn-message",
-  "noeta_kinds": {
-    "^You are noeta, an open-source coding agent": "identity",
-    "^You are an agent built on noeta": "agent-identity",
+  "memex_kinds": {
+    "^You are memex, an open-source coding agent": "identity",
+    "^You are an agent built on memex": "agent-identity",
     "^You are an agent that works alongside the user": "main-prompt",
     "^You are a file-search specialist": "explore-prompt",
-    "^You are an agent for noeta": "general-purpose-prompt",
+    "^You are an agent for memex": "general-purpose-prompt",
     "^You are a software architect and planning specialist": "plan-prompt",
     "^A message arrived from another agent session": "agent-message",
     "^Name the most recent action above in 3-5 words": "activity-summary-instruction",

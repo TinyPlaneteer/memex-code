@@ -1,4 +1,4 @@
-"""Where noeta names its own version to the other side (an ACP editor, an
+"""Where memex names its own version to the other side (an ACP editor, an
 MCP server, an OpenAPI reader), it names the installed package's."""
 
 from __future__ import annotations
@@ -18,11 +18,11 @@ INSTALLED = version("memex-code")
 
 async def test_acp_reports_the_installed_version(tmp_path: Path) -> None:
     pytest.importorskip("acp")
-    from memex_code.host.acp import NoetaAcpAgent
+    from memex_code.host.acp import MemexAcpAgent
 
     app = LocalApp(SqliteStore(str(tmp_path / "t.db")), [Agent(name="main", model="m")],
                    ScriptedProvider([]), env_for=lambda _s: None)
-    reply = await NoetaAcpAgent(app).initialize(protocol_version=1)
+    reply = await MemexAcpAgent(app).initialize(protocol_version=1)
     await app.stop()
     assert reply.agent_info is not None and reply.agent_info.version == INSTALLED
 

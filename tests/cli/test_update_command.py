@@ -1,5 +1,5 @@
-"""``noeta update``: a uv tool install is reinstalled with every extra and
-``--with`` its receipt names (noeta's pin dropped), a pip install upgraded
+"""``memex update``: a uv tool install is reinstalled with every extra and
+``--with`` its receipt names (memex's pin dropped), a pip install upgraded
 with the extras installed, a source install left alone; nothing runs when
 PyPI has nothing newer or cannot be reached."""
 
@@ -27,7 +27,7 @@ requirements = [
     { name = "mytool", git = "https://example.com/mytool.git" },
 ]
 python = "3.12"
-entrypoints = [{ name = "memex-code", install-path = "/home/u/.local/bin/noeta", from = "memex-code" }]
+entrypoints = [{ name = "memex-code", install-path = "/home/u/.local/bin/memex", from = "memex-code" }]
 
 [tool.options]
 index = [{ url = "https://pypi.org/simple", explicit = false, default = true }]
@@ -40,20 +40,20 @@ class Ran:
 
     def __call__(self, cmd: list[str], **_kw: Any) -> subprocess.CompletedProcess[str]:
         self.commands.append(list(cmd))
-        out = "1.2.0 (noeta)\n" if cmd[-1] == "--version" else ""
+        out = "1.2.0 (memex)\n" if cmd[-1] == "--version" else ""
         return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
 
 
 @pytest.fixture
 def ran(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Ran:
-    """A uv tool install of noeta 1.1.0 (its receipt in ``sys.prefix``),
+    """A uv tool install of memex 1.1.0 (its receipt in ``sys.prefix``),
     PyPI's latest 1.2.0, and every command recorded instead of run."""
     (tmp_path / "uv-receipt.toml").write_text(RECEIPT)
     monkeypatch.setattr(sys, "prefix", str(tmp_path))
     monkeypatch.setattr(update_command, "direct_url", lambda: None)
     monkeypatch.setattr(update_command, "installed_extras", lambda: ["server", "tui"])
     monkeypatch.setattr(update_command, "latest_version", lambda: "1.2.0")
-    monkeypatch.setattr(stream_json, "noeta_version", lambda: "1.1.0")
+    monkeypatch.setattr(stream_json, "memex_version", lambda: "1.1.0")
     monkeypatch.setattr(update_command.shutil, "which",
                         lambda name: f"/bin/{name}" if name == "uv" else None)
     monkeypatch.setattr(service_command, "restart_if_installed", lambda: None)
@@ -89,10 +89,10 @@ def test_an_installed_service_is_restarted_after_the_upgrade(
                         lambda: restarted.append(True) or True)
     assert _update() == 0
     assert restarted == [True] and ran.commands[0][:3] == ["/bin/uv", "tool", "install"]
-    assert "restarted noeta service" in capsys.readouterr().out
+    assert "restarted memex service" in capsys.readouterr().out
     monkeypatch.setattr(service_command, "restart_if_installed", lambda: False)
     assert _update() == 0
-    assert "noeta service restart" in capsys.readouterr().err
+    assert "memex service restart" in capsys.readouterr().err
 
 
 def test_up_to_date_runs_nothing(ran: Ran, monkeypatch: pytest.MonkeyPatch,
@@ -128,11 +128,11 @@ def test_a_failed_update_says_so(ran: Ran, monkeypatch: pytest.MonkeyPatch,
 def test_a_source_install_changes_nothing(ran: Ran, monkeypatch: pytest.MonkeyPatch,
                                           capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr(update_command, "direct_url", lambda: {
-        "url": "file:///src/noeta", "dir_info": {"editable": True}})
+        "url": "file:///src/memex", "dir_info": {"editable": True}})
     assert _update() == 0
     assert ran.commands == []
     out = capsys.readouterr().out
-    assert "runs from source (/src/noeta)" in out and "nothing is changed" in out
+    assert "runs from source (/src/memex)" in out and "nothing is changed" in out
     assert "uv tool install --reinstall 'memex-code[server,tui]'" in out
 
 
@@ -184,10 +184,10 @@ def test_versions_compare_by_their_numbers() -> None:
 
 @pytest.mark.parametrize(("recorded", "source"), [
     (None, False),  # from an index
-    ('{"url": "file:///d/noeta-1.1.0-py3-none-any.whl", "archive_info": {}}', False),
-    ('{"url": "file:///src/noeta", "dir_info": {"editable": true}}', True),
-    ('{"url": "file:///src/noeta", "dir_info": {}}', True),
-    ('{"url": "https://github.com/initxy/noeta", "vcs_info": {"vcs": "git"}}', True),
+    ('{"url": "file:///d/memex-1.1.0-py3-none-any.whl", "archive_info": {}}', False),
+    ('{"url": "file:///src/memex", "dir_info": {"editable": true}}', True),
+    ('{"url": "file:///src/memex", "dir_info": {}}', True),
+    ('{"url": "https://github.com/initxy/memex", "vcs_info": {"vcs": "git"}}', True),
     ("{broken", True),  # unreadable: changed nothing rather than guessed
 ])
 def test_only_a_directory_or_a_repository_counts_as_source(

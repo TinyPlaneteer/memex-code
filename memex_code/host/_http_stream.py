@@ -1,4 +1,4 @@
-"""The streaming handlers of ``noeta serve``: ``/tasks/{id}/watch`` as
+"""The streaming handlers of ``memex serve``: ``/tasks/{id}/watch`` as
 server-sent events, and Claude Code's headless protocol at ``/stream-json``
 over a POST body or a WebSocket."""
 

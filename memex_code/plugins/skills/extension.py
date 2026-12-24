@@ -277,9 +277,9 @@ INVOKED_ORDER = 20
 
 #: The directories a workspace contributes, relative to its root (and to
 #: each directory above it up to the repository's root).
-WORKSPACE_SKILLS_DIR = ".noeta/skills"
+WORKSPACE_SKILLS_DIR = ".memex/skills"
 WORKSPACE_AGENTS_SKILLS_DIR = ".agents/skills"
-WORKSPACE_COMMANDS_DIR = ".noeta/commands"
+WORKSPACE_COMMANDS_DIR = ".memex/commands"
 #: The keep-order tier of a skill directory found below the working
 #: directory. Such a skill never shadows another of the same name (Claude
 #: Code lists the others first and keeps the first of a name).
@@ -365,14 +365,14 @@ def _typed_command(text: str) -> tuple[str, str] | None:
 
 def _scopes(cwd: str, nested: Sequence[str]) -> dict[str, str]:
     """Each skill directory found below ``cwd`` -> the directory it serves
-    (the one holding its ``.noeta/skills`` or ``.agents/skills``), relative
+    (the one holding its ``.memex/skills`` or ``.agents/skills``), relative
     to ``cwd``."""
     return {root: os.path.relpath(os.path.dirname(os.path.dirname(root)), cwd)
             for root in nested}
 
 
-def _noeta_first(nested: Sequence[str]) -> list[str]:
-    """``nested`` with each directory's ``.noeta/skills`` ahead of its
+def _memex_first(nested: Sequence[str]) -> list[str]:
+    """``nested`` with each directory's ``.memex/skills`` ahead of its
     ``.agents/skills``: the first wins a name the two share."""
     out = list(nested)
     for d in nested:
@@ -409,21 +409,21 @@ class Skills(Extension):
       skill directories, in the lowest tier; their skills are named
       ``<plugin>:<skill directory>``, as Claude Code names them.
     * ``global_agents_dir`` / ``global_dir`` — the user's ``~/.agents/skills`` /
-      ``~/.noeta/skills`` tiers (``None`` = none, the 0.6 default).
+      ``~/.memex/skills`` tiers (``None`` = none, the 0.6 default).
     * ``global_commands_dir`` — the user's commands directory
-      (``~/.noeta/commands``): each ``*.md`` is a skill (Claude Code's
+      (``~/.memex/commands``): each ``*.md`` is a skill (Claude Code's
       ``~/.claude/commands``).
     * ``managed_dir`` — the machine's managed directory: its
-      ``.noeta/skills`` and ``.noeta/commands`` go first (Claude Code's
+      ``.memex/skills`` and ``.memex/commands`` go first (Claude Code's
       managed skills).
-    * ``workspace`` — mount the workspace tiers ``.noeta/skills``,
-      ``.agents/skills`` and ``.noeta/commands`` of the working directory and
+    * ``workspace`` — mount the workspace tiers ``.memex/skills``,
+      ``.agents/skills`` and ``.memex/commands`` of the working directory and
       of each directory above it up to the repository's root (not the home
       directory), nearest first (repo-derived, so they pass ``trusted``).
       Claude Code's ``.claude/skills`` is never read.
     * ``additional_dirs`` — the task's other directories (``--add-dir``,
-      ``additionalDirectories``): their ``.noeta/skills``, ``.agents/skills``
-      and ``.noeta/commands`` come after the workspace's (trust-gated too).
+      ``additionalDirectories``): their ``.memex/skills``, ``.agents/skills``
+      and ``.memex/commands`` come after the workspace's (trust-gated too).
     * ``plugin_vars`` — plugin skill directory -> ``{variable: value}`` filled
       into its skills' bodies (``${CLAUDE_PLUGIN_ROOT}``, its options).
     * ``plugin_commands`` — a Claude Code plugin's commands (``name``,
@@ -445,7 +445,7 @@ class Skills(Extension):
       has a store-wide usage ranker a host can pass.
     * ``usage_from`` — a client whose tasks rank the listing by use
       (Claude Code's ranking across sessions; ``UsageRank``) when ``rank``
-      is not given. The ``noeta`` command passes its store's.
+      is not given. The ``memex`` command passes its store's.
     * ``preload`` — skills activated at task start (0.6 ``Options.skills``),
       ``disable-model-invocation`` ones included.
     * ``scripts`` — offer ``run_skill_script`` (0.6 ``allow_skill_scripts``).
@@ -574,7 +574,7 @@ class Skills(Extension):
                     workspace += [(os.path.join(d, WORKSPACE_SKILLS_DIR), 4),
                                   (os.path.join(d, WORKSPACE_AGENTS_SKILLS_DIR), 3)]
                     commands.append((os.path.join(d, WORKSPACE_COMMANDS_DIR), 4))
-                below = [(d, NESTED_TIER) for d in _noeta_first(nested)]
+                below = [(d, NESTED_TIER) for d in _memex_first(nested)]
             elif cwd not in _warned_untrusted:
                 gated = [os.path.join(cwd, WORKSPACE_AGENTS_SKILLS_DIR),
                          os.path.join(cwd, WORKSPACE_SKILLS_DIR)]
@@ -969,7 +969,7 @@ class Skills(Extension):
         """A typed ``/<name>`` of a ``context: fork`` skill: its agent starts
         at once, in the background, and the message gets no model call; the
         agent's report arrives later as any agent's does (Claude Code
-        forks it; noeta's agents always run in the background)."""
+        forks it; memex's agents always run in the background)."""
         call_id = f"skill-{seq}"
         data = activation_data(desc, "user", args, view.cwd)
         data["text"] = render_body(desc, args, view.cwd, _root(view), _effort(view))
@@ -1306,7 +1306,7 @@ class Skills(Extension):
 
     async def _discover(self, view: TaskView, path: str,
                         recorded: list[str] | None = None) -> None:
-        """Skill directories (``.noeta/skills``, ``.agents/skills``) of the
+        """Skill directories (``.memex/skills``, ``.agents/skills``) of the
         directories between the working directory and the file this call
         touched join the task, announced with their skills' names (Claude
         Code's nested skill discovery). A directory git ignores (a
@@ -1330,7 +1330,7 @@ class Skills(Extension):
         d = cwd
         for part in rel.split(os.sep):
             d = os.path.join(d, part)
-            # ``.noeta/skills`` first: it wins a name the two share.
+            # ``.memex/skills`` first: it wins a name the two share.
             for sub in (WORKSPACE_SKILLS_DIR, WORKSPACE_AGENTS_SKILLS_DIR):
                 root = os.path.join(d, sub)
                 if root in known:

@@ -8,7 +8,7 @@ resource, an unusable image) becomes a one-line description. A result with
 only ``structuredContent`` is that JSON as text.
 
 A result is held to Claude Code's budget (25,000 tokens, or
-``NOETA_MAX_MCP_OUTPUT_TOKENS``, its ``MAX_MCP_OUTPUT_TOKENS``), sized as
+``MEMEX_MAX_MCP_OUTPUT_TOKENS``, its ``MAX_MCP_OUTPUT_TOKENS``), sized as
 Claude Code sizes it: estimated first (text by
 ``memex_code.toolkit.tokens.estimate_tokens``, an image 1,600); under half the
 budget it fits and text alone past four times it does not; in between the
@@ -54,10 +54,10 @@ _INLINE_IMAGE_TYPES = frozenset({"image/png", "image/jpeg", "image/gif", "image/
 
 
 def max_output_tokens() -> int:
-    """``NOETA_MAX_MCP_OUTPUT_TOKENS`` when it is a positive number, else the
+    """``MEMEX_MAX_MCP_OUTPUT_TOKENS`` when it is a positive number, else the
     default."""
     try:
-        value = int(env_get("NOETA_MAX_MCP_OUTPUT_TOKENS", "") or "")
+        value = int(env_get("MEMEX_MAX_MCP_OUTPUT_TOKENS", "") or "")
     except ValueError:
         return DEFAULT_MAX_OUTPUT_TOKENS
     return value if value > 0 else DEFAULT_MAX_OUTPUT_TOKENS
@@ -128,7 +128,7 @@ def _saved_note(path: str, full: str, limit: int, *, as_json: bool) -> str:
            "Read it in parts with Read's offset and limit, or search it with grep (jq if "
            "it is JSON); lines too long to page by line can be cut by character position.")
     return (f"The result ({size}) is over the {limit}-token limit for an MCP result "
-            f"(NOETA_MAX_MCP_OUTPUT_TOKENS), so it was saved to {path} instead of shown. "
+            f"(MEMEX_MAX_MCP_OUTPUT_TOKENS), so it was saved to {path} instead of shown. "
             f"Format: {'JSON' if as_json else 'plain text'}.\n{how}\n"
             "To summarize or analyze it, read all of it first, in order, and say which part "
             "you read if you could not read it all.")
@@ -205,7 +205,7 @@ async def render_result(result: dict[str, Any], ctx: ToolContext) -> ToolOutput:
                     left = left - estimate_tokens(head) if head == b.text else 0
             cut.append(Text(text=(
                 f"[output truncated: over the {limit} token limit for an MCP result "
-                f"(NOETA_MAX_MCP_OUTPUT_TOKENS); the server returned {text_len} characters and "
+                f"(MEMEX_MAX_MCP_OUTPUT_TOKENS); the server returned {text_len} characters and "
                 f"only the first {shown} are shown above. Use the server's pagination or "
                 "filtering to get the rest; without them, tell the user the result is "
                 "incomplete]")))

@@ -1,5 +1,5 @@
 """Claude Code's headless protocol, as a client written for Claude Code's
-Agent SDK speaks it: ``noeta`` started with ``--input-format stream-json
+Agent SDK speaks it: ``memex`` started with ``--input-format stream-json
 --output-format stream-json --verbose`` (the command line the Python SDK
 runs), driven over stdin, and the conversation object both ``-p`` and the
 HTTP socket run on."""
@@ -71,7 +71,7 @@ def test_the_sdk_command_line_over_stdin(tmp_path: Path, monkeypatch: pytest.Mon
                                  reply("second answer")])
     agent = Agent(name="main", model=MODEL)
     monkeypatch.setattr(cli, "_app", lambda s, cwd=None, **kw: local(tmp_path, provider, agent))
-    monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MEMEX_HOME", str(tmp_path / "home"))
     read, write = os.pipe()
     lines = [
         {"type": "control_request", "request_id": "req_1",
@@ -121,7 +121,7 @@ def test_the_sdk_command_line_over_stdin(tmp_path: Path, monkeypatch: pytest.Mon
 def test_print_mode_text_and_json(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
                                   capsys: pytest.CaptureFixture[str]) -> None:
     agent = Agent(name="main", model=MODEL, extensions=[StructuredOutput()])
-    monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MEMEX_HOME", str(tmp_path / "home"))
     provider = ScriptedProvider([reply("plain answer"),
                                  reply("", ("StructuredOutput", {"n": 3})),
                                  reply("counted", ("StructuredOutput", {"n": 4}))])
@@ -318,7 +318,7 @@ async def test_a_lost_event_stream_reports_no_raw_error_text(
     import memex_code.host.stream_json as sj
 
     async def broken(*_a: Any, **_k: Any) -> AsyncIterator[Any]:
-        json.loads("{")  # a library's error, naming nothing of noeta's
+        json.loads("{")  # a library's error, naming nothing of memex's
         yield None
 
     monkeypatch.setattr(sj, "_follow_tree", broken)

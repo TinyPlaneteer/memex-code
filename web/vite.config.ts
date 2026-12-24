@@ -3,10 +3,10 @@ import react from "@vitejs/plugin-react";
 import { defaultClientConditions, defineConfig, type ProxyOptions } from "vite";
 import { sharedModules } from "./shared-modules";
 
-// `npm run dev` proxies the API to a running `noeta serve` (NOETA_SERVER,
+// `npm run dev` proxies the API to a running `memex serve` (MEMEX_SERVER,
 // default http://127.0.0.1:8642). The Origin header is dropped so the server
 // takes the proxied requests as its own page's.
-const server = process.env.NOETA_SERVER ?? "http://127.0.0.1:8642";
+const server = process.env.MEMEX_SERVER ?? "http://127.0.0.1:8642";
 const api = ["/tasks", "/summaries", "/files", "/commands", "/agents", "/models", "/plugins", "/market"];
 
 export default defineConfig({

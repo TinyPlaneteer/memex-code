@@ -1,4 +1,4 @@
-"""What a front end's MCP management (``noeta mcp``) asks of the plugin, on
+"""What a front end's MCP management (``memex mcp``) asks of the plugin, on
 servers given as ``(name, spec)`` in Claude Code's ``mcpServers`` format.
 Front ends reach it through the registry (``Mcp.admin``), never by import.
 """
@@ -32,7 +32,7 @@ def _server(name: str, spec: Mapping[str, Any]) -> McpServer:
 
 class McpAdmin:
     """Validation, health checks and sign-ins for configured servers.
-    ``home`` is noeta's home (where sign-ins are kept)."""
+    ``home`` is memex's home (where sign-ins are kept)."""
 
     @staticmethod
     def transport(name: str, spec: Mapping[str, Any]) -> str:

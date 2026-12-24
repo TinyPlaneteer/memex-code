@@ -4,7 +4,7 @@ script, and how many replies came since that prompt picks the step.
 
 * ``bash`` — a ``Bash`` call that writes a file (so it asks), then a summary.
 * ``write`` — a ``Write`` of the prompt's ``*.txt`` word (``notes.txt``) in
-  ``$NOETA_WEB_E2E_DIR``, then a summary.
+  ``$MEMEX_WEB_E2E_DIR``, then a summary.
 * ``todo`` — the task tools loaded, two ``TaskCreate`` calls and a ``TaskUpdate``, then a summary.
 * ``ask`` — an ``AskUserQuestion``, then the answer echoed.
 * ``agent`` — an ``Agent`` call to ``Explore``, whose task answers ``explored``.
@@ -28,7 +28,7 @@ import os
 from collections.abc import Sequence
 from typing import Any
 
-from noeta.core.types import (
+from memex.core.types import (
     Delta,
     Message,
     ModelRequest,
@@ -43,7 +43,7 @@ from noeta.core.types import (
 _ids = itertools.count(1)
 
 HELLO = ("**Hello!** I am the scripted model.\n\nHere is some code:\n\n"
-         "```python\nprint('hello from noeta')\n```\n")
+         "```python\nprint('hello from memex')\n```\n")
 SLOW = " ".join(f"word{i}" for i in range(400))
 
 
@@ -67,7 +67,7 @@ def _step(prompt: str, after: list[Message]) -> tuple[str, list[tuple[str, dict[
     """``(text, calls, thought)`` of the next reply."""
     replies = sum(1 for m in after if m.role == "assistant")
     low = prompt.lower()
-    work = os.environ.get("NOETA_WEB_E2E_DIR", os.getcwd())
+    work = os.environ.get("MEMEX_WEB_E2E_DIR", os.getcwd())
     if "<command-name>" in prompt:
         name = prompt.split("<command-name>")[1].split("</command-name>")[0]
         return f"Ran the command {name}.", [], ""
@@ -159,5 +159,5 @@ class WebE2EProvider:
 
 
 def provider(**_kw: Any) -> WebE2EProvider:
-    """The ``noeta.providers`` factory (base URL, key and headers ignored)."""
+    """The ``memex.providers`` factory (base URL, key and headers ignored)."""
     return WebE2EProvider()

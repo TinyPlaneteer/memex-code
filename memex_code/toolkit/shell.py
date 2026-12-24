@@ -429,7 +429,7 @@ def harden_git(argv: list[str]) -> list[str]:
 #: ``git-remote-<name>`` helper installed here is stopped only by
 #: :data:`GIT_READ_ENV` (git 2.45 and later, or a patched older one).
 _GIT_PROTOCOLS = ("ext", "ssh", "git", "file", "http", "https", "ftp", "ftps")
-#: Global flags for the git commands noeta runs itself to read a repository's
+#: Global flags for the git commands memex runs itself to read a repository's
 #: state: no fsmonitor hook, no hooks, no signature program, no index refresh
 #: written back, and no transport — a partial clone fetches a missing object
 #: when a read meets one, through the repository's own ``core.sshCommand``,

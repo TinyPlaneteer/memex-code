@@ -1,5 +1,5 @@
-"""The bearer token of ``noeta serve``: ``NOETA_SERVER_TOKEN``, else the one
-kept in ``~/.noeta/server-token`` (owner-only), which a server makes and
+"""The bearer token of ``memex serve``: ``MEMEX_SERVER_TOKEN``, else the one
+kept in ``~/.memex/server-token`` (owner-only), which a server makes and
 clients on the same machine read."""
 
 from __future__ import annotations
@@ -12,14 +12,14 @@ from dataclasses import dataclass
 from memex_code.cli import home_dir
 from memex_code.toolkit.env_compat import env_get
 
-#: How an older noeta's ``~/.noeta/server-token`` starts: it kept the token's
+#: How an older memex's ``~/.memex/server-token`` starts: it kept the token's
 #: digest only, which no client can send.
 _DIGEST_PREFIX = "sha256:"
 
 
 def _kept() -> str:
-    """The token ``~/.noeta/server-token`` holds, or ``""`` (no file, or an
-    older noeta's digest)."""
+    """The token ``~/.memex/server-token`` holds, or ``""`` (no file, or an
+    older memex's digest)."""
     try:
         text = (home_dir.HOME / "server-token").read_text("utf-8").strip()
     except OSError:
@@ -28,9 +28,9 @@ def _kept() -> str:
 
 
 def server_token() -> str | None:
-    """The bearer token a client sends to ``noeta serve``:
-    ``NOETA_SERVER_TOKEN``, else the one in ``~/.noeta/server-token``."""
-    return env_get("NOETA_SERVER_TOKEN") or _kept() or None
+    """The bearer token a client sends to ``memex serve``:
+    ``MEMEX_SERVER_TOKEN``, else the one in ``~/.memex/server-token``."""
+    return env_get("MEMEX_SERVER_TOKEN") or _kept() or None
 
 
 def server_problem(url: str, token: str | None) -> str | None:
@@ -60,20 +60,20 @@ def server_problem(url: str, token: str | None) -> str | None:
 
 @dataclass(frozen=True)
 class ServerToken:
-    """The bearer token ``noeta serve`` runs with."""
+    """The bearer token ``memex serve`` runs with."""
 
     token: str
-    #: Made just now (no file, or an older noeta's digest-only one).
+    #: Made just now (no file, or an older memex's digest-only one).
     made: bool = False
-    #: Taken from ``NOETA_SERVER_TOKEN`` (not written anywhere).
+    #: Taken from ``MEMEX_SERVER_TOKEN`` (not written anywhere).
     from_env: bool = False
 
 
 def serve_token() -> ServerToken:
-    """``NOETA_SERVER_TOKEN``, else the token kept in ``~/.noeta/server-token``.
-    A missing file, or one an older noeta left holding only a digest, gets a
+    """``MEMEX_SERVER_TOKEN``, else the token kept in ``~/.memex/server-token``.
+    A missing file, or one an older memex left holding only a digest, gets a
     new token, written owner-only."""
-    env_token = env_get("NOETA_SERVER_TOKEN")
+    env_token = env_get("MEMEX_SERVER_TOKEN")
     if env_token:
         return ServerToken(env_token, from_env=True)
     if kept := _kept():

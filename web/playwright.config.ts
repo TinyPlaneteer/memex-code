@@ -3,12 +3,12 @@ import { mkdtempSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-// A real `noeta serve` on the offline scripted provider (e2e/provider), in a
+// A real `memex serve` on the offline scripted provider (e2e/provider), in a
 // throwaway home and working directory, serving the built bundle (dist/).
-const PORT = Number(process.env.NOETA_E2E_PORT ?? 8765);
+const PORT = Number(process.env.MEMEX_E2E_PORT ?? 8765);
 export const TOKEN = "e2e-token";
-const scratch = process.env.NOETA_E2E_DIR ?? mkdtempSync(join(tmpdir(), "noeta-web-e2e-"));
-process.env.NOETA_E2E_DIR = scratch; // the workers re-read this config: the same directory
+const scratch = process.env.MEMEX_E2E_DIR ?? mkdtempSync(join(tmpdir(), "memex-web-e2e-"));
+process.env.MEMEX_E2E_DIR = scratch; // the workers re-read this config: the same directory
 const work = join(scratch, "work");
 const repo = resolve(import.meta.dirname, "..");
 // The server gets its own HOME, so the skills, agents and settings of whoever runs
@@ -35,7 +35,7 @@ export default defineConfig({
     command:
       `mkdir -p ${work} ${join(scratch, "home")} ${userHome} && cd ${work} && ` +
       `uv run --project ${repo} --all-extras --with-editable ${join(repo, "web/e2e/provider")} ` +
-      `noeta serve --port ${PORT} --web ${join(repo, "web/dist")}`,
+      `memex serve --port ${PORT} --web ${join(repo, "web/dist")}`,
     url: `http://127.0.0.1:${PORT}/`,
     timeout: 180_000,
     reuseExistingServer: false,
@@ -43,12 +43,12 @@ export default defineConfig({
     env: {
       ...uvDirs,
       HOME: userHome,
-      NOETA_HOME: join(scratch, "home"),
-      NOETA_STORE: `sqlite:///${join(scratch, "store.db")}`,
-      NOETA_MODEL: "claude-sonnet-4-5",
-      NOETA_PROVIDER: "web_e2e",
-      NOETA_SERVER_TOKEN: TOKEN,
-      NOETA_WEB_E2E_DIR: work,
+      MEMEX_HOME: join(scratch, "home"),
+      MEMEX_STORE: `sqlite:///${join(scratch, "store.db")}`,
+      MEMEX_MODEL: "claude-sonnet-4-5",
+      MEMEX_PROVIDER: "web_e2e",
+      MEMEX_SERVER_TOKEN: TOKEN,
+      MEMEX_WEB_E2E_DIR: work,
     },
   },
 });

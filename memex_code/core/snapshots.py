@@ -165,7 +165,7 @@ class _Payload(msgspec.Struct):
 
 
 #: The key of an object standing for a value JSON has no shape for.
-_TAG = "\x00noeta"
+_TAG = "\x00memex"
 _SCALARS = (str, int, float, bool, type(None))
 _COLLECTIONS: dict[str, Any] = {"tuple": tuple, "set": set, "frozenset": frozenset}
 

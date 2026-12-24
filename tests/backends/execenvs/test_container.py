@@ -1,7 +1,7 @@
 """``ContainerExecEnv`` against a real local Docker container.
 
 Skipped when ``docker`` is unavailable or no suitable image is present. The
-image comes from ``NOETA_TEST_CONTAINER_IMAGE``, else the first local one of
+image comes from ``MEMEX_TEST_CONTAINER_IMAGE``, else the first local one of
 ``python:3.12-slim``, ``debian:bookworm-slim``, ``postgres:16`` (any image
 with sh, GNU coreutils, util-linux ``setsid`` and bash works).
 """
@@ -51,7 +51,7 @@ def _image() -> str | None:
     if out.returncode != 0:
         return None
     local = set(out.stdout.split())
-    wanted = os.environ.get("NOETA_TEST_CONTAINER_IMAGE")
+    wanted = os.environ.get("MEMEX_TEST_CONTAINER_IMAGE")
     if wanted:
         return wanted
     return next((c for c in CANDIDATES if c in local), None)
@@ -64,7 +64,7 @@ pytestmark = pytest.mark.skipif(IMAGE is None, reason="docker or a suitable imag
 @pytest.fixture(scope="module")
 def container() -> Iterator[str]:
     assert IMAGE is not None
-    name = f"noeta-test-{uuid.uuid4().hex[:10]}"
+    name = f"memex-test-{uuid.uuid4().hex[:10]}"
     _docker("run", "-d", "--init", "--name", name, "-w", "/workspace", IMAGE,
             "sleep", "infinity")
     try:
@@ -107,9 +107,9 @@ async def test_run_basics(env: ContainerExecEnv) -> None:
 
 async def test_host_environment_never_reaches_the_container(
         env: ContainerExecEnv, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NOETA_HOST_SECRET", "leak")
+    monkeypatch.setenv("MEMEX_HOST_SECRET", "leak")
     r = await env.run(["env"])
-    assert b"NOETA_HOST_SECRET" not in r.stdout
+    assert b"MEMEX_HOST_SECRET" not in r.stdout
 
 
 async def test_output_cap_keeps_the_tail(env: ContainerExecEnv) -> None:
@@ -142,12 +142,12 @@ async def test_cancel_kills_the_command_inside(env: ContainerExecEnv) -> None:
         await task
     await asyncio.sleep(2.5)
     assert not await _exists(env, late)
-    left = await env.run(["sh", "-c", "ls /tmp | grep -c noeta-run || true"])
+    left = await env.run(["sh", "-c", "ls /tmp | grep -c memex-run || true"])
     assert left.stdout.strip() == b"0"
 
 
 async def test_an_unknown_container_is_an_error() -> None:
-    env = ContainerExecEnv("noeta-no-such-container")
+    env = ContainerExecEnv("memex-no-such-container")
     with pytest.raises(ContainerError, match="No such container"):
         await env.run(["true"])
     with pytest.raises(ContainerError):
@@ -192,7 +192,7 @@ async def test_write_keeps_mode_and_follows_symlinks(env: ContainerExecEnv) -> N
     assert st is not None and st.is_symlink
     new = await env.run(["stat", "-c", "%a", "script.sh"])
     assert new.stdout.strip() == b"755"
-    left = await env.run(["sh", "-c", "ls -a | grep -c noeta- || true"])
+    left = await env.run(["sh", "-c", "ls -a | grep -c memex- || true"])
     assert left.stdout.strip() == b"0"
 
 
@@ -299,4 +299,4 @@ async def test_start_stop_remove(tmp_path: Any) -> None:
         await remove_container(name)
     assert await container_state(name) == "absent"
     with pytest.raises(ContainerError):
-        await start_container("noeta-no-such-image:never")
+        await start_container("memex-no-such-image:never")

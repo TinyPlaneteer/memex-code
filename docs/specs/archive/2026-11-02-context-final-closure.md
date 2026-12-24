@@ -8,8 +8,8 @@ created: 2026-11-02
 ## Goal
 
 Every finding of the third independent context audit against Claude Code (CC) 2.1.312 (F1-F12
-and the two rule-row slips) is closed in one pass: matched to CC in noeta's own words, or kept
-as a deviation written as what CC does / what noeta does / why it is better, with a row in
+and the two rule-row slips) is closed in one pass: matched to CC in memex's own words, or kept
+as a deviation written as what CC does / what memex does / why it is better, with a row in
 `parity/deviations.md`. The rule rows the audit found wrong or missing are corrected.
 
 ## Non-goals
@@ -37,25 +37,25 @@ as a deviation written as what CC does / what noeta does / why it is better, wit
   `spawned` record, so it stays generic (no fork knowledge in core) and works on any worker.
 - **F2 withheld instruction files: match the bundle, not the audit's wording.** The bundle's
   model rendering of `withheld_memory` is empty (`withheld_memory:()=>[]`, strings offset
-  ~29738571): CC tells the person (log and a UI warning), never the model. noeta withholds the
+  ~29738571): CC tells the person (log and a UI warning), never the model. memex withholds the
   file and notifies the person once per file (`instructions` `_withhold`, asking the permissions
   plugin's `read_deny_rule` by duck type, as `working_directories` is asked). Only deny rules
-  count, as CC's `denied` reason; CC's `outside` / `unsettled` reasons have no noeta source.
+  count, as CC's `denied` reason; CC's `outside` / `unsettled` reasons have no memex source.
   A check that fails withholds (CC's `unjudged`).
 - **F3 `<tool_use_error>`: match CC's split.** CC wraps what refuses a call before the tool acts
   (unknown tool, not-loaded tool, schema misfit as `InputValidationError`, the tool's
   `validateInput`), and leaves failures while working and permission denials plain (bundle
-  tool-call runner, ~28.71 MB). noeta: the kernel checks every call's input against the
+  tool-call runner, ~28.71 MB). memex: the kernel checks every call's input against the
   schema before any gate (`core/tool_input.py`; MCP tools, host functions and the answer tool
   set `unchecked_input`, as CC passes MCP input on), wraps unknown and withheld tools, and the
   tools' own input checks return `toolkit.tools.input_error`. CC's coercions (numbers and
   booleans as strings, JSON text for arrays and objects) pass. **Deviation:** a `null` for an
-  optional argument passes as if left out (CC refuses it): noeta serves models that send one.
+  optional argument passes as if left out (CC refuses it): memex serves models that send one.
 - **F4 seeded unchanged read: match**, plain text (a tool result's `<system-reminder>` tags are
   neutralized on every wire, by design). The instructions plugin records `mtime` and `whole`
   per shown file; `Read` reads that state by name.
 - **F5 restore filter: match by exact path**: the files the instructions resident re-sends
-  (start and nested, as noeta re-sends nested files too), the memory index, the plan file.
+  (start and nested, as memex re-sends nested files too), the memory index, the plan file.
   The basename rule is gone; a nested instruction file never shown is restored like any file.
 - **F6:** `EnterPlanMode`'s description completed in our words (both examples per case, what
   happens in plan mode, plan-first / just-do-it examples, closing notes); rule file
@@ -64,14 +64,14 @@ as a deviation written as what CC does / what noeta does / why it is better, wit
 - **F7 MCP status: match.** The `mcp` plugin tells down and sign-in-pending servers in a
   `role: "system"` note right after the deferred-tool list (`STATUS_ORDER`), whenever the set
   recorded in the task's log differs from the one last told, and again after a compaction. The
-  wording follows CC's retry variant, as noeta retries down servers at every turn start and
+  wording follows CC's retry variant, as memex retries down servers at every turn start and
   after a fruitless `ToolSearch`.
 - **F8 settings file in `git status`: deviation.** CC adds the file to the user's global
-  excludes; noeta adds it to the repository's `.git/info/exclude` (no global change on a
+  excludes; memex adds it to the repository's `.git/info/exclude` (no global change on a
   server). The replay keeps its consent file out of `git status` the same way.
 - **F9 Haiku 4.5 thinking: match.** CC's main request builder sends
   `{type: "enabled", budget_tokens: max(1024, min(max_tokens - 1, ceiling - 1))}` to a model
-  without adaptive thinking whenever thinking is on (the CLI default); noeta does the same for
+  without adaptive thinking whenever thinking is on (the CLI default); memex does the same for
   a catalogued Claude model that is not `is_reasoning`, and clamps the budget on the
   non-streaming retry as CC does.
 - **F10:** the repeated-read note says the call was wasted (2.1.312's meaning, our words).
@@ -88,7 +88,7 @@ as a deviation written as what CC does / what noeta does / why it is better, wit
 ## Open questions (owner)
 
 1. F2: the audit read CC as telling the model about a withheld instruction file; the bundle's
-   model rendering of `withheld_memory` is empty, so noeta tells only the person (matched to
+   model rendering of `withheld_memory` is empty, so memex tells only the person (matched to
    the bundle). Confirm.
 2. F8: `.git/info/exclude` instead of the user's global excludes file (deviation row). Confirm.
 3. F3: a `null` for an optional argument passes the schema check (deviation row; CC refuses).
@@ -132,7 +132,7 @@ as a deviation written as what CC does / what noeta does / why it is better, wit
   and deviation rows written.
 - 2026-11-02: paired eval main vs ddb6b76f-era head running; parity found the restore count matched
   main only by accident (main restored the plan file, the replay's read of Claude Code's background
-  output file failed): the replay now maps that file to noeta's job output (0 mismatches).
+  output file failed): the replay now maps that file to memex's job output (0 mismatches).
 - 2026-11-02 review round: P1 the tool and the gates now get the coerced input (`check_input`;
   `"false"`, `"5"`, JSON text), derived from the logged call; P2-1 already-shown instruction files
   are checked against the deny rules on every re-read and after a compaction (withdrawn with a

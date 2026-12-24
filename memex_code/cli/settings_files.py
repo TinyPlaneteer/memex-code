@@ -1,12 +1,12 @@
-"""noeta's settings files, in Claude Code's format and precedence. Claude
+"""memex's settings files, in Claude Code's format and precedence. Claude
 Code's own (``~/.claude``, ``.claude/``) are never read.
 
 The files, lowest precedence first:
 
-1. ``~/.noeta/settings.json`` (the user's);
-2. ``<project>/.noeta/settings.json`` and
-3. ``<project>/.noeta/settings.local.json`` — only once the project is
-   trusted (``noeta trust``), as everything that changes what an agent may do;
+1. ``~/.memex/settings.json`` (the user's);
+2. ``<project>/.memex/settings.json`` and
+3. ``<project>/.memex/settings.local.json`` — only once the project is
+   trusted (``memex trust``), as everything that changes what an agent may do;
 4. the machine's managed ``managed-settings.json`` (:func:`managed_dir`).
 
 A headless run's ``--settings`` adds a layer just below the managed one, and
@@ -40,11 +40,11 @@ from typing import Any
 log = logging.getLogger("memex_code.cli")
 
 #: Where a machine's managed settings (``managed-settings.json``) and
-#: instructions (``NOETA.md``, ``.noeta/rules``) live: Claude Code's places
-#: under noeta's name.
-MANAGED_DIRS = {"darwin": "/Library/Application Support/Noeta",
-                "win32": r"C:\Program Files\Noeta"}
-DEFAULT_MANAGED_DIR = "/etc/noeta"
+#: instructions (``MEMEX.md``, ``.memex/rules``) live: Claude Code's places
+#: under memex's name.
+MANAGED_DIRS = {"darwin": "/Library/Application Support/Memex",
+                "win32": r"C:\Program Files\Memex"}
+DEFAULT_MANAGED_DIR = "/etc/memex"
 #: Permission rule lists and their keys in the permissions plugin's
 #: arguments.
 RULE_LISTS = ("allow", "deny", "ask")
@@ -105,7 +105,7 @@ SKILL_LISTING_KEYS = {"skillListingBudgetFraction": (0.0, 1.0, False),
 SETTING_SOURCES = ("user", "project", "local")
 
 
-def settings_layers(cwd: str | None, *, noeta_home: Path, trusted: bool,
+def settings_layers(cwd: str | None, *, memex_home: Path, trusted: bool,
                     managed: Path | None = None, sources: Collection[str] | None = None,
                     flag: Path | None = None) -> list[tuple[Path, str]]:
     """The settings files for a front end started in ``cwd``, lowest
@@ -113,13 +113,13 @@ def settings_layers(cwd: str | None, *, noeta_home: Path, trusted: bool,
     ``managed``); the project's only when ``trusted``. ``sources``
     (``--setting-sources``) keeps only those of the user / project / local
     files (``None``: all); ``flag`` (``--settings``, given by the person
-    running noeta, so a ``user`` layer) goes after them, below the managed
+    running memex, so a ``user`` layer) goes after them, below the managed
     file, which is always read."""
     layers: list[tuple[Path, str]] = []
     if sources is None or "user" in sources:
-        layers.append((noeta_home / "settings.json", "user"))
+        layers.append((memex_home / "settings.json", "user"))
     if cwd and trusted:
-        project = Path(cwd).expanduser() / ".noeta"
+        project = Path(cwd).expanduser() / ".memex"
         if sources is None or "project" in sources:
             layers.append((project / "settings.json", "project"))
         if sources is None or "local" in sources:
@@ -130,10 +130,10 @@ def settings_layers(cwd: str | None, *, noeta_home: Path, trusted: bool,
     return layers
 
 
-def settings_files(cwd: str | None, *, noeta_home: Path, trusted: bool,
+def settings_files(cwd: str | None, *, memex_home: Path, trusted: bool,
                    managed: Path | None = None) -> list[Path]:
     """The paths of :func:`settings_layers` (every source, no flag layer)."""
-    return [path for path, _ in settings_layers(cwd, noeta_home=noeta_home, trusted=trusted,
+    return [path for path, _ in settings_layers(cwd, memex_home=memex_home, trusted=trusted,
                                                 managed=managed)]
 
 
@@ -213,7 +213,7 @@ def merge_sandbox(layers: list[tuple[dict[str, Any], str]]) -> dict[str, Any]:
             value = _get(data, key)
             if project and key in SANDBOX_NOT_FROM_PROJECT:
                 log.warning("settings: a project's sandbox.%s would loosen the sandbox; "
-                            "ignored (set it in ~/.noeta/settings.json)", ".".join(key))
+                            "ignored (set it in ~/.memex/settings.json)", ".".join(key))
                 continue
             if key in SANDBOX_LISTS:
                 if isinstance(value, list):

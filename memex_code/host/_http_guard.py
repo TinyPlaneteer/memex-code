@@ -1,4 +1,4 @@
-"""What every ``noeta serve`` request passes before its handler runs: the
+"""What every ``memex serve`` request passes before its handler runs: the
 bearer token, the ``Host`` and origin checks, and the client that refuses a
 ``bypassPermissions`` mode or a ``cwd`` that is no directory, gives a task
 without a ``cwd`` a scratch directory, and takes over the front end's task a

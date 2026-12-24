@@ -1,6 +1,6 @@
-"""``metadata.user_id``: this machine's random id (``~/.noeta/device_id``),
+"""``metadata.user_id``: this machine's random id (``~/.memex/device_id``),
 or one per process when the host gave none. A plain opaque string, not Claude
-Code's JSON of device, account and session ids: noeta speaks the protocol, it
+Code's JSON of device, account and session ids: memex speaks the protocol, it
 does not present itself as Claude Code."""
 
 from __future__ import annotations

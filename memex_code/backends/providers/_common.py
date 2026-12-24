@@ -76,7 +76,7 @@ __all__ = [
 # Tool names on a wire with a shorter limit
 # ---------------------------------------------------------------------------
 
-#: OpenAI's function-name limit (``^[a-zA-Z0-9_-]{1,64}$``); noeta's tool
+#: OpenAI's function-name limit (``^[a-zA-Z0-9_-]{1,64}$``); memex's tool
 #: names follow the Messages API's 128 (an MCP tool's can pass 64).
 OPENAI_NAME_MAX = SHORT_NAME_MAX
 
@@ -123,7 +123,7 @@ def shorten_names_in_text(body: dict[str, Any], tools: Iterable[str],
 
 def restore_tool_names(response: ModelResponse, request: ModelRequest,
                        limit: int = OPENAI_NAME_MAX) -> ModelResponse:
-    """``response`` with each tool call named as noeta named the tool
+    """``response`` with each tool call named as memex named the tool
     (:func:`wire_tool_name` undone for the request's tools)."""
     back = {wire_tool_name(t.name, limit): t.name for t in request.tools
             if len(t.name) > limit}

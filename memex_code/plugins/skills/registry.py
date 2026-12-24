@@ -51,7 +51,7 @@ _log = logging.getLogger(__name__)
 
 #: A skill's own name (its directory's, or a command file's path): letters,
 #: digits, marks, ``_``, ``.`` and ``-`` (Claude Code's name characters; a
-#: ``:`` only in names noeta gives: a plugin's, a scoped or nested command's).
+#: ``:`` only in names memex gives: a plugin's, a scoped or nested command's).
 _NAME_PATTERN = re.compile(r"^[\w.\-\u0300-\u036f]+$")
 #: What a display name (a skill's frontmatter ``name``) may hold to be shown
 #: beside the skill's name in the listing (Claude Code's).
@@ -63,7 +63,7 @@ BODY_DESCRIPTION_MAX_CHARS = 100
 #: What a plugin skill's directory name keeps (Claude Code's).
 _PLUGIN_NAME_UNSAFE = re.compile(r"[^a-zA-Z0-9_-]")
 #: A name a ``SKILL.md`` could give itself before skills were named by
-#: their directories (noeta 0.6/1.0): see :func:`former_name`.
+#: their directories (memex 0.6/1.0): see :func:`former_name`.
 _FORMER_NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 #: ``SKILL.md`` files deeper than one level already warned about (they are
 #: no longer skills), the newest few.
@@ -213,7 +213,7 @@ class SkillRegistry:
 
 def former_name(desc: SkillDescription) -> str | None:
     """The name ``desc`` had before skills were named by their directories
-    (noeta 0.6/1.0 named a skill by its frontmatter ``name``, and a
+    (memex 0.6/1.0 named a skill by its frontmatter ``name``, and a
     directory-scoped one ``<scope>:<that name>``), when it differs from its
     name now; ``None`` for a plugin's skill or a command file (their names
     did not change). Old ``Skill(...)`` rules and preloads still find the
@@ -436,7 +436,7 @@ async def index_dir(env: ExecEnv, root: str, plugin: str | None = None, *,
 def _warn_deep(root: str, rels: Sequence[str]) -> None:
     """Warn once about each ``SKILL.md`` deeper than one level below a
     skills directory (not inside another skill): it is not a skill, as in
-    Claude Code (noeta 1.0 read any depth)."""
+    Claude Code (memex 1.0 read any depth)."""
     for rel in rels:
         path = posixpath.join(root, rel)
         if path in _warned_deep:
@@ -632,14 +632,14 @@ def argument_names(raw: str | None) -> tuple[str, ...]:
 
 
 
-#: Directory variables a skill's text may name: noeta's names, and Claude
+#: Directory variables a skill's text may name: memex's names, and Claude
 #: Code's for skills written for it.
-SKILL_DIR_VARIABLES = ("${NOETA_SKILL_DIR}", "${CLAUDE_SKILL_DIR}")
-PROJECT_DIR_VARIABLES = ("${NOETA_PROJECT_DIR}", "${CLAUDE_PROJECT_DIR}")
-#: The conversation's id (noeta: the task tree's root task id) and the
+SKILL_DIR_VARIABLES = ("${MEMEX_SKILL_DIR}", "${CLAUDE_SKILL_DIR}")
+PROJECT_DIR_VARIABLES = ("${MEMEX_PROJECT_DIR}", "${CLAUDE_PROJECT_DIR}")
+#: The conversation's id (memex: the task tree's root task id) and the
 #: effort the skill runs at (Claude Code's).
 ROOT_ID_VARIABLES = ("${CLAUDE_SESSION_ID}",)
-EFFORT_VARIABLES = ("${NOETA_EFFORT}", "${CLAUDE_EFFORT}")
+EFFORT_VARIABLES = ("${MEMEX_EFFORT}", "${CLAUDE_EFFORT}")
 
 
 def substitute_variables(text: str, skill_dir: str | None, project_dir: str | None,

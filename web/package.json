@@ -1,8 +1,8 @@
 {
-  "name": "noeta-web",
+  "name": "memex-web",
   "private": true,
   "version": "0.1.0",
-  "description": "The noeta web app: sessions, transcript, approvals and the composer over noeta serve's HTTP API.",
+  "description": "The memex web app: sessions, transcript, approvals and the composer over memex serve's HTTP API.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,8 +17,8 @@
     "ui"
   ],
   "dependencies": {
-    "@initxy/noeta-ui": "2.1.105",
-    "@initxy/noeta-web-sdk": "2.1.105",
+    "@initxy/memex-ui": "2.1.105",
+    "@initxy/memex-web-sdk": "2.1.105",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-markdown": "^10.1.0",

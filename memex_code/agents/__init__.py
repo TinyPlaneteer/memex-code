@@ -2,9 +2,9 @@
 coding agent with Claude Code's working style; it delegates to the
 general-purpose, Explore and Plan sub-agents.
 
-``default_agents(model)`` is what the ``noeta`` command registers, plus any
-agent files a host adds (``extra_files``, e.g. from ``~/.noeta/agents`` and
-``<cwd>/.noeta/agents``; a file named like a built-in replaces it). The
+``default_agents(model)`` is what the ``memex`` command registers, plus any
+agent files a host adds (``extra_files``, e.g. from ``~/.memex/agents`` and
+``<cwd>/.memex/agents``; a file named like a built-in replaces it). The
 permission mode is per task (``config["permission_mode"]``) and is inherited
 by sub-agents.
 """

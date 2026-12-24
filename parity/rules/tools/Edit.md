@@ -12,13 +12,13 @@ Claude Code version: 2.1.312 (baseline session `m1`).
 Replaces an exact string in an existing file. Always loaded; fourth in the baseline list (after
 `Bash`). Not in the sub-agent tool set of `Explore` (see `subagent.md`).
 
-noeta equivalent: `noeta/plugins/fs/edit.py`, description `noeta/plugins/fs/descriptions/edit.md`.
+memex equivalent: `memex/plugins/fs/edit.py`, description `memex/plugins/fs/descriptions/edit.md`.
 
 ## Parameters
 
 JSON Schema 2020-12, `additionalProperties: false`, a description on each property.
 
-| id | name | type | required | enum / default / limits | noeta today |
+| id | name | type | required | enum / default / limits | memex today |
 |---|---|---|---|---|---|
 | `tool.Edit.p.file_path` | `file_path` | string | yes | absolute path of the file to change | covered (stated; relative paths still accepted) |
 | `tool.Edit.p.old_string` | `old_string` | string | yes | text to replace | covered (an empty string creates the file: `tool.Edit.9`) |
@@ -27,10 +27,10 @@ JSON Schema 2020-12, `additionalProperties: false`, a description on each proper
 
 ## Rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.Edit.1` | Purpose line: exact string replacement in a file. | covered |
-| `tool.Edit.2` | The file must have been read in this conversation first, or the call fails. | covered (noeta additionally fails when the file changed since the read) |
+| `tool.Edit.2` | The file must have been read in this conversation first, or the call fails. | covered (memex additionally fails when the file changed since the read) |
 | `tool.Edit.3` | `old_string` must match exactly, indentation included, and must be unique; otherwise the edit fails. | covered |
 | `tool.Edit.4` | Strip `Read`'s line prefix (line number and tab) before matching. | covered |
 | `tool.Edit.5` | `replace_all: true` replaces every occurrence. | covered |
@@ -39,7 +39,7 @@ JSON Schema 2020-12, `additionalProperties: false`, a description on each proper
 
 ## Runtime behaviour (2.1.312 bundle)
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.Edit.8` | A file changed on disk since the read: when the write is allowed outright and `old_string` still picks one place (or `replace_all`), the edit applies and the result says the file holds unseen changes; otherwise re-read. | covered |
 | `tool.Edit.9` | An empty `old_string` creates the file (parents too) or fills an empty one; refused over content. No read needed. | covered |
@@ -50,7 +50,7 @@ JSON Schema 2020-12, `additionalProperties: false`, a description on each proper
 
 ## Result shape
 
-| id | case | shape | noeta today |
+| id | case | shape | memex today |
 |---|---|---|---|
 | `tool.Edit.r.1` | success | one line: the file (absolute path) was updated successfully, followed by a parenthesised note that the file state is current in context and need not be read back. No snippet, no diff. | covered |
 | `tool.Edit.r.2` | success on the project `CLAUDE.md` | the same line **without** the "file state is current" note (`m1/0066`). The bundle's rule: the note follows only when the model had the whole file in view, unchanged, before the edit (the `m1` file had changed since it was loaded; the r2 recording's `m1/0071` CLAUDE.md edit after a whole read has the note), and stays off for later edits. | covered |

@@ -82,11 +82,11 @@ class Runtime:
     #: them instead (built-in hosts always set one).
     spill_root: str | None = None
     #: Host directories of prompt override files (``memex_code.core.prompts``),
-    #: e.g. ``~/.noeta/prompts``; the task's ``<cwd>/.noeta/prompts`` is
+    #: e.g. ``~/.memex/prompts``; the task's ``<cwd>/.memex/prompts`` is
     #: read too when :attr:`workspace_trusted` allows it.
     prompt_dirs: Sequence[str] = ()
     #: ``workspace_trusted(cwd)``: may a task's workspace change what the
-    #: model is told (its ``.noeta/prompts``)? ``None`` trusts every workspace.
+    #: model is told (its ``.memex/prompts``)? ``None`` trusts every workspace.
     workspace_trusted: Callable[[str], bool] | None = None
     on_delta: OnDelta | None = None
     #: ``output_ceiling(model)``: the ``max_tokens`` a request sends when its

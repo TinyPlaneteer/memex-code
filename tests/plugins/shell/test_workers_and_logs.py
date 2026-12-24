@@ -212,7 +212,7 @@ async def test_logs_go_to_a_private_per_user_directory(
     job = await _spawn(Registry(), tmp_path)
     assert isinstance(job, Job)
     await asyncio.wait_for(job.done.wait(), 10)
-    logs = runtime / f"noeta-background-{os.getuid()}"
+    logs = runtime / f"memex-background-{os.getuid()}"
     # One directory per worker process inside it.
     assert Path(job.out_path).parent == logs / f"w{os.getpid()}"
     assert stat.S_IMODE(logs.stat().st_mode) == 0o700
@@ -239,7 +239,7 @@ async def test_a_new_worker_removes_the_logs_of_dead_workers(tmp_path: Path) -> 
     assert not (logs / f"w{dead.pid}").exists()
     # A worker that died lately keeps its logs: a lost job's notice names them.
     assert (logs / f"w{lately.pid}" / "abc.output").exists()
-    # A live worker's logs, and what noeta did not make, stay.
+    # A live worker's logs, and what memex did not make, stay.
     assert (logs / f"w{os.getppid()}" / "abc.output").exists() and (logs / "unrelated").exists()
     assert Path(job.out_path).parent == logs / f"w{os.getpid()}"
 
@@ -251,7 +251,7 @@ async def test_a_planted_log_directory_is_refused(
     monkeypatch.setenv("TMPDIR", str(runtime))
     elsewhere = tmp_path / "attacker"
     elsewhere.mkdir()
-    (runtime / f"noeta-background-{os.getuid()}").symlink_to(elsewhere)
+    (runtime / f"memex-background-{os.getuid()}").symlink_to(elsewhere)
     refused = await _spawn(Registry(), tmp_path)
     assert isinstance(refused, str) and "not a directory owned by the current user" in refused
     assert list(elsewhere.iterdir()) == []

@@ -1,4 +1,4 @@
-"""Regressions from the front-end review: ``noeta -p`` waits for its
+"""Regressions from the front-end review: ``memex -p`` waits for its
 sub-agents, ACP and the TUI follow only their own turn and show questions,
 a retry drops the failed attempt's output, front ends serve only their own
 tasks, and the server's event stream always ends."""
@@ -20,7 +20,7 @@ from acp import schema
 import memex_code.cli.main as cli
 from memex_code.backends.stores.sqlite import SqliteStore
 from memex_code.core.agent import Agent
-from memex_code.core.errors import NoetaError, Transient
+from memex_code.core.errors import MemexError, Transient
 from memex_code.core.events import (
     Recorded,
     TaskCreated,
@@ -64,7 +64,7 @@ def text_block(text: str) -> list[Any]:
     return [schema.TextContentBlock(type="text", text=text)]
 
 
-# ------------------------------------------------------------ #2 noeta -p
+# ------------------------------------------------------------ #2 memex -p
 
 
 def test_print_mode_waits_for_a_foreground_sub_agent(
@@ -132,7 +132,7 @@ async def test_a_front_end_serves_only_its_own_tasks(tmp_path: Path) -> None:
 
 
 async def test_a_store_wide_worker_never_runs_a_front_ends_task(tmp_path: Path) -> None:
-    """``noeta serve`` / ``noeta worker`` on the same store would run it with
+    """``memex serve`` / ``memex worker`` on the same store would run it with
     their own settings; the front end that opens it again runs it."""
     path = str(tmp_path / "shared.db")
     served = ScriptedProvider([reply("serve's answer")])
@@ -301,7 +301,7 @@ async def test_remote_watch_raises_an_ended_streams_error() -> None:
         return httpx.Response(200, content=b'event: end\ndata: {"error": "boom"}\n\n')
 
     client = RemoteClient("http://x", transport=httpx.MockTransport(handler))
-    with pytest.raises(NoetaError, match="boom"):
+    with pytest.raises(MemexError, match="boom"):
         async for _ in client.watch("t"):
             pass
     await client.close()

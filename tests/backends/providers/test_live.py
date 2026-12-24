@@ -1,8 +1,8 @@
 """Live smoke tests: each adapter against a real gateway (``-m live``).
 
-Same env contract as the 0.6 live suite: ``NOETA_LIVE_BASE_URL``,
-``NOETA_LIVE_API_KEY``, ``NOETA_LIVE_MODEL`` (optional
-``NOETA_LIVE_MAX_TOKENS``), read from the environment or a repo-root ``.env``
+Same env contract as the 0.6 live suite: ``MEMEX_LIVE_BASE_URL``,
+``MEMEX_LIVE_API_KEY``, ``MEMEX_LIVE_MODEL`` (optional
+``MEMEX_LIVE_MAX_TOKENS``), read from the environment or a repo-root ``.env``
 (git-ignored). One gateway, three endpoints: ``/v1/messages``,
 ``/v1/chat/completions``, ``/v1/responses``. Missing any of base/key/model
 skips. Assertions check structure only — a real model's wording is not
@@ -49,14 +49,14 @@ def _load_dotenv() -> None:
 
 
 _load_dotenv()
-BASE = (os.environ.get("NOETA_LIVE_BASE_URL") or "").rstrip("/")
-KEY = os.environ.get("NOETA_LIVE_API_KEY") or ""
-MODEL = os.environ.get("NOETA_LIVE_MODEL") or ""
-MAX_TOKENS = int(os.environ.get("NOETA_LIVE_MAX_TOKENS") or 1024)
+BASE = (os.environ.get("MEMEX_LIVE_BASE_URL") or "").rstrip("/")
+KEY = os.environ.get("MEMEX_LIVE_API_KEY") or ""
+MODEL = os.environ.get("MEMEX_LIVE_MODEL") or ""
+MAX_TOKENS = int(os.environ.get("MEMEX_LIVE_MAX_TOKENS") or 1024)
 
 requires_live = pytest.mark.skipif(
     not (BASE and KEY and MODEL),
-    reason="live tests need NOETA_LIVE_BASE_URL / NOETA_LIVE_API_KEY / NOETA_LIVE_MODEL",
+    reason="live tests need MEMEX_LIVE_BASE_URL / MEMEX_LIVE_API_KEY / MEMEX_LIVE_MODEL",
 )
 
 

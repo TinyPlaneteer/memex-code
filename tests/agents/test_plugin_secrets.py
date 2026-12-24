@@ -58,9 +58,9 @@ def test_keyring_references(monkeypatch: pytest.MonkeyPatch) -> None:
     fake.get_password = (  # type: ignore[attr-defined]
         lambda service, user: f"{service}:{user}" if user else None)
     monkeypatch.setitem(sys.modules, "keyring", fake)
-    assert resolve_secrets({"t": "{keyring:noeta/chat}"}) == {"t": "noeta:chat"}
+    assert resolve_secrets({"t": "{keyring:memex/chat}"}) == {"t": "memex:chat"}
     with pytest.raises(ValueError, match="no secret"):
-        resolve_secrets("{keyring:noeta}", "x")
+        resolve_secrets("{keyring:memex}", "x")
     monkeypatch.setitem(sys.modules, "keyring", None)
     with pytest.raises(ValueError, match="needs the keyring package"):
-        resolve_secrets("{keyring:noeta/chat}", "x")
+        resolve_secrets("{keyring:memex/chat}", "x")

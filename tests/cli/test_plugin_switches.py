@@ -1,6 +1,6 @@
-"""The machine's plugin switches (``~/.noeta/plugin-switches.json``) and the
-admin the ``noeta`` command hands its app: new tasks start with the
-switches, install and remove go through ``noeta plugin``'s code."""
+"""The machine's plugin switches (``~/.memex/plugin-switches.json``) and the
+admin the ``memex`` command hands its app: new tasks start with the
+switches, install and remove go through ``memex plugin``'s code."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def test_switches_are_kept_in_the_home_directory(home: Path) -> None:
     assert plugin_switches.default_off() == []
 
 
-def test_install_and_remove_go_through_noeta_plugin(home: Path, tmp_path: Path,
+def test_install_and_remove_go_through_memex_plugin(home: Path, tmp_path: Path,
                                                     monkeypatch: pytest.MonkeyPatch) -> None:
     source = tmp_path / "wave.py"
     source.write_text("from memex_code import Extension\nclass W(Extension):\n    name = 'wave'\n")
@@ -173,7 +173,7 @@ def test_serve_installs_over_http_only_on_loopback_or_when_allowed(
         seen.update(kw)
         raise _Stop
 
-    monkeypatch.setenv("NOETA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MEMEX_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(cli, "_app", lambda _s, **_kw: App())
     monkeypatch.setattr(http, "create_app", create_app)
     with pytest.raises(_Stop):

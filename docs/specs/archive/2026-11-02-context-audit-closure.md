@@ -12,7 +12,7 @@ Every model-visible difference from Claude Code (CC) 2.1.312 that an independent
 local main @95dce942 found without a written reason, every row of `parity/deviations.md`'s
 "Not yet matched" section, and every stale or wrong row of the rule catalogue
 (`parity/rules/`) is closed: matched to CC, or kept as a deviation written here as
-others (CC, pi, dsh) / noeta / why better, with numbers where they can be measured, and as a
+others (CC, pi, dsh) / memex / why better, with numbers where they can be measured, and as a
 row in `parity/deviations.md`. "Follow-up" alone is not a reason.
 
 ## Non-goals
@@ -28,7 +28,7 @@ row in `parity/deviations.md`. "Follow-up" alone is not a reason.
   pi: `badlogic/pi-mono`, dsh: `deepseek-ai/DeepSeek-Harness`, shallow clones read for the
   pi/dsh columns (same commits as `docs/specs/archive/2026-10-29-best-of-three.md`).
 - Owner's rule for context: CC's way by default; a different way only when better than CC, pi
-  and dsh, written as others / noeta / why, with evals or token counts where possible.
+  and dsh, written as others / memex / why, with evals or token counts where possible.
 - Starting point: local main @95dce942, `make check` green; `make parity` 0 mismatches,
   11 accepted deviations.
 
@@ -39,9 +39,9 @@ Ids are this spec's own.
 
 ### Environment and git snapshot
 - **E1** A working directory below a repository's top says "Is a git repository: false" and
-  sends no git snapshot (noeta looked for `<cwd>/.git` only). CC walks up for `.git`. Match.
+  sends no git snapshot (memex looked for `<cwd>/.git` only). CC walks up for `.git`. Match.
 - **E2** Git status cut at 2,048 bytes at a line boundary with an own "N of M paths" marker; CC
-  cuts at 2,000 characters with a fixed note. Match (CC's cut; the note in noeta's words).
+  cuts at 2,000 characters with a fixed note. Match (CC's cut; the note in memex's words).
 - **E3** Status "(not captured)" when the repository's own config defines a filter driver.
   Deviation (security); row added.
 - **E4** The environment's "Shell:" line named the person's login shell (`$SHELL`), while
@@ -64,7 +64,7 @@ Ids are this spec's own.
   mode hands it to the classifier. Check CC; match.
 - **S4** A typed `/<name>` of a `context: fork` skill loads inline; CC forks. Match.
 - **S5** Directory-scoped skill names (`apps/web:deploy`). Check what CC 2.1.312 builds.
-- **S6** `run_skill_script` (noeta-only, opt-in, off by default). Owner question (already on
+- **S6** `run_skill_script` (memex-only, opt-in, off by default). Owner question (already on
   the deletion list); row added meanwhile.
 - **A1** Agent list lacks CC's `claude`, `claude-code-guide`, `statusline-setup`. Deviation.
 - **M1** Sub-agents get no `MEMORY.md` index or memory section. Check CC; match.
@@ -93,7 +93,7 @@ Ids are this spec's own.
 - **C2** The "oldest part did not fit" note when the summarize call drops head rounds. Check
   CC; match or row.
 
-### Found while closing (rule catalogue `noeta today` column and the agents' reports)
+### Found while closing (rule catalogue `memex today` column and the agents' reports)
 - **S7** Fork skills in the background by default (CC `background ?? true`): already so.
 - **N1** A background notice taken mid-turn was a `<system-reminder>` in the tool-result turn; CC
   sends a `role: "system"` turn. Match.
@@ -117,7 +117,7 @@ Ids are this spec's own.
 
 ### Rule catalogue
 - **K1** Stale `tool.Skill.4/.5/.9`; wrong "covered" on `main.env.8`, `main.env.10`,
-  `tool.mcp.6`; no noeta status on the reminders, compaction and sub-agent rule files.
+  `tool.mcp.6`; no memex status on the reminders, compaction and sub-agent rule files.
 - **K2** pi / dsh notes on `parity/deviations.md` rows that lack them.
 
 ## Decisions
@@ -126,19 +126,19 @@ Matched items need no entry: CC's way, with a test each (Progress log names the 
 Kept differences, each also a `parity/deviations.md` row (the pi / dsh column there):
 
 - **E3 status with a repository filter driver.** CC: runs `git status` with the repository's
-  filters (off only in a linked worktree). pi, dsh: no git status for the model. noeta: `(not
+  filters (off only in a linked worktree). pi, dsh: no git status for the model. memex: `(not
   captured)` when the repository's own config defines a filter driver. Why: a `clean` program
   from the repository runs on `git status`, on a worker, before any permission check.
 - **E5 no shell rc snapshot.** CC: snapshots the person's rc (`<shell> -c -l`; aliases, functions,
   options, login PATH) and runs commands in their shell. pi: `/bin/bash -c`, no rc. dsh: `bash -c`,
-  no rc. noeta: `bash -c`, environment minus credentials. Why: per-machine state would make one
+  no rc. memex: `bash -c`, environment minus credentials. Why: per-machine state would make one
   task behave differently per worker; taking it runs arbitrary code. Measured (zsh with a plugin
   framework): snapshot 0.7-1.8 s, 643 KB, +40-60 ms per command; a terminal-started front end
   already has the rc's PATH (same 15 directories). Owner question 1.
-- **T5 CJK-aware estimate.** CC: four characters a token. noeta: a CJK character one token. Why:
+- **T5 CJK-aware estimate.** CC: four characters a token. memex: a CJK character one token. Why:
   CC's estimate puts 40,000 Chinese characters at 10,000 tokens, under half the 25,000 budget, so
   it is never counted and passes far over; arithmetic, no local tokenizer to measure.
-- **N6 MCP over-budget cut by tokens.** CC: four characters per budget token. noeta: the token
+- **N6 MCP over-budget cut by tokens.** CC: four characters per budget token. memex: the token
   measure that judged it over. Why: CC's cut passes CJK text up to four times over the budget;
   ASCII cuts at the same place (100,000 characters).
 - **Side requests on non-Anthropic models** keep reasoning off. CC calls only Anthropic models,
@@ -163,17 +163,17 @@ Kept differences, each also a `parity/deviations.md` row (the pi / dsh column th
   open tree. A `-p` run that exits leaves the record on purpose: until a front end reopens the
   task, any worker (a timer, a background job's end, HTTP) denies the matched calls, stricter than
   CC, whose session ends with its process. A missing MCP prompt tool refuses each call.
-- **StructuredOutput validation** by noeta's own checker (no `format`, no strict form); cap via
-  `max_retries`. Why: no new dependency; noeta reads no CC environment variables.
+- **StructuredOutput validation** by memex's own checker (no `format`, no strict form); cap via
+  `max_retries`. Why: no new dependency; memex reads no CC environment variables.
 - **Note after a command rewrote read files** compares with the last time the task knew for
   the file, not the command's start on CC's clock. Why: an exec env's clock may differ from the
   worker's.
 - **S3 inline commands that would ask** refuse the skill in every mode (main's behaviour). CC
-  2.1.312: auto mode hands them to the model (`promptShellHandOff`). Why: noeta re-attaches the
+  2.1.312: auto mode hands them to the model (`promptShellHandOff`). Why: memex re-attaches the
   rendered skill after a compaction, so a hand-off would ask the model to run a side-effecting
   command again (review P2-8).
 - **E4 Shell line** names the `bash` commands run in plus the login shell; CC names the person's
-  shell, where its commands run. Why: noeta always runs bash (review P2-15).
+  shell, where its commands run. Why: memex always runs bash (review P2-15).
 - **MCP prompt / @-resource text capped at 64 KiB** (main's cap); CC sends both uncut. Why: the
   text is a user message in a durable task, outside result limits and compaction (review P2-12).
 - **One-piece fallback timeout** returns to streaming; CC retries it. Why: no retry loop for cost
@@ -188,18 +188,18 @@ Kept differences, each also a `parity/deviations.md` row (the pi / dsh column th
   product features (agent view, its docs, its status line, its settings files). Owner question 2.
 - **S6 `run_skill_script`**: opt-in, off in every shipped host. Owner question 3.
 - **T4 notes / response / follow-up / timeout** in `AskUserQuestion`: front-end dialog features
-  noeta's front ends lack. Owner question 4.
+  memex's front ends lack. Owner question 4.
 - **N7 prompt images** named, not attached. Owner question 5.
 
 ## Open questions (owner)
 
 1. E5: keep no rc snapshot (recommended), add an opt-in command prefix like pi's, or snapshot?
-2. Ship noeta's own versions of CC's generic bundled skills (recommended: only
+2. Ship memex's own versions of CC's generic bundled skills (recommended: only
    `workflow-authoring`, replacing the reference inlined in `Workflow`'s description)?
 3. `run_skill_script`: delete, or keep opt-in?
 4. `AskUserQuestion` notes from front ends, and a typed way to skip one question in the TUI/ACP?
 5. MCP prompt images through every front end's command path, or keep the text line?
-6. CC lets `WebFetch` of its preapproved documentation hosts through without asking; noeta still
+6. CC lets `WebFetch` of its preapproved documentation hosts through without asking; memex still
    asks per domain. Follow CC?
 7. ACP sessions: set `interactive: false` with a prompt tool as CC's SDK-based adapter is?
 8. A missing `--permission-prompt-tool` MCP tool: exit at start as CC does?
@@ -231,7 +231,7 @@ Kept differences, each also a `parity/deviations.md` row (the pi / dsh column th
 1. Every item above is matched (with a test) or has a Decisions entry and a
    `parity/deviations.md` row; the "Not yet matched" section is gone.
 2. The rule catalogue's rows named in K1 are correct; reminders, compaction and sub-agent rows
-   carry noeta's status.
+   carry memex's status.
 3. `make check` green, `make parity` 0 mismatches, `make cluster` and `make e2e` green; the
    eval shows no regression outside the known-noisy scenarios.
 
@@ -246,7 +246,7 @@ Kept differences, each also a `parity/deviations.md` row (the pi / dsh column th
 - 2026-11-02 Created from the phase-1 audit; `make check` green on 95dce942.
 - 2026-11-02 Work split over branches `ctxc-env`, `ctxc-mcpweb`, `ctxc-headless`, `ctxc-askhooks`,
   `ctxc-skills`, `ctxc-fsmisc` (each `make check` green, `make parity` 0), merged with `--no-ff`.
-- 2026-11-02 The rule catalogue's new `noeta today` column on reminders / compaction / sub-agent /
+- 2026-11-02 The rule catalogue's new `memex today` column on reminders / compaction / sub-agent /
   side-request rows found 13 more contradicts/missing rows (N1-N8, P1-P4); branches
   `ctxc-round2`, `ctxc-compact` matched them; `ctxc-shellreads` matched Q1 found by P3.
 - 2026-11-02 Friction: merges conflicted on the request golden (re-recorded, hashes only),

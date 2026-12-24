@@ -44,8 +44,8 @@ describe("attentionChanges", () => {
 describe("the app inside the desktop app", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    delete window.noetaDesktop;
-    delete window.NOETA_CONFIG;
+    delete window.memexDesktop;
+    delete window.MEMEX_CONFIG;
     localStorage.clear();
   });
 
@@ -79,8 +79,8 @@ describe("the app inside the desktop app", () => {
         return () => undefined;
       },
     };
-    window.noetaDesktop = bridge;
-    window.NOETA_CONFIG = { server: "", token: "desk" };
+    window.memexDesktop = bridge;
+    window.MEMEX_CONFIG = { server: "", token: "desk" };
     render(<App />);
     const where = () => document.querySelector(".welcome-project-path")?.textContent;
     await waitFor(() => expect(where()).toBe("/home/me/code"));
@@ -115,7 +115,7 @@ describe("the app inside the desktop app", () => {
         return new Response("[]");
       }),
     );
-    window.NOETA_CONFIG = { server: "", token: "web" };
+    window.MEMEX_CONFIG = { server: "", token: "web" };
     render(<App />);
     const box = await screen.findByLabelText("Message");
     await userEvent.type(box, "/where{Enter}");
@@ -127,11 +127,11 @@ describe("the app inside the desktop app", () => {
 
   it("forgets the saved token on Disconnect (a browser only)", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("[]")));
-    localStorage.setItem("noeta.token", "saved");
+    localStorage.setItem("memex.token", "saved");
     render(<App />);
     await userEvent.click(await screen.findByRole("button", { name: "Disconnect" }));
     expect(await screen.findByRole("button", { name: "Connect" })).toBeInTheDocument();
-    expect(localStorage.getItem("noeta.token")).toBeNull();
+    expect(localStorage.getItem("memex.token")).toBeNull();
   });
 
   it("without a project, a new session gets its own scratch folder: no cwd is sent", async () => {
@@ -148,7 +148,7 @@ describe("the app inside the desktop app", () => {
         return new Response("[]");
       }),
     );
-    window.NOETA_CONFIG = { server: "", token: "web" };
+    window.MEMEX_CONFIG = { server: "", token: "web" };
     render(<App />);
     expect(await screen.findByText(/gets its own scratch folder/)).toBeInTheDocument();
     expect(document.querySelector(".welcome-project")).toBeNull();
@@ -161,7 +161,7 @@ describe("the app inside the desktop app", () => {
 describe("projects in a browser", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    delete window.NOETA_CONFIG;
+    delete window.MEMEX_CONFIG;
     localStorage.clear();
     history.replaceState(null, "", "/");
   });
@@ -199,7 +199,7 @@ describe("projects in a browser", () => {
         return new Response("[]");
       }),
     );
-    window.NOETA_CONFIG = { server: "", token: "web" };
+    window.MEMEX_CONFIG = { server: "", token: "web" };
     render(<App />);
     const nav = await screen.findByRole("navigation", { name: "Sessions" });
     expect(await screen.findByRole("button", { name: "app" })).toHaveAttribute("title", "/w/app");
@@ -220,7 +220,7 @@ describe("projects in a browser", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Add lib" }));
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     expect(calls).toContain("POST /projects");
-    expect(localStorage.getItem("noeta.project")).toBe("/w/lib");
+    expect(localStorage.getItem("memex.project")).toBe("/w/lib");
     await waitFor(() => expect(document.querySelector(".welcome-project-path")?.textContent).toBe("/w/lib"));
     expect(nav.querySelector('[data-project="/w/lib"]')).not.toBeNull();
 
@@ -243,8 +243,8 @@ describe("projects in a browser", () => {
         return new Response("[]");
       }),
     );
-    localStorage.setItem("noeta.project", "/w/lib");
-    window.NOETA_CONFIG = { server: "", token: "web" };
+    localStorage.setItem("memex.project", "/w/lib");
+    window.MEMEX_CONFIG = { server: "", token: "web" };
     const { unmount } = render(<App />);
     expect(await screen.findByRole("button", { name: "app" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "lib" })).toBeInTheDocument();
@@ -264,7 +264,7 @@ describe("projects in a browser", () => {
     const pad = (n: number) => String(n).padStart(2, "0");
     const now = new Date();
     const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-    const root = "/h/.noeta/scratch";
+    const root = "/h/.memex/scratch";
     const posts: { config: Record<string, unknown> }[] = [];
     vi.stubGlobal(
       "fetch",
@@ -294,8 +294,8 @@ describe("projects in a browser", () => {
         return new Response("[]");
       }),
     );
-    localStorage.setItem("noeta.project", "/w/app");
-    window.NOETA_CONFIG = { server: "", token: "web" };
+    localStorage.setItem("memex.project", "/w/app");
+    window.MEMEX_CONFIG = { server: "", token: "web" };
     render(<App />);
     const nav = await screen.findByRole("navigation", { name: "Sessions" });
     await screen.findByText("Old scratch");
@@ -327,6 +327,6 @@ describe("projects in a browser", () => {
     await waitFor(() => expect(document.querySelector(".cwd")?.getAttribute("title")).toBe(`${root}/${today}/s2bbbbbb`));
     await userEvent.click(screen.getByRole("button", { name: "+ New session" }));
     expect(await screen.findByText(/gets its own scratch folder/)).toBeInTheDocument();
-    expect(localStorage.getItem("noeta.project")).toBeNull();
+    expect(localStorage.getItem("memex.project")).toBeNull();
   });
 });

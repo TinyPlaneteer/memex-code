@@ -1,4 +1,4 @@
-"""Claude Code plugin directories in noeta's own plugin places: skills,
+"""Claude Code plugin directories in memex's own plugin places: skills,
 agents, commands, hooks and MCP servers load through the plugins that read
 those formats; nothing is read from Claude Code's own places."""
 
@@ -66,7 +66,7 @@ def ext(app: Any, agent: str, name: str) -> Any:
     return next(e for e in app.runtime.agents[agent].extensions if e.name == name)
 
 
-async def test_a_claude_code_plugin_loads_through_noetas_plugins(home: Path,
+async def test_a_claude_code_plugin_loads_through_memexs_plugins(home: Path,
                                                                  tmp_path: Path) -> None:
     root = make_plugin(home / "plugins" / "deploy").resolve()
     app = from_settings(load_settings(), cwd=str(tmp_path))
@@ -108,7 +108,7 @@ async def test_a_claude_code_plugin_loads_through_noetas_plugins(home: Path,
 
 async def test_a_bad_file_in_a_plugin_is_skipped_not_fatal(home: Path, tmp_path: Path) -> None:
     # Not UTF-8, a dangling link, a hooks.json or .mcp.json of the wrong
-    # shape: each is left out with a warning, the rest of noeta starts.
+    # shape: each is left out with a warning, the rest of memex starts.
     root = make_plugin(home / "plugins" / "deploy")
     (root / "agents" / "latin1.md").write_bytes(b"---\ndescription: caf\xe9\n---\nP\n")
     (home / "agents").mkdir()
@@ -131,7 +131,7 @@ async def test_a_bad_file_in_a_plugin_is_skipped_not_fatal(home: Path, tmp_path:
 async def test_a_project_plugin_loads_once_trusted_without_its_mcp_servers(
         home: Path, tmp_path: Path) -> None:
     project = tmp_path / "repo"
-    make_plugin(project / ".noeta" / "plugins" / "deploy", manifest=False)
+    make_plugin(project / ".memex" / "plugins" / "deploy", manifest=False)
     app = from_settings(load_settings(), cwd=str(project))
     assert "deploy:reviewer" not in app.runtime.agents
     await app.store.close()
@@ -143,7 +143,7 @@ async def test_a_project_plugin_loads_once_trusted_without_its_mcp_servers(
     await app.store.close()
 
 
-def test_noeta_plugins_lists_them(home: Path, tmp_path: Path,
+def test_memex_plugins_lists_them(home: Path, tmp_path: Path,
                                   capsys: pytest.CaptureFixture[str]) -> None:
     root = make_plugin(home / "plugins" / "deploy").resolve()
     main.main(["--cwd", str(tmp_path), "plugins"])

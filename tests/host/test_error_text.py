@@ -1,4 +1,4 @@
-"""A client gets the text of an error noeta raised for it, never that of
+"""A client gets the text of an error memex raised for it, never that of
 one a library or the system raised (it may name the server's paths)."""
 
 from __future__ import annotations

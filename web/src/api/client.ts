@@ -1,4 +1,4 @@
-// noeta serve's HTTP API (noeta/host/http.py), the same calls RemoteClient makes.
+// memex serve's HTTP API (memex/host/http.py), the same calls RemoteClient makes.
 import type {
   Command,
   Delta,
@@ -241,7 +241,7 @@ export class Api {
     return { entries: got.entries, notices: got.notices ?? [] };
   }
 
-  /** Install as `noeta plugin add` does: `source` is a git URL with
+  /** Install as `memex plugin add` does: `source` is a git URL with
    * `@<commit>` or a path, or with `marketplace` the plugin's name there. */
   installPlugin(source: string, marketplace?: string, commit?: string): Promise<PluginInfo> {
     return this.call("POST", "/plugins/install", { source, marketplace: marketplace ?? null, commit: commit ?? null });
@@ -314,12 +314,12 @@ export class Api {
 declare global {
   interface Window {
     /** Set by an embedding shell (the desktop app's preload) before the app loads. */
-    NOETA_CONFIG?: Partial<Connection>;
+    MEMEX_CONFIG?: Partial<Connection>;
   }
 }
 
-const SERVER_KEY = "noeta.server";
-const TOKEN_KEY = "noeta.token";
+const SERVER_KEY = "memex.server";
+const TOKEN_KEY = "memex.token";
 
 function stored(key: string): string | null {
   try {
@@ -332,7 +332,7 @@ function stored(key: string): string | null {
 /** The connection: the embedding shell's, else one the URL's fragment
  * (`#token=…&server=…`, taken off the address bar) or an earlier visit saved. */
 export function initialConnection(): Connection | null {
-  const given = window.NOETA_CONFIG;
+  const given = window.MEMEX_CONFIG;
   if (given?.token !== undefined) return { server: given.server ?? "", token: given.token };
   const hash = new URLSearchParams(window.location.hash.slice(1));
   if (hash.has("token")) {

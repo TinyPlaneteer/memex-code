@@ -7,8 +7,8 @@ owning code holds the default; an override replaces it, and
 ``<name>.append`` adds text after it.
 
 Overrides come from, lowest first: the host's prompt directories
-(``Runtime.prompt_dirs``, e.g. ``~/.noeta/prompts``), the task's workspace
-(``<cwd>/.noeta/prompts``, when ``Runtime.workspace_trusted`` allows it),
+(``Runtime.prompt_dirs``, e.g. ``~/.memex/prompts``), the task's workspace
+(``<cwd>/.memex/prompts``, when ``Runtime.workspace_trusted`` allows it),
 and the task config's ``prompts`` mapping. A
 file ``tool/Read.md`` overrides ``tool/Read``; ``tool/Read.append.md``
 appends to it.
@@ -32,7 +32,7 @@ __all__ = ["APPEND", "WORKSPACE_PROMPTS_DIR", "load_overrides", "resolve"]
 #: The suffix of a name whose text is appended to the named text.
 APPEND = ".append"
 #: Where a workspace keeps its overrides, relative to the task's cwd.
-WORKSPACE_PROMPTS_DIR = ".noeta/prompts"
+WORKSPACE_PROMPTS_DIR = ".memex/prompts"
 #: Bound on one override file and on how many are read.
 _MAX_FILE_BYTES = 256 * 1024
 _MAX_FILES = 256

@@ -26,7 +26,7 @@ from memex_code_tui import textual_input_compat as compat
 
 def test_history_key_by_mouse_mode(monkeypatch) -> None:
     monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
-    monkeypatch.delenv("NOETA_MOUSE_REPORT", raising=False)
+    monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
     assert compat.is_history_key("up") is True
     assert compat.is_history_key("ctrl+p") is False
     monkeypatch.setenv("MEMEX_MOUSE_REPORT", "off")
@@ -48,7 +48,7 @@ def test_can_step_history_blocks_draft() -> None:
 
 def test_mouse_off_patch_only_in_off_mode(monkeypatch) -> None:
     monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
-    monkeypatch.delenv("NOETA_MOUSE_REPORT", raising=False)
+    monkeypatch.delenv("MEMEX_MOUSE_REPORT", raising=False)
     import textual.drivers.linux_driver as ld
     monkeypatch.delattr(ld, "_memexcode_mouse_off", raising=False)
     compat._install_mouse_off()

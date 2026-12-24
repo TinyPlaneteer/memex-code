@@ -17,7 +17,7 @@
 
 一个存储加一个服务端只服务一方。拿到服务端令牌的人能操作所有任务，工具以工人进程的系统用户身份运行。
 没有租户、没有用户、没有按人配额
-（[ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-noeta.md)）。
+（[ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-memex.md)）。
 要把几方隔开，就给每一方单独的服务端和存储 schema，或者在宿主代码里自己做隔离（见[作为服务端运行](../guides/server.md)）。
 
 ## 多台机器

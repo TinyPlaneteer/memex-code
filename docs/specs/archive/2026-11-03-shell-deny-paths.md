@@ -21,15 +21,15 @@ changed the file `Edit(./config/prod.toml)` denies.
   returns deny from the tool's own check, which comes before the mode step, so bypass and
   `acceptEdits` do not get past it. A leading `cd <dir> &&` inside the working directories sets
   the directory relative paths resolve in; after any other `cd` only absolute paths are checked.
-  noeta does the same in `RuleCheck.decide`, right after the deny rules (`_shell_path_denied`,
+  memex does the same in `RuleCheck.decide`, right after the deny rules (`_shell_path_denied`,
   paths from `shell_paths.command_paths` via `scope.deny_targets`).
 - Paths are read off the words as Claude Code reads them (flags skipped up to the first operand,
   then every word counts), with a `sed` script of any shape. A word bash expands (`$VAR`,
   `$(...)`) is not judged; in `bypassPermissions` such a path is not checked at all, as in Claude
   Code, but the commands inside a substitution are.
-- noeta judges a relative path under every directory the command may be in (its existing `cd`
+- memex judges a relative path under every directory the command may be in (its existing `cd`
   tracking); stricter than Claude Code after a non-leading `cd`: a `deviations.md` row.
-- The refusal names the path and the rule in noeta's words (`wording.SHELL_WRITE_DENIED`,
+- The refusal names the path and the rule in memex's words (`wording.SHELL_WRITE_DENIED`,
   `SHELL_READ_DENIED`).
 - Reads, in the same step: Claude Code's path-checked readers (its list, `tool.Bash.25`), a `cp` /
   `mv` source, a `sed -i` file and a `<` input are matched against `Read` deny rules. Each
@@ -59,7 +59,7 @@ changed the file `Edit(./config/prod.toml)` denies.
 
 ## Progress log
 
-- 2026-11-03: CC behaviour read from the bundle; noeta probe: all 9 write forms ran in bypass and
+- 2026-11-03: CC behaviour read from the bundle; memex probe: all 9 write forms ran in bypass and
   `acceptEdits` (redirections and `tee` asked in `acceptEdits`), none refused. Tests first, fix,
   parity row `tool.Bash.24`, deviation row, CHANGELOG.
 - 2026-11-03: coordinator: close the read side on the same branch. Read the readers' table and

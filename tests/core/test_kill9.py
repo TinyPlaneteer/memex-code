@@ -22,13 +22,13 @@ from memex_code.core.events import ToolFinished, ToolStarted
 from memex_code.core.runner import INTERRUPTED_CALL_ERROR
 
 WORKER = str(Path(__file__).parent / "procs" / "worker.py")
-TASKS = int(os.environ.get("NOETA_KILL9_TASKS", "60"))
-ROUNDS_SEED = int(os.environ.get("NOETA_KILL9_SEED", "0")) or None
+TASKS = int(os.environ.get("MEMEX_KILL9_TASKS", "60"))
+ROUNDS_SEED = int(os.environ.get("MEMEX_KILL9_SEED", "0")) or None
 
 
 def _spawn(args: list[str], stall: str) -> subprocess.Popen[bytes]:
     return subprocess.Popen([sys.executable, WORKER, *args],
-                            env={**os.environ, "NOETA_KILL9_STALL": stall},
+                            env={**os.environ, "MEMEX_KILL9_STALL": stall},
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 

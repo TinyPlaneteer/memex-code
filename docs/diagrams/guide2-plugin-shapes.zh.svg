@@ -2,11 +2,11 @@
 <defs><marker id="guide2-plugin-shapes-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ntd-arrowhead"/></marker></defs>
 <rect x="20" y="30" width="250" height="86" rx="10" class="ntd-chip ntd-chip-green"/>
 <text x="145.0" y="56" class="ntd-title" text-anchor="middle">插件文件</text>
-<text x="145.0" y="78" class="ntd-code" text-anchor="middle">~/.noeta/plugins/x.py</text>
+<text x="145.0" y="78" class="ntd-code" text-anchor="middle">~/.memex/plugins/x.py</text>
 <text x="145.0" y="98" class="ntd-sub" text-anchor="middle">靠 add_to 自己加入代理</text>
 <rect x="20" y="166" width="250" height="86" rx="10" class="ntd-chip ntd-chip-green"/>
 <text x="145.0" y="192" class="ntd-title" text-anchor="middle">Python 包</text>
-<text x="145.0" y="214" class="ntd-code" text-anchor="middle">entry point noeta.plugins</text>
+<text x="145.0" y="214" class="ntd-code" text-anchor="middle">entry point memex.plugins</text>
 <text x="145.0" y="234" class="ntd-sub" text-anchor="middle">被点名才加入</text>
 <rect x="20" y="302" width="250" height="86" rx="10" class="ntd-chip ntd-chip-green"/>
 <text x="145.0" y="328" class="ntd-title" text-anchor="middle">Claude Code 插件</text>
@@ -14,7 +14,7 @@
 <text x="145.0" y="370" class="ntd-sub" text-anchor="middle">技能 · 代理 · 命令 · hooks</text>
 <rect x="345" y="80" width="215" height="100" rx="10" class="ntd-box"/>
 <text x="452.5" y="106" class="ntd-title" text-anchor="middle">注册表</text>
-<text x="452.5" y="128" class="ntd-code" text-anchor="middle">noeta/core/registry.py</text>
+<text x="452.5" y="128" class="ntd-code" text-anchor="middle">memex/core/registry.py</text>
 <text x="452.5" y="148" class="ntd-sub" text-anchor="middle">所有插件按名字查找</text>
 <rect x="345" y="296" width="215" height="98" rx="10" class="ntd-box"/>
 <text x="452.5" y="322" class="ntd-title" text-anchor="middle">读这些格式的插件</text>

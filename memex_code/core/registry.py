@@ -3,13 +3,13 @@
 Everything that is not the kernel is found through Python entry points, the
 built-ins exactly like a third-party package's (see ``pyproject.toml``):
 
-* ``noeta.plugins`` — a name -> an ``Extension`` class (or factory);
-* ``noeta.providers`` — a provider family -> ``factory(**kw) -> Provider``;
-* ``noeta.execenvs`` — a name -> ``factory(cwd, **kw) -> ExecEnv``;
-* ``noeta.stores`` — a URL scheme -> ``factory(url) -> Store``;
-* ``noeta.channels`` — a name -> a ``Channel`` class (``noeta.core.channel``);
-* ``noeta.frontends`` — a name -> ``run(app, start)``, a front end the
-  ``noeta`` command opens (``noeta.host.app.FrontEndStart``; ``tui``: noeta-tui).
+* ``memex.plugins`` — a name -> an ``Extension`` class (or factory);
+* ``memex.providers`` — a provider family -> ``factory(**kw) -> Provider``;
+* ``memex.execenvs`` — a name -> ``factory(cwd, **kw) -> ExecEnv``;
+* ``memex.stores`` — a URL scheme -> ``factory(url) -> Store``;
+* ``memex.channels`` — a name -> a ``Channel`` class (``memex.core.channel``);
+* ``memex.frontends`` — a name -> ``run(app, start)``, a front end the
+  ``memex`` command opens (``memex.host.app.FrontEndStart``; ``tui``: memex-tui).
 
 The kernel imports no plugin or backend module statically; it loads one by
 name here when it needs a default (the local exec env).
@@ -80,14 +80,14 @@ STORES = "memex_code.stores"
 CHANNELS = "memex_code.channels"
 FRONTENDS = "memex_code.frontends"
 
-#: The legacy noeta entry-point groups: still read, after the new group.
+#: The legacy memex entry-point groups: still read, after the new group.
 _LEGACY_GROUPS = {
-    PLUGINS: "noeta.plugins",
-    PROVIDERS: "noeta.providers",
-    EXECENVS: "noeta.execenvs",
-    STORES: "noeta.stores",
-    CHANNELS: "noeta.channels",
-    FRONTENDS: "noeta.frontends",
+    PLUGINS: "memex.plugins",
+    PROVIDERS: "memex.providers",
+    EXECENVS: "memex.execenvs",
+    STORES: "memex.stores",
+    CHANNELS: "memex.channels",
+    FRONTENDS: "memex.frontends",
 }
 
 
@@ -114,7 +114,7 @@ _broken: dict[str, str] = {}
 #: Of those, the ones that import a module nobody installed: path -> module.
 _missing: dict[str, str] = {}
 _loaded_paths: set[str] = set()
-_FILES_PACKAGE = "noeta_plugin_files"
+_FILES_PACKAGE = "memex_plugin_files"
 #: Where a plugin class came from: class -> (source, version).
 _origins: weakref.WeakKeyDictionary[Any, tuple[str, str]] = weakref.WeakKeyDictionary()
 #: The hash of the arguments each plugin instance was made with.
@@ -124,7 +124,7 @@ _arguments: weakref.WeakKeyDictionary[Any, str] = weakref.WeakKeyDictionary()
 def _from_files(group: str) -> dict[str, tuple[str, Any]]:
     """What plugin files registered in ``group``: name -> (path, class)."""
     return {PLUGINS: _files, CHANNELS: _channel_files,
-            "noeta.plugins": _files, "noeta.channels": _channel_files}.get(group, {})
+            "memex.plugins": _files, "memex.channels": _channel_files}.get(group, {})
 
 
 def available(group: str) -> list[str]:
@@ -153,7 +153,7 @@ def broken_plugin_files() -> dict[str, str]:
 
 def missing_modules() -> dict[str, str]:
     """Broken plugin files that import a module not installed here: path ->
-    its top-level name. Not the plugin's own modules, nor noeta's."""
+    its top-level name. Not the plugin's own modules, nor memex's."""
     return dict(_missing)
 
 
@@ -253,7 +253,7 @@ def _import(path: Path) -> Any:
     # edited within the same second at the same size would otherwise load
     # its old code on a reload.
     saved = sys.pycache_prefix, sys.dont_write_bytecode
-    sys.pycache_prefix = str(path.parent / "__noeta_no_cache__")
+    sys.pycache_prefix = str(path.parent / "__memex_no_cache__")
     sys.dont_write_bytecode = True
     try:
         spec.loader.exec_module(module)
@@ -293,7 +293,7 @@ def load_plugin_files(directories: Iterable[str | Path],
             try:
                 version = _file_version(path)
                 module = _import(path)
-            except Exception as exc:  # noqa: BLE001 — a user's file must not stop noeta
+            except Exception as exc:  # noqa: BLE001 — a user's file must not stop memex
                 _broken[shown] = f"{type(exc).__name__}: {exc}"
                 top = (exc.name or "").split(".", 1)[0] if isinstance(
                     exc, ModuleNotFoundError) else ""

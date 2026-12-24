@@ -15,7 +15,7 @@ from memex_code_tui import render
 from memex_code_tui.widgets import UserMessage
 
 if TYPE_CHECKING:
-    from memex_code_tui.app import NoetaApp
+    from memex_code_tui.app import MemexApp
 
 #: Seconds a command may run.
 TIMEOUT = 120
@@ -42,7 +42,7 @@ def context_text(command: str, out: str, err: str) -> str:
             f"<bash-stderr>{err[:CONTEXT_CHARS]}</bash-stderr>")
 
 
-async def run(app: NoetaApp, command: str) -> None:
+async def run(app: MemexApp, command: str) -> None:
     if not command:
         return
     transcript = app.transcript()

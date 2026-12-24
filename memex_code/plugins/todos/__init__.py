@@ -12,7 +12,7 @@ plugin has, takes them from every model.
 The list is a fold of the task's log (:mod:`memex_code.plugins.todos.state`), so
 it is the same on any worker, survives a compaction, and a task that
 continues this conversation (a fork, a rewind) starts with it. Only a task
-without a parent gets the tools: noeta's sub-agents run in the background,
+without a parent gets the tools: memex's sub-agents run in the background,
 and Claude Code's background agents have no task tools.
 """
 

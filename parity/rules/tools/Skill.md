@@ -10,14 +10,14 @@ Claude Code 2.1.312 · baseline `m1` · rules in our words (see `../README.md`).
 ## Purpose
 
 Loads a skill (packaged instructions) into the turn, or runs a forked skill. Always loaded;
-position 9 of 13 in the baseline list; also present for sub-agents. noeta's counterpart is
-`skill` (`noeta/plugins/skills/extension.py`, `descriptions/skill.md`).
+position 9 of 13 in the baseline list; also present for sub-agents. memex's counterpart is
+`skill` (`memex/plugins/skills/extension.py`, `descriptions/skill.md`).
 
 ## Parameters
 
 `additionalProperties: false`; required: `skill`.
 
-| id | name | type | required | enum / default / limits | noeta today |
+| id | name | type | required | enum / default / limits | memex today |
 |---|---|---|---|---|---|
 | — | tool name | — | — | `Skill` | covered |
 | `tool.Skill.p.skill` | `skill` | string | yes | a name from the skill listing; never guessed | covered |
@@ -25,7 +25,7 @@ position 9 of 13 in the baseline list; also present for sub-agents. noeta's coun
 
 ## Rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.Skill.1` | A skill is a packaged instruction set the user or project set up for one kind of task (deploy steps, review checklist, repo workflow). | covered |
 | `tool.Skill.2` | Available skills are listed, one line each, in a message in the conversation (the `role: "system"` message), not in the tool definition. | covered |
@@ -39,13 +39,13 @@ position 9 of 13 in the baseline list; also present for sub-agents. noeta's coun
 | `tool.Skill.10` | Only listed names, or names the user typed explicitly, are valid. | covered |
 | `tool.Skill.11` | Built-in CLI commands (`/help`, `/clear`, …) are not skills. | covered |
 | `tool.Skill.12` | If a `<command-name>` block is already in the current turn, the skill is already loaded: follow it, do not call the tool again. | covered |
-| — | noeta-only: a listing line may be shortened; activating loads the whole skill. | n/a (true of the baseline too, just unstated) |
+| — | memex-only: a listing line may be shortened; activating loads the whole skill. | n/a (true of the baseline too, just unstated) |
 
 ## Result shape
 
-| id | shape (observed) | noeta today |
+| id | shape (observed) | memex today |
 |---|---|---|
-| `tool.Skill.r.1` | Not observed as a tool call; in m1 the skill was started by the user's `/release-notes v0.1`. | n/a (no model call recorded; see r.4 for noeta's result) |
+| `tool.Skill.r.1` | Not observed as a tool call; in m1 the skill was started by the user's `/release-notes v0.1`. | n/a (no model call recorded; see r.4 for memex's result) |
 | `tool.Skill.r.2` | A user-invoked skill appears in the user message as a `<command-message>`/`<command-name>`/`<command-args>` text block followed by a separate text block: `Base directory for this skill: <dir>`, a blank line, the SKILL.md body without frontmatter, then, when args were given and the body has no argument placeholder, a line `ARGUMENTS: <args>` (bundle; the recorded skill used `$ARGUMENTS`). That body block carried the message's cache breakpoint. See `reminders.md`. | covered (`rem.command.1`, `rem.command.2`: `toolkit/commands.py` `command_message`, `skills/registry.py` `render_command_body`; the replay compares the block shapes and cache marks) |
 | `tool.Skill.r.3` | (bundle, not recorded) The name is trimmed and a leading `/` dropped, also for `Skill(...)` rules. An unknown name is refused naming it, plus a suggestion within edit distance 2. A `disable-model-invocation` skill is refused with its own message: the user starts it with `/<name>`; do not carry out its steps another way. Calling a loaded skill again re-sends nothing when the text is unchanged (a short note to follow it again, with the arguments), and the whole text after a short note when the arguments or command output changed. | covered, in our wording |
 | `tool.Skill.r.4` | (bundle, not recorded) A model-called skill answers with a one-line result naming the skill as starting; its text then follows in the same user turn as its own block, shaped like a typed skill's body (`tool.Skill.r.2`): the base-directory line, a blank line, the body with arguments filled in. No skill name or description is repeated. | covered (the result line in our words) |

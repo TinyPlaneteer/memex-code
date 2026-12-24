@@ -12,7 +12,7 @@
 <text x="435" y="215.5" class="ntd-mini" text-anchor="middle">system/&lt;agent&gt;, then each plugin&#x27;s context() text in order (memory, todos)</text>
 <rect x="150" y="250" width="570" height="60" rx="10" class="ntd-chip ntd-chip-violet"/>
 <text x="435" y="269" class="ntd-chiptext" text-anchor="middle">Opening context (recorded at start)</text>
-<text x="435" y="287" class="ntd-mini" text-anchor="middle">project instructions (NOETA.md / AGENTS.md), memory index, git snapshot,</text>
+<text x="435" y="287" class="ntd-mini" text-anchor="middle">project instructions (MEMEX.md / AGENTS.md), memory index, git snapshot,</text>
 <text x="435" y="302" class="ntd-mini" text-anchor="middle">sent as &lt;system-reminder&gt;</text>
 <rect x="150" y="320" width="570" height="44" rx="10" class="ntd-chip ntd-chip-amber"/>
 <text x="435" y="338.5" class="ntd-chiptext" text-anchor="middle">The person&#x27;s message</text>

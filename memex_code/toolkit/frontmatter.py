@@ -1,5 +1,5 @@
 """Splitting a markdown file's leading frontmatter from its body, one way for
-every file noeta reads with one (agent files, skills, commands, rules,
+every file memex reads with one (agent files, skills, commands, rules,
 memories, Claude Code plugins).
 
 The file opens with a ``---`` line and the frontmatter runs to the next

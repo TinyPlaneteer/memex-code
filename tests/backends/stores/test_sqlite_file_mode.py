@@ -1,4 +1,4 @@
-"""The sqlite store holds every conversation: a database noeta creates is
+"""The sqlite store holds every conversation: a database memex creates is
 owner-only, with its ``-wal`` and ``-shm`` files; an existing one keeps its
 mode."""
 

@@ -44,7 +44,7 @@ def listing(root: str) -> list[str]:
 
 def _git_files(root: str) -> list[str] | None:
     """``None`` when ``root`` is not in a git work tree (or git is not
-    here). Run as noeta runs git itself: nothing the repository's own
+    here). Run as memex runs git itself: nothing the repository's own
     config names (an fsmonitor hook, a fetch) may start."""
     try:
         done = subprocess.run(["git", *GIT_READ_FLAGS, "ls-files", "--cached", "--others",

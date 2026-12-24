@@ -1,4 +1,4 @@
-"""The request/response handlers of ``noeta serve``: tasks, their pending
+"""The request/response handlers of ``memex serve``: tasks, their pending
 cards, messages, answers, signals, usage, context, rewind, commands, agents
 and models. Each runs behind :class:`~memex_code.host._http_guard.Guard`, which
 sets the request's scope."""

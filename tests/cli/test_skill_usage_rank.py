@@ -1,4 +1,4 @@
-"""The ``noeta`` command ranks the skill listing by use across the store's
+"""The ``memex`` command ranks the skill listing by use across the store's
 tasks by default, as Claude Code ranks it across its sessions."""
 
 from __future__ import annotations

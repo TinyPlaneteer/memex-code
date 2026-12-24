@@ -1,4 +1,4 @@
-import { Slot, SLOTS, SlotsContext } from "@initxy/noeta-web-sdk";
+import { Slot, SLOTS, SlotsContext } from "@initxy/memex-web-sdk";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Api, ApiError, bypassRefused, forgetConnection, initialConnection, saveConnection, type Connection } from "./api/client";
 import type { Command, Input, ModelInfo, Pending, Project, TaskSummary, TreeUsage } from "./api/types";
@@ -33,7 +33,7 @@ const PAGE_COMMANDS: Command[] = [
 function useTheme(): [string, () => void] {
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem("noeta.theme") ?? "";
+      return localStorage.getItem("memex.theme") ?? "";
     } catch {
       return "";
     }
@@ -47,7 +47,7 @@ function useTheme(): [string, () => void] {
     const next = dark ? "light" : "dark";
     setTheme(next);
     try {
-      localStorage.setItem("noeta.theme", next);
+      localStorage.setItem("memex.theme", next);
     } catch {
       // per-page only
     }
@@ -67,8 +67,8 @@ function Connect({ initial, error, onConnect }: { initial: Connection | null; er
           onConnect({ server: server.trim(), token: token.trim() });
         }}
       >
-        <h1>noeta</h1>
-        <p className="muted">Connect to a `noeta serve` server.</p>
+        <h1>memex</h1>
+        <p className="muted">Connect to a `memex serve` server.</p>
         {error && <div className="notice error">{error}</div>}
         <label>
           Server URL
@@ -86,7 +86,7 @@ function Connect({ initial, error, onConnect }: { initial: Connection | null; er
   );
 }
 
-const REPLACED_KEY = "noeta.replaced";
+const REPLACED_KEY = "memex.replaced";
 
 /** Sessions this browser rewound or continued into a new one: the sidebar
  * shows the new one only. */
@@ -164,7 +164,7 @@ export function App() {
           setConn(null);
         }}
         onDisconnect={
-          window.NOETA_CONFIG?.token !== undefined
+          window.MEMEX_CONFIG?.token !== undefined
             ? undefined
             : () => {
                 forgetConnection();

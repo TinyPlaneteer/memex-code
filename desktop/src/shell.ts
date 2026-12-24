@@ -4,13 +4,13 @@ import type { MenuItemConstructorOptions } from "electron";
 
 /** IPC channels between the preload and the main process. */
 export const CHANNELS = {
-  config: "noeta:config",
-  project: "noeta:project",
-  chooseProject: "noeta:choose-project",
-  setProject: "noeta:set-project",
-  notify: "noeta:notify",
+  config: "memex:config",
+  project: "memex:project",
+  chooseProject: "memex:choose-project",
+  setProject: "memex:set-project",
+  notify: "memex:notify",
   /** main -> page: a menu command or a notification clicked. */
-  command: "noeta:command",
+  command: "memex:command",
 } as const;
 
 /** What the menu (or a clicked notification) asks the page to do. */
@@ -51,7 +51,7 @@ export function menuTemplate(platform: string, dev: boolean, a: MenuActions): Me
     ...(mac
       ? [
           {
-            label: "noeta",
+            label: "memex",
             submenu: [
               { role: "about" },
               { type: "separator" },
@@ -70,7 +70,7 @@ export function menuTemplate(platform: string, dev: boolean, a: MenuActions): Me
     { role: "editMenu" },
     { label: "View", submenu: view },
     { role: "windowMenu" },
-    { role: "help", submenu: [{ label: "noeta Documentation", click: a.openDocs }] },
+    { role: "help", submenu: [{ label: "memex Documentation", click: a.openDocs }] },
   ];
 }
 
@@ -99,7 +99,7 @@ function escape(s: string): string {
 /** The page shown when the server cannot start or has stopped: what
  * happened, what to run, and that View > Reload starts it again. */
 export function errorPage(title: string, message: string, command?: string, output?: string): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><title>noeta</title>
+  return `<!doctype html><html><head><meta charset="utf-8"><title>memex</title>
 <style>
 :root{color-scheme:light dark;--bg:#faf9f5;--fg:#1f1e1d;--muted:#6b6a68;--box:#f0eee6}
 @media (prefers-color-scheme:dark){:root{--bg:#262624;--fg:#ecebe6;--muted:#a3a29c;--box:#1f1e1d}}

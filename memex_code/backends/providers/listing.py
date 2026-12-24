@@ -91,7 +91,7 @@ def parse_listing(payload: Any, family: str = "") -> list[ListedModel]:
 
 def listing_url(family: str, base_url: str | None) -> str | None:
     """Where ``family``'s listing is, given the provider's ``base_url``;
-    ``None`` for a family noeta knows no listing of."""
+    ``None`` for a family memex knows no listing of."""
     if family == "anthropic":
         return (base_url or "https://api.anthropic.com").rstrip("/") + "/v1/models"
     if family == "openai_compat" and base_url:

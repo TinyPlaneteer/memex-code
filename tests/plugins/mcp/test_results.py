@@ -59,7 +59,7 @@ async def test_a_text_over_25000_tokens_is_saved_and_only_pointed_to(
                               ctx(tmp_path))
     [note] = texts(out)
     assert note.startswith("The result (100,006 characters in 2 lines) is over the 25000-token "
-                           "limit for an MCP result (NOETA_MAX_MCP_OUTPUT_TOKENS), so it was "
+                           "limit for an MCP result (MEMEX_MAX_MCP_OUTPUT_TOKENS), so it was "
                            "saved to ")
     saved = note.split("saved to ", 1)[1].split(" instead of shown", 1)[0]
     assert Path(saved).read_text() == text
@@ -80,7 +80,7 @@ async def test_without_a_spill_directory_the_head_is_kept_and_marked_at_the_end(
     cut, note = texts(out)
     assert cut == "x" * 100_000
     assert note.startswith("[output truncated: over the 25000 token limit for an MCP result "
-                           "(NOETA_MAX_MCP_OUTPUT_TOKENS); the server returned 100005 characters "
+                           "(MEMEX_MAX_MCP_OUTPUT_TOKENS); the server returned 100005 characters "
                            "and only the first 100000 are shown above.")
 
 
@@ -130,7 +130,7 @@ async def test_between_half_and_four_times_the_budget_the_provider_counts(
 
 async def test_the_budget_follows_max_mcp_output_tokens(tmp_path: Path,
                                                         monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NOETA_MAX_MCP_OUTPUT_TOKENS", "2000")
+    monkeypatch.setenv("MEMEX_MAX_MCP_OUTPUT_TOKENS", "2000")
     real = base64.b64encode(png(2, 2)).decode()
     out = await render_result({"content": [
         {"type": "text", "text": "y" * 2000},
@@ -145,7 +145,7 @@ async def test_the_budget_follows_max_mcp_output_tokens(tmp_path: Path,
     assert left_out == "[1 image(s) left out: over the tool output limit]"
     assert ys.startswith("yyy")
     assert not (tmp_path / "spill").exists()
-    monkeypatch.setenv("NOETA_MAX_MCP_OUTPUT_TOKENS", "nonsense")
+    monkeypatch.setenv("MEMEX_MAX_MCP_OUTPUT_TOKENS", "nonsense")
     assert max_output_tokens() == 25_000
 
 

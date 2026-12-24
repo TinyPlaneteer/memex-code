@@ -175,7 +175,7 @@ async def test_concurrent_schema_setup_from_many_processes(pg: Any) -> None:
     assert [p.wait(60) for p in procs] == [0] * 6
 
 
-async def test_a_schema_from_a_newer_noeta_is_refused(pg: Any) -> None:
+async def test_a_schema_from_a_newer_memex_is_refused(pg: Any) -> None:
     import psycopg
 
     from memex_code.backends.stores._rows import SCHEMA_VERSION
@@ -184,7 +184,7 @@ async def test_a_schema_from_a_newer_noeta_is_refused(pg: Any) -> None:
     await store.create(new())
     await store.close()
     with psycopg.connect(pg.dsn, autocommit=True) as conn:
-        conn.execute(f'UPDATE "{pg.schema}".noeta_schema SET version = %s',
+        conn.execute(f'UPDATE "{pg.schema}".memex_schema SET version = %s',
                      (SCHEMA_VERSION + 1,))
     newer = pg.store()
     with pytest.raises(StoreUnavailable, match="version"):
@@ -210,13 +210,13 @@ async def test_a_version_1_schema_is_upgraded_in_place(pg: Any) -> None:
         conn.execute(f"CREATE TABLE {s}.holds (root_id TEXT PRIMARY KEY,"
                      " worker TEXT NOT NULL, until DOUBLE PRECISION NOT NULL)")
         conn.execute(f"INSERT INTO {s}.holds VALUES ('t1', 'w-old', 1e12)")
-        conn.execute(f"UPDATE {s}.noeta_schema SET version = 1")
+        conn.execute(f"UPDATE {s}.memex_schema SET version = 1")
     store = pg.store()
     assert await store.get("t1") is not None
     assert await store.claim("w", ["default"], 30) is not None
     await store.close()
     with psycopg.connect(pg.dsn, autocommit=True) as conn:
-        rows = conn.execute(f"SELECT version FROM {s}.noeta_schema").fetchall()
+        rows = conn.execute(f"SELECT version FROM {s}.memex_schema").fetchall()
         names = {r[0] for r in conn.execute(
             "SELECT tablename FROM pg_tables WHERE schemaname = %s"
             " UNION SELECT indexname FROM pg_indexes WHERE schemaname = %s",

@@ -1,8 +1,8 @@
 """HTTP to this machine goes direct. httpx sends a request through the
 proxy the environment names, else the one macOS's system settings name,
 whose exceptions (localhost among them) it does not read: a server on this
-machine (a noeta server, a local model, an MCP server) was then asked
-through the proxy, which answered 502. Every client noeta makes passes
+machine (a memex server, a local model, an MCP server) was then asked
+through the proxy, which answered 502. Every client memex makes passes
 ``mounts=DIRECT_LOOPBACK``."""
 
 from __future__ import annotations

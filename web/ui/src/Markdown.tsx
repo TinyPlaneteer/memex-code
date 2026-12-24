@@ -1,4 +1,4 @@
-import { codeblockSlot, Slot } from "@initxy/noeta-web-sdk";
+import { codeblockSlot, Slot } from "@initxy/memex-web-sdk";
 import type { Element, ElementContent } from "hast";
 import { memo } from "react";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";

@@ -34,7 +34,7 @@ def test_threshold_is_claude_codes() -> None:
 
 def test_window_cap_and_percent_override() -> None:
     # Claude Code with a 100,000-token window cap and a 30 % override
-    # (NOETA_AUTO_COMPACT_WINDOW, NOETA_AUTOCOMPACT_PCT_OVERRIDE here):
+    # (MEMEX_AUTO_COMPACT_WINDOW, MEMEX_AUTOCOMPACT_PCT_OVERRIDE here):
     # min(30 % of 80K, 80K - 13K).
     w = derive_window("claude-opus-5-5", auto_compact_window=100_000, auto_compact_percent=30)
     assert (w.context_window, w.effective, w.threshold) == (100_000, 80_000, 24_000)
@@ -278,7 +278,7 @@ def test_restore_candidates_follow_the_read_state_a_compaction_resets() -> None:
 def test_files_the_conversation_carries_anyway_are_not_restored() -> None:
     """Claude Code's exact-path filter: the instruction files the instructions
     resident gives again (start and nested), the memory index and the plan
-    file stay out; a nested ``NOETA.md`` that was never shown is restored like
+    file stay out; a nested ``MEMEX.md`` that was never shown is restored like
     any file."""
     from memex_code.plugins.compaction.extension import _carried_files
     from memex_code.plugins.compaction.restore import recent_files
@@ -286,16 +286,16 @@ def test_files_the_conversation_carries_anyway_are_not_restored() -> None:
     class Plan:
         plan = {"path": "/home/p/plans/plan.md"}
 
-    ext = {"instructions": {"files": [{"path": "/w/NOETA.md", "real": "/w/NOETA.md"}],
+    ext = {"instructions": {"files": [{"path": "/w/MEMEX.md", "real": "/w/MEMEX.md"}],
                             "nested": [{"path": "/w/sub/AGENTS.md", "real": "/w/sub/AGENTS.md"}],
                             "digests": {"/home/m/MEMORY.md": "d"}},
            "memory": {"dir": "/home/m"}, "plan_mode": Plan()}
     skip = _carried_files(ext, {})
-    history = [user("go"), *_read("a", "NOETA.md"), *_read("b", "/w/sub/AGENTS.md"),
+    history = [user("go"), *_read("a", "MEMEX.md"), *_read("b", "/w/sub/AGENTS.md"),
                *_read("c", "/home/m/MEMORY.md"), *_read("d", "/home/p/plans/plan.md"),
-               *_read("e", "/w/other/NOETA.md"), *_read("f", "/w/x.py"), user("next")]
+               *_read("e", "/w/other/MEMEX.md"), *_read("f", "/w/x.py"), user("next")]
     assert recent_files(history, len(history), cwd="/w", skip=skip) == [
-        "/w/x.py", "/w/other/NOETA.md"]
+        "/w/x.py", "/w/other/MEMEX.md"]
     # Not given again after a compaction (``rehang=False``), or a memory
     # index the instructions never showed: restored like any file.
     assert _carried_files(ext, {}, rehung=False) == {"/home/p/plans/plan.md"}

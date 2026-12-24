@@ -1,4 +1,4 @@
-"""``noeta serve``: the client API over HTTP, so a TUI, a web page or another
+"""``memex serve``: the client API over HTTP, so a TUI, a web page or another
 service can drive tasks on another machine. Events stream as server-sent
 events; when this process also runs workers, live model output streams too.
 
@@ -74,14 +74,14 @@ events; when this process also runs workers, live model output streams too.
     POST /stream-json                 the same, one-way: the request body's JSON lines in,
                                       the reply's JSON lines out; permission prompts refused
 
-With ``web_dir`` (``noeta serve --web DIR``, else the web app the package carries,
+With ``web_dir`` (``memex serve --web DIR``, else the web app the package carries,
 :func:`bundled_web_dir`) the other paths serve that directory's files, the built web
 app (``web/``), without a token: it holds none. They go with
 :data:`WEB_HEADERS`: a content security policy (the page's scripts, styles and requests
 are its own server's, plus its import map by hash; images also ``data:`` and ``blob:``)
 and no framing.
 
-A bearer token is required (``NOETA_SERVER_TOKEN``; ``?token=`` for a
+A bearer token is required (``MEMEX_SERVER_TOKEN``; ``?token=`` for a
 WebSocket from a browser) unless the host turns auth off. A request from a web page of
 another origin is refused, and so is one whose ``Host`` is not in
 ``allowed_hosts`` (DNS rebinding). No request starts or switches a task into
@@ -226,7 +226,7 @@ _UVICORN_LOGGERS = ("uvicorn.access", "uvicorn.error")
 
 #: The web app's import map (``web/index.html``, the modules plugins' web parts
 #: share with the page): the one inline script its policy allows, by hash.
-WEB_IMPORT_MAP_SHA256 = b"yCGiszaucArqp1RZR4O9jUFCytE3L7D2v9HkEF15/aA="
+WEB_IMPORT_MAP_SHA256 = b'Eili0FtTr6NrQ8W3KkbiSo2e+Aw/BtbC5g3ZtUfRs0Y='
 
 #: The headers every file of ``web_dir`` is served with.
 WEB_HEADERS = (
@@ -297,7 +297,7 @@ def create_app(client: Client, *, token: str | None = None, token_sha256: str | 
     (``/context``) and serves new stream-json conversations' trees.
 
     Every request needs the bearer token: ``token``, or the token whose
-    SHA-256 is ``token_sha256`` (what ``noeta serve`` keeps). Serving
+    SHA-256 is ``token_sha256`` (what ``memex serve`` keeps). Serving
     without a token takes ``auth=False`` (a loopback-only development
     server). Serve it after :func:`redact_token_logs`, or uvicorn logs the
     WebSocket's ``?token=``.
@@ -311,7 +311,7 @@ def create_app(client: Client, *, token: str | None = None, token_sha256: str | 
     unchecked); ``web_dir``:
     a directory of static files served at every other path (a web app);
     ``allow_plugin_install``: requests may install and remove plugins (the
-    ``noeta`` command allows it on a loopback bind); ``plugin_admin``: the
+    ``memex`` command allows it on a loopback bind); ``plugin_admin``: the
     machine's plugins as an API-only server (no ``app``) lists them;
     ``projects_file``: the JSON file the saved projects are kept in (only in
     memory without one); ``scratch``: where a task a request creates without

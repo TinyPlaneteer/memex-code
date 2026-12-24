@@ -24,7 +24,7 @@ from memex_code.plugins.checkpoints import Checkpoints
 from memex_code.plugins.fs import FileTools
 from memex_code.testing import ScriptedProvider, reply
 from memex_code.toolkit.signals import RESUMED_SIGNAL
-from memex_code_tui.app import NoetaApp
+from memex_code_tui.app import MemexApp
 from memex_code_tui.widgets import Choices, Picker, PromptInput, UserMessage
 
 from support import png as a_png
@@ -43,13 +43,13 @@ class Where(Extension):
         return f"you are in {ctx.cwd}"
 
 
-def make_app(tmp_path: Path, provider: ScriptedProvider) -> NoetaApp:
+def make_app(tmp_path: Path, provider: ScriptedProvider) -> MemexApp:
     work = tmp_path / "w"
     work.mkdir(exist_ok=True)
     agent = Agent(name="main", model=MODEL, extensions=[FileTools(), Checkpoints(), Where()])
     local = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                      env_for=lambda _s: LocalExecEnv(str(work)), own_tasks_only=True)
-    return NoetaApp(local, agent="main", model=MODEL, cwd=str(work))
+    return MemexApp(local, agent="main", model=MODEL, cwd=str(work))
 
 
 async def test_model_cost_context_and_a_local_command(tmp_path: Path) -> None:
@@ -157,7 +157,7 @@ async def test_rewind_on_a_server(tmp_path: Path) -> None:
     while not served.started:
         await asyncio.sleep(0.01)
     port = served.servers[0].sockets[0].getsockname()[1]
-    app = NoetaApp(RemoteApp(f"http://127.0.0.1:{port}", token="secret"), agent="main",
+    app = MemexApp(RemoteApp(f"http://127.0.0.1:{port}", token="secret"), agent="main",
                    model=MODEL, cwd=str(work), task_config={}, on_server=True)
     try:
         async with app.run_test(size=(110, 40)) as pilot:
@@ -249,7 +249,7 @@ async def test_reload_plugins_reports_what_changed(tmp_path: Path) -> None:
 
 async def test_a_task_a_headless_run_resumed_is_interactive_again_in_the_tui(
         tmp_path: Path) -> None:
-    """``noeta -p --resume`` marks the task not interactive for its run; the
+    """``memex -p --resume`` marks the task not interactive for its run; the
     terminal reopening it takes that back, so ``AskUserQuestion`` is offered
     again (Claude Code decides per process)."""
     from memex_code.host.stream_json import HeadlessOptions, StreamJson, drive
@@ -273,7 +273,7 @@ async def test_a_task_a_headless_run_resumed_is_interactive_again_in_the_tui(
 
         await drive(StreamJson(local, options, emit),
                     prompt=Message(role="user", content=[Text(text="go")], origin="human"))
-    app = NoetaApp(local_app(), agent="main", model=MODEL, cwd=str(tmp_path), resume=tid)
+    app = MemexApp(local_app(), agent="main", model=MODEL, cwd=str(tmp_path), resume=tid)
     async with app.run_test(size=(110, 40)) as pilot:
         await settle(pilot, lambda: app.task_id == tid)
         await type_line(pilot, "and now?")

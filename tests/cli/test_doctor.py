@@ -12,7 +12,7 @@
 # 1. test_doctor_report_has_key_lines() - 输出含关键行
 # 2. test_doctor_never_prints_secret_value() - 不输出环境变量值
 # 技术栈: Python 3.11+, pytest
-# 相关文件: noeta/cli/doctor_command.py
+# 相关文件: memex/cli/doctor_command.py
 # 变更日志:
 #   v1.0.1-20261221085108 (2026-12-21 08:51:08 UTC+8) 新建
 # ==============================================================================

@@ -302,7 +302,7 @@ Writing your own is in [Write a plugin](./plugins.md).
 ## Several parties
 
 A store and a server serve one party: whoever holds the token drives every task, and tools run
-as the worker's OS user ([ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-noeta.md)).
+as the worker's OS user ([ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-memex.md)).
 To serve parties that must not see each other, give each its own server and its own database
 (or its own machines). The `memex` command always uses the Postgres schema `memex`; host code
 can pass `PostgresStore(dsn, schema=…)`. Or build the separation in host code on the extension

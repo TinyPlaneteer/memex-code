@@ -16,7 +16,7 @@ from acp import schema
 
 from memex_code.backends.stores.sqlite import SqliteStore
 from memex_code.core.agent import Agent
-from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.acp import MemexAcpAgent
 from memex_code.host.local import LocalApp
 from memex_code.plugins.permissions import Permissions
 from memex_code.testing import ScriptedProvider, reply
@@ -46,11 +46,11 @@ def text(content: str) -> list[Any]:
 
 
 async def start(tmp_path: Path, provider: ScriptedProvider,
-                **kw: Any) -> tuple[LocalApp, NoetaAcpAgent, Editor, Any]:
+                **kw: Any) -> tuple[LocalApp, MemexAcpAgent, Editor, Any]:
     agent = Agent(name="main", model="m", extensions=[Permissions(mode="default")])
     app = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                    env_for=lambda _s: None)
-    acp_agent = NoetaAcpAgent(app, **kw)
+    acp_agent = MemexAcpAgent(app, **kw)
     editor = Editor()
     acp_agent.on_connect(editor)
     await acp_agent.initialize(protocol_version=1)
@@ -96,7 +96,7 @@ async def test_picking_a_model_and_a_mode_switches_the_task(tmp_path: Path) -> N
     await acp_agent.prompt(sid, text("again"))
     assert provider.requests[-1].model == "claude-sonnet-5-5"
 
-    again = NoetaAcpAgent(app)
+    again = MemexAcpAgent(app)
     again.on_connect(Editor())
     loaded = await again.load_session(cwd=str(tmp_path), session_id=sid)
     assert loaded is not None and loaded.modes is not None
@@ -108,7 +108,7 @@ async def test_picking_a_model_and_a_mode_switches_the_task(tmp_path: Path) -> N
 
 async def test_loading_a_session_a_headless_run_had_makes_it_interactive_again(
         tmp_path: Path) -> None:
-    """A task ``noeta -p --resume`` marked not interactive (no
+    """A task ``memex -p --resume`` marked not interactive (no
     ``AskUserQuestion``) offers it again once an editor loads it."""
     from memex_code.core.loop.state import CONFIG_SIGNAL
     from memex_code.plugins.ask_user import AskUser
@@ -117,12 +117,12 @@ async def test_loading_a_session_a_headless_run_had_makes_it_interactive_again(
     agent = Agent(name="main", model="m", extensions=[AskUser()])
     app = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                    env_for=lambda _s: None)
-    acp_agent = NoetaAcpAgent(app)
+    acp_agent = MemexAcpAgent(app)
     acp_agent.on_connect(Editor())
     await acp_agent.initialize(protocol_version=1)
     sid = (await acp_agent.new_session(cwd=str(tmp_path))).session_id
     await app.client.signal(sid, CONFIG_SIGNAL, {"interactive": False})
-    again = NoetaAcpAgent(app)
+    again = MemexAcpAgent(app)
     again.on_connect(Editor())
     await again.load_session(cwd=str(tmp_path), session_id=sid)
     await again.prompt(sid, text("hi"))

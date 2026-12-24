@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 96" width="300" height="96" role="img" aria-label="noeta">
-  <title>noeta</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 96" width="300" height="96" role="img" aria-label="memex">
+  <title>memex</title>
   <g transform="translate(8,9) scale(1.5)">
     <rect x="0" y="0"  width="40" height="7" rx="3.5" fill="#10b981"/>
     <rect x="0" y="12" width="33" height="7" rx="3.5" fill="#06b6d4"/>

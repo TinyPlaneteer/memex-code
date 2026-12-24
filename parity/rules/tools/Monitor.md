@@ -12,15 +12,15 @@ Claude Code 2.1.312 · re-recording r2, session `m5` · rules in our words (see 
 Starts a background watch whose stdout lines (or WebSocket text frames) reach the model as
 notifications while it keeps working. Deferred: named in the baseline's deferred list
 (`main.env.7`) and loaded through `ToolSearch` (`select:Monitor` in r2 `m5`), after which it
-is sent with `defer_loading: true`. Called once in r2 `m5`. noeta's is `MonitorTool`
-(`noeta/plugins/shell/tools.py`, text in `noeta/plugins/shell/descriptions/monitor.md`,
-events and notices in `noeta/plugins/shell/notices.py`).
+is sent with `defer_loading: true`. Called once in r2 `m5`. memex's is `MonitorTool`
+(`memex/plugins/shell/tools.py`, text in `memex/plugins/shell/descriptions/monitor.md`,
+events and notices in `memex/plugins/shell/notices.py`).
 
 ## Parameters
 
 `additionalProperties: false`; required: `description`, `timeout_ms`.
 
-| id | name | type | required | enum / default / limits | noeta today |
+| id | name | type | required | enum / default / limits | memex today |
 |---|---|---|---|---|---|
 | `tool.Monitor.p.description` | `description` | string | yes | a short label of what is watched, shown with every notification | covered |
 | `tool.Monitor.p.timeout_ms` | `timeout_ms` | number | yes | default 300000, minimum 1000, maximum 3600000; anything above 1800000 is treated as 1800000; a notice comes at expiry | covered |
@@ -29,7 +29,7 @@ events and notices in `noeta/plugins/shell/notices.py`).
 
 ## Rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.Monitor.1` | Events arrive whenever the source produces them and are never the user's reply, even one that arrives while the model waits for an answer. | covered |
 | `tool.Monitor.2` | Choose by how many notifications are needed: a single one is a background `Bash` command that exits once the condition holds (an `until` loop), not a monitor. | covered |
@@ -45,13 +45,13 @@ events and notices in `noeta/plugins/shell/notices.py`).
 | `tool.Monitor.12` | Lines printed within 200 ms of each other are delivered as one notification. | covered |
 | `tool.Monitor.13` | The script runs in the shell environment `Bash` uses; its exit ends the watch and the exit code is reported. | covered |
 | `tool.Monitor.14` | Every monitor expires after `timeout_ms` (5 minutes by default, 30 at most): it is killed and one notice gives the number of events; re-arm if still needed, using the maximum for long watches and widening the filter if an expiry with no events was unexpected. `TaskStop` ends it early. | covered |
-| `tool.Monitor.15` | `ws` opens a WebSocket with no shell and no polling: each text frame is one event however many lines it has; a binary frame shows as `[binary frame, N bytes]`; the socket closing ends the watch with its close code, and an error is reported before the close. | covered — the worker opens the socket itself (`noeta/plugins/shell/websocket.py`), within the sandbox's network rules |
+| `tool.Monitor.15` | `ws` opens a WebSocket with no shell and no polling: each text frame is one event however many lines it has; a binary frame shows as `[binary frame, N bytes]`; the socket closing ends the watch with its close code, and an error is reported before the close. | covered — the worker opens the socket itself (`memex/plugins/shell/websocket.py`), within the sandbox's network rules |
 | `tool.Monitor.16` | A WebSocket source is rate-limited like a command, so a filtered feed is preferred; `ws` is preferred to running a WebSocket client in `command`, and a command is used when frames need shell tools to filter or reshape them. | covered |
 
 ## Result shape
 
-| id | shape (observed) | noeta today |
+| id | shape (observed) | memex today |
 |---|---|---|
-| `tool.Monitor.r.1` | Started (r2 `m5/0009`): one text naming the task id, when it expires unless the source ends first, that one notice comes at expiry and to re-arm if still needed, that each event will be notified, not to poll or sleep, and that an event arriving while waiting for the user is not their reply. noeta's says the same in its own words (`MonitorTool.run`). | covered, in our wording (`MonitorTool.run`) |
+| `tool.Monitor.r.1` | Started (r2 `m5/0009`): one text naming the task id, when it expires unless the source ends first, that one notice comes at expiry and to re-arm if still needed, that each event will be notified, not to poll or sleep, and that an event arriving while waiting for the user is not their reply. memex's says the same in its own words (`MonitorTool.run`). | covered, in our wording (`MonitorTool.run`) |
 | `tool.Monitor.r.2` | Each event (r2 `m5/0010`–`0012`): a user-role `<system-reminder>` with the background-notification guard (`reminders.md`, `rem.task-notification.2`), then `<task-notification>` with `<task-id>`, `<summary>` naming the monitor's description as a monitor event, and `<event>` holding the line(s). No `tool-use-id`, `output-file` or `status`. | covered (`shell` notices) |
-| `tool.Monitor.r.3` | The end (r2 `m5/0013`): the same guard, then `<task-notification>` with `<task-id>`, `<tool-use-id>`, `<output-file>`, `<status>` `completed` and a `<summary>` saying the monitor's stream ended. noeta: `monitor_end_summary` in `notices.py`. | covered (`notices.py` `monitor_end_summary`) |
+| `tool.Monitor.r.3` | The end (r2 `m5/0013`): the same guard, then `<task-notification>` with `<task-id>`, `<tool-use-id>`, `<output-file>`, `<status>` `completed` and a `<summary>` saying the monitor's stream ended. memex: `monitor_end_summary` in `notices.py`. | covered (`notices.py` `monitor_end_summary`) |

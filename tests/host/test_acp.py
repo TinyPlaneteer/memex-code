@@ -17,7 +17,7 @@ from memex_code.core.agent import Agent
 from memex_code.core.extension import Ask, Extension, TaskView
 from memex_code.core.tool import ToolContext, ToolOutput, text_output
 from memex_code.core.types import ToolUse
-from memex_code.host.acp import NoetaAcpAgent
+from memex_code.host.acp import MemexAcpAgent
 from memex_code.host.local import LocalApp
 from memex_code.testing import ScriptedProvider, reply
 
@@ -70,7 +70,7 @@ async def test_prompt_streams_tools_and_asks(tmp_path: Path) -> None:
     agent = Agent(name="main", model="m", tools=[Echo()], extensions=[AskAll()])
     app = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                    env_for=lambda _s: None)
-    acp_agent = NoetaAcpAgent(app)
+    acp_agent = MemexAcpAgent(app)
     editor = FakeEditor()
     acp_agent.on_connect(editor)
     await acp_agent.initialize(protocol_version=1)
@@ -111,7 +111,7 @@ async def test_permission_options_name_the_remembered_rule(
     agent = Agent(name="main", model="m", tools=[Echo()], extensions=[AskNamingRule(label)])
     app = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                    env_for=lambda _s: None)
-    acp_agent = NoetaAcpAgent(app)
+    acp_agent = MemexAcpAgent(app)
     editor = FakeEditor()
     acp_agent.on_connect(editor)
     await acp_agent.initialize(protocol_version=1)
@@ -128,7 +128,7 @@ async def test_sessions_start_with_the_command_lines_mode_and_effort(tmp_path: P
     agent = Agent(name="main", model="m", extensions=[Permissions(mode="default")])
     app = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], ScriptedProvider([]),
                    env_for=lambda _s: None)
-    acp_agent = NoetaAcpAgent(app, config={"permission_mode": "acceptEdits", "effort": "high"})
+    acp_agent = MemexAcpAgent(app, config={"permission_mode": "acceptEdits", "effort": "high"})
     acp_agent.on_connect(FakeEditor())
     await acp_agent.initialize(protocol_version=1)
     session = await acp_agent.new_session(cwd=str(tmp_path))
@@ -150,7 +150,7 @@ async def test_permission_modes_are_session_modes(tmp_path: Path) -> None:
                   extensions=[Permissions(mode="default")])
     app = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                    env_for=lambda _s: None)
-    acp_agent = NoetaAcpAgent(app)
+    acp_agent = MemexAcpAgent(app)
     editor = FakeEditor(choice="mode:acceptEdits")
     acp_agent.on_connect(editor)
     await acp_agent.initialize(protocol_version=1)

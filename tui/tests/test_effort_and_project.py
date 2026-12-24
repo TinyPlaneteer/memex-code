@@ -23,8 +23,8 @@ from memex_code_tui.widgets import Picker
 from support import MODEL, make_app, plain, ready, settle, shown, type_line
 
 needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
-#: Where the tests save what they show (``NOETA_TUI_SHOTS``), to look at.
-SHOTS = os.environ.get("NOETA_TUI_SHOTS")
+#: Where the tests save what they show (``MEMEX_TUI_SHOTS``), to look at.
+SHOTS = os.environ.get("MEMEX_TUI_SHOTS")
 
 
 def relay_model() -> str:

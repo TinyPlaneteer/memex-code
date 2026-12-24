@@ -1,5 +1,5 @@
-"""``noeta serve`` always has a bearer token unless told otherwise: the
-configured one, or one made once into ``~/.noeta/server-token`` (owner-only),
+"""``memex serve`` always has a bearer token unless told otherwise: the
+configured one, or one made once into ``~/.memex/server-token`` (owner-only),
 which clients on the same machine read; and every start prints the addresses
 to open, the token in their fragment."""
 
@@ -16,7 +16,7 @@ from memex_code.cli import home_dir, main, serve_address, server_token
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(home_dir, "HOME", tmp_path / "home")
-    monkeypatch.delenv("NOETA_SERVER_TOKEN", raising=False)
+    monkeypatch.delenv("MEMEX_SERVER_TOKEN", raising=False)
     return tmp_path / "home"
 
 
@@ -44,7 +44,7 @@ def test_an_older_digest_only_file_gets_a_new_token(home: Path) -> None:
 
 def test_the_configured_token_wins_and_is_written_nowhere(
         home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NOETA_SERVER_TOKEN", "configured")
+    monkeypatch.setenv("MEMEX_SERVER_TOKEN", "configured")
     assert server_token.serve_token() == server_token.ServerToken("configured", from_env=True)
     assert server_token.server_token() == "configured"
     assert not (home / "server-token").exists()
@@ -56,7 +56,7 @@ class Started(BaseException):  # not an Exception: past main()'s crash report
 
 def _serve_until_listening(monkeypatch: pytest.MonkeyPatch, argv: list[str],
                            machine: list[str] | None = None) -> None:
-    """``noeta serve`` run up to uvicorn, which stops it."""
+    """``memex serve`` run up to uvicorn, which stops it."""
     import uvicorn
 
     class _App:
@@ -107,7 +107,7 @@ def test_a_start_on_every_address_prints_the_machines_names(
         home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("NOETA_SERVER_TOKEN", "tok")
+    monkeypatch.setenv("MEMEX_SERVER_TOKEN", "tok")
     argv = ["--model", "m", "--store", f"sqlite:///{tmp_path}/t.db", "serve", "--host",
             "0.0.0.0", "--allow-host", "proxy.example"]
     _serve_until_listening(monkeypatch, argv, machine=["box", "box.lan", "10.0.0.5", "fd00::5"])

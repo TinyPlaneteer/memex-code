@@ -211,12 +211,12 @@ def test_the_front_end_exits_with_the_apps_code(monkeypatch: Any) -> None:
 
     import memex_code_tui
     from memex_code.host.app import FrontEndStart
-    from memex_code_tui.app import NoetaApp
+    from memex_code_tui.app import MemexApp
 
-    def ran(self: NoetaApp, **_: Any) -> None:
+    def ran(self: MemexApp, **_: Any) -> None:
         self._return_code = 1
 
-    monkeypatch.setattr(NoetaApp, "run", ran)
+    monkeypatch.setattr(MemexApp, "run", ran)
     with pytest.raises(SystemExit) as exited:
         memex_code_tui.run(object(), FrontEndStart(agent="main", cwd="/w", model=MODEL,
                                               continue_last=True))

@@ -1,4 +1,4 @@
-import type { PluginModule } from "@initxy/noeta-web-sdk";
+import type { PluginModule } from "@initxy/memex-web-sdk";
 import * as compaction from "./compaction";
 import * as findings from "./findings";
 import * as fs from "./fs";
@@ -15,7 +15,7 @@ import * as tool_search from "./tool_search";
 import * as web from "./web";
 import * as workflow from "./workflow";
 
-/** The web parts of plugins noeta ships, by plugin name: each under
+/** The web parts of plugins memex ships, by plugin name: each under
  * web/src/plugins/<name>/, loaded through the same ctx and slots a
  * third-party web part gets (importing only react and `@initxy/*`), and
  * only while the task runs that plugin. */

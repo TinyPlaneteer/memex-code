@@ -109,8 +109,8 @@ def _asked_for_json_text(log: Sequence[Recorded]) -> bool:
 class Orchestration(Extension):
     """Offers ``Workflow``. Constructor: ``engine`` (tests), ``default_agent``
     (the type agent() runs; default ``general-purpose``, else the task's
-    own agent), ``max_running`` per run, ``home`` (noeta's config directory,
-    holding the user's saved workflows; default ``~/.noeta``)."""
+    own agent), ``max_running`` per run, ``home`` (memex's config directory,
+    holding the user's saved workflows; default ``~/.memex``)."""
 
     name = NAME
 
@@ -331,7 +331,7 @@ class Orchestration(Extension):
     async def _structured(view: TaskView, ended: ChildEnded) -> Any:
         """A child's structured answer: its accepted ``StructuredOutput``
         call, read from its log. Its final text as JSON when there is no
-        log reader, or when the child was started (by an older noeta) with
+        log reader, or when the child was started (by an older memex) with
         the note asking for JSON text."""
         if view.read_log is not None:
             log = await view.read_log(ended.child_id)

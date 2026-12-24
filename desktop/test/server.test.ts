@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
-  findNoeta,
+  findMemex,
   freePort,
   freshToken,
   INSTALL_LINE,
@@ -17,7 +17,7 @@ import {
   type Spawn,
 } from "../src/server";
 
-function bin(dir: string, name = "noeta"): string {
+function bin(dir: string, name = "memex"): string {
   mkdirSync(dir, { recursive: true });
   const path = join(dir, name);
   writeFileSync(path, "#!/bin/sh\n");
@@ -26,7 +26,7 @@ function bin(dir: string, name = "noeta"): string {
 }
 
 const options: ServeOptions = {
-  noeta: "/opt/noeta",
+  memex: "/opt/memex",
   port: 4321,
   token: "tok",
   webDir: "/app/web",
@@ -47,41 +47,41 @@ function fakeChild(exitCode?: number) {
   });
   if (exitCode !== undefined)
     setImmediate(() => {
-      child.stderr.emit("data", Buffer.from("noeta: no model configured\n"));
+      child.stderr.emit("data", Buffer.from("memex: no model configured\n"));
       child.emit("exit", exitCode, null);
     });
   return child;
 }
 
-describe("findNoeta", () => {
-  const root = mkdtempSync(join(tmpdir(), "noeta-desktop-find-"));
+describe("findMemex", () => {
+  const root = mkdtempSync(join(tmpdir(), "memex-desktop-find-"));
 
   it("takes the first executable on PATH", () => {
     const a = join(root, "a");
     mkdirSync(a);
-    writeFileSync(join(a, "noeta"), "not executable");
+    writeFileSync(join(a, "memex"), "not executable");
     const b = bin(join(root, "b"));
-    expect(findNoeta(undefined, `${a}:${join(root, "b")}`, join(root, "nohome"))).toBe(b);
+    expect(findMemex(undefined, `${a}:${join(root, "b")}`, join(root, "nohome"))).toBe(b);
   });
 
   it("looks in ~/.local/bin, which an app opened from the Dock has no PATH for", () => {
     const home = join(root, "home");
     const local = bin(join(home, ".local", "bin"));
-    expect(findNoeta(undefined, "", home)).toBe(local);
+    expect(findMemex(undefined, "", home)).toBe(local);
   });
 
   it("uses a configured path only when it exists", () => {
-    const own = bin(join(root, "own"), "my-noeta");
-    expect(findNoeta(own, "", join(root, "nohome"))).toBe(own);
-    expect(findNoeta(join(root, "missing"), `${join(root, "b")}`, join(root, "nohome"))).toBeNull();
+    const own = bin(join(root, "own"), "my-memex");
+    expect(findMemex(own, "", join(root, "nohome"))).toBe(own);
+    expect(findMemex(join(root, "missing"), `${join(root, "b")}`, join(root, "nohome"))).toBeNull();
   });
 
   it("is null when there is none", () => {
-    expect(findNoeta(undefined, join(root, "empty"), join(root, "nohome"))).toBeNull();
+    expect(findMemex(undefined, join(root, "empty"), join(root, "nohome"))).toBeNull();
   });
 
   it("names an install line with the server extra", () => {
-    expect(INSTALL_LINE).toContain("noeta[tui,server]");
+    expect(INSTALL_LINE).toContain("memex[tui,server]");
   });
 });
 
@@ -92,7 +92,7 @@ describe("serve arguments", () => {
 
   it("never carries the token; the environment does", () => {
     expect(serveArgs(options).join(" ")).not.toContain("tok");
-    expect(serveEnv("tok", { PATH: "/bin" })).toEqual({ PATH: "/bin", NOETA_SERVER_TOKEN: "tok" });
+    expect(serveEnv("tok", { PATH: "/bin" })).toEqual({ PATH: "/bin", MEMEX_SERVER_TOKEN: "tok" });
   });
 
   it("names no allowed folders: the server runs sessions in any directory", () => {
@@ -115,7 +115,7 @@ describe("port and token", () => {
 });
 
 describe("startServer", () => {
-  it("spawns noeta serve in the server's directory and waits until /agents takes the token", async () => {
+  it("spawns memex serve in the server's directory and waits until /agents takes the token", async () => {
     const child = fakeChild();
     const spawn = vi.fn(() => child) as unknown as Spawn;
     let calls = 0;
@@ -128,9 +128,9 @@ describe("startServer", () => {
     expect(running.url).toBe("http://127.0.0.1:4321");
     expect(running.token).toBe("tok");
     const [cmd, args, opts] = (spawn as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
-    expect(cmd).toBe("/opt/noeta");
+    expect(cmd).toBe("/opt/memex");
     expect(args).toEqual(serveArgs(options));
-    expect(opts).toMatchObject({ cwd: "/home/me", env: { HOME: "/home/me", NOETA_SERVER_TOKEN: "tok" } });
+    expect(opts).toMatchObject({ cwd: "/home/me", env: { HOME: "/home/me", MEMEX_SERVER_TOKEN: "tok" } });
     expect(fetch).toHaveBeenLastCalledWith("http://127.0.0.1:4321/agents", { headers: { authorization: "Bearer tok" } });
     await running.stop();
     expect(child.killed).toEqual(["SIGTERM"]);

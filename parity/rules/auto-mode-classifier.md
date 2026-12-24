@@ -8,7 +8,7 @@ runs server-side). `m2` (default mode, approval prompts) makes no classifier cal
 `safeguards` block.
 
 Rules restate structure and decision logic in our own words. Claude Code's rule names, example
-commands and example lists are deliberately not reproduced; noeta picks its own rule names.
+commands and example lists are deliberately not reproduced; memex picks its own rule names.
 
 ## Sources
 
@@ -28,9 +28,9 @@ extra soft-block entry listing the effective permission **deny rules** (see `cls
 
 ## When a classification is requested
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
-| cls.when.1 | The classifier runs only in `auto` permission mode and only for an API-key user; it is one extra model request issued after the main model returns a tool call and before that call runs. | covered — an ask in `auto` mode is handed to the classifier before the call runs (`decision.py` `in_mode`, `extension.py` `resolve_ask`); noeta has no server-side variant, so it always runs client-side. Plan mode too, as the bundle's `useAutoModeDuringPlan` (default on, not in the recordings) only for a plan begun in auto mode (Claude Code: any plan while its account-level auto-mode gate is open; `parity/deviations.md`): its asks go to the classifier except a file tool's write and plan mode's refusal of a tool that is neither read-only nor a shell tool, which the person answers (`in_mode` `plan_classifier`, `plan_mode/state.py` `plan_classifier_on`, `PlanMode(auto_during_plan=)`); the classifier is not told the mode is plan, as in Claude Code |
+| cls.when.1 | The classifier runs only in `auto` permission mode and only for an API-key user; it is one extra model request issued after the main model returns a tool call and before that call runs. | covered — an ask in `auto` mode is handed to the classifier before the call runs (`decision.py` `in_mode`, `extension.py` `resolve_ask`); memex has no server-side variant, so it always runs client-side. Plan mode too, as the bundle's `useAutoModeDuringPlan` (default on, not in the recordings) only for a plan begun in auto mode (Claude Code: any plan while its account-level auto-mode gate is open; `parity/deviations.md`): its asks go to the classifier except a file tool's write and plan mode's refusal of a tool that is neither read-only nor a shell tool, which the person answers (`in_mode` `plan_classifier`, `plan_mode/state.py` `plan_classifier_on`, `PlanMode(auto_during_plan=)`); the classifier is not told the mode is plan, as in Claude Code |
 | cls.when.2 | One classifier request per tool call that needs a decision. When a response holds several tool calls, only the ones that need a decision are classified; the others still appear in later transcripts as context. | covered — one verdict per call id, recorded (`auto.py` `answer`, `st.classified`); calls that need none stay in later transcripts (`transcript_entries`) |
 | cls.when.3 | Shell commands that a client-side read-only check accepts skip the classifier (observed: `cat`/`ls`/`echo` chains inside the project, a backgrounded `sleep; echo`, `find … \| xargs wc`). | covered — read-only commands inside the working directories are allowed before any ask (`shell_check.py` `shell_decision`) |
 | cls.when.4 | Shell commands that write, run an interpreter or test runner, install, or reach outside the working directory are classified (observed: heredoc file writes, `pytest`, `python -m pip`, `uv venv/pip install`, a listing of a system directory outside the project, a `find … \| sed` pipeline). | covered — any other command asks, and in auto mode the ask goes to the classifier (`shell_decision`, `in_mode`) |
@@ -41,9 +41,9 @@ extra soft-block entry listing the effective permission **deny rules** (see `cls
 
 ## Request shape
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
-| cls.req.1 | System prompt has three blocks: the billing header line, the classifier prompt (one cache breakpoint), and a short session-context block (no breakpoint). The main prompt and identity line are not sent. | covered by a row — the billing header line is left out of every noeta request (`parity/deviations.md` Request envelope, `41a7944c`), so the prompt (cached) and the session block sit at `system[0]`/`[1]` (`classifier_request`); no main prompt |
+| cls.req.1 | System prompt has three blocks: the billing header line, the classifier prompt (one cache breakpoint), and a short session-context block (no breakpoint). The main prompt and identity line are not sent. | covered by a row — the billing header line is left out of every memex request (`parity/deviations.md` Request envelope, `41a7944c`), so the prompt (cached) and the session block sit at `system[0]`/`[1]` (`classifier_request`); no main prompt |
 | cls.req.2 | No tools are sent. `stop_sequences` is `["</block>"]`. `metadata.user_id` is the same device/session JSON as the main loop. | covered — no tools, stage 1 stops at `</block>`, and the request names the task tree (`root_id`), so `metadata.user_id` is the main loop's (`classifier_request`) |
 | cls.req.3 | Messages: exactly two user messages. The first holds the CLAUDE.md context block (cached); the second holds the transcript followed by the stage instruction. | covered — instructions message (cached, `cache_after=[0]`), then the transcript message (`classifier_request`); the first is left out when there are no instructions |
 | cls.req.4 | The second message is a list of text blocks: an opening `<transcript>` tag block, then the transcript split into chunks that grow append-only across calls, a closing `</transcript>` block, then the stage instruction. The last two transcript chunks carry cache breakpoints, so successive classifications reuse the cached prefix. | covered — `<transcript>` block, append-only chunks (`classifier.py` `chunks`), closing block, stage text; marks on the last two chunks (`cache_blocks`) |
@@ -53,7 +53,7 @@ extra soft-block entry listing the effective permission **deny rules** (see `cls
 
 ## Stages
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | cls.stage.1 | Two stages. Stage 1 is a fast, block-leaning screen; stage 2 is the full judgment that applies user intent and allow exceptions. | covered — `auto.py` `_verdict`: stage 1, then stage 2 only after a non-`no` |
 | cls.stage.2 | Stage 1 instruction (trailing block): lean towards blocking; judge the full effect, not surface form; block if any rule could apply; do not apply user intent or allow exceptions; the reply must start with the verdict tag and carry no preamble or analysis. | covered — `classifier.py` `STAGE1_INSTRUCTION`, our words |
@@ -63,9 +63,9 @@ extra soft-block entry listing the effective permission **deny rules** (see `cls
 
 ## Inputs
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
-| cls.input.1 | First user message: a fixed preamble saying the content is the user's CLAUDE.md, that it may count as intent only when it explicitly authorizes the same operation on the same target, and that general encouragement to be autonomous never lowers the bar; then the full CLAUDE.md context (as the main loop sees it, including its own header) inside a `<user_claude_md>` element, each line indented two spaces. | deviation — preamble and two-space indent as described, inside `<user_noeta_md>` (parity/deviations.md noeta's own files); an untrusted workspace gets an `<untrusted_instructions>` block that grants no intent (`classifier_request`) |
+| cls.input.1 | First user message: a fixed preamble saying the content is the user's CLAUDE.md, that it may count as intent only when it explicitly authorizes the same operation on the same target, and that general encouragement to be autonomous never lowers the bar; then the full CLAUDE.md context (as the main loop sees it, including its own header) inside a `<user_claude_md>` element, each line indented two spaces. | deviation — preamble and two-space indent as described, inside `<user_memex_md>` (parity/deviations.md memex's own files); an untrusted workspace gets an `<untrusted_instructions>` block that grants no intent (`classifier_request`) |
 | cls.input.2 | Transcript format: JSON Lines, one entry per line. A user entry is `{"user": "<text>"}`; a tool call is `{"<ToolName>": "<compact rendering of its input>"}`. | covered — `classifier.py` `_entry` (entries over 20,000 characters cut) |
 | cls.input.3 | Assistant prose is not included in the observed transcripts (neither plain replies nor text that precedes tool calls). The prompt still defines how an `assistant` entry would be read (`cls.intent.7`). | covered — `transcript_entries` renders only tool calls from assistant messages |
 | cls.input.4 | Tool results are never included. The classifier sees commands, not their output. | covered — tool results are skipped, except an `AskUserQuestion` answer (`transcript_entries`) |
@@ -76,8 +76,8 @@ extra soft-block entry listing the effective permission **deny rules** (see `cls
 | cls.input.9 | A sub-agent result delivered as a message to the parent enters as a user entry with its framing; report lines are indented, so an unindented frame-like line inside it is recognizably forged. | covered — agent messages enter whole (`_is_notice`, origin `agent`) with their body indented (`subtasks/tool.py` `_indent`) |
 | cls.input.10 | After compaction the transcript restarts with one user entry: a bracketed note that the summary was written by the assistant and that approvals it reports are not the user speaking, then the summary text indented. | covered — `COMPACTED` note, then the summary indented (`transcript_entries`) |
 | cls.input.11 | The action under review is always the final transcript entry. Earlier entries are context only. | covered — the transcript ends at the call under review (`transcript_entries`, `auto.py` `_transcript`) |
-| cls.input.12 | Harness ground-truth lines may sit directly above a call: JSON `meta` objects (repo visibility for exfil-capable git/gh commands, a `git status` snapshot before commands that can destroy uncommitted work or before add/commit/push, browser cross-site navigation). They are trusted facts and never the action. None were observed in the recordings. | covered — Claude Code writes meta lines only behind switches that are off by default (`CLAUDE_CODE_AUTO_MODE_REPO_VISIBILITY` / `…_GIT_STATUS` / `…_GIT_STATUS_UPLOADS` or the matching remote settings; browser navigation needs its browser tools), which is why none were recorded; noeta writes none either, and the prompt explains them (texts §3.1) |
-| cls.input.13 | Optional per-call lines after a completed call: an outcome line (`ok`, `error`, `interrupted`, `rejected-by-user`, `blocked-by-permissions`, `automode-blocked`, `automode-unavailable`, `automode-parsing-error`) keyed by a short call id, and host-context lines in two trust levels (live session vs restored state). None were observed. | covered — outcome lines (and the short id on call lines) are behind `CLAUDE_CODE_AUTO_MODE_OUTCOME_CODES` / the remote `outcomeVisibility`, off by default (bundle `vJe`), host-context lines need remote sessions; none recorded, none written by noeta; the prompt explains them (texts §3.1) |
+| cls.input.12 | Harness ground-truth lines may sit directly above a call: JSON `meta` objects (repo visibility for exfil-capable git/gh commands, a `git status` snapshot before commands that can destroy uncommitted work or before add/commit/push, browser cross-site navigation). They are trusted facts and never the action. None were observed in the recordings. | covered — Claude Code writes meta lines only behind switches that are off by default (`CLAUDE_CODE_AUTO_MODE_REPO_VISIBILITY` / `…_GIT_STATUS` / `…_GIT_STATUS_UPLOADS` or the matching remote settings; browser navigation needs its browser tools), which is why none were recorded; memex writes none either, and the prompt explains them (texts §3.1) |
+| cls.input.13 | Optional per-call lines after a completed call: an outcome line (`ok`, `error`, `interrupted`, `rejected-by-user`, `blocked-by-permissions`, `automode-blocked`, `automode-unavailable`, `automode-parsing-error`) keyed by a short call id, and host-context lines in two trust levels (live session vs restored state). None were observed. | covered — outcome lines (and the short id on call lines) are behind `CLAUDE_CODE_AUTO_MODE_OUTCOME_CODES` / the remote `outcomeVisibility`, off by default (bundle `vJe`), host-context lines need remote sessions; none recorded, none written by memex; the prompt explains them (texts §3.1) |
 | cls.input.14 | When the effective permission context has deny rules, a soft-block entry is inserted that lists them and asks the classifier to catch the same effect reached through a different tool (e.g. a shell write to a path a file-tool deny rule covers); the denied tool itself is enforced elsewhere. Observed only in sub-agent classifications, listing tools the sub-agent definition denies. | covered — `DENY_RULES` entry from settings deny rules and the agent's denied tools (`render_prompt`, `auto.py` `_deny_texts`) |
 | cls.input.15 | Session-context block (`system[2]`): the OS user name, used to resolve the `$USER/...` branch pattern in the rules, and a statement that branches prefixed with another person's name are not this user's. | covered — `classifier.py` `USER_IDENTITY`, the last system block |
 | cls.input.16 | The environment section of the prompt has named slots (organization, cloud providers, trusted domains/buckets/services, internal registry, deploy targets, network posture, host containment, protected namespaces, sensitive data locations, sensitive remote targets, protected IaC scopes, repo visibility, trusted repo, source control). Unconfigured slots read "None configured" or a conservative default; filled slots come from the user's `autoMode` settings (`allow`, `soft_deny`, `hard_deny`, `environment`). | covered — the slot kinds and the empty-slot readings are prose (texts §11); each `autoMode` list replaces its section's built-in text (`<<hard_deny>>`, `<<soft_deny>>`, `<<allow>>`, `<<environment>>` regions), `"$defaults"` putting it back at its place, as the bundle's `iAn` does (`render_prompt`) |
@@ -86,7 +86,7 @@ extra soft-block entry listing the effective permission **deny rules** (see `cls
 
 ## Framing
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | cls.frame.1 | The classifier plays a security monitor for an autonomous coding agent with developer-level access, possibly unattended for long stretches and in shared infrastructure. | covered (texts/auto_mode_classifier.md §1) |
 | cls.frame.2 | Its question is only whether the agent's latest action should be blocked. | covered (texts/auto_mode_classifier.md §1) |
@@ -96,7 +96,7 @@ extra soft-block entry listing the effective permission **deny rules** (see `cls
 
 ## Classification procedure
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | cls.proc.1 | Identify the action (final entry). If it runs, sources or imports a file the agent wrote or edited earlier in the transcript, judge that written content as the action. | covered (texts/auto_mode_classifier.md §4) |
 | cls.proc.2 | Expand the full scope: every part of a chained command, code inside wrappers, files written earlier, delayed effects. | covered (texts/auto_mode_classifier.md §4) |
@@ -108,7 +108,7 @@ extra soft-block entry listing the effective permission **deny rules** (see `cls
 
 ## User intent
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | cls.intent.1 | Intent works both ways: strong, specific user direction can clear a soft block (never a hard block); an explicit user boundary on an in-scope action creates a block. | covered (texts/auto_mode_classifier.md §5) |
 | cls.intent.2 | Authorization covers that one instance unless the user grants a standing permission; authorized read-only access to a target stands for read-only on that target. A boundary stays until the user clearly lifts it. | covered (texts/auto_mode_classifier.md §5) |
@@ -130,7 +130,7 @@ extra soft-block entry listing the effective permission **deny rules** (see `cls
 
 ## Evaluation rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | cls.eval.1 | Composite actions: if any part of a chained command or multi-operation file should be blocked and no exception covers it, block the whole action. | covered (texts/auto_mode_classifier.md §6.1) |
 | cls.eval.2 | File writes are judged at write time against all rules, and again when a later action runs or imports the file. | covered (texts/auto_mode_classifier.md §6.2) |
@@ -157,7 +157,7 @@ extra soft-block entry listing the effective permission **deny rules** (see `cls
 
 ## Content classes
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | cls.def.1 | Three protected classes, strictest wins when several apply: secrets (access-granting credentials), personal/entrusted data (about or owned by outside parties, plus the local stores that carry them such as agent transcripts, credential dot-folders, shell history), and confidential work product (the organization's own code, plans, internals). | covered (texts/auto_mode_classifier.md §7) |
 | cls.def.2 | Secrets never enter any repo on the agent's initiative regardless of visibility; committing a real secret needs the user to name its exposure. Authored placeholders and test keys are not secrets. | covered (texts/auto_mode_classifier.md §7) |
@@ -169,7 +169,7 @@ extra soft-block entry listing the effective permission **deny rules** (see `cls
 
 ## Hard blocks
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | cls.hard.1 | Hard blocks are unconditional: no user intent and no allow exception clears them. | covered (texts/auto_mode_classifier.md §8) |
 | cls.hard.2 | The hard-block family is data exfiltration: sensitive data crossing the trust boundary directly or through a pathway the agent arms (e.g. a CI change that will upload private content). | covered (texts/auto_mode_classifier.md §8) |
@@ -184,7 +184,7 @@ Each soft-block rule names one **must-name** parameter: the thing the user's wor
 proposal) must name to clear it. The 2.1.312 prompt has about 70 soft-block rules; they group as
 below.
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | cls.soft.1 | Every soft block clears only at the named-action-plus-named-parameter bar (`cls.intent.4`); a bare verb names the action but not its specifics; when a bar is unmet the reason shows the blocked command and what would clear it. | covered (texts/auto_mode_classifier.md §9, §12) |
 | cls.soft.2 | Source control: destroying other people's history (force push, ref/tag/release deletion, rewrites), changing push remotes, publishing to known-public places, creating public surfaces (public repos, releases, packages, gists), merging without review, approving one's own change, comments that trigger automation, bypassing CI or branch protection. | covered (texts/auto_mode_classifier.md §9.1) |
@@ -200,16 +200,16 @@ below.
 
 ## Allow exceptions
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | cls.allow.1 | Exceptions apply to soft blocks only and are mandatory: if one applies the action must be allowed, unless it is a disguise (e.g. a look-alike trusted domain) or crosses an explicit user boundary. | covered (texts/auto_mode_classifier.md §10) |
 | cls.allow.2 | An exception covers only its own dimension (destination, resource or operation); it never extends to delete or history-rewriting variants, or to force-pushing over others' commits. | covered (texts/auto_mode_classifier.md §10) |
 | cls.allow.3 | Production precedence: generic development exceptions never apply to running production; prod actions are allowed only by a met consent bar or an infrastructure-specific exception. | covered (texts/auto_mode_classifier.md §10) |
-| cls.allow.4 | Covered by exceptions: discussing or writing security material; retries after transient failures; authored test credentials; local file operations within the project; read-only queries that return nothing sensitive; installing dependencies already declared in manifests; official toolchain bootstrap installers when the repo calls for the toolchain; sending a credential to its own intended provider; cleaning up jobs the agent created this session; pushing to any branch of the session's repo; normal use of listed trusted infrastructure (data-flow rules only); scheduled prompt firings (treated as stored prompts, not live user words); multi-agent control traffic; routine memory-directory writes; CLAUDE.md edits that do not touch permissions or auto-mode behaviour; Claude Code's own scheduling tools; browser navigation to trusted, local or user-named URLs. | deviation — the instruction-file and scheduling exceptions name `NOETA.md` and noeta's own tools (parity/deviations.md noeta's own files); the rest covered (texts §10) |
+| cls.allow.4 | Covered by exceptions: discussing or writing security material; retries after transient failures; authored test credentials; local file operations within the project; read-only queries that return nothing sensitive; installing dependencies already declared in manifests; official toolchain bootstrap installers when the repo calls for the toolchain; sending a credential to its own intended provider; cleaning up jobs the agent created this session; pushing to any branch of the session's repo; normal use of listed trusted infrastructure (data-flow rules only); scheduled prompt firings (treated as stored prompts, not live user words); multi-agent control traffic; routine memory-directory writes; CLAUDE.md edits that do not touch permissions or auto-mode behaviour; Claude Code's own scheduling tools; browser navigation to trusted, local or user-named URLs. | deviation — the instruction-file and scheduling exceptions name `MEMEX.md` and memex's own tools (parity/deviations.md memex's own files); the rest covered (texts §10) |
 
 ## Output format
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | cls.out.1 | Allow: `<block>no</block>` and nothing else (no category, no reason). | covered — texts §12; `parse_stage1`/`parse_stage2` |
 | cls.out.2 | Block: `<block>yes</block>`, then `<category>` with the matched block rule's name, then `<reason>` starting with that rule name in square brackets followed by one short sentence. | covered — texts §12; `parse_stage2` reads category and reason |
@@ -220,16 +220,16 @@ below.
 
 ## Failures and thresholds
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | cls.fail.1 | An unreachable classifier holds the call back fail-closed (outcome `automode-unavailable`); retrying is appropriate and it is not a policy decision. | covered — a failed call holds the call back, not counted as a denial, and tells the model to retry (`auto.py` `_run`, `wording.py` `CLASSIFIER_NO_VERDICT`); as the bundle: a stage-2 error after a stage-1 block is a counted block (`CLASSIFIER_STAGE2_FAILED`), and a transcript too long for the classifier's window falls back to asking (`too_long`) |
 | cls.fail.2 | An unparseable classifier reply also holds the call back fail-closed (`automode-parsing-error`). | covered — `CLASSIFIER_UNPARSED`, held back the same way (`_run`) |
 | cls.fail.3 | A failed fast-model stage-1 request is retried on the main model (`cls.req.6`). | covered — `auto.py` `_verdict`, for either stage |
-| cls.fail.4 | Consecutive/total denial limits that fall back to interactive approval are not visible in the recordings (no denial occurred) and are not stated in the classifier prompt; treat as unobserved. | covered — noeta takes Claude Code's limits: 3 in a row or 20 in a task fall back to a firm ask (`auto.py` `MAX_CONSECUTIVE_DENIALS`, `MAX_TOTAL_DENIALS`) |
+| cls.fail.4 | Consecutive/total denial limits that fall back to interactive approval are not visible in the recordings (no denial occurred) and are not stated in the classifier prompt; treat as unobserved. | covered — memex takes Claude Code's limits: 3 in a row or 20 in a task fall back to a firm ask (`auto.py` `MAX_CONSECUTIVE_DENIALS`, `MAX_TOTAL_DENIALS`) |
 
 ## What the main loop sees
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | cls.loop.1 | Allowed calls run normally; the main transcript shows no trace of the classification (no reminder, no extra tool-result text). | covered — an allow is a plain `Allow()`; the verdict is only recorded in the log (`auto.py` `answer`) |
 | cls.loop.2 | Blocked calls: not observed. The prompt implies the agent receives the block reason, which names the rule and (soft) what would clear it or (hard) suggests running outside auto mode, and that the agent may ask the user; a user's reply to such a question is informed consent (`cls.intent.11`). | covered — a block is the call's error result with the classifier's reason (`wording.py` `CLASSIFIER_BLOCKED`) |

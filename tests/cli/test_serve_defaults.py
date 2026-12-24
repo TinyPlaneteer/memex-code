@@ -1,4 +1,4 @@
-"""``noeta serve``: the effort and permission mode given to it are what the
+"""``memex serve``: the effort and permission mode given to it are what the
 tasks its clients create start with, unless a request names its own."""
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ class _App:
 def test_serves_tasks_with_the_effort_and_mode_asked(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(home_dir, "HOME", tmp_path / "home")
-    monkeypatch.setenv("NOETA_EFFORT", "max")
+    monkeypatch.setenv("MEMEX_EFFORT", "max")
     monkeypatch.chdir(tmp_path)
     made: list[_App] = []
 

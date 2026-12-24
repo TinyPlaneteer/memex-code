@@ -1,4 +1,4 @@
-"""The client API against a ``noeta serve`` server: the same methods as
+"""The client API against a ``memex serve`` server: the same methods as
 ``memex_code.core.client.Client``, over HTTP. ``RemoteApp`` is the remote stand-in for
 ``LocalApp`` (what the TUI runs on with ``--server``)."""
 
@@ -14,7 +14,7 @@ import msgspec
 
 from memex_code.core.client import ClientAPI, Input
 from memex_code.core.commands import Typed
-from memex_code.core.errors import NoetaError, UnknownTask
+from memex_code.core.errors import MemexError, UnknownTask
 from memex_code.core.events import Recorded
 from memex_code.core.extension import Command, CommandContext, UnknownUiCall
 from memex_code.core.store import Status, TaskRow
@@ -129,7 +129,7 @@ class RemoteClient:
                             elif kind == "end":
                                 error = (msgspec.json.decode(data) or {}).get("error")
                                 if error:
-                                    raise NoetaError(f"the server's watch failed: {error}")
+                                    raise MemexError(f"the server's watch failed: {error}")
                                 return
             except (httpx.TransportError, httpx.HTTPStatusError) as exc:
                 if isinstance(exc, httpx.HTTPStatusError) and \
@@ -141,7 +141,7 @@ class RemoteClient:
             else:
                 failures += 1  # closed without "end": reconnect
                 if failures > WATCH_RETRIES:
-                    raise NoetaError(f"the watch of {task_id} kept closing without an end")
+                    raise MemexError(f"the watch of {task_id} kept closing without an end")
             await asyncio.sleep(min(0.2 * 2 ** (failures - 1), 5.0))
 
     async def context(self, task_id: str) -> dict[str, Any]:
@@ -158,7 +158,7 @@ class RemoteClient:
         index = next((p["index"] for p in listed
                       if p["task_id"] == point.task_id and p["seq"] == point.seq), None)
         if index is None:
-            raise NoetaError(f"the server lists no rewind point at {point.task_id}#{point.seq}")
+            raise MemexError(f"the server lists no rewind point at {point.task_id}#{point.seq}")
         got = await self._call("POST", f"/tasks/{task_id}/rewind", json={
             "index": index, "conversation": conversation, "files": files})
         return Rewound(task_id=str(got["task_id"]), prompt=str(got["prompt"]),

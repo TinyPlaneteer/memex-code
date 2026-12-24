@@ -18,7 +18,7 @@ from memex_code_tui import render
 from memex_code_tui.widgets import Option, Picker
 
 if TYPE_CHECKING:
-    from memex_code_tui.app import NoetaApp
+    from memex_code_tui.app import MemexApp
 
 __all__ = ["TONES", "logged_off", "menu", "status_line"]
 
@@ -50,7 +50,7 @@ def keyed(items: Iterable[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
     return list(found.values())
 
 
-async def logged_off(app: NoetaApp) -> list[str]:
+async def logged_off(app: MemexApp) -> list[str]:
     """The task's ``plugins_off`` as its log has it (its start, then each
     config change it took)."""
     off: list[str] = []
@@ -67,7 +67,7 @@ async def logged_off(app: NoetaApp) -> list[str]:
     return off
 
 
-def _task_off(app: NoetaApp, infos: list[dict[str, Any]]) -> set[str]:
+def _task_off(app: MemexApp, infos: list[dict[str, Any]]) -> set[str]:
     """The plugins this screen's task runs without: its own switches, or on
     a screen with no task yet the ones it would start without."""
     if app.task_id:
@@ -95,19 +95,19 @@ def _detail(info: Mapping[str, Any], off: set[str]) -> str:
     return " · ".join(bits)
 
 
-async def _show(app: NoetaApp, picker: Picker) -> None:
+async def _show(app: MemexApp, picker: Picker) -> None:
     from memex_code_tui.slash import _picker  # slash imports this module
 
     await _picker(app, picker, "/plugins")
 
 
-def _cwd(app: NoetaApp) -> str:
+def _cwd(app: MemexApp) -> str:
     """The directory whose plugins are listed: on a server, the one the
     task runs in there (``""``: the server's own)."""
     return app.task_cwd if app.on_server else (app.task_cwd or app.cwd)
 
 
-async def menu(app: NoetaApp, arg: str = "", *, at: str = "") -> None:
+async def menu(app: MemexApp, arg: str = "", *, at: str = "") -> None:
     """``/plugins``: every plugin, how it is switched for this task and for
     new tasks; picking one offers what can be done with it. ``at``: the
     plugin the cursor starts on."""
@@ -144,7 +144,7 @@ def _about(info: Mapping[str, Any]) -> str:
     return "\n".join(lines)
 
 
-async def actions(app: NoetaApp, info: Mapping[str, Any], off: set[str]) -> None:
+async def actions(app: MemexApp, info: Mapping[str, Any], off: set[str]) -> None:
     """What can be done with one plugin: its two switches (a plugin every
     task needs has none), removing an installed one; Esc goes back."""
     name = str(info["name"])
@@ -176,7 +176,7 @@ async def actions(app: NoetaApp, info: Mapping[str, Any], off: set[str]) -> None
     await _show(app, Picker(_about(info), options, picked))
 
 
-async def switch_task(app: NoetaApp, name: str, *, on: bool) -> None:
+async def switch_task(app: MemexApp, name: str, *, on: bool) -> None:
     """This task runs with ``name`` again, or without it, from its next
     turn on (the ``config`` signal's ``plugins_off``); a screen with no
     task yet starts its task first, with the machine's switches."""
@@ -192,7 +192,7 @@ async def switch_task(app: NoetaApp, name: str, *, on: bool) -> None:
     await app.say_notice(f"{name} {'on' if on else 'off'} for this task, {NEXT_TURN}")
 
 
-async def confirm_remove(app: NoetaApp, info: Mapping[str, Any]) -> None:
+async def confirm_remove(app: MemexApp, info: Mapping[str, Any]) -> None:
     name = str(info["name"])
 
     async def picked(choice: str) -> None:
@@ -208,7 +208,7 @@ async def confirm_remove(app: NoetaApp, info: Mapping[str, Any]) -> None:
                               [Option("remove", "Yes, remove it"), Option("", "No")], picked))
 
 
-async def discover(app: NoetaApp) -> None:
+async def discover(app: MemexApp) -> None:
     """The configured marketplaces' plugins; picking one asks before it is
     installed."""
     notices: list[str] = []
@@ -235,7 +235,7 @@ async def discover(app: NoetaApp) -> None:
     await _show(app, Picker("Discover — Enter to install", options, picked))
 
 
-async def confirm_install(app: NoetaApp, entry: Mapping[str, Any]) -> None:
+async def confirm_install(app: MemexApp, entry: Mapping[str, Any]) -> None:
     """Install ``entry`` once the person has seen where it comes from: its
     source, the commit it is pinned to and its parts."""
     name = str(entry.get("name") or "")
@@ -243,7 +243,7 @@ async def confirm_install(app: NoetaApp, entry: Mapping[str, Any]) -> None:
         f"Install {name} from {entry.get('marketplace') or '?'}?", "",
         f"source: {entry.get('source') or '?'}", f"commit: {entry.get('commit') or '(none)'}",
         f"parts: {', '.join(entry.get('parts') or []) or 'none'}", "",
-        "A plugin runs with noeta's rights. Installing runs nothing from it; tasks load it "
+        "A plugin runs with memex's rights. Installing runs nothing from it; tasks load it "
         f"{NEXT_TURN}."])
 
     async def picked(choice: str) -> None:

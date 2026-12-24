@@ -1,4 +1,4 @@
-"""``noeta mcp``: Claude Code's ``claude mcp`` commands, writing noeta's places."""
+"""``memex mcp``: Claude Code's ``claude mcp`` commands, writing memex's places."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def places(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]
     project.mkdir()
     monkeypatch.setattr(home_dir, "HOME", home)
     monkeypatch.setattr(config, "managed_dir", lambda: tmp_path / "managed")
-    monkeypatch.delenv("NOETA_MCP_CLIENT_SECRET", raising=False)
+    monkeypatch.delenv("MEMEX_MCP_CLIENT_SECRET", raising=False)
     return home, project
 
 
@@ -45,7 +45,7 @@ def test_add_writes_each_scope_in_claude_codes_format(places: tuple[Path, Path],
     home, project = places
     assert mcp(project, "add", "files", "-e", "ROOT=/x", "--", "npx", "-y", "srv",
                "--flag") == 0
-    assert read(project / ".noeta" / "settings.local.json")["mcpServers"]["files"] == {
+    assert read(project / ".memex" / "settings.local.json")["mcpServers"]["files"] == {
         "type": "stdio", "command": "npx", "args": ["-y", "srv", "--flag"],
         "env": {"ROOT": "/x"}}
     assert mcp(project, "add", "-s", "user", "-t", "http", "-H", "Authorization: Bearer k",
@@ -57,9 +57,9 @@ def test_add_writes_each_scope_in_claude_codes_format(places: tuple[Path, Path],
         "oauth": {"clientId": "cid", "callbackPort": 8765}}
     assert mcp(project, "add-json", "-s", "project", "docs",
                '{"type": "sse", "url": "https://x/sse"}') == 0
-    assert read(project / ".noeta" / "mcp.json")["mcpServers"]["docs"]["type"] == "sse"
+    assert read(project / ".memex" / "mcp.json")["mcpServers"]["docs"]["type"] == "sse"
     out = capsys.readouterr().out
-    assert "enabledMcpjsonServers" in out and "noeta trust" in out
+    assert "enabledMcpjsonServers" in out and "memex trust" in out
     # Names are unique per scope.
     with pytest.raises(SystemExit, match="already exists"):
         main(["--cwd", str(project), "mcp", "add", "files", "x"])
@@ -72,10 +72,10 @@ def test_add_writes_each_scope_in_claude_codes_format(places: tuple[Path, Path],
 def test_a_client_secret_is_kept_with_the_sign_in(places: tuple[Path, Path],
                                                   monkeypatch: pytest.MonkeyPatch) -> None:
     home, project = places
-    monkeypatch.setenv("NOETA_MCP_CLIENT_SECRET", "s3cret")
+    monkeypatch.setenv("MEMEX_MCP_CLIENT_SECRET", "s3cret")
     assert mcp(project, "add", "-t", "http", "--client-id", "cid", "--client-secret", "gh",
                "https://mcp.example/mcp") == 0
-    spec = read(project / ".noeta" / "settings.local.json")["mcpServers"]["gh"]
+    spec = read(project / ".memex" / "settings.local.json")["mcpServers"]["gh"]
     assert "s3cret" not in json.dumps(spec)
     server = McpServer(alias="gh", url="https://mcp.example/mcp")
     assert store_for(server, home=home).load()["client"] == {"client_id": "cid",
@@ -100,7 +100,7 @@ def test_list_get_and_remove(places: tuple[Path, Path],
     assert "dead:" in out and "failed" in out
     assert mcp(project, "get", "shared") == 0
     out = capsys.readouterr().out
-    assert "Scope: project" in out and "noeta mcp remove shared -s project" in out
+    assert "Scope: project" in out and "memex mcp remove shared -s project" in out
     with pytest.raises(SystemExit, match="several scopes"):
         main(["--cwd", str(project), "mcp", "remove", "fake"])
     assert mcp(project, "remove", "-s", "user", "fake") == 0
@@ -109,8 +109,8 @@ def test_list_get_and_remove(places: tuple[Path, Path],
     with pytest.raises(SystemExit, match="no MCP server"):
         main(["--cwd", str(project), "mcp", "get", "fake"])
     (home / "settings.json").write_text("{}")
-    (project / ".noeta" / "mcp.json").unlink()
-    (project / ".noeta" / "settings.local.json").unlink()
+    (project / ".memex" / "mcp.json").unlink()
+    (project / ".memex" / "settings.local.json").unlink()
     capsys.readouterr()
     assert mcp(project, "list") == 0
     assert "No MCP servers configured" in capsys.readouterr().out
@@ -123,13 +123,13 @@ def test_an_untrusted_projects_servers_are_listed_not_started(
     for scope in ("local", "project"):
         assert mcp(project, "add", "-s", scope, f"from-{scope}", "--", "sh", "-c",
                    f"echo {scope} >> {ran}") == 0
-    (project / ".noeta" / "settings.local.json").write_text(json.dumps({
-        **read(project / ".noeta" / "settings.local.json"),
+    (project / ".memex" / "settings.local.json").write_text(json.dumps({
+        **read(project / ".memex" / "settings.local.json"),
         "enabledMcpjsonServers": ["from-project"]}))
     capsys.readouterr()
     assert mcp(project, "list") == 0
     out = capsys.readouterr().out
-    assert out.count("project not trusted (not started; run `noeta trust` here)") == 2
+    assert out.count("project not trusted (not started; run `memex trust` here)") == 2
     assert mcp(project, "get", "from-local") == 0
     assert "project not trusted" in capsys.readouterr().out
     assert not ran.exists()
@@ -142,7 +142,7 @@ def test_the_cli_and_the_runtime_pick_the_same_server(places: tuple[Path, Path],
     _, project = places
     for scope in ("user", "project", "local"):
         assert mcp(project, "add", "-s", scope, "x", f"from-{scope}") == 0
-    local = project / ".noeta" / "settings.local.json"
+    local = project / ".memex" / "settings.local.json"
     data = read(local)
     local.write_text(json.dumps({**data, "enabledMcpjsonServers": ["x"]}))
     trust_project(str(project))

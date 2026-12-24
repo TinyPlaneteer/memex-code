@@ -1,7 +1,7 @@
 """Where background job logs (``jobs.py``) live: a private directory per user
 inside the env, by default under the temp directory on disk (``$TMPDIR``,
 else ``/var/tmp``, else ``/tmp``; never the RAM-backed
-``$XDG_RUNTIME_DIR``), in ``noeta-background-<uid>``, created 0700; a
+``$XDG_RUNTIME_DIR``), in ``memex-background-<uid>``, created 0700; a
 directory that already exists must be a real directory owned by the user
 (else launches are refused). Log files are created 0600, in a directory of the worker process's
 own (``w<pid>``); a worker on this machine removes those of workers that are
@@ -27,7 +27,7 @@ from memex_code.core.execenv import ExecEnv
 from memex_code.toolkit.local_env import is_local
 
 #: Where job logs live inside the env: empty = the per-user private default
-#: (``<runtime or temp dir>/noeta-background-<uid>``).
+#: (``<runtime or temp dir>/memex-background-<uid>``).
 DEFAULT_LOG_DIR = ""
 
 #: How long the logs of a worker that is gone stay after their last write:
@@ -35,7 +35,7 @@ DEFAULT_LOG_DIR = ""
 DEAD_WORKER_LOGS_KEEP_S = 24 * 3600
 
 #: Makes (or checks) the log directory: ``$1`` an explicit directory, else
-#: ``<temp>/noeta-background-<uid>``, ``<temp>`` the first usable of ``$2``,
+#: ``<temp>/memex-background-<uid>``, ``<temp>`` the first usable of ``$2``,
 #: ``$TMPDIR``, ``/var/tmp`` and ``/tmp``; in it, this worker's own directory
 #: ``$3``. Prints that one.
 _PREPARE_DIR = r"""
@@ -45,7 +45,7 @@ if [ -z "$d" ]; then
   for c in "$2" "${TMPDIR:-}" /var/tmp; do
     if [ -n "$c" ] && [ -d "$c" ] && [ -w "$c" ]; then b=$c; break; fi
   done
-  d="$b/noeta-background-$(id -u)"
+  d="$b/memex-background-$(id -u)"
 fi
 if [ ! -e "$d" ] && [ ! -L "$d" ]; then (umask 077 && mkdir -p -- "$d") || exit 3; fi
 if [ -L "$d" ] || [ ! -d "$d" ] || [ ! -O "$d" ]; then

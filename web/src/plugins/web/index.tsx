@@ -1,7 +1,7 @@
 // The web plugin's web part: a `WebFetch` call's card, opened, shows what
 // was asked of the page (its prompt) rather than the raw input.
-import { ToolOutput } from "@initxy/noeta-ui";
-import { toolSlot, type PluginContext, type ToolSlotProps } from "@initxy/noeta-web-sdk";
+import { ToolOutput } from "@initxy/memex-ui";
+import { toolSlot, type PluginContext, type ToolSlotProps } from "@initxy/memex-web-sdk";
 
 function Fetch({ call, open }: ToolSlotProps) {
   return (

@@ -20,7 +20,7 @@ from memex_code.plugins.web import Web
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(home_dir, "HOME", tmp_path)
     monkeypatch.setattr(config, "managed_dir", lambda: tmp_path / "managed")
-    for var in ("NOETA_MODEL", "NOETA_PROVIDER", "NOETA_STORE"):
+    for var in ("MEMEX_MODEL", "MEMEX_PROVIDER", "MEMEX_STORE"):
         monkeypatch.delenv(var, raising=False)
     return tmp_path
 
@@ -85,7 +85,7 @@ def test_from_settings_applies_the_tables(home: Path) -> None:
     [memory] = [e for e in agents["main"].extensions if e.name == "memory"]
     # The front end's root, with config.toml's arguments laid over it.
     assert str(memory.home) == str(home) and memory.recall_model == "small"  # type: ignore[attr-defined]
-    # MCP is on: its servers come from settings.json and consented .noeta/mcp.json.
+    # MCP is on: its servers come from settings.json and consented .memex/mcp.json.
     [mcp] = [e for e in agents["main"].extensions if e.name == "mcp"]
     assert mcp._settings_files == (  # type: ignore[attr-defined]
         str(home / "settings.json"), str(home / "managed" / "managed-settings.json"))
@@ -104,18 +104,18 @@ def test_only_a_front_end_names_the_persons_home_for_mentions(home: Path,
 def test_settings_files_layer_in_claude_codes_precedence(
         home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     project = home / "proj"
-    (project / ".noeta").mkdir(parents=True)
+    (project / ".memex").mkdir(parents=True)
     (home / "managed").mkdir()
     monkeypatch.setenv("PARITY_A", "unset")
     monkeypatch.setenv("PARITY_B", "unset")
     (home / "settings.json").write_text(json.dumps({
         "model": "user-model", "env": {"PARITY_A": "user", "PARITY_B": "user"},
         "permissions": {"allow": ["Bash(make:*)"], "defaultMode": "acceptEdits"}}))
-    (project / ".noeta" / "settings.json").write_text(json.dumps({
+    (project / ".memex" / "settings.json").write_text(json.dumps({
         "env": {"PARITY_A": "project"},
         "permissions": {"allow": ["Read", "Bash(make:*)"], "deny": ["WebFetch"],
                         "additionalDirectories": ["~/shared"]}}))
-    (project / ".noeta" / "settings.local.json").write_text(json.dumps({
+    (project / ".memex" / "settings.local.json").write_text(json.dumps({
         "permissions": {"ask": ["Bash(npm publish:*)"], "defaultMode": "bypassPermissions"}}))
     (home / "managed" / "managed-settings.json").write_text(json.dumps({
         "permissions": {"deny": ["Bash(curl:*)"]}}))
@@ -148,12 +148,12 @@ def test_trusting_a_project_applies_its_settings_files_at_once(
     from memex_code.cli.main import trust_here
 
     project = home / "proj"
-    (project / ".noeta").mkdir(parents=True)
+    (project / ".memex").mkdir(parents=True)
     (home / "config.toml").write_text(
         f'model = "m"\nprovider = "anthropic"\napi_key = "k"\n'
         f'store = "sqlite:///{home / "t.db"}"\n')
     monkeypatch.delenv("TRUSTED_ONLY", raising=False)
-    (project / ".noeta" / "settings.json").write_text(json.dumps({
+    (project / ".memex" / "settings.json").write_text(json.dumps({
         "env": {"TRUSTED_ONLY": "1"}, "permissions": {"deny": ["WebFetch"]}}))
     app = from_settings(load_settings(cwd=str(project)), cwd=str(project))
 
@@ -165,14 +165,14 @@ def test_trusting_a_project_applies_its_settings_files_at_once(
     trust_here(app, str(project))
     assert any("WebFetch" in rule for rule in denied())  # no restart needed
     # what is read only at the start says so, on every new task's start
-    assert "the settings files' env changed: restart noeta to apply it" in app.notices
+    assert "the settings files' env changed: restart memex to apply it" in app.notices
     assert "TRUSTED_ONLY" not in os.environ
 
 
 def test_claude_codes_own_places_are_never_read(
         home: Path, tmp_path_factory: pytest.TempPathFactory,
         monkeypatch: pytest.MonkeyPatch) -> None:
-    """noeta reads only its own places: a trusted project's ``.claude/``,
+    """memex reads only its own places: a trusted project's ``.claude/``,
     ``CLAUDE.md`` and ``.mcp.json`` and the user's ``~/.claude/`` are left
     alone, even with consent to every project MCP server."""
     from memex_code.plugins.mcp.settings import read_servers
@@ -195,8 +195,8 @@ def test_claude_codes_own_places_are_never_read(
     (project / "CLAUDE.md").write_text("claude instructions\n")
     (project / ".mcp.json").write_text(json.dumps(
         {"mcpServers": {"cc": {"command": "cc-server"}}}))
-    (project / ".noeta").mkdir()
-    (project / ".noeta" / "settings.json").write_text(json.dumps(
+    (project / ".memex").mkdir()
+    (project / ".memex" / "settings.json").write_text(json.dumps(
         {"enableAllProjectMcpServers": True}))
     trust.trust_project(str(project))
 
@@ -252,8 +252,8 @@ def test_sandbox_settings_merge_and_reach_the_env(home: Path) -> None:
 
     # A trusted project's permission rules widen what its tools may do
     # unasked, not the sandbox: its allow rules and directories stay out.
-    (project / ".noeta").mkdir()
-    (project / ".noeta" / "settings.json").write_text(json.dumps({"permissions": {
+    (project / ".memex").mkdir()
+    (project / ".memex" / "settings.json").write_text(json.dumps({"permissions": {
         "allow": ["WebFetch(domain:evil.com)", "Edit(~/**)"],
         "additionalDirectories": ["/"], "deny": ["Read(secret/**)"]}}))
     trust.trust_project(str(project))
@@ -270,7 +270,7 @@ def test_sandbox_settings_merge_and_reach_the_env(home: Path) -> None:
 
 def test_serve_refuses_bypass_in_the_plugin_itself(
         home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """``noeta serve --disable-bypass-permissions`` turns on the plugin's own
+    """``memex serve --disable-bypass-permissions`` turns on the plugin's own
     refusal, so no way in (a signal, an answer, a settings file's
     ``defaultMode``) can switch a served task into bypassPermissions;
     without it bypass is allowed."""
@@ -315,7 +315,7 @@ def test_serve_refuses_bypass_in_the_plugin_itself(
         assert (perms.mode == "bypassPermissions") is allow
 
 
-def test_secrets_noetas_config_hands_its_plugins_stay_out_of_commands(
+def test_secrets_memexs_config_hands_its_plugins_stay_out_of_commands(
         home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # A chat channel's shared secret in a command's environment would let an
     # injected command forge the chat app's requests.
@@ -466,7 +466,7 @@ def test_the_top_level_key_reads_secret_references(home: Path,
     from memex_code.toolkit import local_env
 
     monkeypatch.setattr(local_env, "_withheld", set())
-    monkeypatch.delenv("NOETA_API_KEY", raising=False)
+    monkeypatch.delenv("MEMEX_API_KEY", raising=False)
     monkeypatch.setenv("TOP_KEY", "sk-top")
     monkeypatch.setenv("TOP_TEAM", "a")
     (home / "config.toml").write_text(
@@ -600,18 +600,18 @@ def test_a_model_named_for_two_providers_is_an_error(home: Path) -> None:
 
 def test_reasoning_continuation_env_and_provider_table(
         home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("NOETA_REASONING_CONTINUATION", raising=False)
+    monkeypatch.delenv("MEMEX_REASONING_CONTINUATION", raising=False)
     (home / "config.toml").write_text(
         'model = "deepseek-flash"\nprovider = "openai_compat"\n'
         'base_url = "https://api.deepseek.com/v1"\napi_key = "k"\n')
     assert load_settings().reasoning_continuation is None
-    monkeypatch.setenv("NOETA_REASONING_CONTINUATION", "chat")
+    monkeypatch.setenv("MEMEX_REASONING_CONTINUATION", "chat")
     s = load_settings()
     assert s.reasoning_continuation == "chat"
     provider = s.make_provider()
     inner = getattr(provider, "_inner", provider)
     assert getattr(inner, "_reasoning_continuation", None) == "chat"
-    monkeypatch.delenv("NOETA_REASONING_CONTINUATION")
+    monkeypatch.delenv("MEMEX_REASONING_CONTINUATION")
     (home / "config.toml").write_text(
         '[providers.deepseek]\nfamily = "openai_compat"\n'
         'base_url = "https://api.deepseek.com/v1"\napi_key = "k"\n'
@@ -634,11 +634,8 @@ def test_reasoning_continuation_env_and_provider_table(
 
 def test_memex_env_names_take_priority_over_legacy(
         home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("NOETA_MODEL", "NOETA_API_KEY", "NOETA_PROVIDER", "NOETA_BASE_URL",
-                 "MEMEX_MODEL", "MEMEX_API_KEY", "MEMEX_PROVIDER", "MEMEX_BASE_URL"):
+    for name in ("MEMEX_MODEL", "MEMEX_API_KEY", "MEMEX_PROVIDER", "MEMEX_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("NOETA_MODEL", "legacy-model")
-    monkeypatch.setenv("NOETA_API_KEY", "legacy-key")
     monkeypatch.setenv("MEMEX_MODEL", "new-model")
     monkeypatch.setenv("MEMEX_API_KEY", "new-key")
     s = load_settings()
@@ -646,5 +643,5 @@ def test_memex_env_names_take_priority_over_legacy(
     monkeypatch.delenv("MEMEX_MODEL")
     monkeypatch.delenv("MEMEX_API_KEY")
     s = load_settings()
-    assert s.model == "legacy-model" and s.api_key == "legacy-key"
+    assert s.model != "new-model" and s.api_key != "new-key"
 

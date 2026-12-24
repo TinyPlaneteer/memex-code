@@ -1,6 +1,6 @@
 """Claude Code's headless protocol (``claude -p --input-format stream-json
 --output-format stream-json``), translated into the client API, so a
-program written for Claude Code's Agent SDK drives noeta: ``noeta -p`` on
+program written for Claude Code's Agent SDK drives memex: ``memex -p`` on
 stdin/stdout, and the HTTP host's ``/stream-json`` socket.
 
 What goes out, one JSON object per line: ``system``/``init``; an
@@ -71,7 +71,7 @@ from memex_code.toolkit.signals import RESUMED_SIGNAL
 from memex_code.toolkit.structured_output import ANSWER_KIND, PLUGIN, RETRIES_REASON, SCHEMA_KEY
 from memex_code.toolkit.usd_budget import BUDGET_KEY
 
-__all__ = ["HeadlessOptions", "StreamJson", "drive", "find_latest_task", "noeta_version"]
+__all__ = ["HeadlessOptions", "StreamJson", "drive", "find_latest_task", "memex_version"]
 
 log = logging.getLogger("memex_code.host.stream_json")
 
@@ -79,7 +79,7 @@ Emit = Callable[[dict[str, Any]], Awaitable[None]]
 
 
 
-def noeta_version() -> str:
+def memex_version() -> str:
     from importlib.metadata import PackageNotFoundError, version
 
     try:
@@ -326,7 +326,7 @@ class StreamJson(ControlRequests):
             type="system", subtype="init", cwd=self.options.cwd, tools=tools, mcp_servers=[],
             model=model, permissionMode=mode,
             slash_commands=[c["name"] for c in commands], apiKeySource="none",
-            claude_code_version=noeta_version(), output_style="default", agents=agents,
+            claude_code_version=memex_version(), output_style="default", agents=agents,
             skills=[], plugins=[])
 
     async def _commands(self) -> list[dict[str, Any]]:

@@ -1,4 +1,4 @@
-"""Test helpers for hosts and for noeta's own tests: a scripted model."""
+"""Test helpers for hosts and for memex's own tests: a scripted model."""
 
 from __future__ import annotations
 

@@ -176,10 +176,10 @@ async def test_tool_choice_rides_the_wire_verbatim() -> None:
 async def test_request_headers_merge_over_client_headers() -> None:
     route = _mock()
     provider = _make_provider(extra_headers={"X-Static": "static", "X-TT-logid": "static-log"})
-    await provider.complete(_request(headers={"x-noeta-task": "task-abc", "X-TT-logid": "task-abc"}))
+    await provider.complete(_request(headers={"x-memex-task": "task-abc", "X-TT-logid": "task-abc"}))
     request = route.calls.last.request
     # Per-request headers are attached, and win on a shared name...
-    assert request.headers["x-noeta-task"] == "task-abc"
+    assert request.headers["x-memex-task"] == "task-abc"
     assert request.headers["x-tt-logid"] == "task-abc"
     # ...while the shared client's constructor headers survive alongside them.
     assert request.headers["authorization"] == "Bearer sk-test"
@@ -378,7 +378,7 @@ def test_output_schema_wired_to_response_format_json_schema() -> None:
     body = _make_provider().build_body(_request(output_schema=schema))
     assert body["response_format"] == {
         "type": "json_schema",
-        "json_schema": {"name": "noeta_output", "schema": schema},
+        "json_schema": {"name": "memex_output", "schema": schema},
     }
 
 

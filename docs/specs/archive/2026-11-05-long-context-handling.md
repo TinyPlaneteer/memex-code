@@ -8,7 +8,7 @@ branch: v1-context
 
 ## Goal
 
-Close the gaps between noeta and Claude Code 2.1.318 in how a long task stays inside its
+Close the gaps between memex and Claude Code 2.1.318 in how a long task stays inside its
 context window, each in the module it belongs to, with the cache-cost trade-offs Claude Code
 makes:
 
@@ -38,32 +38,32 @@ facts that drive the design:
 
 - Max-tokens overflow: parse input tokens and the context limit, set the output cap to
   `limit - input - 1000` (floor 3,000), retry (`tengu_max_tokens_context_overflow_adjustment`).
-  noeta today treats this error as `ContextOverflow` (`noeta/backends/providers/_common.py`)
+  memex today treats this error as `ContextOverflow` (`memex/backends/providers/_common.py`)
   and compacts everything.
 - Sub-agent result: Claude Code declares a 100,000-char cap on its agent tool's result.
-  noeta puts the final answer into the parent's `<task-notification>` unbounded
-  (`noeta/plugins/subtasks/extension.py`).
+  memex puts the final answer into the parent's `<task-notification>` unbounded
+  (`memex/plugins/subtasks/extension.py`).
 - Precomputed compaction (`precomputeCompactionEnabled`, default true): arms at
   `min(effective - round(effective * 0.2), threshold)`; runs the "summarize older rounds, keep
   newer rounds" compactor in the background, PreCompact hook included; at the threshold or a
   prompt-too-long the ready summary plus the messages since are swapped in; a summary that no
   longer fits the conversation is dropped; at most 3 failures.
 - Clearing old results: placeholder `[Old tool result content cleared]`; clearable tools Read,
-  Bash, Grep, Glob, WebSearch, WebFetch, Edit, Write (noeta: the `clearable` attribute, today
-  read by nothing, `noeta/core/tool.py`); keep the newest 12; only when it saves at least
+  Bash, Grep, Glob, WebSearch, WebFetch, Edit, Write (memex: the `clearable` attribute, today
+  read by nothing, `memex/core/tool.py`); keep the newest 12; only when it saves at least
   20,000 tokens; only after an idle gap longer than the cache life (3,900 s for the 1 h cache),
   when clearing costs no cache.
 - Idle compaction (`idleCompaction`): only with a 1 h cache TTL; fires at 90% of the cache
   life after the last request; needs at least 200,000 tokens of context (Claude Code's default);
   dropped if more than 60 s late or a newer request went out.
-- noeta's Anthropic requests use the default 5-minute `ephemeral` cache
-  (`noeta/backends/providers/_anthropic_wire.py`), though the `extended-cache-ttl` beta is sent.
+- memex's Anthropic requests use the default 5-minute `ephemeral` cache
+  (`memex/backends/providers/_anthropic_wire.py`), though the `extended-cache-ttl` beta is sent.
 
 ## Decisions
 
 - Placement: (1) in the kernel's model-error recovery / provider error classification, not
   compaction (it is a re-send, not a trim); (2) in the subtasks plugin, reusing
-  `noeta/core/large_output.py`; (3), (4), (6) are options of the compaction plugin, which
+  `memex/core/large_output.py`; (3), (4), (6) are options of the compaction plugin, which
   already owns the size measurement and the "when to slim the conversation" decision — not
   separate plugins that would re-measure and race; (5) an Anthropic provider option.
 - Everything a step sends stays a pure function of the folded log: a precomputed summary, a

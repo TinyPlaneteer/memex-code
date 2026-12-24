@@ -49,7 +49,7 @@ ASK_PLAN = "{name} would change things while in plan mode"
 class PlanMode(Extension):
     """Plan mode. Arguments a host sets:
 
-    * ``plans_dir`` — where plan files go (default ``<noeta home>/plans``).
+    * ``plans_dir`` — where plan files go (default ``<memex home>/plans``).
     * ``auto_during_plan`` — a plan begun in auto mode runs with the
       auto-mode classifier (Claude Code's top-level
       ``useAutoModeDuringPlan``, default on; the permissions plugin applies

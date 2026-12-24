@@ -305,8 +305,8 @@ def test_ws_frames_round_trip() -> None:
 async def test_headers_helper_runs_per_connection(tmp_path: Path) -> None:
     script = tmp_path / "helper.py"
     script.write_text("import json, os\nprint(json.dumps({'Authorization': 'Bearer dyn',"
-                      " 'X-Server': os.environ['NOETA_MCP_SERVER_NAME'] + ' '"
-                      " + os.environ['NOETA_MCP_SERVER_URL']}))\n")
+                      " 'X-Server': os.environ['MEMEX_MCP_SERVER_NAME'] + ' '"
+                      " + os.environ['MEMEX_MCP_SERVER_URL']}))\n")
     server = McpServer(alias="h", url="http://mcp.test/mcp", headers={"Authorization": "x",
                                                                      "X-Static": "s"},
                        headers_helper=f"{sys.executable} {script}")
@@ -334,13 +334,13 @@ async def test_a_failing_headers_helper_gives_no_headers(command: str) -> None:
     assert await helper_headers(server) == {}
 
 
-async def test_a_headers_helper_inherits_the_environment_but_noetas_credentials(
+async def test_a_headers_helper_inherits_the_environment_but_memexs_credentials(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NOETA_API_KEY", "sk")
-    monkeypatch.setenv("NOETA_STORE", "postgresql://noeta:pw@db/noeta")
+    monkeypatch.setenv("MEMEX_API_KEY", "sk")
+    monkeypatch.setenv("MEMEX_STORE", "postgresql://memex:pw@db/memex")
     monkeypatch.setenv("SSO_TOKEN", "t")
     script = ("printf '{\"a\": \"%s|%s|%s\"}' \"$SSO_TOKEN\" "
-              "\"${NOETA_API_KEY:-unset}\" \"${NOETA_STORE:-unset}\"")
+              "\"${MEMEX_API_KEY:-unset}\" \"${MEMEX_STORE:-unset}\"")
     server = McpServer(alias="h", url="http://x", headers_helper=script)
     assert await helper_headers(server) == {"a": "t|unset|unset"}
 
@@ -355,4 +355,4 @@ def test_connect_picks_the_transport() -> None:
     assert isinstance(connect(McpServer(alias="a", type="sse", url="http://x")), SseClient)
     assert isinstance(connect(McpServer(alias="a", type="ws", url="ws://x")), WsClient)
     assert isinstance(connect(McpServer(alias="a", url="http://x")), HttpClient)
-    assert os.environ.get("NOETA_MCP_SERVER_NAME") is None
+    assert os.environ.get("MEMEX_MCP_SERVER_NAME") is None

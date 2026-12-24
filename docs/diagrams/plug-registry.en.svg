@@ -2,12 +2,12 @@
 <defs><marker id="plug-registry-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ntd-arrowhead"/></marker><marker id="plug-registry-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ntd-arrowhead-red"/></marker></defs>
 <rect x="30" y="40" width="240" height="84" rx="10" class="ntd-chip ntd-chip-green"/>
 <text x="150" y="71" class="ntd-chiptext" text-anchor="middle">Installed packages</text>
-<text x="150" y="89" class="ntd-mini" text-anchor="middle">entry points: noeta.plugins</text>
+<text x="150" y="89" class="ntd-mini" text-anchor="middle">entry points: memex.plugins</text>
 <text x="150" y="104" class="ntd-mini" text-anchor="middle">(the built-ins too: pyproject.toml)</text>
 <rect x="30" y="144" width="240" height="84" rx="10" class="ntd-chip ntd-chip-green ntd-dash"/>
 <text x="150" y="175" class="ntd-chiptext" text-anchor="middle">Plugin files</text>
-<text x="150" y="193" class="ntd-mini" text-anchor="middle">~/.noeta/plugins, a trusted</text>
-<text x="150" y="208" class="ntd-mini" text-anchor="middle">project&#x27;s .noeta/plugins, --plugin-dir</text>
+<text x="150" y="193" class="ntd-mini" text-anchor="middle">~/.memex/plugins, a trusted</text>
+<text x="150" y="208" class="ntd-mini" text-anchor="middle">project&#x27;s .memex/plugins, --plugin-dir</text>
 <rect x="30" y="248" width="240" height="84" rx="10" class="ntd-chip ntd-dash"/>
 <text x="150" y="279" class="ntd-chiptext" text-anchor="middle">Claude Code plugin dirs</text>
 <text x="150" y="297" class="ntd-mini" text-anchor="middle">skills, agents, commands, hooks,</text>
@@ -24,7 +24,7 @@
 <text x="598" y="64" class="ntd-mini" text-anchor="middle">[plugins.&lt;name&gt;],</text>
 <text x="598" y="79" class="ntd-mini" text-anchor="middle">agent files&#x27; plugins:,</text>
 <text x="598" y="94" class="ntd-mini" text-anchor="middle">add_plugins,</text>
-<text x="598" y="109" class="ntd-mini" text-anchor="middle">/etc/noeta [policy]</text>
+<text x="598" y="109" class="ntd-mini" text-anchor="middle">/etc/memex [policy]</text>
 <rect x="510" y="150" width="176" height="70" rx="10" class="ntd-chip ntd-chip-green"/>
 <text x="598" y="174" class="ntd-chiptext" text-anchor="middle">Agent</text>
 <text x="598" y="192" class="ntd-mini" text-anchor="middle">its extensions, in order</text>

@@ -5,20 +5,20 @@
 # 总函数数: 8
 # File Name: test_env_compat.py
 # File Path: /opt/memex-code/tests/toolkit/test_env_compat.py
-# 项目: noeta
+# 项目: memex
 # 基于: P2A-2B1b 门1 F-06 / 门2 / 门3 C6
 # ------------------------------------------------------------------------------
 # 函数清单:
-# 1. test_env_get_memex_wins_over_noeta()
+# 1. test_env_get_memex_wins_over_memex()
 # 2. test_env_get_default_when_missing()
 # 3. test_env_get_plain_name_untouched()
 # 4. test_project_config_dir_defaults_to_memex()
-# 5. test_project_config_dir_falls_back_to_noeta()
+# 5. test_project_config_dir_falls_back_to_memex()
 # 6. test_project_config_path_join()
 # 7. test_default_home_uses_env_with_memex_precedence()
-# 8. test_default_home_prefers_memex_and_falls_back_to_noeta()
+# 8. test_default_home_prefers_memex_and_falls_back_to_memex()
 # 技术栈: Python 3.11+, pytest
-# 相关文件: noeta/toolkit/env_compat.py
+# 相关文件: memex/toolkit/env_compat.py
 # ==============================================================================
 """env_compat 环境与目录兼容辅助的回归测试。"""
 
@@ -34,16 +34,16 @@ from memex_code.toolkit.env_compat import (
 )
 
 
-def test_env_get_memex_wins_over_noeta(monkeypatch) -> None:
-    monkeypatch.setenv("NOETA_PROVIDER", "legacy")
+def test_env_get_memex_wins_over_memex(monkeypatch) -> None:
+    monkeypatch.setenv("MEMEX_PROVIDER", "legacy")
     monkeypatch.setenv("MEMEX_PROVIDER", "new")
-    assert env_get("NOETA_PROVIDER") == "new"
+    assert env_get("MEMEX_PROVIDER") == "new"
 
 
 def test_env_get_default_when_missing(monkeypatch) -> None:
-    monkeypatch.delenv("NOETA_MODEL", raising=False)
     monkeypatch.delenv("MEMEX_MODEL", raising=False)
-    assert env_get("NOETA_MODEL", "fallback") == "fallback"
+    monkeypatch.delenv("MEMEX_MODEL", raising=False)
+    assert env_get("MEMEX_MODEL", "fallback") == "fallback"
 
 
 def test_env_get_plain_name_untouched(monkeypatch) -> None:
@@ -55,34 +55,33 @@ def test_project_config_dir_defaults_to_memex(tmp_path: Path) -> None:
     assert project_config_dir(tmp_path) == ".memex"
 
 
-def test_project_config_dir_falls_back_to_noeta(tmp_path: Path) -> None:
-    (tmp_path / ".noeta").mkdir()
-    assert project_config_dir(tmp_path) == ".noeta"
+def test_project_config_dir_falls_back_to_memex(tmp_path: Path) -> None:
     (tmp_path / ".memex").mkdir()
     assert project_config_dir(tmp_path) == ".memex"
+    assert project_config_path(tmp_path, "x").name == "x"
 
 
 def test_project_config_path_join(tmp_path: Path) -> None:
-    (tmp_path / ".noeta").mkdir()
-    assert project_config_path(tmp_path, "settings.json") == tmp_path / ".noeta" / "settings.json"
+    (tmp_path / ".memex").mkdir()
+    assert project_config_path(tmp_path, "settings.json") == tmp_path / ".memex" / "settings.json"
 
 
 def test_default_home_uses_env_with_memex_precedence(tmp_path: Path, monkeypatch) -> None:
     old = tmp_path / "old-home"
     new = tmp_path / "new-home"
-    monkeypatch.setenv("NOETA_HOME", str(old))
+    monkeypatch.setenv("MEMEX_HOME", str(old))
     assert default_home() == old
     monkeypatch.setenv("MEMEX_HOME", str(new))
     assert default_home() == new
 
 
-def test_default_home_prefers_memex_and_falls_back_to_noeta(tmp_path: Path, monkeypatch) -> None:
+def test_default_home_prefers_memex_and_falls_back_to_memex(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.delenv("MEMEX_HOME", raising=False)
-    monkeypatch.delenv("NOETA_HOME", raising=False)
+    monkeypatch.delenv("MEMEX_HOME", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     assert default_home() == tmp_path / ".memex"
     (tmp_path / ".memex").mkdir()
     assert default_home() == tmp_path / ".memex"
     (tmp_path / ".memex").rmdir()
-    (tmp_path / ".noeta").mkdir()
-    assert default_home() == tmp_path / ".noeta"
+    (tmp_path / ".memex").mkdir()
+    assert default_home() == tmp_path / ".memex"

@@ -1,15 +1,15 @@
-"""``noeta -p``: Claude Code's headless mode on stdin and stdout, with its
+"""``memex -p``: Claude Code's headless mode on stdin and stdout, with its
 flags (``memex_code.host.stream_json`` speaks the protocol).
 
-    noeta -p "fix the test"                        print the answer
-    noeta -p --output-format json "…"              print the result object
-    noeta -p --output-format stream-json --verbose "…"
-    noeta --input-format stream-json --output-format stream-json --verbose
+    memex -p "fix the test"                        print the answer
+    memex -p --output-format json "…"              print the result object
+    memex -p --output-format stream-json --verbose "…"
+    memex --input-format stream-json --output-format stream-json --verbose
                                                    what Claude Code's Agent SDK runs
 
 ``--settings``, ``--setting-sources``, ``--mcp-config`` (with
 ``--strict-mcp-config``), ``--agents`` and ``--plugin-dir`` work as in Claude
-Code, on noeta's own places. Flags Claude Code has and noeta does not use (``--betas`` …)
+Code, on memex's own places. Flags Claude Code has and memex does not use (``--betas`` …)
 are accepted and ignored, so an SDK's command line runs unchanged; each
 ignored one is named on stderr.
 """
@@ -316,7 +316,7 @@ def agent_files(args: argparse.Namespace) -> list[AgentFile]:
 
 def _prompt_text(args: argparse.Namespace) -> str | None:
     """The prompt argument, then what is piped on stdin, one line apart
-    (``git diff | noeta -p "review this"``), as Claude Code joins them."""
+    (``git diff | memex -p "review this"``), as Claude Code joins them."""
     if args.input_format == "stream-json" or sys.stdin.isatty():
         return None if args.prompt is None else str(args.prompt)
     if args.prompt is None:

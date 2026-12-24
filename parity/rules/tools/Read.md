@@ -12,13 +12,13 @@ Claude Code version: 2.1.312 (baseline session `m1`).
 Reads one file (text, image, PDF or notebook) from the local filesystem. Always loaded; sixth in
 the baseline list (after `ListAgents`). Identical in every recorded session and in sub-agents.
 
-noeta equivalent: `noeta/plugins/fs/read.py`, description `noeta/plugins/fs/descriptions/read.md`.
+memex equivalent: `memex/plugins/fs/read.py`, description `memex/plugins/fs/descriptions/read.md`.
 
 ## Parameters
 
 JSON Schema 2020-12, `additionalProperties: false`, a description on each property.
 
-| id | name | type | required | enum / default / limits | noeta today |
+| id | name | type | required | enum / default / limits | memex today |
 |---|---|---|---|---|---|
 | `tool.Read.p.file_path` | `file_path` | string | yes | absolute path | covered (a relative path is still accepted, not advertised) |
 | `tool.Read.p.offset` | `offset` | integer | no | minimum 0, maximum 2^53-1; the 1-based line to start at; give it only when the file is too large for one read | covered |
@@ -28,7 +28,7 @@ JSON Schema 2020-12, `additionalProperties: false`, a description on each proper
 
 ## Rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.Read.1` | `file_path` must be absolute. | covered (stated; relative paths still accepted) |
 | `tool.Read.2` | Without `limit`, at most 2000 lines are returned. | covered (as in Claude Code's own reader, the runtime applies no line count: see `tool.Read.12`) |
@@ -46,7 +46,7 @@ JSON Schema 2020-12, `additionalProperties: false`, a description on each proper
 
 Not in the description; read from the bundle's `Read` implementation.
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.Read.12` | Without `limit` the whole file is read (no line count); a file over 256 KB is refused unless `allow_large`. No line is cut short. | covered |
 | `tool.Read.13` | A read with no offset (or offset 1), no `limit` and no `pages` whose content is over 25000 tokens returns the leading lines that fit (85% of the proportional share, shrunk until it fits; leading characters when lines are too long) and, after the result, a note with the next `offset`/`limit` and the `allow_large` escape; the read counts as a partial view. With `offset`/`limit` it is an error. Past a quarter of the cap the estimate is checked with `count_tokens`. | covered |
@@ -59,12 +59,12 @@ Not in the description; read from the bundle's `Read` implementation.
 
 ## Result shape
 
-| id | case | shape | noeta today |
+| id | case | shape | memex today |
 |---|---|---|---|
 | `tool.Read.r.1` | text file | one line per file line: the line number with **no padding**, a tab, the line text (`1\timport logging`); lines joined by `\n` | covered |
 | `tool.Read.r.2` | file ending in a newline | a final numbered empty line is shown (`59\t` after line 58) | covered |
 | `tool.Read.r.3` | `offset`/`limit` given | numbering continues from the file's real line numbers (`offset: 2000` starts at `2000\t`); exactly `limit` lines; **no** footer or continuation note | covered |
-| `tool.Read.r.4` | large window | a 1001-line, ~84000-character read came back whole, no truncation (`m3/0010`) | covered for size (under noeta's 25000-token cap? borderline: ~21000 tokens) |
+| `tool.Read.r.4` | large window | a 1001-line, ~84000-character read came back whole, no truncation (`m3/0010`) | covered for size (under memex's 25000-token cap? borderline: ~21000 tokens) |
 | `tool.Read.r.5` | trailing context | other reminders (attribution, mid-turn user message) can ride in the same user message after the result | see `reminders.md` |
 
 ## Variants

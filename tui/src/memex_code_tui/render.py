@@ -188,7 +188,7 @@ def result_rows(call: ToolUse, text: str, meta: Mapping[str, Any], *,
 def question_summary(call: ToolUse, meta: Mapping[str, Any], *, is_error: bool
                      ) -> tuple[str, list[tuple[str, str]]] | None:
     """How a question call ended, as Claude Code's line says it: ``User
-    answered noeta's questions:`` with ``· question → answer`` for each
+    answered memex's questions:`` with ``· question → answer`` for each
     answered one, or ``User declined to answer questions`` with each
     question and its options. ``None`` for any other ending (a refused
     call, an answer that did not fit): its result shows as it is."""
@@ -198,8 +198,8 @@ def question_summary(call: ToolUse, meta: Mapping[str, Any], *, is_error: bool
     if not is_error and isinstance(answers, dict):
         rows = [(f"· {q.get('question', '')} → {answer_text(answers.get(str(n)))}", "dim")
                 for n, q in enumerate(questions) if answer_text(answers.get(str(n)))]
-        return ("User answered noeta's questions:", rows) if rows \
-            else ("User answered none of noeta's questions", [])
+        return ("User answered memex's questions:", rows) if rows \
+            else ("User answered none of memex's questions", [])
     if meta.get("withdrawn") or meta.get("declined"):
         rows = []
         for q in questions:

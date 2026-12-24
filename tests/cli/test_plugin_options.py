@@ -1,6 +1,6 @@
 """A Claude Code plugin's ``userConfig`` and ``settings.json``, as Claude
-Code takes them: values asked for on ``noeta plugin add`` (or given with
-``--config``), kept in ``~/.noeta/settings.json`` ``pluginConfigs`` (a
+Code takes them: values asked for on ``memex plugin add`` (or given with
+``--config``), kept in ``~/.memex/settings.json`` ``pluginConfigs`` (a
 sensitive one in the keyring, by reference), substituted into MCP servers,
 hooks, commands and agents; the plugin's ``agent`` setting picks the agent
 front ends start with, below the person's own settings."""
@@ -81,7 +81,7 @@ async def test_values_are_substituted_as_claude_code_does(
     notes = plugin_options.configure("deploy-tools", FIELDS,
                                      ["token={env:DEPLOY_TOKEN}", "retries=3"],
                                      interactive=False)
-    assert notes == ["1 userConfig option not yet set: dry — run noeta plugin configure "
+    assert notes == ["1 userConfig option not yet set: dry — run memex plugin configure "
                      "deploy-tools, or pass --config KEY=VALUE"]
     assert kept(home) == {"token": "{env:DEPLOY_TOKEN}", "retries": 3, "region": "eu"}
     app = from_settings(load_settings(), cwd=str(tmp_path))
@@ -118,8 +118,8 @@ def test_a_sensitive_value_goes_to_the_keyring(home: Path,
     answers = iter(["", "tok", "9", "2", "maybe", "yes"])
     plugin_options.configure("deploy-tools", FIELDS, interactive=True,
                              ask=lambda _p: next(answers), ask_secret=lambda _p: next(answers))
-    assert saved == {("noeta-plugin", "deploy-tools/token"): "tok"}
-    assert kept(home) == {"region": "eu", "token": "{keyring:noeta-plugin/deploy-tools/token}",
+    assert saved == {("memex-plugin", "deploy-tools/token"): "tok"}
+    assert kept(home) == {"region": "eu", "token": "{keyring:memex-plugin/deploy-tools/token}",
                           "retries": 2, "dry": True}
     plugin_options.forget("deploy-tools")
     assert saved == {}
@@ -186,7 +186,7 @@ async def test_a_hook_runs_with_its_option_environment(tmp_path: Path) -> None:
     assert (await run_command(hook, {}, str(tmp_path))).stdout == "eu"
 
 
-# -- failure paths: one machine lacking a secret never takes noeta down ------
+# -- failure paths: one machine lacking a secret never takes memex down ------
 
 
 def _guard_naming_the_token(root: Path) -> None:
@@ -251,7 +251,7 @@ async def test_a_keyring_this_machine_cannot_read_is_a_notice(
         home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     make_plugin(home / "plugins" / "deploy")
     (home / "settings.json").write_text(json.dumps({"pluginConfigs": {"deploy-tools": {
-        "options": {"token": "{keyring:noeta-plugin/deploy-tools/token}"}}}}))
+        "options": {"token": "{keyring:memex-plugin/deploy-tools/token}"}}}}))
     _no_keyring_backend(monkeypatch)
     app = from_settings(load_settings(), cwd=str(tmp_path))
     assert "api" not in ext(app, "main", "mcp")._servers

@@ -1,4 +1,4 @@
-"""The ACP adapter driving a ``noeta serve`` server through ``RemoteApp``:
+"""The ACP adapter driving a ``memex serve`` server through ``RemoteApp``:
 the same session, prompt, approval, plugin commands and ``/context`` as in
 process, with the tasks running on the server's side."""
 
@@ -23,7 +23,7 @@ from memex_code.core.agent import Agent  # noqa: E402
 from memex_code.core.extension import Ask, Command, CommandContext, Extension, TaskView  # noqa: E402
 from memex_code.core.tool import ToolContext, ToolOutput, text_output  # noqa: E402
 from memex_code.core.types import ToolUse  # noqa: E402
-from memex_code.host.acp import NoetaAcpAgent  # noqa: E402
+from memex_code.host.acp import MemexAcpAgent  # noqa: E402
 from memex_code.host.http import create_app  # noqa: E402
 from memex_code.host.local import LocalApp  # noqa: E402
 from memex_code.host.remote import RemoteApp  # noqa: E402
@@ -100,7 +100,7 @@ async def test_acp_drives_a_served_app(
         server: tuple[str, ScriptedProvider, LocalApp], tmp_path: Path) -> None:
     url, provider, local = server
     provider.add(reply("looking", ("Read", {"file_path": "a.py"})), reply("done reading"))
-    acp_agent = NoetaAcpAgent(RemoteApp(url, token="secret"))
+    acp_agent = MemexAcpAgent(RemoteApp(url, token="secret"))
     editor = FakeEditor()
     acp_agent.on_connect(editor)
     await acp_agent.initialize(protocol_version=1)
@@ -151,7 +151,7 @@ async def test_acp_on_a_server_sends_neither_the_editors_directory_nor_a_model(
     in the server's directory, on the agent's model, unless asked."""
     url, _provider, local = server
     monkeypatch.setenv("TZ", "Asia/Shanghai")
-    acp_agent = NoetaAcpAgent(RemoteApp(url, token="secret"), editor_cwd=False)
+    acp_agent = MemexAcpAgent(RemoteApp(url, token="secret"), editor_cwd=False)
     acp_agent.on_connect(FakeEditor())
     await acp_agent.initialize(protocol_version=1)
     session = await acp_agent.new_session(cwd="/somewhere/only/the/editor/has")
@@ -159,7 +159,7 @@ async def test_acp_on_a_server_sends_neither_the_editors_directory_nor_a_model(
         "cwd": os.path.realpath(tmp_path), "timezone": "Asia/Shanghai"}
 
     (tmp_path / "sub").mkdir()
-    named = NoetaAcpAgent(RemoteApp(url, token="secret"), editor_cwd=False, cwd="sub")
+    named = MemexAcpAgent(RemoteApp(url, token="secret"), editor_cwd=False, cwd="sub")
     named.on_connect(FakeEditor())
     session = await named.new_session(cwd="/somewhere/only/the/editor/has")
     assert await _created_config(local, session.session_id) == {
@@ -178,7 +178,7 @@ async def test_acp_rewind_on_a_server(
     url, provider, local = server
     local.client.task_config = {"prompts": {"system/main": "You help."}}
     provider.add(reply("hi"))
-    acp_agent = NoetaAcpAgent(RemoteApp(url, token="secret"))
+    acp_agent = MemexAcpAgent(RemoteApp(url, token="secret"))
     editor = FakeEditor()
     acp_agent.on_connect(editor)
     await acp_agent.initialize(protocol_version=1)

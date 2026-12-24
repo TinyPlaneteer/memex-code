@@ -8,10 +8,10 @@
 <text x="220.0" y="119.0" class="ntd-code" text-anchor="middle">--store · --effort</text>
 <rect x="40" y="152" width="360" height="72" rx="10" class="ntd-chip"/>
 <text x="220.0" y="175.0" class="ntd-chiptext" text-anchor="middle">环境变量</text>
-<text x="220.0" y="193.0" class="ntd-code" text-anchor="middle">NOETA_MODEL · NOETA_PROVIDER · NOETA_STORE</text>
-<text x="220.0" y="211.0" class="ntd-code" text-anchor="middle">NOETA_BASE_URL · NOETA_API_KEY · NOETA_EFFORT</text>
+<text x="220.0" y="193.0" class="ntd-code" text-anchor="middle">MEMEX_MODEL · MEMEX_PROVIDER · MEMEX_STORE</text>
+<text x="220.0" y="211.0" class="ntd-code" text-anchor="middle">MEMEX_BASE_URL · MEMEX_API_KEY · MEMEX_EFFORT</text>
 <rect x="40" y="244" width="360" height="72" rx="10" class="ntd-chip ntd-chip-violet"/>
-<text x="220.0" y="267.0" class="ntd-chiptext" text-anchor="middle">~/.noeta/config.toml</text>
+<text x="220.0" y="267.0" class="ntd-chiptext" text-anchor="middle">~/.memex/config.toml</text>
 <text x="220.0" y="285.0" class="ntd-code" text-anchor="middle">model · provider · base_url · api_key · store</text>
 <text x="220.0" y="303.0" class="ntd-code" text-anchor="middle">[providers.*] · [plugins.*] · [agents.*]</text>
 <rect x="40" y="340" width="360" height="50" rx="10" class="ntd-box ntd-dash"/>
@@ -19,21 +19,21 @@
 <path d="M 24 388 L 24 64" class="ntd-line" marker-end="url(#start-config-places-arrow)"/>
 <text x="15" y="208" class="ntd-mini" text-anchor="middle" transform="rotate(-90 15 208)">优先</text>
 <rect x="518" y="178" width="384" height="144" rx="12" class="ntd-box ntd-dash"/>
-<text x="532" y="196" class="ntd-mini" text-anchor="start">执行 noeta trust 之后才读</text>
+<text x="532" y="196" class="ntd-mini" text-anchor="start">执行 memex trust 之后才读</text>
 <rect x="530" y="60" width="360" height="50" rx="10" class="ntd-chip ntd-chip-violet"/>
 <text x="710.0" y="81.5" class="ntd-code" text-anchor="middle">managed-settings.json</text>
-<text x="710.0" y="98.5" class="ntd-mini" text-anchor="middle">本机管理员的：/etc/noeta，总会读</text>
+<text x="710.0" y="98.5" class="ntd-mini" text-anchor="middle">本机管理员的：/etc/memex，总会读</text>
 <rect x="530" y="120" width="360" height="50" rx="10" class="ntd-chip ntd-chip-amber"/>
 <text x="710.0" y="141.5" class="ntd-code" text-anchor="middle">--settings</text>
-<text x="710.0" y="158.5" class="ntd-mini" text-anchor="middle">一个文件或 JSON 字符串（noeta -p）</text>
+<text x="710.0" y="158.5" class="ntd-mini" text-anchor="middle">一个文件或 JSON 字符串（memex -p）</text>
 <rect x="530" y="206" width="360" height="50" rx="10" class="ntd-chip"/>
-<text x="710.0" y="227.5" class="ntd-code" text-anchor="middle">.noeta/settings.local.json</text>
+<text x="710.0" y="227.5" class="ntd-code" text-anchor="middle">.memex/settings.local.json</text>
 <text x="710.0" y="244.5" class="ntd-mini" text-anchor="middle">本项目，不进 git</text>
 <rect x="530" y="264" width="360" height="50" rx="10" class="ntd-chip"/>
-<text x="710.0" y="285.5" class="ntd-code" text-anchor="middle">.noeta/settings.json</text>
+<text x="710.0" y="285.5" class="ntd-code" text-anchor="middle">.memex/settings.json</text>
 <text x="710.0" y="302.5" class="ntd-mini" text-anchor="middle">本项目，提交进仓库</text>
 <rect x="530" y="340" width="360" height="50" rx="10" class="ntd-chip ntd-chip-violet"/>
-<text x="710.0" y="361.5" class="ntd-code" text-anchor="middle">~/.noeta/settings.json</text>
+<text x="710.0" y="361.5" class="ntd-code" text-anchor="middle">~/.memex/settings.json</text>
 <text x="710.0" y="378.5" class="ntd-mini" text-anchor="middle">你自己的，对所有项目生效</text>
 <path d="M 914 388 L 914 64" class="ntd-line" marker-end="url(#start-config-places-arrow)"/>
 <text x="924" y="208" class="ntd-mini" text-anchor="middle" transform="rotate(90 924 208)">优先</text>

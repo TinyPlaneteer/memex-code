@@ -64,12 +64,12 @@ T = TypeVar("T")
 
 async def helper_headers(server: McpServer) -> dict[str, str]:
     """The headers ``server``'s ``headersHelper`` prints: a shell command
-    run with ``NOETA_MCP_SERVER_NAME`` / ``NOETA_MCP_SERVER_URL`` set, whose
+    run with ``MEMEX_MCP_SERVER_NAME`` / ``MEMEX_MCP_SERVER_URL`` set, whose
     stdout must be a JSON object of strings within :data:`HELPER_TIMEOUT_S`.
     A helper that fails is logged and gives no headers (the static ones
     still apply)."""
-    env = {**child_env(), "NOETA_MCP_SERVER_NAME": server.alias,
-           "NOETA_MCP_SERVER_URL": server.url}
+    env = {**child_env(), "MEMEX_MCP_SERVER_NAME": server.alias,
+           "MEMEX_MCP_SERVER_URL": server.url}
     try:
         proc = await asyncio.create_subprocess_shell(
             server.headers_helper, stdin=asyncio.subprocess.DEVNULL,

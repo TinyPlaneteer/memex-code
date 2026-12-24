@@ -29,7 +29,7 @@ __all__ = ["HttpSearchTransport", "SearchResult", "SearchTransport", "WebSearchT
 
 #: The 0.6 environment variable a host may still set instead of passing the
 #: key to ``Web``.
-SEARCH_API_KEY_ENV = "NOETA_WEB_SEARCH_API_KEY"
+SEARCH_API_KEY_ENV = "MEMEX_WEB_SEARCH_API_KEY"
 _INLINE_RESULT_MAX_CHARS = 100_000
 _MAX_TITLE_BYTES = 200
 _MAX_URL_BYTES = 512

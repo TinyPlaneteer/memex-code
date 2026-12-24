@@ -1,5 +1,5 @@
-"""Project trust (``noeta trust``): which projects' gated directories may
-load, kept in ``~/.noeta/trusted.json``."""
+"""Project trust (``memex trust``): which projects' gated directories may
+load, kept in ``~/.memex/trusted.json``."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from memex_code.cli import home_dir
 
 #: The projects whose gated directories (``PROJECT_GATED_DIRS``) may load:
 #: ``{"projects": [path, ...]}``,
-#: written by ``noeta trust``.
+#: written by ``memex trust``.
 TRUST_FILE = "trusted.json"
 
 
@@ -39,17 +39,17 @@ def trust_project(directory: str) -> str:
 
 
 def project_trusted(directory: str) -> bool:
-    """Has the person trusted the project at ``directory`` (``noeta trust``)?"""
+    """Has the person trusted the project at ``directory`` (``memex trust``)?"""
     return str(Path(directory).expanduser().resolve()) in trusted_projects()
 
 
 #: A project's directories that load only once it is trusted, with what each
 #: holds: code, or what changes an agent's plugins, permissions and prompts.
 PROJECT_GATED_DIRS = {
-    ".noeta/plugins": "plugins",
-    ".noeta/agents": "agent files",
-    ".noeta/prompts": "prompt overrides",
-    ".noeta/skills": "skills",
+    ".memex/plugins": "plugins",
+    ".memex/agents": "agent files",
+    ".memex/prompts": "prompt overrides",
+    ".memex/skills": "skills",
     ".agents/skills": "skills",
 }
 
@@ -64,4 +64,4 @@ def untrusted_notice(cwd: str | None, sub: str) -> str | None:
     if not local.is_dir() or str(project) in trusted_projects():
         return None
     return (f"{local} was not loaded: this project is not trusted "
-            f"(run `noeta trust` in {project} to load its {PROJECT_GATED_DIRS[sub]})")
+            f"(run `memex trust` in {project} to load its {PROJECT_GATED_DIRS[sub]})")

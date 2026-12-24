@@ -11,7 +11,7 @@ sessions never send a refused call.
 
 ## Rules
 
-| id | rule | noeta today |
+| id | rule | memex today |
 |---|---|---|
 | `tool.common.1` | A call to a tool the request does not offer is answered `<tool_use_error>Error: No such tool available: <name></tool_use_error>` (an error result); a deferred tool called before it was loaded gets that tool-loading error inside the same tags. | covered — `core/tool_input.py` `NO_SUCH_TOOL`, `tool_use_error`; the withheld tool's error wrapped in `core/runner/calls.py` |
 | `tool.common.2` | Errors that refuse a call before the tool acts come back inside `<tool_use_error>…</tool_use_error>`, with no tool-name prefix: arguments that do not fit the schema, and the tool's own checks of its input and of the state it needs (a file not read first or changed since, a string not found or found several times, a missing file, a refused path, a task id that names nothing running, a long leading `sleep`). A failure while the tool works (a command's exit code, a read or write that fails, a timeout) is a plain error result. Permission denials are plain too. | covered — `toolkit/tools.py` `input_error` for the tools' input checks (`Read`, `Edit`, `Write`, `NotebookEdit`, `Bash`, `Monitor`, `TaskStop`, `EnterWorktree`, `ExitWorktree`, `ExitPlanMode`); `tool_error` (`<tool>: <message>`) for failures while working |

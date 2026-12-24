@@ -1,4 +1,4 @@
-"""Shared fixtures. Postgres tests run when ``NOETA_TEST_POSTGRES_DSN`` is
+"""Shared fixtures. Postgres tests run when ``MEMEX_TEST_POSTGRES_DSN`` is
 set (e.g. ``postgresql://postgres:pw@localhost:55432/postgres``) and skip
 otherwise; each test gets its own schema, dropped afterwards."""
 
@@ -12,10 +12,10 @@ from typing import Any
 
 import pytest
 
-PG_DSN = os.environ.get("NOETA_TEST_POSTGRES_DSN", "")
+PG_DSN = os.environ.get("MEMEX_TEST_POSTGRES_DSN", "")
 
 # The tests' own HTTP clients reach their servers on this machine directly,
-# past a proxy the environment or macOS's system settings name (noeta's own
+# past a proxy the environment or macOS's system settings name (memex's own
 # clients do: memex_code.toolkit.http).
 os.environ["NO_PROXY"] = ",".join(
     x for x in ("localhost,127.0.0.1,::1", os.environ.get("NO_PROXY", "")) if x)
@@ -35,7 +35,7 @@ class Pg:
 @pytest.fixture
 def pg() -> Iterator[Pg]:
     if not PG_DSN:
-        pytest.skip("set NOETA_TEST_POSTGRES_DSN to run the postgres tests")
+        pytest.skip("set MEMEX_TEST_POSTGRES_DSN to run the postgres tests")
     import psycopg
 
     schema = f"t_{uuid.uuid4().hex[:12]}"
@@ -95,7 +95,7 @@ def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None) -> 
 
 
 @pytest.fixture(autouse=True)
-def noeta_home_in_tmp(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory
+def memex_home_in_tmp(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory
                       ) -> None:
     """memex_code's home is a fresh directory for each test, so what a task keeps
     there (plans, pasted images, transcripts, the server token) never lands
@@ -103,15 +103,15 @@ def noeta_home_in_tmp(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.
     once at import) for this one."""
     from memex_code.cli import home_dir
 
-    home = tmp_path_factory.mktemp("noeta-home")
-    monkeypatch.setenv("NOETA_HOME", str(home))
+    home = tmp_path_factory.mktemp("memex-home")
+    monkeypatch.setenv("MEMEX_HOME", str(home))
     monkeypatch.setattr(home_dir, "HOME", home)
 
 
 @pytest.fixture(autouse=True)
 def no_shared_agents_skills(monkeypatch: pytest.MonkeyPatch,
                             tmp_path_factory: pytest.TempPathFactory) -> None:
-    """The ``noeta`` command reads ``~/.agents/skills``; a test never sees
+    """The ``memex`` command reads ``~/.agents/skills``; a test never sees
     the user's."""
     from memex_code.cli import home_dir
 
@@ -121,7 +121,7 @@ def no_shared_agents_skills(monkeypatch: pytest.MonkeyPatch,
 
 @pytest.fixture(autouse=True)
 def no_stderr_lines_left() -> Iterator[None]:
-    """The ``noeta`` command puts logged warnings on stderr (a handler on the
+    """The ``memex`` command puts logged warnings on stderr (a handler on the
     root logger); a test that ran it leaves none behind for the next."""
     yield
     from memex_code.cli import stderr_log
@@ -144,8 +144,8 @@ def fold_snapshots_both_ways(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every task log any test loads is folded both ways and compared: from
     the start, and from a snapshot taken at several seqs plus the events
     after it (``tests/snapshot_check.py``). Opt out with
-    ``NOETA_TEST_NO_SNAPSHOT_CHECK=1``."""
-    if os.environ.get("NOETA_TEST_NO_SNAPSHOT_CHECK"):
+    ``MEMEX_TEST_NO_SNAPSHOT_CHECK=1``."""
+    if os.environ.get("MEMEX_TEST_NO_SNAPSHOT_CHECK"):
         return
     from memex_code.core.runner.task import TaskRun
     from tests.snapshot_check import check_both_ways

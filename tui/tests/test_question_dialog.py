@@ -17,7 +17,7 @@ from memex_code.core.types import ToolResult
 from memex_code.host.local import LocalApp
 from memex_code.plugins.ask_user import AskUser
 from memex_code.testing import ScriptedProvider, reply
-from memex_code_tui.app import NoetaApp
+from memex_code_tui.app import MemexApp
 from memex_code_tui.widgets import QuestionCard, ToolCall
 
 from support import settle, shown
@@ -36,30 +36,30 @@ async def _no_sleep(_: float) -> None:
 
 
 def asking(tmp_path: Path, *questions: dict[str, Any], then: str = "ok"
-           ) -> tuple[NoetaApp, ScriptedProvider]:
+           ) -> tuple[MemexApp, ScriptedProvider]:
     provider = ScriptedProvider([reply("", ("AskUserQuestion", {"questions": list(questions)})),
                                  reply(then)])
     agent = Agent(name="main", model=MODEL, extensions=(AskUser(),))
     local = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                      env_for=lambda _s: None, sleep=_no_sleep)
-    return NoetaApp(local, agent="main", model=MODEL, cwd=str(tmp_path)), provider
+    return MemexApp(local, agent="main", model=MODEL, cwd=str(tmp_path)), provider
 
 
-async def open_dialog(pilot: Any, app: NoetaApp) -> None:
+async def open_dialog(pilot: Any, app: MemexApp) -> None:
     await pilot.press(*"go", "enter")
     await settle(pilot, lambda: "Enter to select" in shown(app))
 
 
-async def answered(pilot: Any, app: NoetaApp, provider: ScriptedProvider) -> None:
+async def answered(pilot: Any, app: MemexApp, provider: ScriptedProvider) -> None:
     await settle(pilot, lambda: provider.steps == [] and not app.busy)
 
 
-async def answers(app: NoetaApp) -> list[Answer]:
+async def answers(app: MemexApp) -> list[Answer]:
     return [i.body for i in await app.local.store.inbox(app.task_id)
             if isinstance(i.body, Answer)]
 
 
-async def result(app: NoetaApp) -> ToolResult:
+async def result(app: MemexApp) -> ToolResult:
     [done] = [r.event for r in await app.local.client.events(app.task_id)
               if isinstance(r.event, ToolFinished)]
     return done.result
@@ -84,7 +84,7 @@ async def test_arrows_and_enter_pick_and_the_line_says_what_was_answered(
         assert answer.data == {"answers": {"0": {"selected": ["Postgres"]}}}
         assert not app.query(QuestionCard)
         text = shown(app)
-        assert "User answered noeta's questions:" in text
+        assert "User answered memex's questions:" in text
         assert "· Which database? → Postgres" in text
 
 
@@ -142,7 +142,7 @@ async def test_the_review_warns_of_unanswered_questions(tmp_path: Path) -> None:
         [answer] = await answers(app)
         assert answer.data == {"answers": {}}
         assert (await result(app)).text == "The user answered none of the questions."
-        assert "User answered none of noeta's questions" in shown(app)
+        assert "User answered none of memex's questions" in shown(app)
 
 
 async def test_chat_about_this_lets_the_model_ask_back(tmp_path: Path) -> None:

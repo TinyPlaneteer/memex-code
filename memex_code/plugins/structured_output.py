@@ -1,5 +1,5 @@
 """Structured output, as Claude Code gives it: a task whose config sets
-``output_schema`` (``noeta -p --json-schema``, the headless client's
+``output_schema`` (``memex -p --json-schema``, the headless client's
 ``jsonSchema``, an HTTP request's config, a workflow's ``agent({schema})``)
 is offered a ``StructuredOutput`` tool whose input schema is that schema.
 The model hands its final answer in by calling it: a call that fits the

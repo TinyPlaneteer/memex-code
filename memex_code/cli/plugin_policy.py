@@ -10,9 +10,9 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class PluginPolicy:
-    """The machine's say over plugins (``/etc/noeta/config.toml``
+    """The machine's say over plugins (``/etc/memex/config.toml``
     ``[policy]``): ``allowed_plugins`` (when set, only these plugins that
-    noeta does not ship load) and ``blocked_plugins`` (never load). It wins
+    memex does not ship load) and ``blocked_plugins`` (never load). It wins
     over the user's and the project's settings; a plugin file is checked by
     its file name before it is imported, every plugin, channel and Claude
     Code plugin by its name."""

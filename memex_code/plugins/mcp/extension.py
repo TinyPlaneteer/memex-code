@@ -181,7 +181,7 @@ class Mcp(Extension):
     ``settings_files``: settings files whose ``mcpServers`` are added, in
     Claude Code's format (:mod:`memex_code.plugins.mcp.settings`), lowest
     precedence first (a later file wins a name), read on the
-    worker each pick-up; with ``project`` also the task's ``<cwd>/.noeta/mcp.json``
+    worker each pick-up; with ``project`` also the task's ``<cwd>/.memex/mcp.json``
     servers its own settings files consent to. ``project`` is ``True`` (the
     host trusts every task's working directory) or a function of the
     directory saying whether it is trusted; an untrusted directory's servers
@@ -193,7 +193,7 @@ class Mcp(Extension):
     """
 
     name = MCP
-    #: What ``noeta mcp`` asks of the plugin (checks, sign-ins).
+    #: What ``memex mcp`` asks of the plugin (checks, sign-ins).
     admin = McpAdmin
 
     def __init__(self, servers: Servers | ServersFn = (), *,

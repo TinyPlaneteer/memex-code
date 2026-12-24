@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Run Noeta alone against a harbor benchmark (Terminal-Bench 4.0 / 2.1,
-# SWE-rebench, SWE-bench). For noeta next to Claude Code on the same job, use
+# Run Memex alone against a harbor benchmark (Terminal-Bench 4.0 / 2.1,
+# SWE-rebench, SWE-bench). For memex next to Claude Code on the same job, use
 # bench/compare.py.
 #
 # This is the one command that turns "the adapter exists" into "a score comes
@@ -12,7 +12,7 @@
 # The script sources .env and sets the sandbox plumbing (wheel, proxy, model
 # catalogue) itself, so a run is just the model + effort you want:
 #
-#     NOETA_EFFORT=high bench/run_benchmark.sh tb4-full
+#     MEMEX_EFFORT=high bench/run_benchmark.sh tb4-full
 #
 # Everything below has a sane default; override any of it inline.
 #
@@ -33,23 +33,23 @@
 #   swe-subset      SWE-bench Verified, SWE_INCLUDE_GLOBS or first-N
 #
 # ── Knobs (all optional; env vars) ────────────────────────────────────────────
-#   NOETA_MODEL       model id passed to -m  (default: NOETA_LIVE_MODEL from .env, else deepseek-v4.1-flash)
-#   NOETA_EFFORT      reasoning effort, passed as harbor's --effort
+#   MEMEX_MODEL       model id passed to -m  (default: MEMEX_LIVE_MODEL from .env, else deepseek-v4.1-flash)
+#   MEMEX_EFFORT      reasoning effort, passed as harbor's --effort
 #                     (default: high; DeepSeek V4.1 takes low|high|xhigh|max)
-#   NOETA_CONCURRENCY --n-concurrent                  (default: 3)
+#   MEMEX_CONCURRENCY --n-concurrent                  (default: 3)
 #                     Keep ≤2 for SWE-bench: every sandbox fetches its own CPython
 #                     with uv, and parallel fetches can trip setup timeouts.
-#   NOETA_SETUP_TIMEOUT_MULT  agent-setup timeout multiplier (default: 3; use 5
+#   MEMEX_SETUP_TIMEOUT_MULT  agent-setup timeout multiplier (default: 3; use 5
 #                     for SWE-bench so the uv 3.12 provisioning fits).
-#   NOETA_WHEEL       local wheel to install in-sandbox (default: newest dist/*.whl)
-#   NOETA_PROXY       container-reachable proxy        (default: from env/.env)
-#   NOETA_MODELS_CONFIG  models manifest to upload     (default: ./models.json;
+#   MEMEX_WHEEL       local wheel to install in-sandbox (default: newest dist/*.whl)
+#   MEMEX_PROXY       container-reachable proxy        (default: from env/.env)
+#   MEMEX_MODELS_CONFIG  models manifest to upload     (default: ./models.json;
 #                     for the default model, a one-row manifest from
-#                     NOETA_MODEL_CONTEXT_WINDOW / NOETA_MODEL_MAX_OUTPUT_TOKENS)
-#   NOETA_JOBS_DIR    where harbor writes results      (default: bench/jobs)
-#   NOETA_ENV_FILE    dotenv with NOETA_BASE_URL/NOETA_API_KEY (or NOETA_LIVE_*,
+#                     MEMEX_MODEL_CONTEXT_WINDOW / MEMEX_MODEL_MAX_OUTPUT_TOKENS)
+#   MEMEX_JOBS_DIR    where harbor writes results      (default: bench/jobs)
+#   MEMEX_ENV_FILE    dotenv with MEMEX_BASE_URL/MEMEX_API_KEY (or MEMEX_LIVE_*,
 #                     or the 0.6 LLM_BASE_URL/LLM_API_KEY)   (default: ./.env)
-#   NOETA_DATASETS_DIR  local dataset copies (default: bench/datasets); every
+#   MEMEX_DATASETS_DIR  local dataset copies (default: bench/datasets); every
 #                     mode reads one, never harbor's registry (a registry run asks
 #                     harbor's hub and records a download). Fetch one once:
 #                       HARBOR_TELEMETRY=0 harbor download <id> -o <dir>/<key>
@@ -60,17 +60,17 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # ── Load gateway credentials from .env unless already in the environment ──────
-# So a bare `NOETA_MODEL=… NOETA_EFFORT=… bench/run_benchmark.sh <mode>` works
+# So a bare `MEMEX_MODEL=… MEMEX_EFFORT=… bench/run_benchmark.sh <mode>` works
 # without the caller re-exporting LLM_BASE_URL / LLM_API_KEY every time.
-ENV_FILE="${NOETA_ENV_FILE:-${REPO_ROOT}/.env}"
-if [ -z "${NOETA_BASE_URL:-${LLM_BASE_URL:-}}" ] && [ -f "${ENV_FILE}" ]; then
+ENV_FILE="${MEMEX_ENV_FILE:-${REPO_ROOT}/.env}"
+if [ -z "${MEMEX_BASE_URL:-${LLM_BASE_URL:-}}" ] && [ -f "${ENV_FILE}" ]; then
   set -a; . "${ENV_FILE}"; set +a
 fi
-# The live-test names (NOETA_LIVE_*) are the same gateway, Anthropic wire.
-if [ -z "${NOETA_BASE_URL:-}" ] && [ -n "${NOETA_LIVE_BASE_URL:-}" ]; then
-  export NOETA_BASE_URL="${NOETA_LIVE_BASE_URL}" NOETA_API_KEY="${NOETA_LIVE_API_KEY:-}"
+# The live-test names (MEMEX_LIVE_*) are the same gateway, Anthropic wire.
+if [ -z "${MEMEX_BASE_URL:-}" ] && [ -n "${MEMEX_LIVE_BASE_URL:-}" ]; then
+  export MEMEX_BASE_URL="${MEMEX_LIVE_BASE_URL}" MEMEX_API_KEY="${MEMEX_LIVE_API_KEY:-}"
 fi
-if [ -n "${NOETA_BASE_URL:-}" ]; then export NOETA_PROVIDER="${NOETA_PROVIDER:-anthropic}"; fi
+if [ -n "${MEMEX_BASE_URL:-}" ]; then export MEMEX_PROVIDER="${MEMEX_PROVIDER:-anthropic}"; fi
 
 # Nothing leaves this machine but model calls and image / package downloads:
 # harbor's anonymous usage telemetry is on unless this is 0.
@@ -79,15 +79,15 @@ export HARBOR_TELEMETRY=0
 export LITELLM_LOCAL_MODEL_COST_MAP=True
 export PYTHONDONTWRITEBYTECODE=1
 
-MODEL="${NOETA_MODEL:-${NOETA_LIVE_MODEL:-deepseek-v4.1-flash}}"
-EFFORT="${NOETA_EFFORT:-high}"
-AGENT="bench.harbor_adapter:Noeta"
-CONCURRENCY="${NOETA_CONCURRENCY:-3}"
-SETUP_TIMEOUT_MULT="${NOETA_SETUP_TIMEOUT_MULT:-3}"
+MODEL="${MEMEX_MODEL:-${MEMEX_LIVE_MODEL:-deepseek-v4.1-flash}}"
+EFFORT="${MEMEX_EFFORT:-high}"
+AGENT="bench.harbor_adapter:Memex"
+CONCURRENCY="${MEMEX_CONCURRENCY:-3}"
+SETUP_TIMEOUT_MULT="${MEMEX_SETUP_TIMEOUT_MULT:-3}"
 
 # Local dataset copies only. <key> is the directory `harbor download <id> -o
 # ${DATASETS_DIR}/<key>` fills; the task directories are found inside it.
-DATASETS_DIR="${NOETA_DATASETS_DIR:-${REPO_ROOT}/bench/datasets}"
+DATASETS_DIR="${MEMEX_DATASETS_DIR:-${REPO_ROOT}/bench/datasets}"
 # local_dataset <key> <registry id> → the directory holding the task dirs
 local_dataset() {
   local root="${DATASETS_DIR}/$1" d
@@ -107,37 +107,37 @@ REBENCH_DATASET="${REBENCH_DATASET:-$(local_dataset swe-rebench ibragim-badertdi
 AIDER_DATASET="${AIDER_DATASET:-$(local_dataset aider aider/aider-polyglot)}"
 SWEPRO_DATASET="${SWEPRO_DATASET:-$(local_dataset swe-bench-pro scale-ai/swe-bench-pro)}"
 
-JOBS_DIR="${NOETA_JOBS_DIR:-${REPO_ROOT}/bench/jobs}"
+JOBS_DIR="${MEMEX_JOBS_DIR:-${REPO_ROOT}/bench/jobs}"
 
 # ── Sandbox plumbing the adapter reads (export so harbor's child sees them) ───
-# Wheel: newest dist/*.whl unless NOETA_WHEEL is set. The adapter uploads it and
+# Wheel: newest dist/*.whl unless MEMEX_WHEEL is set. The adapter uploads it and
 # pip-installs it in the sandbox (build it with `uv build --wheel`).
-if [ -z "${NOETA_WHEEL:-}" ]; then
-  _wheel="$(ls -t "${REPO_ROOT}"/dist/noeta-1*.whl 2>/dev/null | head -1 || true)"
-  [ -n "${_wheel}" ] && export NOETA_WHEEL="${_wheel}"
+if [ -z "${MEMEX_WHEEL:-}" ]; then
+  _wheel="$(ls -t "${REPO_ROOT}"/dist/memex-1*.whl 2>/dev/null | head -1 || true)"
+  [ -n "${_wheel}" ] && export MEMEX_WHEEL="${_wheel}"
 fi
 # Models manifest: ./models.json if present; for the default model, its real
-# limits (1M context, 64k output) instead of noeta's 128k / 16k fallbacks.
-if [ -z "${NOETA_MODELS_CONFIG:-}" ] && [ -f "${REPO_ROOT}/models.json" ]; then
-  export NOETA_MODELS_CONFIG="${REPO_ROOT}/models.json"
+# limits (1M context, 64k output) instead of memex's 128k / 16k fallbacks.
+if [ -z "${MEMEX_MODELS_CONFIG:-}" ] && [ -f "${REPO_ROOT}/models.json" ]; then
+  export MEMEX_MODELS_CONFIG="${REPO_ROOT}/models.json"
 fi
-if [ -z "${NOETA_MODELS_CONFIG:-}" ]; then
+if [ -z "${MEMEX_MODELS_CONFIG:-}" ]; then
   case "${MODEL}" in
     *deepseek*v4*1*flash*)
-      export NOETA_MODEL_CONTEXT_WINDOW="${NOETA_MODEL_CONTEXT_WINDOW:-1000000}"
-      export NOETA_MODEL_MAX_OUTPUT_TOKENS="${NOETA_MODEL_MAX_OUTPUT_TOKENS:-65536}"
+      export MEMEX_MODEL_CONTEXT_WINDOW="${MEMEX_MODEL_CONTEXT_WINDOW:-1000000}"
+      export MEMEX_MODEL_MAX_OUTPUT_TOKENS="${MEMEX_MODEL_MAX_OUTPUT_TOKENS:-65536}"
       ;;
   esac
 fi
 # pip inside the sandbox needs a container-reachable proxy on a restricted
 # network: default to the one the Docker client hands containers.
-if [ -z "${NOETA_PROXY:-}" ] && [ -f "${HOME}/.docker/config.json" ]; then
+if [ -z "${MEMEX_PROXY:-}" ] && [ -f "${HOME}/.docker/config.json" ]; then
   _proxy="$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])).get("proxies",{}).get("default",{}); print(p.get("httpsProxy") or p.get("httpProxy") or "")' "${HOME}/.docker/config.json" 2>/dev/null || true)"
-  [ -n "${_proxy}" ] && export NOETA_PROXY="${_proxy}"
+  [ -n "${_proxy}" ] && export MEMEX_PROXY="${_proxy}"
 fi
-# Effort reaches the adapter through NOETA_EFFORT; export the resolved value.
-export NOETA_EFFORT="${EFFORT}"
-# NOETA_PROXY (container-reachable) is passed through if the caller set it.
+# Effort reaches the adapter through MEMEX_EFFORT; export the resolved value.
+export MEMEX_EFFORT="${EFFORT}"
+# MEMEX_PROXY (container-reachable) is passed through if the caller set it.
 # The static uv / rg the adapter uploads (fetched once, sha256-checked).
 eval "$(python3 "${REPO_ROOT}/bench/compare.py" tools "${JOBS_DIR}/.tools")"
 
@@ -147,15 +147,15 @@ preflight() {
   command -v harbor >/dev/null 2>&1 || die "harbor CLI not found. Install: pip install harbor (or: uv tool install harbor)"
   command -v docker >/dev/null 2>&1 || die "docker not found. harbor runs each task in a container."
   docker info >/dev/null 2>&1 || die "docker daemon not reachable. Start Docker first."
-  [ -n "${NOETA_BASE_URL:-${LLM_BASE_URL:-}}" ] || die "NOETA_BASE_URL (or LLM_BASE_URL) is unset (not in env, not in ${ENV_FILE})."
-  [ -n "${NOETA_API_KEY:-${LLM_API_KEY:-}}" ]  || die "NOETA_API_KEY (or LLM_API_KEY) is unset (not in env, not in ${ENV_FILE})."
-  [ -n "${NOETA_WHEEL:-}" ] || echo "warning: no NOETA_WHEEL and no dist/*.whl — sandbox will install NOETA_SPEC from an index." >&2
+  [ -n "${MEMEX_BASE_URL:-${LLM_BASE_URL:-}}" ] || die "MEMEX_BASE_URL (or LLM_BASE_URL) is unset (not in env, not in ${ENV_FILE})."
+  [ -n "${MEMEX_API_KEY:-${LLM_API_KEY:-}}" ]  || die "MEMEX_API_KEY (or LLM_API_KEY) is unset (not in env, not in ${ENV_FILE})."
+  [ -n "${MEMEX_WHEEL:-}" ] || echo "warning: no MEMEX_WHEEL and no dist/*.whl — sandbox will install MEMEX_SPEC from an index." >&2
   # harbor imports the adapter as `bench.harbor_adapter`; put repo root on PYTHONPATH.
   export PYTHONPATH="${REPO_ROOT}:${PYTHONPATH:-}"
   echo "preflight ok"
   echo "  model=${MODEL}  effort=${EFFORT}  concurrency=${CONCURRENCY}  setup_timeout_mult=${SETUP_TIMEOUT_MULT}"
-  echo "  wheel=${NOETA_WHEEL:-<none>}"
-  echo "  models_config=${NOETA_MODELS_CONFIG:-<none>}  proxy=${NOETA_PROXY:-<none>}"
+  echo "  wheel=${MEMEX_WHEEL:-<none>}"
+  echo "  models_config=${MEMEX_MODELS_CONFIG:-<none>}  proxy=${MEMEX_PROXY:-<none>}"
   echo "  jobs_dir=${JOBS_DIR}"
 }
 
@@ -311,7 +311,7 @@ case "${1:-}" in
     preflight
     echo "== SWE-bench Verified FULL 500-instance set — VERY large, hours + heavy tokens =="
     echo "   Each instance is a real repo + full test suite (verifier timeout 3000s)."
-    echo "   Keep NOETA_CONCURRENCY low (2) and NOETA_SETUP_TIMEOUT_MULT=5."
+    echo "   Keep MEMEX_CONCURRENCY low (2) and MEMEX_SETUP_TIMEOUT_MULT=5."
     run_harbor "${SWE_DATASET}"
     ;;
   swe-60)
@@ -333,7 +333,7 @@ case "${1:-}" in
   swe-pro-full)
     preflight
     echo "== SWE-bench Pro FULL 731-set (anti-contamination, enterprise-scale) — LARGE =="
-    echo "   Keep NOETA_CONCURRENCY low (2) and NOETA_SETUP_TIMEOUT_MULT=5."
+    echo "   Keep MEMEX_CONCURRENCY low (2) and MEMEX_SETUP_TIMEOUT_MULT=5."
     run_harbor "${SWEPRO_DATASET}"
     ;;
   swe-subset)

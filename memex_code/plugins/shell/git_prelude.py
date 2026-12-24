@@ -32,27 +32,27 @@ _GIT_SAFE_CONFIG = ("core.fsmonitor=", "core.hooksPath=/dev/null", "core.pager=c
 #: ``textconv`` filters, and with a guard (:data:`_GIT_GUARD`) refuses a
 #: repository planted in the workspace.
 _GIT_FUNCTION = """git() {
-  local _noeta_pre=() _noeta_sub=() _noeta_dir _noeta_top _noeta_named
+  local _memex_pre=() _memex_sub=() _memex_dir _memex_top _memex_named
   while [ "$#" -gt 0 ]; do
     case "$1" in
-      @VALUED@) [ "$#" -ge 2 ] || break; _noeta_pre+=("$1" "$2"); shift 2 ;;
-      -*) _noeta_pre+=("$1"); shift ;;
+      @VALUED@) [ "$#" -ge 2 ] || break; _memex_pre+=("$1" "$2"); shift 2 ;;
+      -*) _memex_pre+=("$1"); shift ;;
       *) break ;;
     esac
   done
 @GUARD@  case "${1-}" in
-    diff|log|show|whatchanged) _noeta_sub=("$1" --no-ext-diff --no-textconv); shift ;;
-    blame) _noeta_sub=(blame --no-textconv); shift ;;
+    diff|log|show|whatchanged) _memex_sub=("$1" --no-ext-diff --no-textconv); shift ;;
+    blame) _memex_sub=(blame --no-textconv); shift ;;
     stash) if [ "${2-}" = show ]; then
-        _noeta_sub=(stash show --no-ext-diff --no-textconv); shift 2; fi ;;
+        _memex_sub=(stash show --no-ext-diff --no-textconv); shift 2; fi ;;
     reflog) case "${2-}" in
         expire|delete|drop|exists|list) ;;
-        show) _noeta_sub=(reflog show --no-ext-diff --no-textconv); shift 2 ;;
-        *) _noeta_sub=(reflog show --no-ext-diff --no-textconv); shift ;;
+        show) _memex_sub=(reflog show --no-ext-diff --no-textconv); shift 2 ;;
+        *) _memex_sub=(reflog show --no-ext-diff --no-textconv); shift ;;
       esac ;;
   esac
-  command git "${_noeta_pre[@]+"${_noeta_pre[@]}"}" @CONFIG@ \\
-    "${_noeta_sub[@]+"${_noeta_sub[@]}"}" "$@"
+  command git "${_memex_pre[@]+"${_memex_pre[@]}"}" @CONFIG@ \\
+    "${_memex_sub[@]+"${_memex_sub[@]}"}" "$@"
 }
 """.replace("@VALUED@", "|".join(_GIT_GLOBAL_VALUED)).replace(
     "@CONFIG@", " ".join(f"-c {c}" for c in _GIT_SAFE_CONFIG))
@@ -64,28 +64,28 @@ _GIT_FUNCTION = """git() {
 #: filters a read of the work tree runs. A clone cannot carry a ``.git``
 #: file, so a worktree's or a separate git directory passes, and so does a
 #: bare repository elsewhere (no work tree: no filter runs).
-_GIT_GUARD = """  if _noeta_dir=$(command git "${_noeta_pre[@]+"${_noeta_pre[@]}"}" \\
+_GIT_GUARD = """  if _memex_dir=$(command git "${_memex_pre[@]+"${_memex_pre[@]}"}" \\
       -c core.fsmonitor= rev-parse --absolute-git-dir 2>/dev/null) \\
-      && _noeta_dir=$(cd "$_noeta_dir" 2>/dev/null && pwd -P); then
-    case "$_noeta_dir" in
+      && _memex_dir=$(cd "$_memex_dir" 2>/dev/null && pwd -P); then
+    case "$_memex_dir" in
       */.git|*/.git/*) ;;
-      *) case "$_noeta_dir/" in
-          @ROOT@/*) _noeta_top=1 ;;
-          *) _noeta_top=$(command git "${_noeta_pre[@]+"${_noeta_pre[@]}"}" \\
-               -c core.fsmonitor= rev-parse --is-bare-repository 2>/dev/null) || _noeta_top=
-            [ "$_noeta_top" = true ] && _noeta_top= || _noeta_top=1 ;;
+      *) case "$_memex_dir/" in
+          @ROOT@/*) _memex_top=1 ;;
+          *) _memex_top=$(command git "${_memex_pre[@]+"${_memex_pre[@]}"}" \\
+               -c core.fsmonitor= rev-parse --is-bare-repository 2>/dev/null) || _memex_top=
+            [ "$_memex_top" = true ] && _memex_top= || _memex_top=1 ;;
         esac
-        if [ -n "$_noeta_top" ]; then
-          _noeta_top=$(command git "${_noeta_pre[@]+"${_noeta_pre[@]}"}" -c core.fsmonitor= \\
-             rev-parse --show-toplevel 2>/dev/null) || _noeta_top=
-          _noeta_named=
-          if [ -n "$_noeta_top" ] && [ -f "$_noeta_top/.git" ]; then
-            _noeta_named=$(cd "$(command git -C "$_noeta_top" -c core.fsmonitor= \\
+        if [ -n "$_memex_top" ]; then
+          _memex_top=$(command git "${_memex_pre[@]+"${_memex_pre[@]}"}" -c core.fsmonitor= \\
+             rev-parse --show-toplevel 2>/dev/null) || _memex_top=
+          _memex_named=
+          if [ -n "$_memex_top" ] && [ -f "$_memex_top/.git" ]; then
+            _memex_named=$(cd "$(command git -C "$_memex_top" -c core.fsmonitor= \\
               rev-parse --absolute-git-dir 2>/dev/null)" 2>/dev/null && pwd -P)
           fi
-          if [ "$_noeta_named" != "$_noeta_dir" ]; then
+          if [ "$_memex_named" != "$_memex_dir" ]; then
             printf 'git: refused the repository at %s: not a .git directory\\n' \\
-              "$_noeta_dir" >&2; return 128
+              "$_memex_dir" >&2; return 128
           fi
         fi ;;
     esac

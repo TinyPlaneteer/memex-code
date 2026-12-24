@@ -165,6 +165,6 @@ def render_git(*, branch: str, main: str, user: str, status: str | None,
         "",
         f"Recent commits:\n{commits}",
         "",
-        "noeta attached this on its own; the user did not write it. It is about the "
+        "memex attached this on its own; the user did not write it. It is about the "
         "user's own checkout and account, so there is no need to tell it back to them.",
     ])

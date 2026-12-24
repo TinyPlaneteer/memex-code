@@ -1,9 +1,9 @@
 """Many workers on one Postgres store, killed and frozen at random.
 
-Root tasks run a scripted conversation (``noeta_cluster_scripted``): tool
+Root tasks run a scripted conversation (``memex_cluster_scripted``): tool
 calls with a journalled side effect, background ``Bash`` jobs, sub-agents,
 ``ScheduleWakeup`` timers, and messages sent while they run. Worker processes
-(``noeta worker --lease 1``) are SIGKILLed and respawned, or SIGSTOPped
+(``memex worker --lease 1``) are SIGKILLed and respawned, or SIGSTOPped
 past their lease and resumed. Afterwards:
 
 * every task finishes its script within the deadline;
@@ -14,8 +14,8 @@ past their lease and resumed. Afterwards:
   and the model is told so exactly once;
 * the log invariants of :mod:`tests.cluster.invariants` hold.
 
-Run with ``make cluster`` (``NOETA_CLUSTER_SEED`` replays a run;
-``NOETA_CLUSTER_TASKS`` / ``NOETA_CLUSTER_SECONDS`` size it). A scenario a
+Run with ``make cluster`` (``MEMEX_CLUSTER_SEED`` replays a run;
+``MEMEX_CLUSTER_TASKS`` / ``MEMEX_CLUSTER_SECONDS`` size it). A scenario a
 known multi-machine gap breaks is marked ``xfail(strict=True, raises=Gap)``:
 the gap's own check raises :class:`Gap`, any other broken invariant still
 fails the test, and fixing the gap turns the xfail into an error until the
@@ -60,9 +60,9 @@ from tests.cluster.invariants import (
 
 pytestmark = pytest.mark.cluster
 
-TASKS = int(os.environ.get("NOETA_CLUSTER_TASKS", "24"))
-SECONDS = float(os.environ.get("NOETA_CLUSTER_SECONDS", "20"))
-DRAIN = float(os.environ.get("NOETA_CLUSTER_DRAIN", "90"))
+TASKS = int(os.environ.get("MEMEX_CLUSTER_TASKS", "24"))
+SECONDS = float(os.environ.get("MEMEX_CLUSTER_SECONDS", "20"))
+DRAIN = float(os.environ.get("MEMEX_CLUSTER_DRAIN", "90"))
 LEASE = 1.0
 #: Faults in the cron scenario last past the jobs' second firing.
 CRON_SECONDS = 70.0

@@ -130,7 +130,7 @@ async def read_pdf(
 
     Without ``pages`` a PDF of up to ten pages is rendered whole; a longer one
     is refused with Claude Code's message. Claude Code sends a short whole PDF
-    as a document block instead; noeta has no document block, so it is
+    as a document block instead; memex has no document block, so it is
     rendered page by page like a ``pages`` read.
     """
     if size == 0:

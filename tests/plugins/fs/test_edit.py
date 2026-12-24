@@ -56,13 +56,13 @@ async def test_edit_output_is_exact(h: Harness, ws: Path) -> None:
     assert text_of(out) == f"The file {ws / 'a.txt'} has been updated successfully. (what you wrote is the file's current state; no need to Read it back)"
 
 
-async def test_an_edit_of_noeta_md_read_whole_has_the_file_state_note(
+async def test_an_edit_of_memex_md_read_whole_has_the_file_state_note(
         h: Harness, ws: Path) -> None:
     # Claude Code's CLAUDE.md edit after a whole read carries the note (r2 m1/0071).
-    (ws / "NOETA.md").write_text("a\n")
-    await _read(h, "NOETA.md")
-    out = await h.call(EditTool(), file_path="NOETA.md", old_string="a", new_string="b")
-    assert text_of(out) == (f"The file {ws / 'NOETA.md'} has been updated successfully. "
+    (ws / "MEMEX.md").write_text("a\n")
+    await _read(h, "MEMEX.md")
+    out = await h.call(EditTool(), file_path="MEMEX.md", old_string="a", new_string="b")
+    assert text_of(out) == (f"The file {ws / 'MEMEX.md'} has been updated successfully. "
                             "(what you wrote is the file's current state; no need to Read it "
                             "back)")
 

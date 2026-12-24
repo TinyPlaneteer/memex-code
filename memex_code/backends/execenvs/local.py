@@ -1,7 +1,7 @@
 """``LocalExecEnv``: the host machine as an ``ExecEnv``.
 
 Commands run as child processes, each leading its own process group, with
-this process's environment minus noeta's own credentials
+this process's environment minus memex's own credentials
 (``memex_code.toolkit.local_env.child_env``) and stdin closed. On timeout or
 cancellation the whole group is sent SIGTERM, given a grace period, then
 SIGKILL — signalling the
@@ -198,7 +198,7 @@ class _Child:
         loop = asyncio.get_running_loop()
         self._exited: asyncio.Future[None] = loop.create_future()
         threading.Thread(target=self._reap, args=(loop,), daemon=True,
-                         name=f"noeta-reap-{self.pid}").start()
+                         name=f"memex-reap-{self.pid}").start()
 
     @property
     def returncode(self) -> int | None:
@@ -454,7 +454,7 @@ def _atomic_write(target: str, data: bytes) -> None:
         mode: int | None = os.stat(real).st_mode & 0o7777
     except FileNotFoundError:
         mode = None
-    fd, tmp = tempfile.mkstemp(prefix=".noeta-", suffix=".tmp", dir=parent)
+    fd, tmp = tempfile.mkstemp(prefix=".memex-", suffix=".tmp", dir=parent)
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)

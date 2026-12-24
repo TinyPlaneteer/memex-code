@@ -20,7 +20,7 @@ TRY_SAFER_FIRST = (
     "of the rest of the task as you can, then stop and tell the user what you were trying "
     "to do and why you need the permission, and let them decide how to go on.")
 
-DONT_ASK_DENIED = ("Permission to use {name} was refused: noeta runs in don't-ask mode, which "
+DONT_ASK_DENIED = ("Permission to use {name} was refused: memex runs in don't-ask mode, which "
                    "refuses whatever is not allowed in advance. " + WORK_AROUND
                    + STOP_AND_EXPLAIN)
 DENIED_BY_RULE = ("Permission to use {name} was refused by the permission rule {rule}. "

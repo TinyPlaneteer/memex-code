@@ -67,11 +67,11 @@ Two decisions shape everything else:
   `MEMEX.md` / `AGENTS.md` and the machine's managed directory. The formats inside are Claude
   Code's, so moving over is a copy, but `~/.claude/`, `.claude/`, `CLAUDE.md` and `.mcp.json`
   are never read, so the two tools never run each other's hooks or servers
-  ([ADR-004](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)).
+  ([ADR-004](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/004-memex-reads-only-its-own-config-places.md)).
 - **Not multi-tenant.** A store and a server serve one party: whoever holds the server's token
   drives every task, and tools run as the worker's OS user. Separate parties get separate
   servers and stores, or separation you build on the extension points
-  ([ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-noeta.md)).
+  ([ADR-028](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/028-no-tenants-in-memex.md)).
 - **Not a workflow engine.** There is no graph to define. The model decides each step; a fixed
   procedure is an agent plus sub-agents (or the `Workflow` tool, as in Claude Code).
 - **Not a hosted service.** It runs in your process, on your machines, against your store.

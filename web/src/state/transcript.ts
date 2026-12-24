@@ -129,7 +129,7 @@ export type Action =
   | { type: "notice"; text: string; tone: "info" | "error" }
   | { type: "reset" };
 
-/** The note a declined call's result carries (noeta.core.runner.texts.REJECTED_MARKER):
+/** The note a declined call's result carries (memex.core.runner.texts.REJECTED_MARKER):
  * the decline already shows as the call's error. */
 const REJECTED_MARKER = "[Request interrupted by user for tool use]\n";
 
@@ -145,7 +145,7 @@ export function shownPrompt(t: string): string {
   return m ? [m[1], (m[2] ?? "").trim()].filter(Boolean).join(" ") : t;
 }
 
-/** What went wrong, as the turn-failure reasons name it (noeta.core.runner.texts). */
+/** What went wrong, as the turn-failure reasons name it (memex.core.runner.texts). */
 const FAILURES: Record<string, string> = {
   llm_error: "The model call failed",
   llm_empty_response: "The model sent an empty reply",

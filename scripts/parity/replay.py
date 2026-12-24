@@ -1,20 +1,20 @@
-"""Replay a recorded scenario against noeta and capture what noeta sends.
+"""Replay a recorded scenario against memex and capture what memex sends.
 
     python -m scripts.parity.replay [--version 2.1.312] [--session m1 ...] [--out parity/out]
 
-A local fake Anthropic Messages endpoint answers each of noeta's model calls
+A local fake Anthropic Messages endpoint answers each of memex's model calls
 with the turn Claude Code's model gave at the same step of the same scenario
 (``parity/<version>/script/<session>.json``): main-loop calls by step and
 position in the step, sub-agent calls by their opening prompt, compaction
-calls with the recorded summary. noeta runs as the ``noeta`` command would —
+calls with the recorded summary. memex runs as the ``memex`` command would —
 the default agents with its real Anthropic provider, a fresh store and
-``NOETA_HOME``, the scenario project in a scratch directory — and executes
+``MEMEX_HOME``, the scenario project in a scratch directory — and executes
 every tool for real. Approvals get the keys the recording's driver pressed
 on Claude Code's cards, in order (``Escape`` denies, ``2`` allows always,
 any other allows; an approval with no recorded card is allowed and noted),
 and questions get their first option.
 
-Every request noeta makes is kept (``<out>/<session>.json``: how it was
+Every request memex makes is kept (``<out>/<session>.json``: how it was
 routed and its facts; ``<out>/raw/<session>/`` the bodies), then the
 comparator writes ``parity/report.md``. Exit status 1 when anything differs.
 """
@@ -40,19 +40,19 @@ from typing import Any
 from memex_code.plugins.compaction.estimate import text_tokens
 from scripts.parity import compare, facts, wire
 from scripts.parity.distill import session_prompts, step_marker
-from scripts.parity.project import NOETA_PLACES, write_project
+from scripts.parity.project import MEMEX_PLACES, write_project
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MODEL = "claude-opus-5-5"
 STEP_TIMEOUT_S = 120.0
 TOOL_NAMES = wire.TOOL_NAMES
-#: Opus 5.5 as Claude Code sends it, for noeta's model catalog.
+#: Opus 5.5 as Claude Code sends it, for memex's model catalog.
 MODEL_ROW = {"id": MODEL, "context_window": 1_000_000, "max_output_tokens": 128_000,
              "supports_vision": True, "family": "anthropic"}
-#: A scenario's Claude Code environment knob -> noeta's name for it.
-NOETA_ENV = {"CLAUDE_CODE_AUTO_COMPACT_WINDOW": "NOETA_AUTO_COMPACT_WINDOW",
-             "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "NOETA_AUTOCOMPACT_PCT_OVERRIDE"}
+#: A scenario's Claude Code environment knob -> memex's name for it.
+MEMEX_ENV = {"CLAUDE_CODE_AUTO_COMPACT_WINDOW": "MEMEX_AUTO_COMPACT_WINDOW",
+             "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "MEMEX_AUTOCOMPACT_PCT_OVERRIDE"}
 
 
 #: Side requests answered the way the recordings answered them: every
@@ -68,7 +68,7 @@ SIDE_ANSWERS: dict[str, dict[str, Any]] = {
 
 #: A plan file path in Claude Code's recorded turns (``<config>/plans/<a>-<b>-<c>.md``).
 PLAN_FILE = re.compile(r"\{HOME\}[^\"\s]*/plans/[a-z]+-[a-z]+-[a-z]+\.md")
-NOETA_PLAN_FILE = re.compile(r"/[^\s'\"]+/plans/[a-z]+-[a-z]+-[a-z]+\.md")
+MEMEX_PLAN_FILE = re.compile(r"/[^\s'\"]+/plans/[a-z]+-[a-z]+-[a-z]+\.md")
 
 
 #: A background task's output file in Claude Code's recorded turns.
@@ -76,7 +76,7 @@ TASK_OUTPUT = re.compile(r"/private/tmp/claude-\d+/[^\s\"']*/tasks/[A-Za-z0-9]+\
 
 
 def _output_files(events: list[Any]) -> list[str]:
-    """noeta's background job output files, in the order the jobs started."""
+    """memex's background job output files, in the order the jobs started."""
     return [str(rec.event.data["output_file"]) for rec in events
             if getattr(rec.event, "extension", "") == "shell"
             and getattr(rec.event, "kind", "") == "started"
@@ -106,7 +106,7 @@ def _shows(text: str, say: str) -> bool:
 
 
 class Replayer:
-    """Picks the recorded turn that answers one of noeta's requests."""
+    """Picks the recorded turn that answers one of memex's requests."""
 
     def __init__(self, script: Mapping[str, Any], steps: list[Mapping[str, Any]],
                  subs: Mapping[str, str], kinds: facts.Kinds) -> None:
@@ -121,14 +121,14 @@ class Replayer:
         self.notes: list[str] = []
         self.current_step = 0  # the step the runner is driving
         self.stalls = threading.Event()
-        #: noeta's plan file, once plan mode named it.
+        #: memex's plan file, once plan mode named it.
         self.plan_path = ""
-        #: noeta's background output files in start order, and Claude
+        #: memex's background output files in start order, and Claude
         #: Code's recorded ones mapped to them in order of first use.
         self.output_files: list[str] = []
         self.outputs: dict[str, str] = {}
         #: Steps in which Claude Code asked a sub-agent's progress label,
-        #: and how far noeta's clock for that label is moved ahead: the label
+        #: and how far memex's clock for that label is moved ahead: the label
         #: comes 30 s into a sub-agent's run, which a replay does not last.
         self.label_steps: set[str] = set()
         self.clock_ahead = 0.0
@@ -137,7 +137,7 @@ class Replayer:
     def fill(self, value: Any) -> Any:
         if isinstance(value, str):
             if self.plan_path:
-                # Claude Code's plan file, as noeta named its own.
+                # Claude Code's plan file, as memex named its own.
                 value = PLAN_FILE.sub(lambda _m: self.plan_path, value)
             for k, v in self.subs.items():
                 value = value.replace(k, v)
@@ -149,8 +149,8 @@ class Replayer:
         return value
 
     def _output_file(self, m: re.Match[str]) -> str:
-        """Claude Code's background output file as noeta's: the n-th one
-        recorded is noeta's n-th job's."""
+        """Claude Code's background output file as memex's: the n-th one
+        recorded is memex's n-th job's."""
         if m.group(0) not in self.outputs and len(self.outputs) < len(self.output_files):
             self.outputs[m.group(0)] = self.output_files[len(self.outputs)]
         return self.outputs.get(m.group(0), m.group(0))
@@ -187,9 +187,9 @@ class Replayer:
         """``(routing, turn)``: how the request was read and the recorded turn
         to answer with (``None``: no recorded turn)."""
         msgs = list(body.get("messages") or [])
-        for m in msgs:  # noeta names its plan file in the plan-mode note
+        for m in msgs:  # memex names its plan file in the plan-mode note
             for t in _texts(m):
-                found = NOETA_PLAN_FILE.search(t)
+                found = MEMEX_PLAN_FILE.search(t)
                 if found and "Plan mode is on" in t:
                     self.plan_path = found.group(0)
         kind = wire.request_kind("/v1/messages", body, self.kinds)
@@ -243,7 +243,7 @@ class Replayer:
     def materialize(self, turn: Mapping[str, Any] | None, tools: list[str],
                     routing: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
         """The turn as content to stream: placeholders filled, tool calls
-        given ids and noeta's names."""
+        given ids and memex's names."""
         if turn is None:
             return [{"type": "text", "text": "(replay: no recorded turn here)"}], "end_turn"
         content = []
@@ -267,7 +267,7 @@ class Replayer:
 
 
 def _input_tokens(body: Mapping[str, Any]) -> int:
-    """What the fake model reports as the request's input tokens: noeta's
+    """What the fake model reports as the request's input tokens: memex's
     own estimate of its text (a real model reports its count, which
     compaction's threshold check starts from)."""
     def strings(value: Any) -> Iterator[str]:
@@ -408,30 +408,30 @@ class SessionReplay:
         if not self.proj.exists():
             write_project(self.scratch, data=bool(self.spec.get("data")),
                           hooks=bool(self.spec.get("hooks")), python=sys.executable,
-                          noeta=True)
+                          memex=True)
         elif self.spec.get("data") and not (self.proj / "data.txt").exists():
             from scripts.parity.project import data_rows
             (self.proj / "data.txt").write_text(data_rows(), "utf-8")
         # A recorded path to one of Claude Code's project files names the
-        # same file in noeta's place (the project was written that way).
+        # same file in memex's place (the project was written that way).
         places = {f"{{PROJECT}}/{theirs}": f"{self.proj}/{ours}"
-                  for theirs, ours in NOETA_PLACES}
+                  for theirs, ours in MEMEX_PLACES}
         self.replayer.subs = {**places, "{PROJECT}": str(self.proj), "{HOME}": str(self.home),
                               "{USER}": getpass.getuser()}
         # Claude Code was recording in a project its trust dialog accepted,
         # with the project's MCP server consented to for that project.
         from memex_code.cli.config import trust_project
         trust_project(str(self.proj))
-        (self.proj / ".noeta").mkdir(exist_ok=True)
-        (self.proj / ".noeta" / "settings.local.json").write_text(
+        (self.proj / ".memex").mkdir(exist_ok=True)
+        (self.proj / ".memex" / "settings.local.json").write_text(
             json.dumps({"enabledMcpjsonServers": ["echo"]}), "utf-8")
-        # Kept out of git status, as noeta keeps the file it writes (Claude
+        # Kept out of git status, as memex keeps the file it writes (Claude
         # Code kept its consent outside the project): the first request's git
         # snapshot then reads as Claude Code's.
         exclude = self.proj / ".git" / "info" / "exclude"
         if exclude.parent.is_dir():
             with exclude.open("a", encoding="utf-8") as f:
-                f.write("/.noeta/settings.local.json\n")
+                f.write("/.memex/settings.local.json\n")
 
     async def drive(self, endpoint: Endpoint, task_id: str | None) -> str | None:
         from memex_code.cli.config import Settings, from_settings
@@ -441,15 +441,15 @@ class SessionReplay:
         from memex_code.toolkit.local_env import local_timezone
 
         # The session's environment knobs (Claude Code's compaction window
-        # and percentage) reach noeta's plugins under noeta's names.
+        # and percentage) reach memex's plugins under memex's names.
         for key, value in (self.spec.get("env") or {}).items():
-            os.environ[NOETA_ENV.get(key, key)] = str(value)
+            os.environ[MEMEX_ENV.get(key, key)] = str(value)
         settings = Settings(model=MODEL, provider="anthropic", base_url=endpoint.url,
                             api_key="replay", store=f"sqlite:///{self.scratch / 'tasks.db'}")
         app = from_settings(settings, cwd=str(self.proj), own_tasks_only=True,
-                            plugins=self.spec.get("noeta_plugins") or {})
+                            plugins=self.spec.get("memex_plugins") or {})
         for notice in app.notices:
-            self.notes.append(f"noeta notice: {notice}")
+            self.notes.append(f"memex notice: {notice}")
         main = app.runtime.agents["main"]
         from memex_code.plugins.subtasks import extension as subtasks_ext
 
@@ -467,7 +467,7 @@ class SessionReplay:
                     ctx = CommandContext(cwd=str(self.proj), task_id=task_id)
                     expanded = await expand_command(main, ctx, text)
                     if expanded is None:
-                        self.notes.append(f"step {step['name']}: noeta has no command "
+                        self.notes.append(f"step {step['name']}: memex has no command "
                                           f"{text.split()[0]}; sent as a plain message")
                     else:
                         text = expanded
@@ -481,7 +481,7 @@ class SessionReplay:
                     # runs ``!`` commands: a terminal UI task.
                     config[BASH_MODE_KEY] = True
                     # The mode Claude Code was started in (``--permission-mode``;
-                    # without it, its default, auto: noeta's own is bypass).
+                    # without it, its default, auto: memex's own is bypass).
                     config["permission_mode"] = self.spec.get("permission_mode") or "auto"
                     task_id = await app.client.create("main", text, config=config)
                 else:
@@ -606,13 +606,13 @@ def replay(version: str, sessions: list[str] | None, out: Path, keep: bool = Fal
            ) -> dict[str, Any]:
     spec = json.loads((HERE / "scenarios.json").read_text("utf-8"))["sessions"]
     contract_dir = ROOT / "parity" / version
-    scratch_root = Path(tempfile.mkdtemp(prefix="noeta-parity-"))
-    os.environ["NOETA_HOME"] = str(scratch_root / "noeta-home")
-    # Claude Code offers WebSearch through its API; noeta needs a search key
+    scratch_root = Path(tempfile.mkdtemp(prefix="memex-parity-"))
+    os.environ["MEMEX_HOME"] = str(scratch_root / "memex-home")
+    # Claude Code offers WebSearch through its API; memex needs a search key
     # to offer it. No scenario searches, so a placeholder only lists it.
-    os.environ.setdefault("NOETA_WEB_SEARCH_API_KEY", "parity-placeholder")
+    os.environ.setdefault("MEMEX_WEB_SEARCH_API_KEY", "parity-placeholder")
     _serve_pages_offline()
-    (scratch_root / "noeta-home").mkdir(mode=0o700)  # an open home draws a notice
+    (scratch_root / "memex-home").mkdir(mode=0o700)  # an open home draws a notice
     write_models_file(scratch_root / "models.json")
     from memex_code.cli.config import register_models_file
     register_models_file(str(scratch_root / "models.json"))
@@ -643,7 +643,7 @@ def replay(version: str, sessions: list[str] | None, out: Path, keep: bool = Fal
             base_script = contract_dir / "script" / f"{base}.json"
             subs += json.loads(base_script.read_text("utf-8")).get("subagents", [])
         kinds.tasks = {run.replayer.fill(s["prompt"])[:120] for s in subs}
-        saved = {k: os.environ.get(k) for k in (NOETA_ENV.get(k, k) for k in sess.get("env") or {})}
+        saved = {k: os.environ.get(k) for k in (MEMEX_ENV.get(k, k) for k in sess.get("env") or {})}
         try:
             with Endpoint(run.replayer) as ep:
                 task_ids[name] = asyncio.run(run.drive(ep, task_ids.get(base) if base else None))
@@ -677,8 +677,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--report", type=Path, default=ROOT / "parity" / "report.md")
     ap.add_argument("--keep", action="store_true", help="keep the scratch directory")
     args = ap.parse_args(argv)
-    noeta = replay(args.version, args.session, args.out, keep=args.keep)
-    report, count = compare.compare_all(ROOT / "parity" / args.version, noeta)
+    memex = replay(args.version, args.session, args.out, keep=args.keep)
+    report, count = compare.compare_all(ROOT / "parity" / args.version, memex)
     args.report.write_text(report, "utf-8")
     print(report.split("\n## ", 1)[0])
     print(f"full report: {args.report}")

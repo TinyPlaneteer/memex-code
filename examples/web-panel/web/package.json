@@ -1,5 +1,5 @@
 {
-  "name": "noeta-web-panel-example",
+  "name": "memex-web-panel-example",
   "private": true,
   "version": "0.1.0",
   "description": "The web-panel example plugin's web part.",
@@ -9,8 +9,8 @@
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
-    "@initxy/noeta-ui": "file:../../../web/ui",
-    "@initxy/noeta-web-sdk": "file:../../../web/sdk",
+    "@initxy/memex-ui": "file:../../../web/ui",
+    "@initxy/memex-web-sdk": "file:../../../web/sdk",
     "@types/react": "^19.2.0",
     "esbuild": "^0.28.2",
     "typescript": "~5.9.3"

@@ -45,7 +45,7 @@ everything outside `[A-Za-z0-9_-]` with `_` (`memex_code/plugins/mcp/settings.py
 | `user` | `~/.memex/settings.json` `mcpServers` | you, in every project |
 
 Memex Code never reads `~/.claude.json`, `.mcp.json` at a project's root, or anything under
-`.claude/` ([ADR-004](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)).
+`.claude/` ([ADR-004](https://github.com/TinyPlaneteer/memex-code/blob/main/docs/adr/004-memex-reads-only-its-own-config-places.md)).
 Copy a Claude Code entry into one of the files above; the format is the same.
 
 ### A project's servers need trust and consent

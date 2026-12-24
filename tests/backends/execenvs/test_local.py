@@ -224,23 +224,23 @@ async def test_exactly_at_the_cap_is_not_truncated(env: LocalExecEnv) -> None:
     assert result.stdout == b"abcd" and not result.stdout_truncated
 
 
-async def test_commands_inherit_the_environment_but_noetas_credentials(
+async def test_commands_inherit_the_environment_but_memexs_credentials(
     env: LocalExecEnv, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # As in Claude Code: a toolchain's variables reach the command; only
-    # noeta's own credentials stay behind.
+    # memex's own credentials stay behind.
     monkeypatch.setenv("CARGO_HOME", "/opt/cargo")
     monkeypatch.setenv("GITHUB_TOKEN", "gh")
-    monkeypatch.setenv("NOETA_STORE", "postgresql://noeta:pw@db/noeta")
-    monkeypatch.setenv("NOETA_API_KEY", "sk-noeta")
+    monkeypatch.setenv("MEMEX_STORE", "postgresql://memex:pw@db/memex")
+    monkeypatch.setenv("MEMEX_API_KEY", "sk-memex")
     monkeypatch.setenv("JOB", "from-host")
     code = ("import os; print(*(os.environ.get(k, '-') for k in "
-            "('CARGO_HOME', 'GITHUB_TOKEN', 'NOETA_STORE', 'NOETA_API_KEY', 'JOB')))")
+            "('CARGO_HOME', 'GITHUB_TOKEN', 'MEMEX_STORE', 'MEMEX_API_KEY', 'JOB')))")
     out = await env.run([sys.executable, "-c", code], env={"JOB": "from-call"})
     assert out.stdout.decode().split() == ["/opt/cargo", "gh", "-", "-", "from-call"]
 
 
-def test_child_env_drops_only_noetas_credentials(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_child_env_drops_only_memexs_credentials(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in OWN_SECRETS:
         monkeypatch.setenv(name, "x")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "passed, as Claude Code passes it")
@@ -250,7 +250,7 @@ def test_child_env_drops_only_noetas_credentials(monkeypatch: pytest.MonkeyPatch
     assert child["ANTHROPIC_API_KEY"].startswith("passed")
 
 
-def test_libpq_credentials_are_withheld_once_noetas_store_is_postgres(
+def test_libpq_credentials_are_withheld_once_memexs_store_is_postgres(
         monkeypatch: pytest.MonkeyPatch) -> None:
     pytest.importorskip("psycopg")
     from memex_code.backends.stores.postgres import PostgresStore
@@ -259,8 +259,8 @@ def test_libpq_credentials_are_withheld_once_noetas_store_is_postgres(
     monkeypatch.setattr(local_env, "_withheld", set())
     monkeypatch.setenv("PGPASSWORD", "pw")
     monkeypatch.setenv("PGHOST", "db")
-    assert child_env()["PGPASSWORD"] == "pw"  # the person's own psql, no noeta store on it
-    PostgresStore("postgresql://noeta@db/noeta")
+    assert child_env()["PGPASSWORD"] == "pw"  # the person's own psql, no memex store on it
+    PostgresStore("postgresql://memex@db/memex")
     env = child_env()
     assert "PGPASSWORD" not in env and env["PGHOST"] == "db"
 

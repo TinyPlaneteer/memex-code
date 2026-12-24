@@ -23,8 +23,8 @@ FORK_BY_INSTRUCTION = {
 }
 #: The system prompt that makes a request part of the main loop.
 MAIN_PROMPT = "main-prompt"
-#: Claude Code tool names that noeta offers under another name. Replay calls
-#: noeta's tool by it; the comparator reports each rename as a mismatch.
+#: Claude Code tool names that memex offers under another name. Replay calls
+#: memex's tool by it; the comparator reports each rename as a mismatch.
 TOOL_NAMES: dict[str, str] = {}
 
 

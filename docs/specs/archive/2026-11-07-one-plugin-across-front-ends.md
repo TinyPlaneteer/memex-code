@@ -17,7 +17,7 @@ Optional official plugins and the official marketplace live in a separate reposi
 
 ## Non-goals
 
-- A sandbox or a permission manifest for plugin code. A plugin runs with noeta's rights, as
+- A sandbox or a permission manifest for plugin code. A plugin runs with memex's rights, as
   in pi, DeepSeek Harness and Claude Code; trust stays "installed, enabled, project trusted".
 - A hosted marketplace service (review, ratings, accounts). A marketplace is a static file.
 - Rendering HTML from plugins or MCP servers in iframes (MCP Apps); a later spec if asked for.
@@ -25,29 +25,29 @@ Optional official plugins and the official marketplace live in a separate reposi
   spec; the code part gets its own spec once the web code part has shipped, and with it the
   TUI's built-in views move under plugin names as the web app's did (section 4).
 - New front-end features (file tree, terminal pane, task board, Git panel, themes). They are
-  plugins for later, in `noeta-plugins` or third-party.
+  plugins for later, in `memex-plugins` or third-party.
 - Renaming built-in plugins or changing how existing file, package and Claude Code plugins load.
 
 ## Context
 
 What exists (all on `main` @0f172a10, 1.0.6):
 
-- One backend interface, `Extension` (`noeta/core/extension.py`), found through entry points
-  or plugin files (`noeta/core/registry.py`, ADR-002). A task records the plugins it runs
+- One backend interface, `Extension` (`memex/core/extension.py`), found through entry points
+  or plugin files (`memex/core/registry.py`, ADR-002). A task records the plugins it runs
   with (`records.Plugins`, `registry.pin`); the set comes from its agent
-  (`noeta/core/runner/task.py:412`, `Agent.all_extensions`).
+  (`memex/core/runner/task.py:412`, `Agent.all_extensions`).
 - Switching a plugin off is `[plugins.<name>] enabled = false` in `config.toml`, applied by
-  `/reload-plugins` in a local TUI only (`noeta/cli/config.py:756`); a server needs a rolling
+  `/reload-plugins` in a local TUI only (`memex/cli/config.py:756`); a server needs a rolling
   restart. Web and desktop have no switch; the HTTP API has `GET /commands` but no plugin
-  listing (`noeta/host/http.py:244`).
+  listing (`memex/host/http.py:244`).
 - Front ends reach plugins only through slash commands and a few records read by name
-  (`noeta/toolkit/plugin_records.py`); the todo panel, sub-agent and workflow progress, mode
+  (`memex/toolkit/plugin_records.py`); the todo panel, sub-agent and workflow progress, mode
   picker, context gauge and tool cards are hard-coded (`web/src/components/`,
-  `tui/src/noeta_tui/`). `lint-imports` forbids front ends importing `noeta.plugins`.
-- The desktop app is the web app over a local `noeta serve`, plus a small bridge
+  `tui/src/memex_tui/`). `lint-imports` forbids front ends importing `memex.plugins`.
+- The desktop app is the web app over a local `memex serve`, plus a small bridge
   (`desktop/src/preload.ts`, `web/src/desktop.ts`). The web build is not in the Python wheel.
-- `noeta plugin add` installs pinned git commits, paths and Claude Code marketplace entries
-  into `~/.noeta/plugins/`, running nothing from the plugin (`noeta/cli/plugin_command.py`).
+- `memex plugin add` installs pinned git commits, paths and Claude Code marketplace entries
+  into `~/.memex/plugins/`, running nothing from the plugin (`memex/cli/plugin_command.py`).
 
 What others do (read 2026-11-07; clones and full notes were in the session scratchpad):
 
@@ -76,7 +76,7 @@ Owner, 2026-11-07: follow the proposals in the design discussion: optional offic
 in a separate repository, the official marketplace on by default, the TUI code part deferred,
 `repetition_guard` moved out. Details below are this spec's, open to review.
 
-- D1 Plugin shape. A plugin may ship `.noeta-plugin/plugin.json` beside its code (next to
+- D1 Plugin shape. A plugin may ship `.memex-plugin/plugin.json` beside its code (next to
   the module for a package): `name`, `version`, `description`, `ui_api` (an integer), `web`
   (path to a built ES module). No manifest = backend only, exactly today's behaviour. The
   manifest names no host dependencies: `ui_api` is the one compatibility number and the host
@@ -84,11 +84,11 @@ in a separate repository, the official marketplace on by default, the TUI code p
 - D2 One switch, three scopes. `[plugins.<name>] enabled = false` in `config.toml` still
   removes a plugin from the agents (the hard switch). A task's own switch is a new
   `CHANGEABLE_CONFIG` key, `plugins_off: list[str]`, sent with the existing `config` signal
-  (`noeta/core/loop/state.py`): a plugin named there keeps folding its records (state,
+  (`memex/core/loop/state.py`): a plugin named there keeps folding its records (state,
   snapshots and the fold version do not change) but offers nothing and is asked nothing
   (tools, context parts, reminders, gates, commands, `ui`, `on_event`) from the next turn on,
   on whichever worker runs the task. Sub-agents inherit the parent's `plugins_off`. The
-  machine default for new tasks is `~/.noeta/plugin-switches.json` (`{"off": [...]}`),
+  machine default for new tasks is `~/.memex/plugin-switches.json` (`{"off": [...]}`),
   written by `PUT /plugins/{name}`, and joins every new task's `plugins_off`. Front ends offer
   a switch only for installed (non-built-in) plugins and the built-ins safe to drop: `web`,
   `workflow`, `schedule`, `todos`, `findings`, `title`, `quiet_nudge`, `memory`, `mcp`,
@@ -102,11 +102,11 @@ in a separate repository, the official marketplace on by default, the TUI code p
   by `POST /plugins/{name}/call` (with `task_id`) and `AppAPI.plugin_call`. Anything lasting
   it changes goes into the task log (a signal or a record), never plugin-private state.
 - D5 Web code part. `web` points at a prebuilt ES module exporting `activate(ctx)`.
-  `noeta serve` serves an enabled plugin's web directory at `/plugins/{name}/web/` (same
+  `memex serve` serves an enabled plugin's web directory at `/plugins/{name}/web/` (same
   origin, the current CSP holds). `GET /plugins` lists name, source, enabled, broken reason,
   parts, `ui_api`, web entry URL with a content hash. The page provides shared modules through
-  a native import map: `react`, `react-dom`, `react/jsx-runtime`, `@noeta/web-sdk`,
-  `@noeta/ui`; a plugin marks them external and bundles anything else. A `ui_api` outside the
+  a native import map: `react`, `react-dom`, `react/jsx-runtime`, `@memex/web-sdk`,
+  `@memex/ui`; a plugin marks them external and bundles anything else. A `ui_api` outside the
   host's range leaves the web part unloaded, with the reason on the plugins page.
 - D6 Slots and `ctx` v1. Slots: `statusbar`, `sidebar`, `settings`, `session.header`,
   `composer`, `tool:<Tool>`, `record:<plugin>/<kind>`, `codeblock:<language>`, `theme`.
@@ -118,40 +118,40 @@ in a separate repository, the official marketplace on by default, the TUI code p
 - D7 Desktop is the web app; `ctx.desktop` is the existing bridge (`notify`, `project`,
   `chooseProject`) and `null` in a browser. No separate desktop plugin install or profile.
 - D8 Built-in UI moves under plugin names, in the front ends' trees, registered through the
-  same slot API: `web/src/plugins/<name>/` (later `tui/src/noeta_tui/plugins/<name>.py`).
+  same slot API: `web/src/plugins/<name>/` (later `tui/src/memex_tui/plugins/<name>.py`).
   Shown only while the task runs that plugin. `todos` → `sidebar`; `subtasks`, `workflow` →
   `tool:Agent`, `tool:Workflow`; `fs`, `shell` → `tool:Edit`/`Write`/`Read`/`Bash`;
   `permissions`, `plan_mode` → `statusbar`, `record:plan_mode/*`; `compaction` →
   `statusbar`; `findings` → `record:findings/*`; `mcp`, `hooks`, `memory` → `settings`;
   `title` → `session.header`. Approval and question dialogs, rewind, the transcript and the
   model and effort pickers stay host UI.
-- D9 Where plugins live. One install per machine in `~/.noeta/plugins/`, read by the TUI, a
-  local `noeta serve` and the desktop app alike; a project's `.noeta/plugins/` after trust; a
-  server's own `~/.noeta/plugins/`. Only built artefacts are installed: a plugin with a web
+- D9 Where plugins live. One install per machine in `~/.memex/plugins/`, read by the TUI, a
+  local `memex serve` and the desktop app alike; a project's `.memex/plugins/` after trust; a
+  server's own `~/.memex/plugins/`. Only built artefacts are installed: a plugin with a web
   part commits its built `web` directory or ships it as package data. Installing runs no npm,
   no build and no plugin code.
-- D10 Marketplace. Claude Code's `marketplace.json` plus a `noeta` object per entry
-  (`ui_api`, parts). `noeta plugin marketplace add|list|remove`; the official marketplace
-  (`initxy/noeta-plugins`) is configured by default and read from its default branch over
+- D10 Marketplace. Claude Code's `marketplace.json` plus a `memex` object per entry
+  (`ui_api`, parts). `memex plugin marketplace add|list|remove`; the official marketplace
+  (`initxy/memex-plugins`) is configured by default and read from its default branch over
   https, while each entry still pins a commit (today's rule for entries). The plugins page has
   Installed (switch, configure, remove) and Discover (install after a confirmation showing
-  source, commit and parts). Install and remove over HTTP are allowed only when `noeta serve`
+  source, commit and parts). Install and remove over HTTP are allowed only when `memex serve`
   listens on loopback (the desktop app) or runs with `--allow-plugin-install`.
-- D11 Repositories. `initxy/noeta-plugins` holds optional official plugins, one directory
-  each, its `marketplace.json`, and CI against the latest noeta. `repetition_guard` (not
+- D11 Repositories. `initxy/memex-plugins` holds optional official plugins, one directory
+  each, its `marketplace.json`, and CI against the latest memex. `repetition_guard` (not
   Claude Code's, off by default) and `examples/chat-bridge` move there; a `config.toml` that
   still names `repetition_guard` gets the existing missing-plugin notice with its install
   line. `hello-plugin`, `run-tests` and `house-style` stay in `examples/`, joined by a web-part
-  example. `web/sdk` (`@noeta/web-sdk`: `ctx` types, slot names, a build template) and `web/ui`
-  (`@noeta/ui`) are published to npm at noeta's version.
+  example. `web/sdk` (`@memex/web-sdk`: `ctx` types, slot names, a build template) and `web/ui`
+  (`@memex/ui`) are published to npm at memex's version.
 - Owner, 2026-11-07 (follow the recommendations): `examples/chat-approvals` moves to
-  `noeta-plugins` with `chat-bridge`, the only plugin it works with. The npm scope is
-  `@initxy`, the owner's own (`@noeta` is taken; owner chose it over `@noeta-ai`); the packages carry noeta in their names, `@initxy/noeta-web-sdk` and `@initxy/noeta-ui`. Creating the GitHub repository and publishing to npm wait
-  for the owner; until then `noeta-plugins` is a local repository beside this one.
+  `memex-plugins` with `chat-bridge`, the only plugin it works with. The npm scope is
+  `@initxy`, the owner's own (`@memex` is taken; owner chose it over `@memex-ai`); the packages carry memex in their names, `@initxy/memex-web-sdk` and `@initxy/memex-ui`. Creating the GitHub repository and publishing to npm wait
+  for the owner; until then `memex-plugins` is a local repository beside this one.
 
 ## Interfaces (v1)
 
-Python (`noeta/core/extension.py`, exported from `noeta`):
+Python (`memex/core/extension.py`, exported from `memex`):
 
 ```python
 @dataclass(frozen=True)
@@ -168,7 +168,7 @@ class Extension:
         raise UnknownUiCall(name)  # a LookupError; the only one answered 404
 ```
 
-`AppAPI` (`noeta/host/app.py`; `LocalApp`, `RemoteApp`):
+`AppAPI` (`memex/host/app.py`; `LocalApp`, `RemoteApp`):
 
 - `plugins(agent, cwd) -> list[PluginInfo]`; `set_plugin_default(name, enabled)`;
   `ui(task_id) -> list[UiEntry]`; `plugin_call(task_id, plugin, name, args) -> Any`;
@@ -183,7 +183,7 @@ class Extension:
 - `MarketEntry`: `{marketplace, name, description, version, source, commit, parts, ui_api,
   installed}`.
 
-HTTP (`noeta/host/http.py`; token as today unless noted):
+HTTP (`memex/host/http.py`; token as today unless noted):
 
 | Route | Body / answer |
 |---|---|
@@ -195,11 +195,11 @@ HTTP (`noeta/host/http.py`; token as today unless noted):
 | `GET /market` | `{"entries": [MarketEntry], "notices": [str]}` |
 | `POST /plugins/install`, `DELETE /plugins/{name}` | loopback or `--allow-plugin-install` only (403 otherwise) |
 
-Web (`@initxy/noeta-web-sdk`): a plugin's module exports
+Web (`@initxy/memex-web-sdk`): a plugin's module exports
 `activate(ctx: PluginContext): void | (() => void)`. `ctx.slots.add(slot, {key?, order?,
 mount?}, Component)` returns a remover; `ctx.slots.wait(slot, timeoutMs = 5000)`. The page's
 import map serves `react`, `react-dom`, `react-dom/client`, `react/jsx-runtime`,
-`@initxy/noeta-web-sdk`, `@initxy/noeta-ui` as the page's own single instances.
+`@initxy/memex-web-sdk`, `@initxy/memex-ui` as the page's own single instances.
 
 Added for the built-in parts (section 4), all usable by a third party: the slot family
 `request:<Tool>` (`requestSlot`, props `{request: PendingRequest}`: what an approval or question
@@ -212,7 +212,7 @@ window}}` (its own content is the model picker and the status items), `session.h
 plugin's records of every kind, in order; `ctx.records` and it include the records of the
 conversation a task continues), `ctx.Transcript` (`<ctx.Transcript taskId/>`: another task's
 conversation, live), and the hooks `useRecords(ctx, kind)`, `useAllRecords(ctx)`;
-`@initxy/noeta-ui` gains `ToolOutput`, `DiffView`, `proposedDiff`.
+`@initxy/memex-ui` gains `ToolOutput`, `DiffView`, `proposedDiff`.
 
 ## Plan
 
@@ -232,7 +232,7 @@ conversation, live), and the hooks `useRecords(ctx, kind)`, `useAllRecords(ctx)`
 - [x] `examples/hello-plugin` shows a status item; docs.
 
 ### 3. Web code part
-- [x] Manifest reading (`.noeta-plugin/plugin.json`) for plugin directories and packages (a single-file plugin has no place of its own for one).
+- [x] Manifest reading (`.memex-plugin/plugin.json`) for plugin directories and packages (a single-file plugin has no place of its own for one).
 - [x] `/plugins/{name}/web/` serving, `POST /plugins/{name}/call`, `Extension.ui_call`.
 - [x] Web: import map, loader, slot registry with mounts, timeouts, error boundaries, `ctx` v1.
 - [x] `web/sdk`, `web/ui` packages and a build template; `examples/web-panel`; e2e test.
@@ -245,12 +245,12 @@ conversation, live), and the hooks `useRecords(ctx, kind)`, `useAllRecords(ctx)`
       outside `web/src/plugins/`.
 
 ### 5. Marketplace
-- [x] `noeta plugin marketplace add|list|remove`, the default official marketplace, `noeta`
+- [x] `memex plugin marketplace add|list|remove`, the default official marketplace, `memex`
       entry fields.
 - [x] Plugins page › Discover; install and remove endpoints with the loopback /
       `--allow-plugin-install` guard.
 
-### 6. `noeta-plugins` repository
+### 6. `memex-plugins` repository
 - [x] Create it with `marketplace.json` and CI; move `repetition_guard` and `chat-bridge`;
       settle `chat-approvals`; CHANGELOG note for the move.
 
@@ -264,8 +264,8 @@ conversation, live), and the hooks `useRecords(ctx, kind)`, `useAllRecords(ctx)`
   next turn on, on whichever worker runs it, and leaves other tasks untouched; the TUI and
   desktop show the same.
 - A third-party plugin directory with a backend part, a status item and a web sidebar panel
-  installs with `noeta plugin add` and works in TUI (status item), web and desktop without any
-  change to noeta's repository.
+  installs with `memex plugin add` and works in TUI (status item), web and desktop without any
+  change to memex's repository.
 - No component under `web/src/components/` reads a specific plugin's records; each built-in
   plugin's UI lives under `web/src/plugins/<name>/` and disappears when the plugin is off.
 - A web part that throws, or waits on a slot that never comes, leaves the page working and is
@@ -289,12 +289,12 @@ conversation, live), and the hooks `useRecords(ctx, kind)`, `useAllRecords(ctx)`
 
 - 2026-11-07 Written after reading pi, DeepSeek Harness and five community plugins; proposed.
 - 2026-11-07 Owner: start, following every recommendation; active. D2 moved onto the `config` signal (`plugins_off`); interfaces fixed for parallel work.
-- 2026-11-07 Kernel and host half: `plugins_off` (folded as `TaskState.plugins_off`, taken from the config only while no turn is open; `TaskRun.exts` is the filtered list, `all_exts` folds and pins), `UiItem`s, `ui`/`ui_call`, the `AppAPI` plugin methods with `LocalApp`/`RemoteApp`, the plugin routes (`noeta/host/_http_plugins.py`, listing in `noeta/host/plugins.py`), machine switches and install/remove/market wiring (`noeta/cli/plugin_switches.py`), `noeta serve --allow-plugin-install`, hello-plugin's status item, HTTP and Extension reference (en + zh). Open: a manifest beside a single-file plugin (only directories and packages read one); Claude Code plugins are listed but not switchable per task; a request's `plugins_off` may not name a built-in outside D2's list (403); with `--no-worker` `/tasks/{id}/ui` is empty and switches are 501; guides still to write.
-- 2026-11-07 Marketplace CLI (`noeta plugin marketplace`, `market_entries()`, install by name) and the move-out done: `repetition_guard`, `chat-bridge`, `chat-approvals` live in the local `noeta-plugins` repository (no remote yet), whose entries pin `git-subdir` commits of `https://github.com/initxy/noeta-plugins.git`, so installing from it works once that repository is pushed (verified end to end with a copy of the listing pointing at the local clone). `market_entries(notices)` takes an optional list for the unreadable-marketplace notices; `plugin_command.install(name, marketplace=, commit=)` refuses a commit other than the entry's pin (what `install_plugin` can pass from Discover).
-- 2026-11-07 TUI half: `/plugins` (`tui/src/noeta_tui/plugin_ui.py`: both switches, remove, Discover with a source/commit/parts confirmation; a refusing server's reason shown), status items under the footer, widgets over and under the prompt, notices, fetched 0.3 s after the log advances; `tui/screenshots/plugins.svg`; terminal guide (en + zh). The two Plan boxes that named TUI and web together were split. Open: Discover is empty until the marketplaces land (section 5).
-- 2026-11-07 Web and desktop half: `web/sdk` (`@initxy/noeta-web-sdk`: ctx types, slot names, the slot registry and `<Slot>`, a build template) and `web/ui` (`@initxy/noeta-ui`) as npm workspaces of `web/`, built from source by the app (`source` export condition) and to `dist/` for plugin authors; the import map is fixed text in `web/index.html` whose entries are `shared/*.js` shims re-exporting what the page puts on `globalThis` (`web/shared-modules.ts`, dev server and build alike). Friction: `default-src 'self'` blocks an inline import map, so the server's CSP now allows it by hash (`WEB_IMPORT_MAP_SHA256`, `noeta/host/http.py`; a test keeps it equal to `index.html`'s). Loader, ctx v1, UI data renderers, plugins dialog (Installed, Discover with a typed-in source too, Settings from the `settings` slot), `/plugins`, slots placed in the page; built-in parts register by name in `web/src/plugins/builtin.ts` (empty until section 4). `examples/web-panel` with its built `web/dist`; web e2e installs it from the dialog against a real `noeta serve`, desktop e2e runs it in Electron (`ctx.desktop` set). A record item is kept for every non-core plugin record the page has no view of (the `record:` slot). Open: TUI renderers and `/plugins` menu; `@initxy/*` unpublished.
+- 2026-11-07 Kernel and host half: `plugins_off` (folded as `TaskState.plugins_off`, taken from the config only while no turn is open; `TaskRun.exts` is the filtered list, `all_exts` folds and pins), `UiItem`s, `ui`/`ui_call`, the `AppAPI` plugin methods with `LocalApp`/`RemoteApp`, the plugin routes (`memex/host/_http_plugins.py`, listing in `memex/host/plugins.py`), machine switches and install/remove/market wiring (`memex/cli/plugin_switches.py`), `memex serve --allow-plugin-install`, hello-plugin's status item, HTTP and Extension reference (en + zh). Open: a manifest beside a single-file plugin (only directories and packages read one); Claude Code plugins are listed but not switchable per task; a request's `plugins_off` may not name a built-in outside D2's list (403); with `--no-worker` `/tasks/{id}/ui` is empty and switches are 501; guides still to write.
+- 2026-11-07 Marketplace CLI (`memex plugin marketplace`, `market_entries()`, install by name) and the move-out done: `repetition_guard`, `chat-bridge`, `chat-approvals` live in the local `memex-plugins` repository (no remote yet), whose entries pin `git-subdir` commits of `https://github.com/initxy/memex-plugins.git`, so installing from it works once that repository is pushed (verified end to end with a copy of the listing pointing at the local clone). `market_entries(notices)` takes an optional list for the unreadable-marketplace notices; `plugin_command.install(name, marketplace=, commit=)` refuses a commit other than the entry's pin (what `install_plugin` can pass from Discover).
+- 2026-11-07 TUI half: `/plugins` (`tui/src/memex_tui/plugin_ui.py`: both switches, remove, Discover with a source/commit/parts confirmation; a refusing server's reason shown), status items under the footer, widgets over and under the prompt, notices, fetched 0.3 s after the log advances; `tui/screenshots/plugins.svg`; terminal guide (en + zh). The two Plan boxes that named TUI and web together were split. Open: Discover is empty until the marketplaces land (section 5).
+- 2026-11-07 Web and desktop half: `web/sdk` (`@initxy/memex-web-sdk`: ctx types, slot names, the slot registry and `<Slot>`, a build template) and `web/ui` (`@initxy/memex-ui`) as npm workspaces of `web/`, built from source by the app (`source` export condition) and to `dist/` for plugin authors; the import map is fixed text in `web/index.html` whose entries are `shared/*.js` shims re-exporting what the page puts on `globalThis` (`web/shared-modules.ts`, dev server and build alike). Friction: `default-src 'self'` blocks an inline import map, so the server's CSP now allows it by hash (`WEB_IMPORT_MAP_SHA256`, `memex/host/http.py`; a test keeps it equal to `index.html`'s). Loader, ctx v1, UI data renderers, plugins dialog (Installed, Discover with a typed-in source too, Settings from the `settings` slot), `/plugins`, slots placed in the page; built-in parts register by name in `web/src/plugins/builtin.ts` (empty until section 4). `examples/web-panel` with its built `web/dist`; web e2e installs it from the dialog against a real `memex serve`, desktop e2e runs it in Electron (`ctx.desktop` set). A record item is kept for every non-core plugin record the page has no view of (the `record:` slot). Open: TUI renderers and `/plugins` menu; `@initxy/*` unpublished.
 - 2026-11-07 Section 4, web and desktop: every built-in plugin's view is its web part in `web/src/plugins/<name>/` (`todos` sidebar; `compaction` status-bar countdown, moved there from the header; `permissions` mode picker first in the status bar and Shift+Tab as a `composer` wrap; `plan_mode` plan review via `request:ExitPlanMode`; `title` as a `single` in `session.header`; `subtasks`, `workflow`, `findings`, `fs`, `shell`, `web`, `tool_search` tool cards; `memory`, `mcp`, `hooks` Settings sections), loaded through `BUILTIN_WEB_PARTS` with the same ctx and slots, importing only react and `@initxy/*`; the API additions are under Interfaces. The page's fold reads only the kernel's records (`core/spawned` links calls to their sub-tasks; `subtasks/launched` is no longer read); a new session's mode picker is the page's (its creation config). `web/src/plugins/boundary.test.ts` fails when a host file names a built-in part's tool or reads a plugin's records by name, or a part imports anything a third party could not. Findings come through `tool:ReportFindings` (the plugin's data is a core notice, not a record of its own). Open: the TUI side; the sidebar row's title follows the server's listing (3 s), not the title record (continuing an ended session: see the web review fixes below).
 - 2026-11-07 Docs wrap-up: the plugin pages (en + zh) read as one story: a plugin's parts in the plugins guide, the three switches and the per-task switchable built-ins in one home (`docs/reference/plugins.md#switching-a-plugin-off`; terminal guide, HTTP API, config and front ends link to it), a front-end parts section in How it works, web part docs linking `web/sdk` and `examples/web-panel`. ADR-033 refines ADR-002; `CONTEXT.md` gains `Plugin parts`; the CHANGELOG gains the web and desktop entries (web parts, plugins dialog, built-in views as web parts). Left: the TUI code part (deferred), archiving at merge. Diagrams `guide2-plugin-shapes` / `guide2-plugin-install` still show backend loading only and stay correct.
 - 2026-11-07 Review fixes, Python side: a timer named `<plugin>.<rest>` waits while that plugin is off for the task (`timer_held`; a firing already posted fires again once it is back), so `schedule` stays switchable; `Client.create` with `history_from` takes the source's current `plugins_off` (config, then untaken config signals) unless its config names its own, and a rewind no longer copies the creation-time one; a child takes `TaskState.plugins_off`; the `--no-worker` server's commands leave out switched-off plugins; `switchable = false` in `[plugins.<name>]` (`PluginAdmin.fixed`); `UnknownUiCall` (only it is a 404, a plugin's own error a 500); `--allow-host`/`--allow-origin` make HTTP install opt-in; marketplace robustness, `GET /market` gains `notices`. The server keeps the mode an approved plan switched to when the web app continues with a stale `permission_mode` (the recorded mode wins; tested), so the open note above concerns the page's picker only.
 - 2026-11-07 Review fixes, web side: `Slot` keeps one tree shape and the composer's draft lives in an App-owned store (`keep`), so a `wrap` mount no longer loses it; continuing an ended session sends neither `permission_mode` nor `plugins_off` (the server carries both from the source); the plugins dialog sends rapid switches from a pending set; async `activate`, scoped `ctx` disposal, re-import on a new entry hash; plugin records kept out of transcript items; the boundary test parses every import form; `react/jsx-dev-runtime` shared. Re-review: approve; after it, Discover shows `/market`'s notices and `timer_held` matches a dotted plugin name by prefix.
-- 2026-11-07 Owner: ship it. `initxy/noeta-plugins` created and pushed (installing `repetition_guard` from the official marketplace verified end to end); merged into `main`; done.
+- 2026-11-07 Owner: ship it. `initxy/memex-plugins` created and pushed (installing `repetition_guard` from the official marketplace verified end to end); merged into `main`; done.

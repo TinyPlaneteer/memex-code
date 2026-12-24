@@ -117,7 +117,7 @@ async def test_a_sandboxed_container_reaches_only_allowed_hosts(server: int) -> 
         out = await env.run(["bash", "-c", "exec 3<>/dev/tcp/1.1.1.1/80 && echo open"],
                             timeout=20)
         assert out.exit_code != 0 and b"open" not in out.stdout
-        wrote = await env.run(["sh", "-c", "echo x > /etc/noeta-x"], timeout=20)
+        wrote = await env.run(["sh", "-c", "echo x > /etc/memex-x"], timeout=20)
         assert wrote.exit_code != 0  # read-only root
         assert (await env.run(["sh", "-c", "echo x > /tmp/x && cat /tmp/x"])).stdout == b"x\n"
     finally:

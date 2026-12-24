@@ -1,7 +1,7 @@
 """The ``Memory`` extension: Claude Code's auto memory.
 
 Memory is a directory of markdown files, one fact per file, under
-``<noeta home>/projects/<workspace>/memory/`` (the workspace being the
+``<memex home>/projects/<workspace>/memory/`` (the workspace being the
 repository's main checkout, else the working directory). The model writes
 and edits the files with the ordinary ``Write`` / ``Edit`` tools, as the
 memory section of the system prompt tells it. ``MEMORY.md``, the model's
@@ -43,7 +43,7 @@ from memex_code.toolkit.memory_index import (
     read_memory_index,
     trim_memory_index,
 )
-from memex_code.toolkit.paths import noeta_home, project_dir
+from memex_code.toolkit.paths import memex_home, project_dir
 from memex_code.toolkit.plugin_records import INSTRUCTIONS, MEMORY
 from memex_code.toolkit.side_requests import thinking_off
 from memex_code.toolkit.tokens import has_cjk
@@ -135,7 +135,7 @@ def load_index(text: str) -> str:
 
 
 def memory_dir_for(root: str, home: Path | None = None) -> str:
-    return str(project_dir(root, home or noeta_home()) / "memory") + "/"
+    return str(project_dir(root, home or memex_home()) / "memory") + "/"
 
 
 def _field(head: str, key: str) -> str:
@@ -186,7 +186,7 @@ def _instructions_show_index(view: TaskView, name: str) -> bool:
 class Memory(Extension):
     """Constructor arguments:
 
-    * ``home`` — noeta's home (default ``$NOETA_HOME`` or ``~/.noeta``); the
+    * ``home`` — memex's home (default ``$MEMEX_HOME`` or ``~/.memex``); the
       memory directory is ``<home>/projects/<workspace>/memory/``.
     * ``directory`` — use this directory instead.
     * ``recall_model`` — the model asked, on each user message, which memory
@@ -195,8 +195,8 @@ class Memory(Extension):
     * ``agent_scope`` / ``agent_name`` — an agent file's ``memory`` field
       (Claude Code's agent memory): the directory is the agent's own,
       ``<home>/agent-memory/<agent>/`` (``user``),
-      ``<cwd>/.noeta/agent-memory/<agent>/`` (``project``) or
-      ``<cwd>/.noeta/agent-memory-local/<agent>/`` (``local``).
+      ``<cwd>/.memex/agent-memory/<agent>/`` (``project``) or
+      ``<cwd>/.memex/agent-memory-local/<agent>/`` (``local``).
     """
 
     name = MEMORY
@@ -380,16 +380,16 @@ class Memory(Extension):
     # ------------------------------------------------------------ helpers
 
     def _agent_dir(self, view: TaskView, workspace: str) -> str | None:
-        """The agent's own memory: under noeta's home (``user``) or under
+        """The agent's own memory: under memex's home (``user``) or under
         ``workspace``, the main checkout, so an agent in a temporary
         worktree keeps it."""
         if self.agent_scope is None or self.agent_name is None:
             return None
         if self.agent_scope == "user":
-            base = self.home or noeta_home()
+            base = self.home or memex_home()
             return str(base / "agent-memory" / self.agent_name) + "/"
         folder = "agent-memory-local" if self.agent_scope == "local" else "agent-memory"
-        return posixpath.join(workspace, ".noeta", folder, self.agent_name) + "/"
+        return posixpath.join(workspace, ".memex", folder, self.agent_name) + "/"
 
     async def _workspace(self, view: TaskView) -> str:
         """The repository's main checkout when the working directory is in

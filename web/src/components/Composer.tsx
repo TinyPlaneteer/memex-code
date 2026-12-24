@@ -263,7 +263,7 @@ export function Composer({ busy, disabled, commands, findFiles, onSend, onStop, 
           ref={box}
           aria-label="Message"
           rows={1}
-          placeholder={placeholder ?? "Reply to noeta… (/ for commands, @ for files)"}
+          placeholder={placeholder ?? "Reply to memex… (/ for commands, @ for files)"}
           value={text}
           disabled={disabled}
           onChange={(e) => {

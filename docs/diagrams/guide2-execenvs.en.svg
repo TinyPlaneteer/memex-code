@@ -17,7 +17,7 @@
 <rect x="590" y="24" width="286" height="96" rx="10" class="ntd-chip ntd-chip-green"/>
 <text x="733" y="56.0" class="ntd-code" text-anchor="middle">LocalExecEnv</text>
 <text x="733" y="78.0" class="ntd-mini" text-anchor="middle">subprocesses here, one process group each</text>
-<text x="733" y="98.0" class="ntd-mini" text-anchor="middle">the default; what the noeta command uses</text>
+<text x="733" y="98.0" class="ntd-mini" text-anchor="middle">the default; what the memex command uses</text>
 <path d="M 530 198 C 560 198, 560 72.0, 588 72.0" class="ntd-line" marker-end="url(#guide2-execenvs-arrow)"/>
 <rect x="590" y="150" width="286" height="110" rx="10" class="ntd-chip ntd-chip-green"/>
 <text x="733" y="189.0" class="ntd-code" text-anchor="middle">LocalExecEnv + LocalSandbox</text>

@@ -21,7 +21,7 @@ from memex_code.core.types import ToolUse
 from memex_code.host.local import LocalApp
 from memex_code.testing import ScriptedProvider, reply
 from memex_code_tui import render
-from memex_code_tui.app import NoetaApp
+from memex_code_tui.app import MemexApp
 from memex_code_tui.widgets import ApprovalCard, Notice
 
 from support import MODEL, AskBash, make_app, plain, ready, settle, shown, type_line
@@ -101,13 +101,13 @@ class FailingHook(Extension):
         return result
 
 
-def _app(tmp_path: Path, provider: Any, **kw: Any) -> NoetaApp:
+def _app(tmp_path: Path, provider: Any, **kw: Any) -> MemexApp:
     tool = Cat()
     tool.release.set()
     agent = Agent(name="main", model=MODEL, tools=[tool], extensions=[FailingHook()])
     local = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                      env_for=lambda _s: None, sleep=_no_sleep)
-    return NoetaApp(local, agent="main", model=MODEL, cwd=str(tmp_path), **kw)
+    return MemexApp(local, agent="main", model=MODEL, cwd=str(tmp_path), **kw)
 
 
 async def test_brackets_in_recorded_text_are_shown_as_written(tmp_path: Path) -> None:

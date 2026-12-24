@@ -17,7 +17,7 @@ from memex_code.core.tool import ToolContext, ToolOutput, text_output
 from memex_code.core.types import ToolUse
 from memex_code.host.local import LocalApp
 from memex_code.testing import ScriptedProvider, reply
-from memex_code_tui.app import NoetaApp
+from memex_code_tui.app import MemexApp
 from memex_code_tui.widgets import (
     ApprovalCard,
     AssistantMessage,
@@ -47,11 +47,11 @@ class AskReads(Extension):
         return Ask(prompt="read a file?")
 
 
-def make_app(tmp_path: Path, provider: ScriptedProvider, *exts: Extension) -> NoetaApp:
+def make_app(tmp_path: Path, provider: ScriptedProvider, *exts: Extension) -> MemexApp:
     agent = Agent(name="main", model="claude-sonnet-4-5", tools=[Look()], extensions=list(exts))
     local = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                      env_for=lambda _s: None)
-    return NoetaApp(local, agent="main", model="claude-sonnet-4-5", cwd=str(tmp_path))
+    return MemexApp(local, agent="main", model="claude-sonnet-4-5", cwd=str(tmp_path))
 
 
 async def test_prompt_tool_and_answer(tmp_path: Path) -> None:
@@ -90,7 +90,7 @@ async def test_a_new_task_asks_only_for_its_task_config(tmp_path: Path,
     agent = Agent(name="main", model="claude-sonnet-4-5", tools=[Look()])
     local = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], ScriptedProvider([]),
                      env_for=lambda _s: None)
-    app = NoetaApp(local, agent="main", model="the server's model", cwd=str(tmp_path),
+    app = MemexApp(local, agent="main", model="the server's model", cwd=str(tmp_path),
                    task_config={})
     async with app.run_test(size=(100, 30)) as pilot:
         await settle(pilot, lambda: ready(app))
@@ -115,7 +115,7 @@ async def test_only_a_task_the_ui_runs_bang_commands_for_says_so(tmp_path: Path)
     api = create_app(local.client, token="secret", app=local, cwd=str(tmp_path))
     remote = RemoteApp("http://127.0.0.1", token="secret",
                        transport=httpx.ASGITransport(app=api))
-    app = NoetaApp(remote, agent="main", model="the server's model", cwd=str(tmp_path),
+    app = MemexApp(remote, agent="main", model="the server's model", cwd=str(tmp_path),
                    task_config={}, on_server=True)
     async with app.run_test(size=(100, 30)) as pilot:
         await settle(pilot, lambda: ready(app))
@@ -236,7 +236,7 @@ async def test_on_a_server_the_welcome_shows_the_tasks_directory_and_no_file_is_
     agent = Agent(name="main", model="claude-sonnet-4-5", tools=[Look()])
     local = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                      env_for=lambda _s: None)
-    app = NoetaApp(local, agent="main", model="the server's model", cwd=str(tmp_path),
+    app = MemexApp(local, agent="main", model="the server's model", cwd=str(tmp_path),
                    task_config={"cwd": "/srv/projects/web"}, on_server=True)
     async with app.run_test(size=(160, 30)) as pilot:
         def welcome() -> str:
@@ -257,7 +257,7 @@ async def test_on_a_server_with_no_directory_asked_the_welcome_names_the_servers
     agent = Agent(name="main", model="claude-sonnet-4-5", tools=[Look()])
     local = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], ScriptedProvider([]),
                      env_for=lambda _s: None)
-    app = NoetaApp(local, agent="main", model="the server's model", cwd=str(tmp_path),
+    app = MemexApp(local, agent="main", model="the server's model", cwd=str(tmp_path),
                    task_config={}, on_server=True)
     async with app.run_test(size=(160, 30)) as pilot:
         await settle(pilot, lambda: ready(app))
@@ -288,7 +288,7 @@ async def test_a_running_call_shows_its_latest_output_then_folds(tmp_path: Path)
     agent = Agent(name="main", model="claude-sonnet-4-5", tools=[Build()])
     local = LocalApp(SqliteStore(str(tmp_path / "t.db")), [agent], provider,
                      env_for=lambda _s: None)
-    app = NoetaApp(local, agent="main", model="claude-sonnet-4-5", cwd=str(tmp_path))
+    app = MemexApp(local, agent="main", model="claude-sonnet-4-5", cwd=str(tmp_path))
     async with app.run_test(size=(100, 30)) as pilot:
         await pilot.press(*"build it")
         await pilot.press("enter")
