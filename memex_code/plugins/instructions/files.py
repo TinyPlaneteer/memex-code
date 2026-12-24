@@ -170,8 +170,7 @@ class Reader:
         return out
 
     async def directory(self, directory: str, fallbacks: Sequence[str]) -> list[InstructionFile]:
-        """A directory's project files (or its first fallback file), then its
-        local file."""
+        """A directory's project files, or its first non-empty fallback file when it has none."""
         out: list[InstructionFile] = []
         found = False
         for name in PROJECT_FILES:

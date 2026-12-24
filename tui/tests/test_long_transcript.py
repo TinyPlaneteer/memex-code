@@ -51,7 +51,10 @@ async def test_a_long_live_transcript_lays_out_only_its_end(tmp_path: Path) -> N
         await type_line(pilot, "go")
         await settle(pilot, lambda: not provider.steps and not app.busy)
         transcript = app.query_one("#transcript", tail.TailScroll)
-        await pilot.pause(0.2)
+        # Waited for, not a fixed pause: the layout that shows the last items.
+        await settle(pilot, lambda: len(transcript.displayed_children) < len(transcript.children)
+                     and sum(c.outer_size.height for c in transcript.displayed_children)
+                     >= 2 * transcript.size.height)
         # Laid out: what fills the screen and two screens above it.
         shown = transcript.displayed_children
         assert len(shown) < len(transcript.children)
@@ -245,10 +248,12 @@ async def test_a_streamed_reply_keeps_live_only_the_block_being_written(
         stream = ReplyStream(widget)
         # A table shows once its rows are in.
         stream.write("Here:\n\n| name | value |\n|---|---|\n| a | 1 |\n")
-        await pilot.pause(0.3)
+        await settle(pilot, lambda: widget.source.startswith("Here:")
+                     and "|" not in widget.source)
         assert widget.source.startswith("Here:") and "|" not in widget.source
         stream.write("| b | 2 |\n\nThat is all.")
-        await pilot.pause(0.3)
+        await settle(pilot, lambda: widget.source == "That is all."
+                     and bool(box.query(TableText)))
         # The blocks done are drawn as a finished reply above the live one,
         # which holds only the block being written.
         assert widget.source == "That is all."
