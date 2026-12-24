@@ -1,6 +1,6 @@
 {
   "name": "@initxy/memex-ui",
-  "version": "2.1.105",
+  "version": "2.1.106",
   "description": "The memex web app's own components (markdown, buttons, switches, panels) for a plugin's web part; the page provides this module at run time.",
   "license": "Apache-2.0",
   "repository": {
@@ -28,7 +28,7 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
-    "@initxy/memex-web-sdk": "2.1.105",
+    "@initxy/memex-web-sdk": "2.1.106",
     "react-markdown": "^10.1.0",
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1"

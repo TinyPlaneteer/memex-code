@@ -17,8 +17,8 @@
     "ui"
   ],
   "dependencies": {
-    "@initxy/memex-ui": "2.1.105",
-    "@initxy/memex-web-sdk": "2.1.105",
+    "@initxy/memex-ui": "2.1.106",
+    "@initxy/memex-web-sdk": "2.1.106",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-markdown": "^10.1.0",
